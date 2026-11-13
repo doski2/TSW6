@@ -135,7 +135,10 @@ function parse(texto) {
 // Serie [[t, y]] de un campo, con transformación opcional.
 function serie(campo, f = x => x) {
   const out = [];
-  for (const m of D.muestras) { const v = m.v[campo]; if (typeof v === "number") out.push([m.t, f(v)]); }
+  for (const m of D.muestras) {
+    let v = m.v[campo]; if (typeof v === "boolean") v = v ? 1 : 0;
+    if (typeof v === "number") out.push([m.t, f(v)]);
+  }
   return out;
 }
 const tiene = c => D.campos.includes(c);
@@ -253,6 +256,14 @@ const C = {
   cilD: "Simulation/BrakeCylinder_Direct_P.Pressure", roja: "Function.HUD_GetBrakeGauge_1.RedNeedle (Pa)",
   bp: "Simulation/BP (AirPipe).Pressure", mr: "Simulation/MR (AirPipe).Pressure", dep: "Simulation/Reservoir (MR).Pressure",
   vel: "Function.HUD_GetSpeed.Speed (ms)", acc: "Function.HUD_GetAcceleration.Acceleration (ms2)",
+  // R-14
+  limite: "DriverAid.Data.SpeedLimit", distSenal: "DriverAid.Data.DistanceToSignal",
+  distLimite: "DriverAid.Data.DistanceToNextSpeedLimit", distObj: "HUD.Objetivo.Distancia",
+  pendDA: "DriverAid.Data.Gradient", pendEje: "Simulation/Axle_1_1.TrackGradient_YOVERX",
+  fMotor: "Simulation/Axle_1_1.PowertrainForceAtWheel", fZapata: "Simulation/Axle_1_1.FrictionForceAtWheel",
+  amps: "Function.HUD_GetAmmeter.Amps", enclav: "Simulation/HUD_IsInterlockSet.Result",
+  salir: "HUD.Objetivo.Property.bIsConditionMet", objClase: "HUD.Objetivo.Clase",
+  puertas: ["PassengerDoor_FL", "PassengerDoor_FR", "PassengerDoor_BL", "PassengerDoor_BR"].map(p => p + ".Property.CurrentInputValue"),
 };
 
 // Tramos con la palanca quieta (|Δ| < 0,005) de al menos `min` s.
@@ -304,6 +315,8 @@ function pintar() {
     ["Duración", fmt(t1, 1) + " s"], ["Cada", (inicio?.periodo_ms ?? "—") + " ms"],
     ["Fallos de lectura", fallos.toLocaleString("es-ES")], ["Coste p95 / máx", `${fmt(percentil(ms, .95), 1)} / ${fmt(Math.max(...ms), 1)} ms`],
   ];
+  const clases = [...new Set(muestras.map(m => m.v[C.objClase]).filter(Boolean))];
+  if (clases.length) tiles.push(["Objetivos vistos", clases.map(c => c.replace("ObjectiveAction", "").replace("Component", "")).join(", ")]);
   document.getElementById("tiles").innerHTML = tiles.map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")
     + (fin ? "" : `<div class="tile"><div class="k">Aviso</div><div class="v aviso" style="font-size:14px">La captura no tiene línea de fin (¿sigue en marcha?)</div></div>`);
   document.getElementById("contenido").hidden = false;
@@ -321,8 +334,25 @@ function pintar() {
   graficaTiempo(T, { titulo: "Aire", unidad: "bar", dec: 2,
     series: [{ nombre: "Tubería de freno (BP)", color: "--s1", puntos: bar(C.bp) }, { nombre: "Tubería principal (MR)", color: "--s2", puntos: bar(C.mr) },
              { nombre: "Depósito (MR)", color: "--s3", dash: true, puntos: bar(C.dep) }] });
-  graficaTiempo(T, { titulo: "Velocidad", unidad: "km/h", dec: 1, series: [{ nombre: "Velocidad", color: "--s1", puntos: serie(C.vel, v => v * 3.6) }] });
+  graficaTiempo(T, { titulo: "Velocidad y límite", unidad: "km/h", dec: 1,
+    series: [{ nombre: "Velocidad", color: "--s1", puntos: serie(C.vel, v => v * 3.6) },
+             { nombre: "Límite", color: "--s2", dash: true, puntos: serie(C.limite, v => v * 3.6) }] });
   graficaTiempo(T, { titulo: "Aceleración", unidad: "m/s²", dec: 3, series: [{ nombre: "Aceleración", color: "--s1", puntos: serie(C.acc) }] });
+  graficaTiempo(T, { titulo: "Por delante", unidad: "m", dec: 0, yMin: 0,
+    series: [{ nombre: "Objetivo HUD (unidad por confirmar)", color: "--s1", puntos: serie(C.distObj) },
+             { nombre: "Señal", color: "--s2", puntos: serie(C.distSenal, v => v / 100) },
+             { nombre: "Próximo límite", color: "--s3", dash: true, puntos: serie(C.distLimite, v => v / 100) }] });
+  graficaTiempo(T, { titulo: "Freno: eléctrico frente a aire (fuerza en la rueda, eje 1)", unidad: "kN", dec: 1,
+    series: [{ nombre: "Motor (eléctrico)", color: "--s1", puntos: serie(C.fMotor, v => v / 1000) },
+             { nombre: "Zapatas (aire)", color: "--s2", puntos: serie(C.fZapata, v => v / 1000) }] });
+  graficaTiempo(T, { titulo: "Amperímetro", unidad: "A", dec: 0, series: [{ nombre: "Amperios", color: "--s1", puntos: serie(C.amps) }] });
+  graficaTiempo(T, { titulo: "Pendiente", unidad: "%", dec: 2,
+    series: [{ nombre: "Bajo el eje", color: "--s1", puntos: serie(C.pendEje, v => v * 100) },
+             { nombre: "DriverAid", color: "--s2", dash: true, puntos: serie(C.pendDA) }] });
+  graficaTiempo(T, { titulo: "Puertas y salida", unidad: "", dec: 2, yMin: -0.05, yMax: 1.05, alto: 140,
+    series: [{ nombre: "Puerta FL", color: "--s1", puntos: serie(C.puertas[0]) }, { nombre: "Puerta FR", color: "--s3", puntos: serie(C.puertas[1]) },
+             { nombre: "Enclavamiento", color: "--s4", dash: true, puntos: serie(C.enclav) },
+             { nombre: "Intercambio terminado", color: "--s2", dash: true, puntos: serie(C.salir) }] });
 
   dispersion(document.getElementById("curva"), document.getElementById("lec-curva"), curvaFreno(),
     { xNombre: "palanca", yNombre: "cilindro (bar abs.)", xDec: 3, yDec: 2 });

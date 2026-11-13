@@ -1,3 +1,4 @@
+---@diagnostic disable: undefined-field
 local ue_falso = require("ue_falso")
 local catalogo = require("catalogo")
 local lectura = require("lectura")

@@ -50,7 +50,31 @@ function M.sim(ue, rt, nodos, candidatos, pin)
     return out, resumen
 end
 
-function M.construir(ue, actor, candidatos, cfg)
+-- Foto de lo que da el controlador y el HUD (R-14), aplanada, para descubrir los nombres reales.
+function M.contexto(ue, pc, props_objetivo)
+    local valor = require("valor")
+    local ctx, errores = {}, {}
+    local da, e1 = ue.driver_aid(pc)
+    if da then ctx.driver_aid = valor.aplanar(da, 4, 20) else errores[#errores + 1] = "DriverAid: " .. tostring(e1) end
+    local td, e2 = ue.track_data(pc)
+    if td then ctx.track_data = valor.aplanar(td, 4, 20) else errores[#errores + 1] = "TrackData: " .. tostring(e2) end
+    local obj, clase_o_err = ue.objetivo()
+    if obj then
+        local props = {}
+        for _, p in ipairs(props_objetivo or {}) do
+            local v = valor.aplanar(ue.leer_crudo(obj, p), 3, 20)
+            if v ~= nil then props[p] = v end
+        end
+        ctx.objetivo = { clase = clase_o_err, props = props }
+    else
+        errores[#errores + 1] = "objetivo: " .. tostring(clase_o_err)
+    end
+    local d, e3 = ue.distancia_objetivo()
+    if d then ctx.distancia_objetivo = d else errores[#errores + 1] = "distancia objetivo: " .. tostring(e3) end
+    return ctx, errores
+end
+
+function M.construir(ue, actor, candidatos, cfg, pc)
     local cat = {
         tipo = "catalogo",
         clase = ue.clase(actor),
@@ -73,6 +97,9 @@ function M.construir(ue, actor, candidatos, cfg)
         if err_n then cat.errores[#cat.errores + 1] = "nodos: " .. err_n end
         cat.sim, cat.resumen.sim = M.sim(ue, rt, nodos, candidatos, cfg.PIN_SIM)
     end
+    local errs
+    cat.contexto, errs = M.contexto(ue, pc, cfg.PROPS_OBJETIVO)
+    for _, e in ipairs(errs) do cat.errores[#cat.errores + 1] = e end
     cat.resumen.mandos = #cat.mandos
     cat.resumen.nodos = #cat.nodos
     return cat

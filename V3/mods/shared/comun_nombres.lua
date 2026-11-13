@@ -5,6 +5,10 @@
 --   <componente>.Property.<propiedad> p. ej. MasterController.Property.CurrentInputValue
 --   Function.<función>.<campo>        p. ej. Function.HUD_GetSpeed.Speed (ms)
 --   Property.<propiedad>              propiedad del propio actor
+--   DriverAid.Data.<campo>            GetDriverAidData del controlador (igual que en la HTTPAPI)
+--   DriverAid.TrackData.<campo>       GetTrackData del controlador (estaciones, marcadores, alturas)
+--   HUD.Objetivo.Clase | .Distancia   objetivo actual del HUD (tipo y distancia que muestra)
+--   HUD.Objetivo.Property.<prop>      propiedad del objetivo (p. ej. bIsConditionMet)
 local M = {}
 
 M.PREFIJO_HTTP = "CurrentDrivableActor"
@@ -34,9 +38,12 @@ function M.desde_http(ruta)
     return resto
 end
 
--- Tipo de un nombre canónico: "sim", "hud", "actor" o "mando".
+-- Tipo de un nombre canónico: "sim", "driveraid", "objetivo", "hud", "actor" o "mando".
+-- El orden importa: «HUD.Objetivo.Property.X» también contiene «.Property.».
 function M.tipo(nombre)
     if nombre:sub(1, 11) == "Simulation/" then return "sim" end
+    if nombre:sub(1, 10) == "DriverAid." then return "driveraid" end
+    if nombre:sub(1, 13) == "HUD.Objetivo." then return "objetivo" end
     if nombre:sub(1, 9) == "Function." then return "hud" end
     if nombre:sub(1, 9) == "Property." then return "actor" end
     if nombre:find(".Property.", 1, true) then return "mando" end
@@ -52,6 +59,16 @@ function M.partir(nombre)
         local nodo, param = cuerpo:match("^(.+)%.([^%.]+)$")
         if not nodo then return nil end
         return { tipo = t, nodo = nodo, param = param }
+    elseif t == "driveraid" then
+        local grupo, campo = nombre:sub(11):match("^([^%.]+)%.(.+)$")
+        if not grupo then return nil end
+        return { tipo = t, grupo = grupo, campo = campo }
+    elseif t == "objetivo" then
+        local resto = nombre:sub(14)
+        local prop = resto:match("^Property%.(.+)$")
+        if prop then return { tipo = t, propiedad = prop } end
+        if resto == "Clase" or resto == "Distancia" then return { tipo = t, dato = resto } end
+        return nil
     elseif t == "hud" then
         local cuerpo = nombre:sub(10)
         local fn, campo = cuerpo:match("^([^%.]+)%.(.+)$")

@@ -32,7 +32,7 @@ end
 
 -- Actor, clase, raíz de V3, id del tren y carpetas.
 local function preparar()
-    local actor, err = ue.actor()
+    local actor, err, pc = ue.actor()
     if not actor then return nil, err end
     local raiz = salida.raiz(config)
     if not raiz then return nil, "no sé dónde está V3: ejecuta herramientas\\lab_instalar.ps1" end
@@ -40,7 +40,7 @@ local function preparar()
     local tren = salida.tren_id(raiz, clase)
     local dir = salida.carpeta_sesion(raiz, tren, clase, sesion)
     if not salida.asegurar_carpeta(dir) then return nil, "no puedo crear " .. dir end
-    return { actor = actor, clase = clase, raiz = raiz, tren = tren, dir = dir,
+    return { actor = actor, pc = pc, clase = clase, raiz = raiz, tren = tren, dir = dir,
              lab = salida.carpeta_lab(raiz, tren) }
 end
 
@@ -54,7 +54,7 @@ local function hacer_catalogo()
     if not info then return log("catálogo: %s", err) end
     local candidatos = leer_lista(info, "candidatos.txt")
     local t0 = os.clock()
-    local cat = catalogo.construir(ue, info.actor, candidatos, config)
+    local cat = catalogo.construir(ue, info.actor, candidatos, config, info.pc)
     cat.ms = math.floor((os.clock() - t0) * 1000 + 0.5)
     cat.sesion, cat.tren, cat.build, cat.esquema, cat.hora_utc =
         sesion, info.tren, config.BUILD, config.ESQUEMA, hora_utc()
@@ -65,6 +65,7 @@ local function hacer_catalogo()
     log("catálogo %s: %d mandos, %d nodos, sim ok=%d sin_nodo=%d error=%d, %d ms -> %s",
         tostring(info.tren or info.clase), cat.resumen.mandos, cat.resumen.nodos,
         s.ok or 0, s.sin_nodo or 0, s.error or 0, cat.ms, ruta)
+    for _, aviso in ipairs(cat.errores) do log("catálogo, aviso: %s", aviso) end
 end
 
 local function parar(motivo)
@@ -107,7 +108,7 @@ local function empezar()
     local campos = {}
     for i, p in ipairs(plan) do campos[i] = p.nombre end
     estado.plan = plan
-    estado.ctx = { actor = info.actor, rt = ue.runtime(info.actor), comps = {} }
+    estado.ctx = { actor = info.actor, pc = info.pc, rt = ue.runtime(info.actor), comps = {} }
     estado.escritor = escritor
     estado.captura = Captura.nueva(os.clock)
     escritor.linea(json.encode(estado.captura:empezar({

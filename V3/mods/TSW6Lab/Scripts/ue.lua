@@ -52,15 +52,74 @@ end
 
 M.recorrer = recorrer
 
-function M.actor()
+function M.controlador()
     -- UEHelpers viene con UE4SS (Mods\shared); V2 lo usaba y funcionaba.
     local ok, pc = pcall(function()
         return require("UEHelpers").GetPlayerController()
     end)
-    if not ok or not valido(pc) then return nil, "sin PlayerController" end
+    if not ok or not valido(pc) then return nil end
+    return pc
+end
+
+-- Devuelve actor y controlador.
+function M.actor()
+    local pc = M.controlador()
+    if not pc then return nil, "sin PlayerController" end
     local ok2, a = pcall(function() return pc:GetDrivableActor() end)
     if not ok2 or not valido(a) then return nil, "no estás en cabina" end
-    return a
+    return a, nil, pc
+end
+
+-- Llama a una función con un único parámetro de salida (struct) y devuelve la tabla rellena.
+-- Es la forma que V2 usaba con GetDriverAidData y funcionaba.
+local function con_salida(obj, funcion)
+    if not valido(obj) then return nil, "objeto no válido" end
+    local out = {}
+    local ok, e = pcall(function() obj[funcion](obj, out) end)
+    if not ok then return nil, tostring(e) end
+    return out
+end
+
+function M.driver_aid(pc)
+    return con_salida(pc, "GetDriverAidData")
+end
+
+function M.track_data(pc)
+    return con_salida(pc, "GetTrackData")
+end
+
+-- Primera instancia viva de una clase (no la plantilla «Default__»).
+local function primera(clase)
+    local ok, lista = pcall(function() return FindAllOf(clase) end)
+    if not ok or type(lista) ~= "table" then return nil end
+    for _, o in ipairs(lista) do
+        if valido(o) then
+            local n = M.nombre(o) or ""
+            if n:sub(1, 9) ~= "Default__" then return o end
+        end
+    end
+    return nil
+end
+
+-- Objetivo actual del HUD: (objeto, nombre de su clase) o nil, motivo.
+function M.objetivo()
+    local hud = primera("TS2GameHUDWidget")
+    if not hud then return nil, "sin TS2GameHUDWidget" end
+    local ok, obj = pcall(function() return hud.CurrentObjectiveAction end)
+    if not ok or not valido(obj) then return nil, "sin objetivo actual" end
+    return obj, M.clase(obj)
+end
+
+-- Distancia que muestra el HUD hasta el objetivo (GetDistanceToObjective(float& OutDistance)).
+function M.distancia_objetivo()
+    local w = primera("TS2HUDObjectiveWidget")
+    if not w then return nil, "sin TS2HUDObjectiveWidget" end
+    local out = {}
+    local ok, r = pcall(function() return w:GetDistanceToObjective(out) end)
+    if not ok then return nil, tostring(r) end
+    local d = out.OutDistance or out.outDistance
+    if type(d) ~= "number" then return nil, "sin distancia (¿HUD sin objetivo?)" end
+    return d, nil, r
 end
 
 function M.clase(obj)
@@ -103,6 +162,14 @@ function M.leer_prop(obj, prop)
     local ok, v = pcall(function() return obj[prop] end)
     if not ok then return nil end
     return numero_o_bool(v)
+end
+
+-- Valor sin filtrar (para aplanarlo en el catálogo: structs, FName, FTimespan…).
+function M.leer_crudo(obj, prop)
+    if not valido(obj) then return nil end
+    local ok, v = pcall(function() return obj[prop] end)
+    if ok then return v end
+    return nil
 end
 
 function M.runtime(actor)

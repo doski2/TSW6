@@ -56,6 +56,31 @@ function M.nuevo(opts)
         if not t then return nil, "sin función" end
         return t
     end
+
+    -- Controlador, DriverAid, TrackData y objetivo del HUD (R-14).
+    local fname = setmetatable({}, { __index = { ToString = function() return "Croton-Harmon" end } })
+    ue.llamadas_da = 0
+    function ue.driver_aid(_)
+        ue.llamadas_da = ue.llamadas_da + 1
+        if opts.sin_controlador then return nil, "objeto no válido" end
+        return { distanceToSignal = 46354.5, signalAspectClass = 2, gradient = -0.15,
+                 speedLimit = { Value = 13.4112 }, formationMaxSpeed = 3.402823466e38,
+                 nextSignals = { { distanceToNextSignal = 46354.5 }, { distanceToNextSignal = 98000 } } }
+    end
+    function ue.track_data(_)
+        if opts.sin_controlador then return nil, "objeto no válido" end
+        return { Stations = { { StationName = fname, DistanceToStationCM = 120000, PlatformLength = 18000, MarkerType = 0 } } }
+    end
+    local objetivo = { bIsConditionMet = false, CurrentTime = 12.5, MinimumTime = { Ticks = 300000000 } }
+    function ue.objetivo()
+        if opts.sin_objetivo then return nil, "sin objetivo actual" end
+        return objetivo, "ObjectiveActionCargoComponent"
+    end
+    function ue.distancia_objetivo()
+        if opts.sin_objetivo then return nil, "sin TS2HUDObjectiveWidget" end
+        return 1234.5
+    end
+    function ue.leer_crudo(obj, prop) return obj and obj[prop] end
     return ue
 end
 

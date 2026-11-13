@@ -2,7 +2,7 @@
 -- se lee de V3\trenes\<id>\lab\.
 local M = {}
 
-M.BUILD = "20261113b" -- b: K2_GetComponentsByClass devuelve tabla Lua, no TArray con :ForEach
+M.BUILD = "20261114a" -- a: DriverAid, TrackData, objetivo del HUD y distancia objetivo (R-14)
 M.ESQUEMA = "tsw6-lab/1"
 
 -- Teclas (libres: el probe de V2 usa F7/F8, el ApiExplorer de V2 F5–F7, F10 = consola).
@@ -21,6 +21,17 @@ M.PIN_SIM = -1
 M.PROPS_MANDO = {
     "CurrentInputValue", "CurrentOutputValue", "TargetInputValue", "CurrentNotchID",
     "bInputEnabled", "bIsChanging",
+}
+
+-- Propiedades del objetivo actual del HUD que se guardan en el catálogo (R-14).
+-- MoveTo: ¿parar o pasar? · Cargo: intercambio de pasajeros y cuándo se puede salir.
+M.PROPS_OBJETIVO = {
+    "HasReachedLocation", "CurrentSpeed", "bIsWithinToleranceRange", "bHasPassedThroughLocation",
+    "bFailOnDestinationPassedThrough", "ConditionTest", "ConditionTolerance", "bUseStopMarkerPosition",
+    "bUseNetworkTrackMarker", "bCheckForStoppingOnTrackMarker", "bCheckForStoppingOnRibbonLocation",
+    "PerfectAccuracyTolerance",
+    "bIsConditionMet", "bCheckForLeavingEarly", "bCheckMinTime", "MinimumTime", "CurrentTime",
+    "bCheckFillLevel", "RequiredLoadFillLevel", "bCheckForLoading",
 }
 
 -- Ruta raíz de V3: variable TSW6_V3_DIR o fichero puntero que escribe el instalador.

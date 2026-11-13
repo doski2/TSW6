@@ -1,3 +1,4 @@
+---@diagnostic disable: undefined-field
 local json = require("comun_json")
 local nombres = require("comun_nombres")
 local texto = require("comun_texto")

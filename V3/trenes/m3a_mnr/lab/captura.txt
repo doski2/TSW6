@@ -55,3 +55,36 @@ Simulation/Axle_1_1.TrackGradient_YOVERX
 Simulation/Axle_1_1.TrackGradient_DEG
 Simulation/Axle_1_1.CurrentTrackAdhesion
 Simulation/Axle_1_1.IsSlipping
+
+# Semáforos, límites y pendiente por delante (GetDriverAidData, R-14)
+DriverAid.Data.SpeedLimit
+DriverAid.Data.NextSpeedLimit
+DriverAid.Data.DistanceToNextSpeedLimit
+DriverAid.Data.SignalAspectClass
+DriverAid.Data.DistanceToSignal
+DriverAid.Data.bSignalIsPermissive
+DriverAid.Data.Gradient
+DriverAid.Data.NextSignals
+DriverAid.Data.NextSpeedLimits
+
+# Estaciones por delante (GetTrackData): nombre, distancia en cm, longitud de andén
+DriverAid.TrackData.Stations
+
+# Objetivo del HUD: tipo (¿parar o pasar? ¿intercambio de pasajeros?), distancia y si ya se puede salir
+HUD.Objetivo.Clase
+HUD.Objetivo.Distancia
+HUD.Objetivo.Property.bCheckForStoppingOnTrackMarker
+HUD.Objetivo.Property.bHasPassedThroughLocation
+HUD.Objetivo.Property.HasReachedLocation
+HUD.Objetivo.Property.bIsWithinToleranceRange
+HUD.Objetivo.Property.bIsConditionMet
+HUD.Objetivo.Property.CurrentTime
+
+# Puertas de pasajeros (posición, estado objetivo, bloqueo) y enclavamiento de tracción
+PassengerDoor_FL.Property.CurrentInputValue
+PassengerDoor_FR.Property.CurrentInputValue
+PassengerDoor_BL.Property.CurrentInputValue
+PassengerDoor_BR.Property.CurrentInputValue
+PassengerDoor_FL.Property.TargetState
+PassengerDoor_FL.Property.LockState
+Simulation/HUD_IsInterlockSet.Result

@@ -1,6 +1,8 @@
 -- Lectura de una lista de nombres canónicos (la «suscripción» del lab, fichero captura.txt).
 -- plan(): se calcula una vez. leer(): se llama en cada muestra y devuelve { nombre = valor }.
+-- Las llamadas caras (DriverAid, TrackData, HUD, objetivo) se hacen como mucho una vez por muestra.
 local nombres = require("comun_nombres")
+local valor = require("valor")
 
 local M = {}
 
@@ -18,21 +20,27 @@ function M.plan(lista)
     return plan, malos
 end
 
--- ctx = { actor = ..., rt = runtime o nil, comps = cache de componentes por nombre }
+-- Memoriza fn() durante una muestra: false = ya se intentó y falló.
+local function una_vez(cache, clave, fn)
+    local v = cache[clave]
+    if v == nil then
+        v = fn() or false
+        cache[clave] = v
+    end
+    return v or nil
+end
+
+-- ctx = { actor, pc, rt = runtime o nil, comps = cache de componentes por nombre }
 function M.leer(ue, ctx, plan, pin)
     local valores, fallos = {}, 0
-    local hud_cache = {}
+    local cache = {}
     ctx.comps = ctx.comps or {}
     for _, p in ipairs(plan) do
         local v
         if p.tipo == "sim" then
             if ctx.rt then v = ue.leer_sim(ctx.rt, p.nodo, p.param, pin) end
         elseif p.tipo == "hud" then
-            local t = hud_cache[p.funcion]
-            if t == nil then
-                t = ue.hud(ctx.actor, p.funcion) or false
-                hud_cache[p.funcion] = t
-            end
+            local t = una_vez(cache, "hud:" .. p.funcion, function() return ue.hud(ctx.actor, p.funcion) end)
             if t and p.campo then v = t[p.campo] end
         elseif p.tipo == "mando" then
             local c = ctx.comps[p.componente]
@@ -43,6 +51,29 @@ function M.leer(ue, ctx, plan, pin)
             if c then v = ue.leer_prop(c, p.propiedad) end
         elseif p.tipo == "actor" then
             v = ue.leer_prop(ctx.actor, p.propiedad)
+        elseif p.tipo == "driveraid" then
+            local t
+            if p.grupo == "Data" then
+                t = una_vez(cache, "da", function() return ue.driver_aid(ctx.pc) end)
+            elseif p.grupo == "TrackData" then
+                t = una_vez(cache, "td", function() return ue.track_data(ctx.pc) end)
+            end
+            if t then v = valor.aplanar(valor.campo(t, p.campo)) end
+        elseif p.tipo == "objetivo" then
+            if p.dato == "Distancia" then
+                v = una_vez(cache, "dist", function() return ue.distancia_objetivo() end)
+            else
+                local o = una_vez(cache, "obj", function()
+                    local obj, clase = ue.objetivo()
+                    if obj then return { obj = obj, clase = clase } end
+                    return nil
+                end)
+                if o and p.dato == "Clase" then
+                    v = o.clase
+                elseif o and p.propiedad then
+                    v = ue.leer_prop(o.obj, p.propiedad)
+                end
+            end
         end
         if v == nil then fallos = fallos + 1 else valores[p.nombre] = v end
     end
