@@ -131,9 +131,20 @@ Capturas en `trenes/m3a_mnr/investigacion/`: `20261113T230729Z` (4 min, sin para
 ## Resultados con lab `20261114d` (captura `20261113T233734Z/captura_233821.jsonl`, 9 min)
 
 - FACT: **distancia al punto de parada** (`HUD.Objetivo.DistanciaParada`, línea recta entre
-  `GetFarLocation` del tren y `GetWorldLocation` del objetivo): baja de 529,6 m a **0,0 m** justo
-  cuando `HasReachedLocation` → true (North White Plains) y de 1 980 m a 0,0 m (White Plains).
-  Sustituye a `GetDistanceToObjective` (siempre 0). UNKNOWN: comparación con la cifra del HUD.
+  `GetFarLocation` del tren y `GetWorldLocation` del objetivo): baja de forma continua desde 529,6 m
+  (NWP) y 1 980 m (White Plains). Sustituye a `GetDistanceToObjective` (siempre 0).
+- **Corrección (2026-11-14):** en un primer análisis se dijo que llegaba a 0,0 m al parar. **Era un
+  error del script** (convertía «sin dato» en 0 cuando el objetivo desaparece). Valores reales al
+  dar el juego la parada por buena: **13,6 m** en NWP y **5,2 m** en White Plains.
+- INFERENCE: se mide desde el **centro del coche de cabina** (origen del actor), no desde la cabeza
+  del tren. Medio coche de la M3A ≈ 13 m: en NWP la cabeza quedó casi en el punto; en White Plains
+  ~8 m pasada, dentro de la tolerancia del juego (`ConditionTolerance` 1000 cm = ±10 m).
+  Falta: restar la distancia centro → cabeza (longitud del coche) y dar signo (la línea recta nunca
+  es negativa: usar `bHasPassedThroughLocation` o el sentido de la marcha).
+- Pregunta del usuario: ¿hace falta el punto de parada según el número de coches si ya tenemos el
+  objetivo? **No mientras haya objetivo**: el `MoveTo` ya coloca el punto para la formación
+  (`bUseStopMarkerPosition`, `CachedStopAtPlacement`). `car_stop_signs` de `tsw_hud.db` queda solo
+  como respaldo sin objetivo (conducción libre).
 - FACT: **pasajeros** (`Carga.*`, coche de cabina): NWP, puertas a la **derecha**, suben 35 en ~51 s
   (t = 155–206 s); White Plains, puertas a la **izquierda**, bajan 6 y suben 2. **70 kg por
   pasajero** (`Carga.Masa` +2 450 kg).
@@ -168,7 +179,8 @@ Valores del catálogo `20261113T233734Z` (tren parado, freno aplicado).
 | Fuerza de las zapatas | `BrakeRigging_1.ForceMultiplier` 1,75; `BrakePad_1_1.ZeroVelocityFrictionEffort_N` 10 390 N; `DirectBrakeMaxPressure` 5,84 bar; `LimitingValve.MaximumPressure` 6,18 bar | — | Modelo de fuerza de freno según presión | Constante |
 | **Masa y longitud de la formación** | Formación del juego o `tsw_hud.db` (`formations`: `length_m`, `car_count`) | — | Masa total para la distancia de frenado; dónde parar según nº de coches | **Necesita código** |
 | **Clima** | `WeatherManager` (HTTP lo tenía); en Lua, por buscar | — | Lluvia → adherencia y zapatas | **Necesita código** |
-| Dónde parar según la longitud | `MoveTo.CachedStopAtPlacement` (`FormationLength`, `AccuracyRangeLength`); `tsw_hud.db` `car_stop_signs` | — | Punto de parada correcto para 2, 4, 6, 8 coches | Por probar |
+| Distancia desde la **cabeza** del tren | Longitud del coche de cabina y posición de su centro; signo con `bHasPassedThroughLocation` | 13,6 m al parar en NWP | La distancia actual es desde el centro del coche (~13 m de error) | **Necesita código** |
+| Dónde parar según el nº de coches | `MoveTo.CachedStopAtPlacement`; `tsw_hud.db` `car_stop_signs` | — | Ya lo resuelve el objetivo; solo como respaldo sin objetivo | No prioritario |
 | Confort | `RailVehiclePhysicsComponent0.MaxComfortableDeceleration` 0,447 m/s² (V2, HTTP) | — | Frenar suave en servicio normal | Por leer en Lua |
 
 ## Siguiente paso

@@ -25,7 +25,8 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 - `GetDriverAidData`: límite actual/siguiente y distancia, aspecto (0 Clear · 1 Approach · 2 Stop) y
   distancia a la señal, pendiente por delante.
 - Objetivo del HUD: servicio (**508**), paso (parar/pasar), texto, `HasReachedLocation`,
-  **distancia al punto de parada** (calculada: tren frente a objetivo).
+  **distancia al punto de parada** (calculada: centro del coche de cabina frente a objetivo;
+  falta pasarla a la cabeza del tren, ver abajo).
 - Puertas, enclavamiento, **pasajeros y masa** del coche de cabina, **hora del juego**.
 - `herramientas/servicio.py`: horario del servicio desde `tsw_hud.db` (coincide con el juego).
 
@@ -67,6 +68,8 @@ Los de Simulation ya están en `captura.txt` (79 campos, sin tocar código).
      **con lluvia** y con **varias frenadas a distinta fuerza y velocidad** (curva palanca →
      deceleración, R-12).
    - Masa y longitud de la **formación entera** y clima (necesitan código en el lab).
+   - **Distancia a la parada desde la cabeza del tren** (hoy desde el centro del coche: 13,6 m al
+     parar en NWP) y con signo. El punto según el nº de coches ya lo da el objetivo (usuario).
    - Lado de las puertas en cada parada; comparar la distancia calculada con la del HUD.
    - Probar el lab en la **323** (familia de muescas).
 3. Para volver a V2: `V3\herramientas\lab_instalar.ps1 -Modo v2` y reiniciar el juego (ahora
