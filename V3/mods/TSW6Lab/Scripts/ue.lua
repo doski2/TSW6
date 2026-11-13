@@ -159,12 +159,12 @@ function M.nombre(obj)
     return ok and s or nil
 end
 
--- Lista de componentes de mando del actor: { {nombre, clase, obj}, ... }
-function M.componentes_mando(actor)
+-- Componentes del actor de una clase de /Script/TS2Prototype: { {nombre, clase, obj}, ... }
+function M.componentes_de(actor, clase)
     local out, err = {}, nil
     local ok, e = pcall(function()
-        local cls = StaticFindObject("/Script/TS2Prototype.VirtualHIDComponent")
-        if not valido(cls) then error("no encuentro la clase VirtualHIDComponent") end
+        local cls = StaticFindObject("/Script/TS2Prototype." .. clase)
+        if not valido(cls) then error("no encuentro la clase " .. clase) end
         local arr = actor:K2_GetComponentsByClass(cls)
         recorrer(arr, function(_, c)
             if valido(c) then
@@ -174,6 +174,84 @@ function M.componentes_mando(actor)
     end)
     if not ok then err = tostring(e) end
     return out, err
+end
+
+-- Carga de pasajeros del coche de cabina (UPassengerCargoModelComponent, R-14): sirve para saber
+-- cuándo termina el intercambio (el número deja de cambiar) y la masa que lleva el coche.
+function M.carga(actor, cache)
+    cache = cache or {}
+    if not cache.comps then cache.comps = M.componentes_de(actor, "PassengerCargoModelComponent") end
+    if #cache.comps == 0 then return nil, "sin PassengerCargoModelComponent" end
+    local r = { Pasajeros = 0, Masa = 0, EnRango = false, Llenado = 0 }
+    local n = 0
+    for _, c in ipairs(cache.comps) do
+        local o = c.obj
+        if valido(o) then
+            n = n + 1
+            local ok1, p = pcall(function() return o:GetPassengerCount() end)
+            if ok1 and type(p) == "number" then r.Pasajeros = r.Pasajeros + p end
+            local ok2, m = pcall(function() return o:GetCurrentMass() end)
+            if ok2 and type(m) == "number" then r.Masa = r.Masa + m end
+            local ok3, f = pcall(function() return o:GetFillLevel() end)
+            if ok3 and type(f) == "number" then r.Llenado = r.Llenado + f end
+            local ok4, en = pcall(function() return o.InLoadingRange end)
+            if ok4 and en == true then r.EnRango = true end
+        end
+    end
+    if n == 0 then return nil, "componentes de carga no válidos" end
+    r.Llenado = r.Llenado / n
+    return r
+end
+
+local function xyz(v)
+    if v == nil then return nil end
+    local function c(n)
+        local ok, x = pcall(function() return v[n] end)
+        if ok and type(x) == "number" then return x end
+        ok, x = pcall(function() return v[n:lower()] end)
+        if ok and type(x) == "number" then return x end
+        return nil
+    end
+    local x, y, z = c("X"), c("Y"), c("Z")
+    if x and y and z then return x, y, z end
+    return nil
+end
+
+-- Distancia en línea recta (m) entre el tren (ARailVehicle:GetFarLocation) y el punto del objetivo
+-- (UObjectiveActionComponent:GetWorldLocation). Las dos son FFarVector en cm del mismo sistema.
+-- Cerca del andén ≈ distancia por la vía; lejos, en curva, es menor que la real.
+function M.distancia_parada(actor, obj)
+    if not valido(actor) or not valido(obj) then return nil, "sin tren u objetivo" end
+    local ok_h, hay = pcall(function() return obj:HasWorldLocation(false) end)
+    if ok_h and hay == false then return nil, "el objetivo no tiene posición" end
+    local ok1, a = pcall(function() return actor:GetFarLocation() end)
+    local ok2, b = pcall(function() return obj:GetWorldLocation() end)
+    if not ok1 or not ok2 then return nil, tostring(not ok1 and a or b) end
+    local ax, ay, az = xyz(a)
+    local bx, by, bz = xyz(b)
+    if not ax or not bx then return nil, "posición sin X/Y/Z" end
+    return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2 + (az - bz) ^ 2) / 100
+end
+
+-- Hora local del juego como texto («06:36:12»), para comparar con el horario de tsw_hud.db.
+-- UTimeOfDayBPLibrary es una librería estática: se llama sobre su objeto por defecto.
+local lib_hora
+function M.hora()
+    if not (lib_hora and valido(lib_hora)) then
+        local ok, o = pcall(function() return StaticFindObject("/Script/TimeOfDay.Default__TimeOfDayBPLibrary") end)
+        if not ok or not valido(o) then return nil, "sin TimeOfDayBPLibrary" end
+        lib_hora = o
+    end
+    local ok, s = pcall(function() return lib_hora:GetLocalTimeOfDayAsString() end)
+    if not ok then return nil, tostring(s) end
+    s = texto(s)
+    if not s or s == "" then return nil, "hora vacía" end
+    return s
+end
+
+-- Lista de componentes de mando del actor: { {nombre, clase, obj}, ... }
+function M.componentes_mando(actor)
+    return M.componentes_de(actor, "VirtualHIDComponent")
 end
 
 function M.componente(actor, nombre)

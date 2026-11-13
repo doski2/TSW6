@@ -2,7 +2,7 @@
 -- se lee de V3\trenes\<id>\lab\.
 local M = {}
 
-M.BUILD = "20261114c" -- c: HUD buscado una vez; TrackData y objetivo a 1 Hz (b costaba 67 ms/muestra)
+M.BUILD = "20261114d" -- d: distancia al punto de parada, pasajeros del coche y hora del juego
 M.ESQUEMA = "tsw6-lab/1"
 
 -- Teclas (libres: el probe de V2 usa F7/F8, el ApiExplorer de V2 F5–F7, F10 = consola).

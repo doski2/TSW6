@@ -259,6 +259,7 @@ const C = {
   // R-14
   limite: "DriverAid.Data.SpeedLimit", distSenal: "DriverAid.Data.DistanceToSignal",
   distLimite: "DriverAid.Data.DistanceToNextSpeedLimit", distObj: "HUD.Objetivo.Distancia",
+  distParada: "HUD.Objetivo.DistanciaParada", pasajeros: "Carga.Pasajeros",
   pendDA: "DriverAid.Data.Gradient", pendEje: "Simulation/Axle_1_1.TrackGradient_YOVERX",
   fMotor: "Simulation/Axle_1_1.PowertrainForceAtWheel", fZapata: "Simulation/Axle_1_1.FrictionForceAtWheel",
   amps: "Function.HUD_GetAmmeter.Amps", enclav: "Simulation/HUD_IsInterlockSet.Result",
@@ -339,7 +340,7 @@ function pintar() {
              { nombre: "Límite", color: "--s2", dash: true, puntos: serie(C.limite, v => v * 3.6) }] });
   graficaTiempo(T, { titulo: "Aceleración", unidad: "m/s²", dec: 3, series: [{ nombre: "Aceleración", color: "--s1", puntos: serie(C.acc) }] });
   graficaTiempo(T, { titulo: "Por delante", unidad: "m", dec: 0, yMin: 0,
-    series: [{ nombre: "Objetivo HUD (unidad por confirmar)", color: "--s1", puntos: serie(C.distObj) },
+    series: [{ nombre: "Punto de parada (línea recta)", color: "--s1", puntos: serie(C.distParada) },
              { nombre: "Señal", color: "--s2", puntos: serie(C.distSenal, v => v / 100) },
              { nombre: "Próximo límite", color: "--s3", dash: true, puntos: serie(C.distLimite, v => v / 100) }] });
   graficaTiempo(T, { titulo: "Freno: eléctrico frente a aire (fuerza en la rueda, eje 1)", unidad: "kN", dec: 1,
@@ -349,6 +350,7 @@ function pintar() {
   graficaTiempo(T, { titulo: "Pendiente", unidad: "%", dec: 2,
     series: [{ nombre: "Bajo el eje", color: "--s1", puntos: serie(C.pendEje, v => v * 100) },
              { nombre: "DriverAid", color: "--s2", dash: true, puntos: serie(C.pendDA) }] });
+  graficaTiempo(T, { titulo: "Pasajeros (coche de cabina)", unidad: "", dec: 0, series: [{ nombre: "Pasajeros", color: "--s1", puntos: serie(C.pasajeros) }] });
   graficaTiempo(T, { titulo: "Puertas y salida", unidad: "", dec: 2, yMin: -0.05, yMax: 1.05, alto: 140,
     series: [{ nombre: "Puerta FL", color: "--s1", puntos: serie(C.puertas[0]) }, { nombre: "Puerta FR", color: "--s3", puntos: serie(C.puertas[1]) },
              { nombre: "Enclavamiento", color: "--s4", dash: true, puntos: serie(C.enclav) },

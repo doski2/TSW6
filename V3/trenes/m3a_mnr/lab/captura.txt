@@ -77,6 +77,7 @@ HUD.Objetivo.Nombre
 HUD.Objetivo.Descripcion
 HUD.Objetivo.Servicio
 HUD.Objetivo.Distancia
+HUD.Objetivo.DistanciaParada
 HUD.Objetivo.Property.bCheckForStoppingOnTrackMarker
 HUD.Objetivo.Property.bHasPassedThroughLocation
 HUD.Objetivo.Property.HasReachedLocation
@@ -92,3 +93,10 @@ PassengerDoor_BR.Property.CurrentInputValue
 PassengerDoor_FL.Property.TargetState
 PassengerDoor_FL.Property.LockState
 Simulation/HUD_IsInterlockSet.Result
+
+# Hora del juego (para el horario de tsw_hud.db) y pasajeros del coche de cabina (¿terminó el intercambio?)
+Juego.Hora
+Carga.Pasajeros
+Carga.Llenado
+Carga.EnRango
+Carga.Masa

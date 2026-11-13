@@ -160,3 +160,47 @@ describe("lectura lenta (TrackData y objetivo, 1 de cada N muestras)", function(
         assert.are.equal(25, ue.llamadas_da) -- DriverAid es barato: en todas
     end)
 end)
+
+describe("distancia a la parada y carga de pasajeros", function()
+    it("calcula la distancia en cada muestra aunque el objetivo se busque a 1 Hz", function()
+        local ue = ue_falso.nuevo()
+        local plan = lectura.plan({ "HUD.Objetivo.DistanciaParada" })
+        local ctx = { actor = ue.actor, pc = {}, lento_cada = 10 }
+        local d = {}
+        for i = 1, 12 do d[i] = lectura.leer(ue, ctx, plan, -1)["HUD.Objetivo.DistanciaParada"] end
+        assert.are.equal(2, ue.llamadas_obj)   -- muestras 1 y 11
+        assert.are.equal(12, ue.llamadas_dpar) -- en todas
+        assert.are.equal(249, d[1])
+        assert.are.equal(238, d[12])
+    end)
+
+    it("lee la carga del coche de cabina", function()
+        local ue = ue_falso.nuevo()
+        local plan = lectura.plan({ "Carga.Pasajeros", "Carga.Llenado", "Carga.EnRango", "Carga.Masa" })
+        local v, fallos = lectura.leer(ue, { actor = ue.actor }, plan, -1)
+        assert.are.same({ ["Carga.Pasajeros"] = 42, ["Carga.Llenado"] = 0.35, ["Carga.EnRango"] = true, ["Carga.Masa"] = 3150 }, v)
+        assert.are.equal(0, fallos)
+    end)
+
+    it("sin carga, cuenta fallos", function()
+        local ue = ue_falso.nuevo({ sin_carga = true })
+        local _, fallos = lectura.leer(ue, { actor = ue.actor }, lectura.plan({ "Carga.Pasajeros" }), -1)
+        assert.are.equal(1, fallos)
+    end)
+
+    it("reconoce los nombres nuevos", function()
+        assert.are.same({ tipo = "carga", dato = "Pasajeros" }, nombres.partir("Carga.Pasajeros"))
+        assert.is_nil(nombres.partir("Carga.Otra"))
+        assert.are.same({ tipo = "objetivo", dato = "DistanciaParada" }, nombres.partir("HUD.Objetivo.DistanciaParada"))
+    end)
+end)
+
+describe("hora del juego", function()
+    it("lee Juego.Hora a 1 Hz", function()
+        local ue = ue_falso.nuevo()
+        local v = lectura.leer(ue, { actor = ue.actor }, lectura.plan({ "Juego.Hora" }), -1)
+        assert.are.equal("06:36:12", v["Juego.Hora"])
+        assert.are.same({ tipo = "juego", dato = "Hora" }, nombres.partir("Juego.Hora"))
+        assert.is_nil(nombres.partir("Juego.Otra"))
+    end)
+end)

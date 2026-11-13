@@ -87,6 +87,17 @@ function M.nuevo(opts)
         return 1234.5
     end
     function ue.leer_crudo(obj, prop) return obj and obj[prop] end
+    ue.llamadas_dpar = 0
+    function ue.distancia_parada(_, obj)
+        ue.llamadas_dpar = ue.llamadas_dpar + 1
+        if not obj then return nil, "sin objetivo" end
+        return 250 - ue.llamadas_dpar -- el tren se acerca 1 m por muestra
+    end
+    function ue.hora() return "06:36:12" end
+    function ue.carga(_, _)
+        if opts.sin_carga then return nil, "sin PassengerCargoModelComponent" end
+        return { Pasajeros = 42, Llenado = 0.35, EnRango = true, Masa = 3150 }
+    end
     return ue
 end
 

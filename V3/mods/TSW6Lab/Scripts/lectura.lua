@@ -32,7 +32,7 @@ end
 
 -- Lo lento (TrackData, objetivo del HUD) se lee 1 de cada `ctx.lento_cada` muestras y, entre medias,
 -- se repite el último valor. Clave de la caché → ¿es lenta?
-local LENTAS = { td = true, obj = true, dist = true }
+local LENTAS = { td = true, obj = true, dist = true, hora = true }
 
 -- ctx = { actor, pc, rt = runtime o nil, comps = caché de componentes, lento_cada = n }
 function M.leer(ue, ctx, plan, pin)
@@ -93,11 +93,27 @@ function M.leer(ue, ctx, plan, pin)
                         v = valor.aplanar(ue.leer_crudo(o.obj, "ObjectiveDescription"))
                     elseif p.dato == "Servicio" then
                         v = valor.aplanar(ue.leer_crudo(o.info.raiz or o.obj, "ServiceName"))
+                    elseif p.dato == "DistanciaParada" then
+                        -- El objetivo se busca a 1 Hz, pero la distancia se calcula en cada muestra.
+                        v = cache.dpar
+                        if v == nil then
+                            v = ue.distancia_parada(ctx.actor, o.obj)
+                            rawset(cache, "dpar", v or false)
+                        end
+                        v = v or nil
                     elseif p.propiedad then
                         v = ue.leer_prop(o.obj, p.propiedad)
                     end
                 end
             end
+        end
+        if p.tipo == "juego" and p.dato == "Hora" then
+            v = una_vez(cache, "hora", function() return ue.hora() end)
+        end
+        if p.tipo == "carga" then
+            ctx.carga = ctx.carga or {}
+            local c = una_vez(cache, "carga", function() return ue.carga(ctx.actor, ctx.carga) end)
+            if c then v = c[p.dato] end
         end
         if v == nil then fallos = fallos + 1 else valores[p.nombre] = v end
     end
