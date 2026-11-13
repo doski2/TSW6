@@ -38,7 +38,7 @@ Script: [datos/R-12/cruce_http_lua.py](datos/R-12/cruce_http_lua.py). Solo lee f
 | `Simulation/*` (aire, cilindros, zapatas, ejes, válvulas) | 276 | 30 sí, **falló**; 246 nunca |
 | Otros componentes (`BrakeCharging`, `DeadmanFootSwitch`, `AlerterV2`, cut-outs, freno de mano…) | 244 | Nunca |
 | `DriverInput` (espejo de los mandos) | 251 | Solo el MasterController, leído en el actor |
-| **Seguridad ACSES/ATC** (`BP_NYH_MNR_M3A_ACSES_ATC_V5`) | 143 | **Nunca** |
+| Seguridad ACSES/ATC (`BP_NYH_MNR_M3A_ACSES_ATC_V5`) — *fuera de alcance* | 143 | Nunca |
 | Mando `MasterController` | 24 | Sí, algunas propiedades |
 | HUD (`HUD_Get*`) | 13 | Sí, 9 leídos (los otros 4 son de vapor/alerter) |
 | Referencias a Simulation en el actor (`Property.Simulation_*`) | 7 | Nunca |
@@ -63,12 +63,10 @@ Script: [datos/R-12/cruce_http_lua.py](datos/R-12/cruce_http_lua.py). Solo lee f
   INFERENCE: el blueprint lee Simulation **a través de estas referencias**; si Lua consigue usar
   la misma vía (una función que reciba la referencia), se abre la puerta que en V2 estaba cerrada.
   UNKNOWN: qué función es; hay que buscarla en el paso 2.
-- FACT: **el sistema de seguridad ACSES/ATC está entero por HTTP y Lua nunca lo miró.** Datos útiles
-  para frenar sin que el tren se castigue a sí mismo: `ACSES_SpeedCurveDecelerationRate` = 0,335 m/s²,
-  `ACSES_AlertLimit` / `ACSES_PenaltyLimit` (1,34 / 2,68 m/s de margen), `bACSES_IsOverspeed`,
-  `ACSES_PenaltyMAS_mps`, `ACSES_WarningSpeed_mps`, `ATC_Aspect`, `ATC_SignalSpeed`,
-  `bATC_IsOverspeed`, `PTS_StopState`. Si el autopiloto pasa la curva de ACSES, el tren aplica freno
-  de penalización.
+- **Fuera de alcance (usuario, 2026-11-13): ACSES/ATC.** Aparece en el volcado
+  (`BP_NYH_MNR_M3A_ACSES_ATC_V5`, 143 campos), pero el usuario indica que es parte de la app y no
+  de la física del tren. **Por ahora solo interesa la física del tren.** Se clasifica como
+  `descartado` (motivo: fuera de alcance) y no se prueba en el paso 2.
 - FACT: **`DriverAid.TrackData` (paradas y alturas de vía) sigue siendo solo HTTP.** Es lo que
   necesita el mapa de ruta ([R-11](README.md)). Como no hace falta en cada ciclo, puede quedarse en
   HTTP y pedirse despacio.
@@ -84,8 +82,9 @@ Script: [datos/R-12/cruce_http_lua.py](datos/R-12/cruce_http_lua.py). Solo lee f
 **Paso 2 (en el juego, con el laboratorio V3):**
 
 1. Volcado HTTP nuevo al empezar (los de octubre pueden estar viejos tras actualizaciones).
-2. Desde Lua, probar en este orden: (a) ACSES/ATC, (b) las referencias `Property.Simulation_*`
-   (buscar la función que las resuelve), (c) `BrakeCharging` y `Enum_*`.
+2. Desde Lua, **solo física del tren**, en este orden: (a) las referencias `Property.Simulation_*`
+   (buscar la función que las resuelve), (b) los nodos de aire y freno de `Simulation/*`
+   (cilindros, `BP`, `MR`, `Reservoir`, `A-23 Braking Computer`), (c) `BrakeCharging` y `Enum_*`.
 3. Grabar a la vez HTTP y Lua con hora de cada lectura, en cinco posturas: parado neutro, B1, B2, B3
    y en marcha frenando. Comparar valores y medir retraso (también cierra parte de R-03).
 

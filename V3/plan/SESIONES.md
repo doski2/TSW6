@@ -39,7 +39,9 @@ nombres desde Lua. El laboratorio se hace **nuevo en V3** (H.6).
 - Paso 1 hecho sin juego → [R-12](investigaciones/R-12-m3a-http-vs-lua.md): cruce de los volcados
   HTTP del 2026-10-03 con el lab Lua del 2026-10-05. Hallazgos: HUD mejor por Lua; la aguja roja del
   HUD = cilindro de freno; `Simulation/*` falla en Lua pero el actor tiene **referencias** a
-  Simulation (pista nueva); ACSES/ATC entero sin mirar desde Lua; `TrackData` solo HTTP.
+  Simulation (pista nueva); `TrackData` solo HTTP.
+- **Alcance (usuario):** ACSES/ATC es de la app, no del juego → fuera. **Por ahora solo la física
+  del tren.**
 - 0003 actualizada con `campos.json`, `catalogo/` e `investigacion/` por tren.
 
 **Antes de escribir el laboratorio V3 falta:**
