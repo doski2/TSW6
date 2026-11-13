@@ -89,13 +89,22 @@ function M.track_data(pc)
 end
 
 -- Primera instancia viva de una clase (no la plantilla «Default__»).
+-- FindAllOf recorre TODOS los objetos del juego: es caro (captura 20261113T230729Z: 67 ms por
+-- muestra). Se busca una vez y se guarda mientras siga siendo válida.
+local guardadas = {}
 local function primera(clase)
+    local g = guardadas[clase]
+    if g and valido(g) then return g end
+    guardadas[clase] = nil
     local ok, lista = pcall(function() return FindAllOf(clase) end)
     if not ok or type(lista) ~= "table" then return nil end
     for _, o in ipairs(lista) do
         if valido(o) then
             local n = M.nombre(o) or ""
-            if n:sub(1, 9) ~= "Default__" then return o end
+            if n:sub(1, 9) ~= "Default__" then
+                guardadas[clase] = o
+                return o
+            end
         end
     end
     return nil

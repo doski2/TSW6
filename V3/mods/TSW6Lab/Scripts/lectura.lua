@@ -30,10 +30,24 @@ local function una_vez(cache, clave, fn)
     return v or nil
 end
 
--- ctx = { actor, pc, rt = runtime o nil, comps = cache de componentes por nombre }
+-- Lo lento (TrackData, objetivo del HUD) se lee 1 de cada `ctx.lento_cada` muestras y, entre medias,
+-- se repite el último valor. Clave de la caché → ¿es lenta?
+local LENTAS = { td = true, obj = true, dist = true }
+
+-- ctx = { actor, pc, rt = runtime o nil, comps = caché de componentes, lento_cada = n }
 function M.leer(ue, ctx, plan, pin)
     local valores, fallos = {}, 0
-    local cache = {}
+    ctx.n = (ctx.n or 0) + 1
+    ctx.ultimo = ctx.ultimo or {}
+    local toca_lento = ((ctx.n - 1) % (ctx.lento_cada or 1)) == 0
+    -- Caché de esta muestra; las claves lentas reutilizan el último valor si no les toca.
+    local cache = setmetatable({}, { __index = function(_, k)
+        if LENTAS[k] and not toca_lento then return ctx.ultimo[k] end
+        return nil
+    end, __newindex = function(t, k, v)
+        if LENTAS[k] then ctx.ultimo[k] = v end
+        rawset(t, k, v)
+    end })
     ctx.comps = ctx.comps or {}
     for _, p in ipairs(plan) do
         local v

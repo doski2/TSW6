@@ -75,7 +75,9 @@ function M.nuevo(opts)
     local objetivo = { bIsConditionMet = false, CurrentTime = 12.5, MinimumTime = { Ticks = 300000000 },
                        ObjectiveName = texto("Intercambio de pasajeros"), ObjectiveDescription = texto("Croton-Harmon") }
     local servicio = { ServiceName = texto("2000"), CurrentSubActionIndex = 3 }
+    ue.llamadas_obj = 0
     function ue.objetivo()
+        ue.llamadas_obj = ue.llamadas_obj + 1
         if opts.sin_objetivo then return nil, "sin objetivo actual" end
         return objetivo, "ObjectiveActionCargoComponent",
             { raiz = servicio, cadena = { "ObjectiveAction_ServiceBP_C", "ObjectiveActionCargoComponent" } }

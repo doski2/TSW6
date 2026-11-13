@@ -2,7 +2,7 @@
 -- se lee de V3\trenes\<id>\lab\.
 local M = {}
 
-M.BUILD = "20261114b" -- b: baja del objetivo del servicio al paso actual; nombre, texto y servicio
+M.BUILD = "20261114c" -- c: HUD buscado una vez; TrackData y objetivo a 1 Hz (b costaba 67 ms/muestra)
 M.ESQUEMA = "tsw6-lab/1"
 
 -- Teclas (libres: el probe de V2 usa F7/F8, el ApiExplorer de V2 F5–F7, F10 = consola).
@@ -13,6 +13,9 @@ M.ANTIRREBOTE_S = 0.4
 -- Captura continua: cada cuántos ms se pide una muestra. Es laboratorio, no producción:
 -- se prioriza ver la serie, no el coste. Se mide el coste de cada muestra (campo «ms»).
 M.PERIODO_MS = 100
+
+-- TrackData y el objetivo del HUD son caros: se leen 1 de cada LENTO_CADA muestras (1 s).
+M.LENTO_CADA = 10
 
 -- Pin por defecto al leer parámetros de Simulation (las referencias del actor usan -1).
 M.PIN_SIM = -1

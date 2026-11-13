@@ -145,3 +145,18 @@ describe("objetivo: cadena desde el servicio hasta el paso", function()
         assert.are.equal(3, o.servicio.CurrentSubActionIndex)
     end)
 end)
+
+describe("lectura lenta (TrackData y objetivo, 1 de cada N muestras)", function()
+    it("lee el objetivo 1 vez cada 10 muestras y repite el último valor entre medias", function()
+        local ue = ue_falso.nuevo()
+        local plan = lectura.plan({ "HUD.Objetivo.Clase", "DriverAid.Data.DistanceToSignal" })
+        local ctx = { actor = ue.actor, pc = {}, lento_cada = 10 }
+        for _ = 1, 25 do
+            local v, fallos = lectura.leer(ue, ctx, plan, -1)
+            assert.are.equal("ObjectiveActionCargoComponent", v["HUD.Objetivo.Clase"])
+            assert.are.equal(0, fallos)
+        end
+        assert.are.equal(3, ue.llamadas_obj) -- muestras 1, 11 y 21
+        assert.are.equal(25, ue.llamadas_da) -- DriverAid es barato: en todas
+    end)
+end)
