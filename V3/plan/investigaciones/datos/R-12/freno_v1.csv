@@ -1,0 +1,967 @@
+grupo,componente,ruta_http,estado_http,valor_http,lua,freno_v1
+Actor,actor,CurrentDrivableActor.Property.SpeedLimit,ok,2.2351999282836914,no intentado,sí
+Actor,actor,CurrentDrivableActor.Property.Enum_Brake,ok,3,no intentado,sí
+Actor,actor,CurrentDrivableActor.Property.bInEmergencyState,ok,false,no intentado,sí
+Ref. a Simulation (propiedad del actor),actor,CurrentDrivableActor.Property.Simulation_BrakeCylinder_1_Pressure,ok,"{""nodeReference"": {""componentName"": ""Simulation"", ""nodeName"": ""BrakeCylinder_1""}, ""parameterReference"": {""name"": ""Pressu",no intentado,sí
+Ref. a Simulation (propiedad del actor),actor,CurrentDrivableActor.Property.Simulation_Axle_1_1_SpeedAtRail_MS,ok,"{""nodeReference"": {""componentName"": ""Simulation"", ""nodeName"": ""Axle_1_1""}, ""parameterReference"": {""name"": ""SpeedAtRail_M",no intentado,sí
+Ref. a Simulation (propiedad del actor),actor,CurrentDrivableActor.Property.Simulation_EmergencyValve_ValvePosition,ok,"{""nodeReference"": {""componentName"": ""Simulation"", ""nodeName"": ""EmergencyValve""}, ""parameterReference"": {""name"": ""ValvePo",no intentado,sí
+Actor,actor,CurrentDrivableActor.Property.Enum_BrakeCharging,ok,8,no intentado,sí
+Ref. a Simulation (propiedad del actor),actor,CurrentDrivableActor.Property.Simulation_BrakeCylinder_1_PistonForce,ok,"{""nodeReference"": {""componentName"": ""Simulation"", ""nodeName"": ""BrakeCylinder_1""}, ""parameterReference"": {""name"": ""Piston",no intentado,sí
+Ref. a Simulation (propiedad del actor),actor,CurrentDrivableActor.Property.Simulation_BrakeCylinder_1_Pressure_PSI_G,ok,"{""nodeReference"": {""componentName"": ""Simulation"", ""nodeName"": ""BrakeCylinder_1""}, ""parameterReference"": {""name"": ""Pressu",no intentado,sí
+Ref. a Simulation (propiedad del actor),actor,CurrentDrivableActor.Property.Simulation_HandBrake_Application,ok,"{""nodeReference"": {""componentName"": ""Simulation"", ""nodeName"": ""Handbrake""}, ""parameterReference"": {""name"": ""ApplicationV",no intentado,sí
+Actor,actor,CurrentDrivableActor.Property.ForcedEmergency,ok,false,no intentado,sí
+Ref. a Simulation (propiedad del actor),actor,CurrentDrivableActor.Property.Simulation_SnowBrake_SnowBrake,ok,"{""nodeReference"": {""componentName"": ""Simulation"", ""nodeName"": ""SnowBrake""}, ""parameterReference"": {""name"": ""SnowBrake"", ",no intentado,sí
+HUD,HUD_GetCylinderCocks,CurrentDrivableActor.Function.HUD_GetCylinderCocks,skipped_unsafe,"""SKIPPED_UNSAFE""",no intentado,sí
+HUD,HUD_GetSteamChestPressure,CurrentDrivableActor.Function.HUD_GetSteamChestPressure,skipped_unsafe,"""SKIPPED_UNSAFE""",no intentado,sí
+HUD,HUD_GetSteamBoilerPressure,CurrentDrivableActor.Function.HUD_GetSteamBoilerPressure,skipped_unsafe,"""SKIPPED_UNSAFE""",no intentado,sí
+HUD,HUD_GetSpeed,CurrentDrivableActor.Function.HUD_GetSpeed,skipped_unsafe,"""SKIPPED_UNSAFE""","sí, leído",sí
+HUD,HUD_GetBrakeGauge_1,CurrentDrivableActor.Function.HUD_GetBrakeGauge_1,skipped_unsafe,"""SKIPPED_UNSAFE""","sí, leído",sí
+HUD,HUD_GetBrakeGauge_2,CurrentDrivableActor.Function.HUD_GetBrakeGauge_2,skipped_unsafe,"""SKIPPED_UNSAFE""","sí, leído",sí
+HUD,HUD_GetAcceleration,CurrentDrivableActor.Function.HUD_GetAcceleration,skipped_unsafe,"""SKIPPED_UNSAFE""","sí, leído",sí
+HUD,HUD_GetSpeedControlTarget,CurrentDrivableActor.Function.HUD_GetSpeedControlTarget,skipped_unsafe,"""SKIPPED_UNSAFE""","sí, leído",sí
+HUD,HUD_GetMaxPermittedSpeed,CurrentDrivableActor.Function.HUD_GetMaxPermittedSpeed,skipped_unsafe,"""SKIPPED_UNSAFE""","sí, leído",sí
+HUD,HUD_GetAlerter,CurrentDrivableActor.Function.HUD_GetAlerter,skipped_unsafe,"""SKIPPED_UNSAFE""",no intentado,sí
+HUD,HUD_GetElectricBrakeHandle,CurrentDrivableActor.Function.HUD_GetElectricBrakeHandle,skipped_unsafe,"""SKIPPED_UNSAFE""","sí, leído",sí
+HUD,HUD_GetLocomotiveBrakeHandle,CurrentDrivableActor.Function.HUD_GetLocomotiveBrakeHandle,skipped_unsafe,"""SKIPPED_UNSAFE""","sí, leído",sí
+HUD,HUD_GetTrainBrakeHandle,CurrentDrivableActor.Function.HUD_GetTrainBrakeHandle,skipped_unsafe,"""SKIPPED_UNSAFE""","sí, leído",sí
+Simulation,Simulation/Axle_1_1,CurrentDrivableActor/Simulation/Axle_1_1.SpeedAtRail_MS,ok,4.284961687517352e-05,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_1_1,CurrentDrivableActor/Simulation/Axle_1_1.SpeedAtRail_MPH,ok,9.731009777169675e-05,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_1_1,CurrentDrivableActor/Simulation/Axle_1_1.SpeedAtRail_KPH,ok,0.000161871372256428,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_1_1,CurrentDrivableActor/Simulation/Axle_1_1.SpeedAtGround_MS,ok,5.475373473018408e-05,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_1_1,CurrentDrivableActor/Simulation/Axle_1_1.SpeedAtGround_MPH,ok,0.00012674815661739558,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_1_1,CurrentDrivableActor/Simulation/Axle_1_1.SpeedAtGround_KPH,ok,0.0002014125493587926,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_1_2,CurrentDrivableActor/Simulation/Axle_1_2.SpeedAtRail_MS,ok,6.183125515235588e-05,no intentado,sí
+Simulation,Simulation/Axle_1_2,CurrentDrivableActor/Simulation/Axle_1_2.SpeedAtRail_MPH,ok,8.959398837760091e-05,no intentado,sí
+Simulation,Simulation/Axle_1_2,CurrentDrivableActor/Simulation/Axle_1_2.SpeedAtRail_KPH,ok,0.00018159743922296911,no intentado,sí
+Simulation,Simulation/Axle_1_2,CurrentDrivableActor/Simulation/Axle_1_2.SpeedAtGround_MS,ok,8.00040943431668e-05,no intentado,sí
+Simulation,Simulation/Axle_1_2,CurrentDrivableActor/Simulation/Axle_1_2.SpeedAtGround_MPH,ok,0.00011792990699177608,no intentado,sí
+Simulation,Simulation/Axle_1_2,CurrentDrivableActor/Simulation/Axle_1_2.SpeedAtGround_KPH,ok,0.0001556498755235225,no intentado,sí
+Simulation,Simulation/Axle_2_1,CurrentDrivableActor/Simulation/Axle_2_1.SpeedAtRail_MS,ok,6.188257248140872e-05,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_2_1,CurrentDrivableActor/Simulation/Axle_2_1.SpeedAtRail_MPH,ok,0.00013688397302757949,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_2_1,CurrentDrivableActor/Simulation/Axle_2_1.SpeedAtRail_KPH,ok,0.00022623884433414787,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_2_1,CurrentDrivableActor/Simulation/Axle_2_1.SpeedAtGround_MS,ok,6.37903722235933e-05,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_2_1,CurrentDrivableActor/Simulation/Axle_2_1.SpeedAtGround_MPH,ok,0.00013580733502749354,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_2_1,CurrentDrivableActor/Simulation/Axle_2_1.SpeedAtGround_KPH,ok,0.00022902412456460297,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/Axle_2_2,CurrentDrivableActor/Simulation/Axle_2_2.SpeedAtRail_MS,ok,6.583552021766081e-05,no intentado,sí
+Simulation,Simulation/Axle_2_2,CurrentDrivableActor/Simulation/Axle_2_2.SpeedAtRail_MPH,ok,0.00013978607603348792,no intentado,sí
+Simulation,Simulation/Axle_2_2,CurrentDrivableActor/Simulation/Axle_2_2.SpeedAtRail_KPH,ok,0.00022640667157247665,no intentado,sí
+Simulation,Simulation/Axle_2_2,CurrentDrivableActor/Simulation/Axle_2_2.SpeedAtGround_MS,ok,6.347770249703899e-05,no intentado,sí
+Simulation,Simulation/Axle_2_2,CurrentDrivableActor/Simulation/Axle_2_2.SpeedAtGround_MPH,ok,0.00014399975771084428,no intentado,sí
+Simulation,Simulation/Axle_2_2,CurrentDrivableActor/Simulation/Axle_2_2.SpeedAtGround_KPH,ok,0.00022755676764063537,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.NodeType,ok,"""SimulationNode_BrakeCylinder""",no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.Pressure,ok,101305.8125,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.PressurePSI,ok,14.693191528320312,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.Pressure_PSI_G,ok,-0.0027829164173454046,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.Pressure_BAR,ok,1.013058066368103,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.Pressure_BAR_G,ok,-0.00019187499128747731,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.Vacuum_INHG,ok,-29.90547561645508,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.Vacuum_INHG_G,ok,0.005664150230586529,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.PistonForce,ok,0,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1,CurrentDrivableActor/Simulation/BrakeCylinder_1.Flow,ok,0,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1/Air Inlet,CurrentDrivableActor/Simulation/BrakeCylinder_1/Air Inlet.PinType,ok,"""Pneumatic""",no intentado,sí
+Simulation,Simulation/BrakeCylinder_1/Air Inlet,CurrentDrivableActor/Simulation/BrakeCylinder_1/Air Inlet.Mass_kg,ok,0.006123730447143316,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1/Air Inlet,CurrentDrivableActor/Simulation/BrakeCylinder_1/Air Inlet.Mass_g,ok,6.123730659484863,no intentado,sí
+Simulation,Simulation/BrakeCylinder_1/Piston Force,CurrentDrivableActor/Simulation/BrakeCylinder_1/Piston Force.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.NodeType,ok,"""SimulationNode_BrakeCylinder""",no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.Pressure,ok,101305.8125,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.PressurePSI,ok,14.693191528320312,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.Pressure_PSI_G,ok,-0.0027829164173454046,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.Pressure_BAR,ok,1.013058066368103,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.Pressure_BAR_G,ok,-0.00019187499128747731,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.Vacuum_INHG,ok,-29.90547561645508,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.Vacuum_INHG_G,ok,0.005664150230586529,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.PistonForce,ok,0,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2,CurrentDrivableActor/Simulation/BrakeCylinder_2.Flow,ok,0,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2/Air Inlet,CurrentDrivableActor/Simulation/BrakeCylinder_2/Air Inlet.PinType,ok,"""Pneumatic""",no intentado,sí
+Simulation,Simulation/BrakeCylinder_2/Air Inlet,CurrentDrivableActor/Simulation/BrakeCylinder_2/Air Inlet.Mass_kg,ok,0.006123730447143316,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2/Air Inlet,CurrentDrivableActor/Simulation/BrakeCylinder_2/Air Inlet.Mass_g,ok,6.123730659484863,no intentado,sí
+Simulation,Simulation/BrakeCylinder_2/Piston Force,CurrentDrivableActor/Simulation/BrakeCylinder_2/Piston Force.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/Reservoir (MR),CurrentDrivableActor/Simulation/Reservoir (MR).NodeType,ok,"""SimulationNode_AirReservoir""",no intentado,sí
+Simulation,Simulation/Reservoir (MR),CurrentDrivableActor/Simulation/Reservoir (MR).Pressure,ok,973525.5625,no intentado,sí
+Simulation,Simulation/Reservoir (MR),CurrentDrivableActor/Simulation/Reservoir (MR).PressurePSI,ok,141.1981964111328,no intentado,sí
+Simulation,Simulation/Reservoir (MR),CurrentDrivableActor/Simulation/Reservoir (MR).Pressure_PSI_G,ok,126.5022201538086,no intentado,sí
+Simulation,Simulation/Reservoir (MR),CurrentDrivableActor/Simulation/Reservoir (MR).Pressure_BAR,ok,9.735255241394045,no intentado,sí
+Simulation,Simulation/Reservoir (MR),CurrentDrivableActor/Simulation/Reservoir (MR).Pressure_BAR_G,ok,8.722005844116211,no intentado,sí
+Simulation,Simulation/Reservoir (MR),CurrentDrivableActor/Simulation/Reservoir (MR).Vacuum_INHG,ok,-287.384765625,no intentado,sí
+Simulation,Simulation/Reservoir (MR),CurrentDrivableActor/Simulation/Reservoir (MR).Vacuum_INHG_G,ok,-257.4736022949219,no intentado,sí
+Simulation,Simulation/Emergency (Exhaust),CurrentDrivableActor/Simulation/Emergency (Exhaust).NodeType,ok,"""SimulationNode_AirExhaust""",no intentado,sí
+Simulation,Simulation/Emergency (Exhaust),CurrentDrivableActor/Simulation/Emergency (Exhaust).NodeData,ok,0,no intentado,sí
+Simulation,Simulation/Emergency (Exhaust),CurrentDrivableActor/Simulation/Emergency (Exhaust).OutFlow,ok,0,no intentado,sí
+Simulation,Simulation/Emergency (Exhaust)/Exhaust,CurrentDrivableActor/Simulation/Emergency (Exhaust)/Exhaust.PinType,ok,"""Pneumatic""",no intentado,sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).NodeType,ok,"""SimulationNode_AirPipe""","sí, falló (nodo sin campos)",sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).NodeData,ok,0,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).OutFlow,ok,0,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).Pressure,ok,973484.5625,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).PressurePSI,ok,141.19224548339844,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).Pressure_PSI_G,ok,126.49626922607422,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).Pressure_BAR,ok,9.734845161437988,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).Pressure_BAR_G,ok,8.721595764160156,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).Vacuum_INHG,ok,-287.3726501464844,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/MR (AirPipe),CurrentDrivableActor/Simulation/MR (AirPipe).Vacuum_INHG_G,ok,-257.4615173339844,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).NodeType,ok,"""SimulationNode_AirPipe""",no intentado,sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).NodeData,ok,0,no intentado,sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).OutFlow,ok,0,no intentado,sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).Pressure,ok,973439.5625,no intentado,sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).PressurePSI,ok,141.1857147216797,no intentado,sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).Pressure_PSI_G,ok,126.48974609375,no intentado,sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).Pressure_BAR,ok,9.734395027160645,no intentado,sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).Pressure_BAR_G,ok,8.721145629882812,no intentado,sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).Vacuum_INHG,ok,-287.359375,no intentado,sí
+Simulation,Simulation/BP (AirPipe),CurrentDrivableActor/Simulation/BP (AirPipe).Vacuum_INHG_G,ok,-257.4482116699219,no intentado,sí
+Simulation,Simulation/BrakeRigging_1,CurrentDrivableActor/Simulation/BrakeRigging_1.NodeType,ok,"""SimulationNode_BrakeRigging""",no intentado,sí
+Simulation,Simulation/BrakeRigging_1,CurrentDrivableActor/Simulation/BrakeRigging_1.NodeData,ok,1.75,no intentado,sí
+Simulation,Simulation/BrakeRigging_1,CurrentDrivableActor/Simulation/BrakeRigging_1.ForceMultiplier,ok,1.75,no intentado,sí
+Simulation,Simulation/BrakeRigging_1/Input,CurrentDrivableActor/Simulation/BrakeRigging_1/Input.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/BrakeRigging_1/Output,CurrentDrivableActor/Simulation/BrakeRigging_1/Output.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/BrakeRigging_2,CurrentDrivableActor/Simulation/BrakeRigging_2.NodeType,ok,"""SimulationNode_BrakeRigging""",no intentado,sí
+Simulation,Simulation/BrakeRigging_2,CurrentDrivableActor/Simulation/BrakeRigging_2.NodeData,ok,1.75,no intentado,sí
+Simulation,Simulation/BrakeRigging_2,CurrentDrivableActor/Simulation/BrakeRigging_2.ForceMultiplier,ok,1.75,no intentado,sí
+Simulation,Simulation/BrakeRigging_2/Input,CurrentDrivableActor/Simulation/BrakeRigging_2/Input.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/BrakeRigging_2/Output,CurrentDrivableActor/Simulation/BrakeRigging_2/Output.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/BrakePad_1_1,CurrentDrivableActor/Simulation/BrakePad_1_1.NodeType,ok,"""SimulationNode_BrakePad""",no intentado,sí
+Simulation,Simulation/BrakePad_1_1,CurrentDrivableActor/Simulation/BrakePad_1_1.NodeData,ok,"{""brakeMoisture"": 0, ""brakePadRadius"": 0.30000001192092896, ""brakingCoefficientVsAngularVelocity"": {}, ""globalTemperatur",no intentado,sí
+Simulation,Simulation/BrakePad_1_1,CurrentDrivableActor/Simulation/BrakePad_1_1.BrakePadRadius,ok,0.30000001192092896,no intentado,sí
+Simulation,Simulation/BrakePad_1_1,CurrentDrivableActor/Simulation/BrakePad_1_1.SecondsToMaxMoisture,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_1,CurrentDrivableActor/Simulation/BrakePad_1_1.MoistureBurnoffModifier,ok,1,no intentado,sí
+Simulation,Simulation/BrakePad_1_1,CurrentDrivableActor/Simulation/BrakePad_1_1.MinimumWeatherEfficiency,ok,0.20000000298023224,no intentado,sí
+Simulation,Simulation/BrakePad_1_1,CurrentDrivableActor/Simulation/BrakePad_1_1.RigAnimationValue,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_1,CurrentDrivableActor/Simulation/BrakePad_1_1.BrakeMoisture,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_1,CurrentDrivableActor/Simulation/BrakePad_1_1.ZeroVelocityFrictionEffort_N,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Brake Cylinder,CurrentDrivableActor/Simulation/BrakePad_1_1/Brake Cylinder.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.PinType,ok,"""Mechanical""",no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.NetForce_N,ok,-72.19999694824219,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.NetForce_LBF,ok,16.231204986572266,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.LocalForce_N,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.LocalForce_LBF,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.Velocity_MS,ok,0.0001545266277389601,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.Velocity_MPH,ok,-0.00032705729245208204,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.Velocity_KPH,ok,0.0005599065916612744,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.Power_KW,ok,1.0306911462976132e-05,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.Power_HP,ok,1.4882609320920892e-05,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.LocalPower_KW,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_1/Output,CurrentDrivableActor/Simulation/BrakePad_1_1/Output.LocalPower_HP,ok,-0.0,no intentado,sí
+Simulation,Simulation/BrakePad_1_2,CurrentDrivableActor/Simulation/BrakePad_1_2.NodeType,ok,"""SimulationNode_BrakePad""",no intentado,sí
+Simulation,Simulation/BrakePad_1_2,CurrentDrivableActor/Simulation/BrakePad_1_2.NodeData,ok,"{""brakeMoisture"": 0, ""brakePadRadius"": 0.30000001192092896, ""brakingCoefficientVsAngularVelocity"": {}, ""globalTemperatur",no intentado,sí
+Simulation,Simulation/BrakePad_1_2,CurrentDrivableActor/Simulation/BrakePad_1_2.BrakePadRadius,ok,0.30000001192092896,no intentado,sí
+Simulation,Simulation/BrakePad_1_2,CurrentDrivableActor/Simulation/BrakePad_1_2.SecondsToMaxMoisture,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_2,CurrentDrivableActor/Simulation/BrakePad_1_2.MoistureBurnoffModifier,ok,1,no intentado,sí
+Simulation,Simulation/BrakePad_1_2,CurrentDrivableActor/Simulation/BrakePad_1_2.MinimumWeatherEfficiency,ok,0.20000000298023224,no intentado,sí
+Simulation,Simulation/BrakePad_1_2,CurrentDrivableActor/Simulation/BrakePad_1_2.RigAnimationValue,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_2,CurrentDrivableActor/Simulation/BrakePad_1_2.BrakeMoisture,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_2,CurrentDrivableActor/Simulation/BrakePad_1_2.ZeroVelocityFrictionEffort_N,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Brake Cylinder,CurrentDrivableActor/Simulation/BrakePad_1_2/Brake Cylinder.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.PinType,ok,"""Mechanical""",no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.NetForce_N,ok,-72.19999694824219,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.NetForce_LBF,ok,16.231204986572266,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.LocalForce_N,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.LocalForce_LBF,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.Velocity_MS,ok,0.00010569405276328324,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.Velocity_MPH,ok,-0.0002646933135110885,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.Velocity_KPH,ok,-0.000538236869033426,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.Power_KW,ok,9.995780601457229e-06,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.Power_HP,ok,1.5186620657914318e-05,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.LocalPower_KW,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_1_2/Output,CurrentDrivableActor/Simulation/BrakePad_1_2/Output.LocalPower_HP,ok,-0.0,no intentado,sí
+Simulation,Simulation/BrakePad_2_1,CurrentDrivableActor/Simulation/BrakePad_2_1.NodeType,ok,"""SimulationNode_BrakePad""",no intentado,sí
+Simulation,Simulation/BrakePad_2_1,CurrentDrivableActor/Simulation/BrakePad_2_1.NodeData,ok,"{""brakeMoisture"": 0, ""brakePadRadius"": 0.30000001192092896, ""brakingCoefficientVsAngularVelocity"": {}, ""globalTemperatur",no intentado,sí
+Simulation,Simulation/BrakePad_2_1,CurrentDrivableActor/Simulation/BrakePad_2_1.BrakePadRadius,ok,0.30000001192092896,no intentado,sí
+Simulation,Simulation/BrakePad_2_1,CurrentDrivableActor/Simulation/BrakePad_2_1.SecondsToMaxMoisture,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_1,CurrentDrivableActor/Simulation/BrakePad_2_1.MoistureBurnoffModifier,ok,1,no intentado,sí
+Simulation,Simulation/BrakePad_2_1,CurrentDrivableActor/Simulation/BrakePad_2_1.MinimumWeatherEfficiency,ok,0.20000000298023224,no intentado,sí
+Simulation,Simulation/BrakePad_2_1,CurrentDrivableActor/Simulation/BrakePad_2_1.RigAnimationValue,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_1,CurrentDrivableActor/Simulation/BrakePad_2_1.BrakeMoisture,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_1,CurrentDrivableActor/Simulation/BrakePad_2_1.ZeroVelocityFrictionEffort_N,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Brake Cylinder,CurrentDrivableActor/Simulation/BrakePad_2_1/Brake Cylinder.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.PinType,ok,"""Mechanical""",no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.NetForce_N,ok,72.19999694824219,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.NetForce_LBF,ok,16.231204986572266,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.LocalForce_N,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.LocalForce_LBF,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.Velocity_MS,ok,-0.0001686491450527683,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.Velocity_MPH,ok,0.00033087548217736185,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.Velocity_KPH,ok,0.0005810020957142115,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.Power_KW,ok,1.2718090147245675e-05,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.Power_HP,ok,1.41584250741289e-05,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.LocalPower_KW,ok,-0.0,no intentado,sí
+Simulation,Simulation/BrakePad_2_1/Output,CurrentDrivableActor/Simulation/BrakePad_2_1/Output.LocalPower_HP,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_2,CurrentDrivableActor/Simulation/BrakePad_2_2.NodeType,ok,"""SimulationNode_BrakePad""",no intentado,sí
+Simulation,Simulation/BrakePad_2_2,CurrentDrivableActor/Simulation/BrakePad_2_2.NodeData,ok,"{""brakeMoisture"": 0, ""brakePadRadius"": 0.30000001192092896, ""brakingCoefficientVsAngularVelocity"": {}, ""globalTemperatur",no intentado,sí
+Simulation,Simulation/BrakePad_2_2,CurrentDrivableActor/Simulation/BrakePad_2_2.BrakePadRadius,ok,0.30000001192092896,no intentado,sí
+Simulation,Simulation/BrakePad_2_2,CurrentDrivableActor/Simulation/BrakePad_2_2.SecondsToMaxMoisture,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_2,CurrentDrivableActor/Simulation/BrakePad_2_2.MoistureBurnoffModifier,ok,1,no intentado,sí
+Simulation,Simulation/BrakePad_2_2,CurrentDrivableActor/Simulation/BrakePad_2_2.MinimumWeatherEfficiency,ok,0.20000000298023224,no intentado,sí
+Simulation,Simulation/BrakePad_2_2,CurrentDrivableActor/Simulation/BrakePad_2_2.RigAnimationValue,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_2,CurrentDrivableActor/Simulation/BrakePad_2_2.BrakeMoisture,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_2,CurrentDrivableActor/Simulation/BrakePad_2_2.ZeroVelocityFrictionEffort_N,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Brake Cylinder,CurrentDrivableActor/Simulation/BrakePad_2_2/Brake Cylinder.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.PinType,ok,"""Mechanical""",no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.NetForce_N,ok,72.19999694824219,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.NetForce_LBF,ok,16.231204986572266,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.LocalForce_N,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.LocalForce_LBF,ok,0,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.Velocity_MS,ok,-0.00015697214985266328,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.Velocity_MPH,ok,0.0003478365542832762,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.Velocity_KPH,ok,0.0005596776609309018,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.Power_KW,ok,1.1347889994794969e-05,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.Power_HP,ok,1.491218154114904e-05,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.LocalPower_KW,ok,-0.0,no intentado,sí
+Simulation,Simulation/BrakePad_2_2/Output,CurrentDrivableActor/Simulation/BrakePad_2_2/Output.LocalPower_HP,ok,0,no intentado,sí
+Simulation,Simulation/BrakeCylinder_Direct_P,CurrentDrivableActor/Simulation/BrakeCylinder_Direct_P.NodeType,ok,"""SimulationNode_AirReservoir""","sí, falló (nodo sin campos)",sí
+Simulation,Simulation/BrakeCylinder_Direct_P,CurrentDrivableActor/Simulation/BrakeCylinder_Direct_P.Pressure,ok,101364.421875,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/BrakeCylinder_Direct_P,CurrentDrivableActor/Simulation/BrakeCylinder_Direct_P.PressurePSI,ok,14.701693534851074,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/BrakeCylinder_Direct_P,CurrentDrivableActor/Simulation/BrakeCylinder_Direct_P.Pressure_PSI_G,ok,0.005717669613659382,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/BrakeCylinder_Direct_P,CurrentDrivableActor/Simulation/BrakeCylinder_Direct_P.Pressure_BAR,ok,1.0136442184448242,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/BrakeCylinder_Direct_P,CurrentDrivableActor/Simulation/BrakeCylinder_Direct_P.Pressure_BAR_G,ok,0.00039429686148650944,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/BrakeCylinder_Direct_P,CurrentDrivableActor/Simulation/BrakeCylinder_Direct_P.Vacuum_INHG,ok,-29.92277717590332,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/BrakeCylinder_Direct_P,CurrentDrivableActor/Simulation/BrakeCylinder_Direct_P.Vacuum_INHG_G,ok,-0.011639644391834736,"sí, falló (nodo sin campos)",sí
+Simulation,Simulation/DirectBrakeControlPowered,CurrentDrivableActor/Simulation/DirectBrakeControlPowered.NodeType,ok,"""SimulationNode_DirectBrakeControl""",no intentado,sí
+Simulation,Simulation/DirectBrakeControlPowered,CurrentDrivableActor/Simulation/DirectBrakeControlPowered.NodeData,ok,"{""bBrakeHoldActive"": false, ""brakeInputSignal"": 0, ""directBrakeHoldPressure"": {""value"": 583958}, ""directBrakeMaxPressure",no intentado,sí
+Simulation,Simulation/DirectBrakeControlPowered,CurrentDrivableActor/Simulation/DirectBrakeControlPowered.BrakeInputSignal,ok,0,no intentado,sí
+Simulation,Simulation/DirectBrakeControlPowered,CurrentDrivableActor/Simulation/DirectBrakeControlPowered.BrakeHoldActive,ok,false,no intentado,sí
+Simulation,Simulation/DirectBrakeControlPowered,CurrentDrivableActor/Simulation/DirectBrakeControlPowered.DirectBrakeMaxPressure,ok,583958,no intentado,sí
+Simulation,Simulation/DirectBrakeControlPowered,CurrentDrivableActor/Simulation/DirectBrakeControlPowered.DirectBrakeHoldPressure,ok,583958,no intentado,sí
+Simulation,Simulation/DirectBrakeControlPowered,CurrentDrivableActor/Simulation/DirectBrakeControlPowered.DirectBrakeOperatingPressureDifferential,ok,6894.771484375,no intentado,sí
+Simulation,Simulation/LimitingValve,CurrentDrivableActor/Simulation/LimitingValve.MaximumPressure,ok,618431.8125,no intentado,sí
+Simulation,Simulation/LimitingValve,CurrentDrivableActor/Simulation/LimitingValve.MaximumPressurePSI,ok,89.69610595703125,no intentado,sí
+Simulation,Simulation/BrakeCylinderEMG,CurrentDrivableActor/Simulation/BrakeCylinderEMG.NodeType,ok,"""SimulationNode_AirReservoir""",no intentado,sí
+Simulation,Simulation/BrakeCylinderEMG,CurrentDrivableActor/Simulation/BrakeCylinderEMG.Pressure,ok,101335.234375,no intentado,sí
+Simulation,Simulation/BrakeCylinderEMG,CurrentDrivableActor/Simulation/BrakeCylinderEMG.PressurePSI,ok,14.69745922088623,no intentado,sí
+Simulation,Simulation/BrakeCylinderEMG,CurrentDrivableActor/Simulation/BrakeCylinderEMG.Pressure_PSI_G,ok,0.001484373235143721,no intentado,sí
+Simulation,Simulation/BrakeCylinderEMG,CurrentDrivableActor/Simulation/BrakeCylinderEMG.Pressure_BAR,ok,1.0133522748947144,no intentado,sí
+Simulation,Simulation/BrakeCylinderEMG,CurrentDrivableActor/Simulation/BrakeCylinderEMG.Pressure_BAR_G,ok,0.00010234375076834112,no intentado,sí
+Simulation,Simulation/BrakeCylinderEMG,CurrentDrivableActor/Simulation/BrakeCylinderEMG.Vacuum_INHG,ok,-29.914161682128903,no intentado,sí
+Simulation,Simulation/BrakeCylinderEMG,CurrentDrivableActor/Simulation/BrakeCylinderEMG.Vacuum_INHG_G,ok,-0.0030211876146495342,no intentado,sí
+Simulation,Simulation/AirCompressor,CurrentDrivableActor/Simulation/AirCompressor.MinimumPressureToActivate,ok,928695.875,no intentado,sí
+Simulation,Simulation/AirCompressor,CurrentDrivableActor/Simulation/AirCompressor.MaximumPressureToDeactivate,ok,1135538.625,no intentado,sí
+Simulation,Simulation/BrakePipePressureSwitch,CurrentDrivableActor/Simulation/BrakePipePressureSwitch.NodeType,ok,"""SimulationNode_ValueConverter""",no intentado,sí
+Simulation,Simulation/BrakePipePressureSwitch,CurrentDrivableActor/Simulation/BrakePipePressureSwitch.NodeData,ok,{},no intentado,sí
+Simulation,Simulation/BrakePipePressureSwitch,CurrentDrivableActor/Simulation/BrakePipePressureSwitch.InputValue,ok,126.48974609375,no intentado,sí
+Simulation,Simulation/BrakePipePressureSwitch,CurrentDrivableActor/Simulation/BrakePipePressureSwitch.OutValue0,ok,1,no intentado,sí
+Simulation,Simulation/BrakePipePressureSwitch,CurrentDrivableActor/Simulation/BrakePipePressureSwitch.OutValue1,ok,0,no intentado,sí
+Simulation,Simulation/BrakePipePressureSwitch,CurrentDrivableActor/Simulation/BrakePipePressureSwitch.OutValue2,ok,0,no intentado,sí
+Simulation,Simulation/BrakePipePressureSwitch,CurrentDrivableActor/Simulation/BrakePipePressureSwitch.OutValue3,ok,1,no intentado,sí
+Simulation,Simulation/BrakeCylinderRelayEValve,CurrentDrivableActor/Simulation/BrakeCylinderRelayEValve.NodeType,ok,"""SimulationNode_AirValve3Way""",no intentado,sí
+Simulation,Simulation/BrakeCylinderRelayEValve,CurrentDrivableActor/Simulation/BrakeCylinderRelayEValve.NodeData,ok,"""PrimaryToTertiary""",no intentado,sí
+Simulation,Simulation/BrakeCylinderRelayEValve,CurrentDrivableActor/Simulation/BrakeCylinderRelayEValve.ValvePosition,ok,1,no intentado,sí
+Simulation,Simulation/BrakeCylinderRelayEValve/Primary,CurrentDrivableActor/Simulation/BrakeCylinderRelayEValve/Primary.PinType,ok,"""Pneumatic""",no intentado,sí
+Simulation,Simulation/BrakeCylinderRelayEValve/Secondary,CurrentDrivableActor/Simulation/BrakeCylinderRelayEValve/Secondary.PinType,ok,"""Pneumatic""",no intentado,sí
+Simulation,Simulation/BrakeCylinderRelayEValve/Tertiary,CurrentDrivableActor/Simulation/BrakeCylinderRelayEValve/Tertiary.PinType,ok,"""Pneumatic""",no intentado,sí
+Simulation,Simulation/EmergencyValve,CurrentDrivableActor/Simulation/EmergencyValve.NodeType,ok,"""SimulationNode_AirValve""",no intentado,sí
+Simulation,Simulation/EmergencyValve,CurrentDrivableActor/Simulation/EmergencyValve.NodeData,ok,"""Closed""",no intentado,sí
+Simulation,Simulation/EmergencyValve,CurrentDrivableActor/Simulation/EmergencyValve.ValvePosition,ok,1,no intentado,sí
+Simulation,Simulation/EmergencyValve/Inlet,CurrentDrivableActor/Simulation/EmergencyValve/Inlet.PinType,ok,"""Pneumatic""",no intentado,sí
+Simulation,Simulation/EmergencyValve/Outlet,CurrentDrivableActor/Simulation/EmergencyValve/Outlet.PinType,ok,"""Pneumatic""",no intentado,sí
+Simulation,Simulation/ResistanceGrid_1,CurrentDrivableActor/Simulation/ResistanceGrid_1.PositionChangeSpeed,ok,1000,no intentado,sí
+Simulation,Simulation/FieldShunt_1,CurrentDrivableActor/Simulation/FieldShunt_1.PositionChangeSpeed,ok,1000,no intentado,sí
+Simulation,Simulation/FieldShunt_2,CurrentDrivableActor/Simulation/FieldShunt_2.PositionChangeSpeed,ok,1000,no intentado,sí
+Simulation,Simulation/ResistanceGrid_2,CurrentDrivableActor/Simulation/ResistanceGrid_2.PositionChangeSpeed,ok,1000,no intentado,sí
+Simulation,Simulation/EmergencyRelay,CurrentDrivableActor/Simulation/EmergencyRelay.NodeType,ok,"""SimulationNode_1P2TSwitch""",no intentado,sí
+Simulation,Simulation/EmergencyRelay,CurrentDrivableActor/Simulation/EmergencyRelay.NodeData,ok,"{""currentState"": ""PrimaryToSecondary"", ""targetState"": ""PrimaryToSecondary""}",no intentado,sí
+Simulation,Simulation/EmergencyRelay,CurrentDrivableActor/Simulation/EmergencyRelay.CurrentState,ok,0,no intentado,sí
+Simulation,Simulation/EmergencyRelay,CurrentDrivableActor/Simulation/EmergencyRelay.TargetState,ok,0,no intentado,sí
+Simulation,Simulation/EmergencyRelay/Primary,CurrentDrivableActor/Simulation/EmergencyRelay/Primary.PinType,ok,"""Electrical""",no intentado,sí
+Simulation,Simulation/EmergencyRelay/Primary,CurrentDrivableActor/Simulation/EmergencyRelay/Primary.Potential_V,ok,0,no intentado,sí
+Simulation,Simulation/EmergencyRelay/Primary,CurrentDrivableActor/Simulation/EmergencyRelay/Primary.PotentialDC_V,ok,0,no intentado,sí
+Simulation,Simulation/EmergencyRelay/Secondary,CurrentDrivableActor/Simulation/EmergencyRelay/Secondary.PinType,ok,"""Electrical""",no intentado,sí
+Simulation,Simulation/EmergencyRelay/Secondary,CurrentDrivableActor/Simulation/EmergencyRelay/Secondary.Potential_V,ok,0,no intentado,sí
+Simulation,Simulation/EmergencyRelay/Secondary,CurrentDrivableActor/Simulation/EmergencyRelay/Secondary.PotentialDC_V,ok,0,no intentado,sí
+Simulation,Simulation/EmergencyRelay/Tertiary,CurrentDrivableActor/Simulation/EmergencyRelay/Tertiary.PinType,ok,"""Electrical""",no intentado,sí
+Simulation,Simulation/EmergencyRelay/Tertiary,CurrentDrivableActor/Simulation/EmergencyRelay/Tertiary.Potential_V,ok,0,no intentado,sí
+Simulation,Simulation/EmergencyRelay/Tertiary,CurrentDrivableActor/Simulation/EmergencyRelay/Tertiary.PotentialDC_V,ok,0,no intentado,sí
+Simulation,Simulation/Reverse Field Polarity,CurrentDrivableActor/Simulation/Reverse Field Polarity.TransitionSpeed,ok,10,no intentado,sí
+Simulation,Simulation/Throttle Notch Input,CurrentDrivableActor/Simulation/Throttle Notch Input.TransitionSpeed,ok,10,no intentado,sí
+Simulation,Simulation/CurrentFollower_2,CurrentDrivableActor/Simulation/CurrentFollower_2.TransitionSpeed,ok,250,no intentado,sí
+Simulation,Simulation/CurrentFollower_1,CurrentDrivableActor/Simulation/CurrentFollower_1.TransitionSpeed,ok,250,no intentado,sí
+Simulation,Simulation/LineGroundDesiredState,CurrentDrivableActor/Simulation/LineGroundDesiredState.TransitionSpeed,ok,10,no intentado,sí
+Simulation,Simulation/TractionBrakingDesiredState,CurrentDrivableActor/Simulation/TractionBrakingDesiredState.TransitionSpeed,ok,10,no intentado,sí
+Simulation,Simulation/A-23 Braking Computer,CurrentDrivableActor/Simulation/A-23 Braking Computer.SnowBrake,ok,0,no intentado,sí
+Simulation,Simulation/A-23 Braking Computer,CurrentDrivableActor/Simulation/A-23 Braking Computer.BrakePos,ok,0,no intentado,sí
+Simulation,Simulation/A-23 Braking Computer,CurrentDrivableActor/Simulation/A-23 Braking Computer.FrontDynamicBrakeForce,ok,20,no intentado,sí
+Simulation,Simulation/A-23 Braking Computer,CurrentDrivableActor/Simulation/A-23 Braking Computer.BackDynamicBrakeForce,ok,-20,no intentado,sí
+Simulation,Simulation/Handbrake,CurrentDrivableActor/Simulation/Handbrake.NodeType,ok,"""SimulationNode_HandBrake""",no intentado,sí
+Simulation,Simulation/Handbrake,CurrentDrivableActor/Simulation/Handbrake.NodeData,ok,"{""applicationPoint"": 0.25, ""applicationValue"": 0, ""maxBrakingForce"": {}}",no intentado,sí
+Simulation,Simulation/Handbrake,CurrentDrivableActor/Simulation/Handbrake.MaxBrakingForce,ok,10000,no intentado,sí
+Simulation,Simulation/Handbrake,CurrentDrivableActor/Simulation/Handbrake.ApplicationPoint,ok,0.25,no intentado,sí
+Simulation,Simulation/Handbrake,CurrentDrivableActor/Simulation/Handbrake.ApplicationValue,ok,0,no intentado,sí
+Simulation,Simulation/Handbrake,CurrentDrivableActor/Simulation/Handbrake.BrakingForce_N,ok,0,no intentado,sí
+Simulation,Simulation/Handbrake/Output,CurrentDrivableActor/Simulation/Handbrake/Output.PinType,ok,"""None""",no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.NodeType,ok,"""SimulationNode_ValueTransition""",no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.NodeData,ok,"{""bUseRequestedPosition"": false, ""currentPosition"": 0, ""outValue0"": 0, ""outValue1"": 0, ""outValue2"": 0, ""outValue3"": 1, """,no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.TransitionSpeed,ok,1,no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.TargetPosition,ok,0,no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.CurrentPosition,ok,0,no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.RequestedPosition,ok,0,no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.UseRequestedPosition,ok,false,no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.OutValue0,ok,0,no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.OutValue1,ok,0,no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.OutValue2,ok,0,no intentado,sí
+Simulation,Simulation/SnowBrakeInshot,CurrentDrivableActor/Simulation/SnowBrakeInshot.OutValue3,ok,1,no intentado,sí
+Simulation,Simulation/SnowBrake,CurrentDrivableActor/Simulation/SnowBrake.NodeType,ok,"""SimulationNode_Expression""",no intentado,sí
+Simulation,Simulation/SnowBrake,CurrentDrivableActor/Simulation/SnowBrake.Result,ok,0,no intentado,sí
+Simulation,Simulation/SnowBrake,CurrentDrivableActor/Simulation/SnowBrake.SnowBrake,ok,0,no intentado,sí
+Simulation,Simulation/SnowBrake,CurrentDrivableActor/Simulation/SnowBrake.BrakePressure,ok,0,no intentado,sí
+Otros componentes,Coupler_F,CurrentDrivableActor/Coupler_F.Property.DesiredAutomaticCoupleSpeed,ok,0.4470399916172027,no intentado,sí
+Otros componentes,Coupler_B,CurrentDrivableActor/Coupler_B.Property.DesiredAutomaticCoupleSpeed,ok,0.4470399916172027,no intentado,sí
+Otros componentes,AirHose_BP_F,CurrentDrivableActor/AirHose_BP_F.Property.AirPipeReference,ok,"{""componentName"": ""Simulation"", ""nodeName"": ""BP (AirPipe)""}",no intentado,sí
+Otros componentes,AirHose_BP_B,CurrentDrivableActor/AirHose_BP_B.Property.AirPipeReference,ok,"{""componentName"": ""Simulation"", ""nodeName"": ""BP (AirPipe)""}",no intentado,sí
+Otros componentes,AirHose_MR_B,CurrentDrivableActor/AirHose_MR_B.Property.AirPipeReference,ok,"{""componentName"": ""Simulation"", ""nodeName"": ""MR (AirPipe)""}",no intentado,sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.DefaultInputValue,ok,0,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.DigitalSensitivity,ok,0.25,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.NotchSnapSensitivity,ok,1,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.AnalogueSensitivity,ok,0.05000000074505806,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bIsRotationalLever,ok,false,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bCustomOutputValueMapping,ok,false,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.InputIdentifier,ok,"""Throttle""",componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bInputEnabled,ok,true,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.BindControllerMethods,ok,3,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bCanEnterGuardModeFromHere,ok,false,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bIsFaulty,ok,false,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.ActiveFaultTags,ok,[],componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bIsSlaveLinked,ok,true,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bTrackUsageStats,ok,true,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.StatDefinition,ok,"{""statCategories"": [""RailVehicle""], ""statName"": ""MasterController_UseCount"", ""statTags"": [""CONTROLS""], ""statType"": ""Int""",componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bReplicates,ok,true,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bAutoActivate,ok,true,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Property.bIsEditorOnly,ok,false,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.ObjectName,ok,"""MasterController""",componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.ObjectClass,ok,"""IrregularLeverComponent""",componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.InputValue,ok,0.7200000286102295,componente leído (solo algunas propiedades),sí
+Mando (VHID),MasterController,CurrentDrivableActor/MasterController.Interacting,ok,false,componente leído (solo algunas propiedades),sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bDefaultToPressed,ok,false,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bUseDecreaseInputToOperate,ok,true,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.PushSensitivity,ok,15,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.ReleasedOutputValue,ok,0,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.PressedOutputValue,ok,1,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bPressAndLock,ok,false,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.InputIdentifier,ok,"""AutomaticBrake""",no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bInputEnabled,ok,true,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.BindControllerMethods,ok,3,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bIsFaulty,ok,false,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.ActiveFaultTags,ok,[],no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bIsSlaveLinked,ok,true,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bTrackUsageStats,ok,false,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bReplicates,ok,true,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bAutoActivate,ok,true,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.ObjectName,ok,"""BrakeCharging""",no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.InputValue,ok,0,no intentado,sí
+Otros componentes,BrakeCharging,CurrentDrivableActor/BrakeCharging.Interacting,ok,false,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bDefaultToPressed,ok,false,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.PushSensitivity,ok,15,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.ReleasedOutputValue,ok,0,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.PressedOutputValue,ok,1,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bPressAndLock,ok,false,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.InputIdentifier,ok,"""SignallingSystems""",no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bInputEnabled,ok,true,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.BindControllerMethods,ok,3,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bIsFaulty,ok,false,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.ActiveFaultTags,ok,[],no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bIsSlaveLinked,ok,true,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bTrackUsageStats,ok,false,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bReplicates,ok,true,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bAutoActivate,ok,true,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.ObjectName,ok,"""ATC_Cut-out""",no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.InputValue,ok,0,no intentado,sí
+Otros componentes,ATC_Cut-out,CurrentDrivableActor/ATC_Cut-out.Interacting,ok,false,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bDefaultToPressed,ok,false,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.PushSensitivity,ok,15,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.ReleasedOutputValue,ok,0,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.PressedOutputValue,ok,1,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bPressAndLock,ok,false,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.InputIdentifier,ok,"""SignallingSystems""",no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bInputEnabled,ok,true,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.BindControllerMethods,ok,3,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bIsFaulty,ok,false,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.ActiveFaultTags,ok,[],no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bIsSlaveLinked,ok,true,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bTrackUsageStats,ok,false,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bReplicates,ok,true,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bAutoActivate,ok,true,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.ObjectName,ok,"""ACSES_Cut-out""",no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.InputValue,ok,0,no intentado,sí
+Otros componentes,ACSES_Cut-out,CurrentDrivableActor/ACSES_Cut-out.Interacting,ok,false,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.DefaultInputValue,ok,0,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.DigitalSensitivity,ok,1,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.NotchSnapSensitivity,ok,5,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.AnalogueSensitivity,ok,0.10000000149011612,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bIsRotationalLever,ok,false,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bCustomOutputValueMapping,ok,false,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.InputIdentifier,ok,"""None""",no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bInputEnabled,ok,true,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.BindControllerMethods,ok,3,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bIsFaulty,ok,false,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.ActiveFaultTags,ok,[],no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bIsSlaveLinked,ok,true,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bTrackUsageStats,ok,false,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bReplicates,ok,true,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bAutoActivate,ok,true,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.ObjectName,ok,"""HandBrake_Release""",no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.ObjectClass,ok,"""IrregularLeverComponent""",no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.InputValue,ok,0,no intentado,sí
+Otros componentes,HandBrake_Release,CurrentDrivableActor/HandBrake_Release.Interacting,ok,false,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.IsInputReversed,ok,true,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bDefaultToPressed,ok,false,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.PushSensitivity,ok,15,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.ReleasedOutputValue,ok,0,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.PressedOutputValue,ok,1,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bPressAndLock,ok,false,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.InputIdentifier,ok,"""Alerter""",no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bInputEnabled,ok,true,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.BindControllerMethods,ok,3,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bIsFaulty,ok,false,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.ActiveFaultTags,ok,[],no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bIsSlaveLinked,ok,true,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bTrackUsageStats,ok,false,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bReplicates,ok,true,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bAutoActivate,ok,true,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.ObjectName,ok,"""DeadmanFootSwitch""",no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.ObjectClass,ok,"""ReversiblePushButton_C""",no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.InputValue,ok,1,no intentado,sí
+Otros componentes,DeadmanFootSwitch,CurrentDrivableActor/DeadmanFootSwitch.Interacting,ok,false,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bRelease,ok,false,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.ApplicationSensitivity,ok,0.25,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.ReleaseSensitivity,ok,0.5,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.DefaultInputValue,ok,0,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.DigitalSensitivity,ok,1,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.NotchSnapSensitivity,ok,5,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.AnalogueSensitivity,ok,0.10000000149011612,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bIsRotationalLever,ok,false,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bCustomOutputValueMapping,ok,true,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.InputIdentifier,ok,"""None""",no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bInputEnabled,ok,true,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.BindControllerMethods,ok,3,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bIsFaulty,ok,false,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.ActiveFaultTags,ok,[],no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bIsSlaveLinked,ok,true,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bTrackUsageStats,ok,false,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bReplicates,ok,true,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bAutoActivate,ok,true,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.ObjectName,ok,"""HandbrakeCrank""",no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.ObjectClass,ok,"""BP_NYH_MNR_M3a_HandbrakeCrank_C""",no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.InputValue,ok,0,no intentado,sí
+Otros componentes,HandbrakeCrank,CurrentDrivableActor/HandbrakeCrank.Interacting,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.ActiveSpeed,ok,1.3411200046539309,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.IsWarning,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.IsEmergency,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.isWarningTimerActive,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.isEmergencyTimerActive,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.IsActive_0,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.IsEnabled,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.bReplicates,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.bAutoActivate,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.ObjectName,ok,"""AlerterV2""",no intentado,sí
+Otros componentes,AlerterV2,CurrentDrivableActor/AlerterV2.ObjectClass,ok,"""AlerterV2_C""",no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bDefaultToPressed,ok,false,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.PushSensitivity,ok,15,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.ReleasedOutputValue,ok,0,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.PressedOutputValue,ok,1,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bPressAndLock,ok,false,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.InputIdentifier,ok,"""WarningDevices""",no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bInputEnabled,ok,true,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.BindControllerMethods,ok,3,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bIsFaulty,ok,false,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.ActiveFaultTags,ok,[],no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bIsSlaveLinked,ok,true,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bTrackUsageStats,ok,false,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bReplicates,ok,true,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bAutoActivate,ok,true,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.ObjectName,ok,"""Alerter_Cut-out""",no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.InputValue,ok,0,no intentado,sí
+Otros componentes,Alerter_Cut-out,CurrentDrivableActor/Alerter_Cut-out.Interacting,ok,false,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bDefaultToPressed,ok,false,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.PushSensitivity,ok,15,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.ReleasedOutputValue,ok,0,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.PressedOutputValue,ok,1,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bPressAndLock,ok,false,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.InputIdentifier,ok,"""WarningDevices""",no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bInputEnabled,ok,true,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.BindControllerMethods,ok,3,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bIsFaulty,ok,false,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.ActiveFaultTags,ok,[],no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bIsSlaveLinked,ok,true,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bTrackUsageStats,ok,false,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bReplicates,ok,true,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bAutoActivate,ok,true,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.ObjectName,ok,"""DeadmansFootSwitch_Cut-out""",no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.InputValue,ok,0,no intentado,sí
+Otros componentes,DeadmansFootSwitch_Cut-out,CurrentDrivableActor/DeadmansFootSwitch_Cut-out.Interacting,ok,false,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bDefaultToPressed,ok,false,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.PushSensitivity,ok,15,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.ReleasedOutputValue,ok,0,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.PressedOutputValue,ok,1,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bPressAndLock,ok,false,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.InputIdentifier,ok,"""None""",no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bInputEnabled,ok,true,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.BindControllerMethods,ok,3,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bIsFaulty,ok,false,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.ActiveFaultTags,ok,[],no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bIsSlaveLinked,ok,true,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bTrackUsageStats,ok,false,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bReplicates,ok,true,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bAutoActivate,ok,true,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Property.bIsEditorOnly,ok,false,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.ObjectName,ok,"""SnowBrake""",no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.InputValue,ok,0,no intentado,sí
+Otros componentes,SnowBrake,CurrentDrivableActor/SnowBrake.Interacting,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIgnoreUpdateTerritory,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.Simulation_Accelerometer_RateOfChangeSmoothed,ok,"{""nodeReference"": {""componentName"": ""Simulation"", ""nodeName"": ""HUD_Accelerometer""}, ""parameterReference"": {""name"": ""Rate",no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ZeroVelocitySpeed,ok,1.3411200046539309,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_AllowPassive,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_SpeedCurveDecelerationRate,ok,0.33528000116348267,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_MaxLocoSpeed,ok,40.23360061645508,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_InvalidDataSpeed,ok,-0.4470399916172027,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_OverspeedAcknowledgeTimer,ok,7,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_PenaltyAcknowledgeTimer,ok,7,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_AlertLimit,ok,1.3411200046539309,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_PenaltyLimit,ok,2.6822400093078613,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_TimeToPenaltyTimer,ok,-1,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_TimeToPenaltyStopTimer,ok,20,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_OverspeedRequiresAcknowledge,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_OverspeedRequiresThrottle,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_OverspeedRequiresSuppresionBrakeHandle,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_OverspeedRequiresSuppresionBrakePipe,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_EndOfCurveRequiresAcknowledge,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_NonIncrementalMAS,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_OverspeedShowsTargetOnMAS,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_PenaltyRequiresZeroVelocity,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ValidDecelerationRate,ok,0.4023360013961792,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.PermanentDecelerationRate,ok,0.5364480018615723,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsEnabled,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsReverserEngaged,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.CabFlags,ok,-1,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ActiveSystem,ok,2,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.DisplayMessages,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.locoSpeed_ms,ok,-8.629079820821062e-05,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.MAS_mps,ok,6.705599784851074,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsAboveMAS,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsAcknowledgeRequired,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsAcknowledged,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsDecelerationRateValid,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsDecelerationRatePermanent,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsBrakingRequired,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsBrakeStateSuppresion,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsInSuppresion,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsTemporaryBrakingEnforced,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsZeroVelocityRequired,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsZeroVelocity,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsThrottleInIdle,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_MAS_mps,ok,-1,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_AlertMAS_mps,ok,-1,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_PenaltyMAS_mps,ok,-1,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_TimeToPenalty,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_WarningSpeed_mps,ok,-1,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_IsCutIn,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_IsActive,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_IsMAS,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_HasValidData,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_IsActiveSpeedCurve,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_IsOverspeed,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_Alarm,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_AlarmStage,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_AlarmMAS,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_Territory,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_Timer,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.PTS_StopState,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bPTS_Timer,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_MAS_mps,ok,6.705599784851074,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_Aspect,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_DesiredAspect,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsCutIn,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsActive,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsMAS,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_HasValidSignal,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsCabTerritoryCutIn,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsCabTerritoryRequired,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_Alarm,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AlarmAspect,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AlarmOverspeed,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AlarmTerritory,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AlarmPenalty,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_PenaltyTimer,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AllowPassive,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_NonCabTerritorySpeed,ok,35.316158294677734,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_AspectReductionAcknowledgeTimer,ok,7,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_OverspeedAcknowledgeTimer,ok,7,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_PenaltyTimer,ok,2,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_DelayRange,ok,"{""max"": 0, ""min"": 0}",no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AspectReductionRequiresAcknowledge,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AspectReductionRequiresThrottle,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AspectReductionRequiresBrake,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_OverspeedEnforcesImediatePenalty,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_OverspeedRequiresAcknowledge,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_OverspeedRequiresThrottle,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_OverspeedRequiresSuppresionBrakeHandle,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_OverspeedRequiresSuppresionBrakePipe,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_OverspeedRequiresValidDeceleration,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_PenaltyUsesTimer,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_PenaltyAlarmCanSilence,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_PenaltyRequiresAcknowledge,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_PenaltyRequiresThrottle,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_PenaltyRequiresSuppresionBrakeHandle,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_PenaltyRequiresSuppresionBrakePipe,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_PenaltyRequiresValidDeceleration,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_RestrictingAspect,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_RestrictionQuery,ok,"{""bUseOverrideAncillarySpeedClasses"": false, ""bWholeFormation"": false, ""foundSignals"": [], ""foundSpeedLimits"": [], ""maxR",no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_PulseCodeVariance,ok,0.10000000149011612,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_PulseFrequencyVariance,ok,0.20000000298023224,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsOverspeed,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_OverspeedSetPoint,ok,7.599679946899414,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_UnderspeedSetPoint,ok,6.705599784851074,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bPTS_AlarmStop,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.PTS_AlarmStage,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.PTS_StopSignalDecelerationRate,ok,0.9536700248718263,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.PTS_EnforcedStopTime,ok,5,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.PTS_RestrictionQuery,ok,"{""bUseOverrideAncillarySpeedClasses"": true, ""bWholeFormation"": true, ""foundSignals"": [], ""foundSpeedLimits"": [{""distance",no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_AlarmEnd,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_AlarmEnd,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_PassStop,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_SignalSpeed,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_ForcedTerritory,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATCCodeRate100HzOutside,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATCCodeRate250HzOutside,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATCCodeRate100HzInside,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATCCodeRate250HzInside,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.Simulation_BrakePipe_Pressure,ok,"{""nodeReference"": {""componentName"": ""None"", ""nodeName"": ""None""}, ""parameterReference"": {""name"": ""None"", ""pinIndex"": -1}}",no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.Simulation_BrakePipe_MaxPressure,ok,"{""nodeReference"": {""componentName"": ""None"", ""nodeName"": ""None""}, ""parameterReference"": {""name"": ""None"", ""pinIndex"": -1}}",no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.BrakePipeReductionForSuppresion,ok,110316.1171875,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsPermanentBrakingEnforced,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_FlatAlertSpeedAppliesPenalty,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_RestrictionQuery,ok,"{""bUseOverrideAncillarySpeedClasses"": true, ""bWholeFormation"": false, ""foundSignals"": [], ""foundSpeedLimits"": [{""distanc",no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsValidBrakePipeSuppresion,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bAreBrakePipeReferencesValid,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bAreAccelerometerReferenceValid,ok,true,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_IsAboveMAS,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_ActiveTerritoryPastSignal,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_ActiveScore,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_ActiveScore,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsDelayed,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_OverrideAspect,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsAspectOverriden,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.SpawnedInATC_Territory,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.DBG_PrintToScreen,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.DBG_IncludeAspectNames,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_TerritoryID,ok,0,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bReplicates,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bAutoActivate,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsEditorOnly,ok,false,no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.ObjectName,ok,"""BP_NYH_MNR_M3A_ACSES_ATC_V5""",no intentado,sí
+Seguridad ACSES/ATC,BP_NYH_MNR_M3A_ACSES_ATC_V5,CurrentDrivableActor/BP_NYH_MNR_M3A_ACSES_ATC_V5.ObjectClass,ok,"""BP_NYH_MNR_M3A_ACSES_ATC_V5_C""",no intentado,sí
+DriverAid,Data,DriverAid.Data,ok,"{""bSignalIsPermissive"": false, ""currentSpeedLimitSource"": ""TrackSpeedLimit"", ""distanceToNextSpeedLimit"": 0, ""distanceToS","sí, leído (campos sueltos de Data)",sí
+DriverAid,TrackData,DriverAid.TrackData,ok,"{""lastPlayerPosition"": {""bTunnelFound"": false, ""distanceToHeight"": 24593.994140625, ""height"": 6649.34716796875}, ""marker",no (solo HTTP),sí
+DriverAid,Data,DriverAid.PlayerInfo,ok,"{""cameraMode"": ""FirstPerson_Driving"", ""currentServiceName"": ""544"", ""currentTile"": {""x"": 4, ""y"": -21}, ""geoLocation"": {""l","sí, leído (campos sueltos de Data)",sí
+DriverInput,MasterController,DriverInput/MasterController.Property.DefaultInputValue,ok,0,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.DigitalSensitivity,ok,0.25,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.NotchSnapSensitivity,ok,1,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.AnalogueSensitivity,ok,0.05000000074505806,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bIsRotationalLever,ok,false,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bCustomOutputValueMapping,ok,false,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.InputIdentifier,ok,"""Throttle""",mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bInputEnabled,ok,true,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.BindControllerMethods,ok,3,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bCanEnterGuardModeFromHere,ok,false,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bIsFaulty,ok,false,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.ActiveFaultTags,ok,[],mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bIsSlaveLinked,ok,true,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bTrackUsageStats,ok,true,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.StatDefinition,ok,"{""statCategories"": [""RailVehicle""], ""statName"": ""MasterController_UseCount"", ""statTags"": [""CONTROLS""], ""statType"": ""Int""",mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bReplicates,ok,true,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bAutoActivate,ok,true,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Property.bIsEditorOnly,ok,false,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.ObjectName,ok,"""MasterController""",mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.ObjectClass,ok,"""IrregularLeverComponent""",mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.InputValue,ok,0.7200000286102295,mismo mando leído en el actor,sí
+DriverInput,MasterController,DriverInput/MasterController.Interacting,ok,false,mismo mando leído en el actor,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bDefaultToPressed,ok,false,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bUseDecreaseInputToOperate,ok,true,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.PushSensitivity,ok,15,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.ReleasedOutputValue,ok,0,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.PressedOutputValue,ok,1,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bPressAndLock,ok,false,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.InputIdentifier,ok,"""AutomaticBrake""",no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bInputEnabled,ok,true,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.BindControllerMethods,ok,3,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bIsFaulty,ok,false,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.ActiveFaultTags,ok,[],no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bIsSlaveLinked,ok,true,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bTrackUsageStats,ok,false,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bReplicates,ok,true,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bAutoActivate,ok,true,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Property.bIsEditorOnly,ok,false,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.ObjectName,ok,"""BrakeCharging""",no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.InputValue,ok,0,no intentado,sí
+DriverInput,BrakeCharging,DriverInput/BrakeCharging.Interacting,ok,false,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bDefaultToPressed,ok,false,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.PushSensitivity,ok,15,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.ReleasedOutputValue,ok,0,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.PressedOutputValue,ok,1,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bPressAndLock,ok,false,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.InputIdentifier,ok,"""SignallingSystems""",no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bInputEnabled,ok,true,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.BindControllerMethods,ok,3,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bIsFaulty,ok,false,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.ActiveFaultTags,ok,[],no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bIsSlaveLinked,ok,true,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bTrackUsageStats,ok,false,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bReplicates,ok,true,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bAutoActivate,ok,true,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Property.bIsEditorOnly,ok,false,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.ObjectName,ok,"""ATC_Cut-out""",no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.InputValue,ok,1,no intentado,sí
+DriverInput,ATC_Cut-out,DriverInput/ATC_Cut-out.Interacting,ok,false,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bDefaultToPressed,ok,false,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.PushSensitivity,ok,15,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.ReleasedOutputValue,ok,0,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.PressedOutputValue,ok,1,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bPressAndLock,ok,false,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.InputIdentifier,ok,"""SignallingSystems""",no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bInputEnabled,ok,true,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.BindControllerMethods,ok,3,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bIsFaulty,ok,false,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.ActiveFaultTags,ok,[],no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bIsSlaveLinked,ok,true,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bTrackUsageStats,ok,false,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bReplicates,ok,true,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bAutoActivate,ok,true,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Property.bIsEditorOnly,ok,false,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.ObjectName,ok,"""ACSES_Cut-out""",no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.InputValue,ok,1,no intentado,sí
+DriverInput,ACSES_Cut-out,DriverInput/ACSES_Cut-out.Interacting,ok,false,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.DefaultInputValue,ok,0,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.DigitalSensitivity,ok,1,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.NotchSnapSensitivity,ok,5,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.AnalogueSensitivity,ok,0.10000000149011612,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bIsRotationalLever,ok,false,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bCustomOutputValueMapping,ok,false,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.InputIdentifier,ok,"""None""",no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bInputEnabled,ok,true,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.BindControllerMethods,ok,3,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bIsFaulty,ok,false,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.ActiveFaultTags,ok,[],no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bIsSlaveLinked,ok,true,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bTrackUsageStats,ok,false,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bReplicates,ok,true,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bAutoActivate,ok,true,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Property.bIsEditorOnly,ok,false,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.ObjectName,ok,"""HandBrake_Release""",no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.ObjectClass,ok,"""IrregularLeverComponent""",no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.InputValue,ok,0,no intentado,sí
+DriverInput,HandBrake_Release,DriverInput/HandBrake_Release.Interacting,ok,false,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.IsInputReversed,ok,true,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bDefaultToPressed,ok,false,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.PushSensitivity,ok,15,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.ReleasedOutputValue,ok,0,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.PressedOutputValue,ok,1,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bPressAndLock,ok,false,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.InputIdentifier,ok,"""Alerter""",no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bInputEnabled,ok,true,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.BindControllerMethods,ok,3,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bIsFaulty,ok,false,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.ActiveFaultTags,ok,[],no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bIsSlaveLinked,ok,true,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bTrackUsageStats,ok,false,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bReplicates,ok,true,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bAutoActivate,ok,true,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Property.bIsEditorOnly,ok,false,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.ObjectName,ok,"""DeadmanFootSwitch""",no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.ObjectClass,ok,"""ReversiblePushButton_C""",no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.InputValue,ok,1,no intentado,sí
+DriverInput,DeadmanFootSwitch,DriverInput/DeadmanFootSwitch.Interacting,ok,false,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bRelease,ok,false,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.ApplicationSensitivity,ok,0.25,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.ReleaseSensitivity,ok,0.5,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.DefaultInputValue,ok,0,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.DigitalSensitivity,ok,1,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.NotchSnapSensitivity,ok,5,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.AnalogueSensitivity,ok,0.10000000149011612,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bIsRotationalLever,ok,false,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bCustomOutputValueMapping,ok,true,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.InputIdentifier,ok,"""None""",no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bInputEnabled,ok,true,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.BindControllerMethods,ok,3,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bIsFaulty,ok,false,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.ActiveFaultTags,ok,[],no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bIsSlaveLinked,ok,true,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bTrackUsageStats,ok,false,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bReplicates,ok,true,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bAutoActivate,ok,true,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Property.bIsEditorOnly,ok,false,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.ObjectName,ok,"""HandbrakeCrank""",no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.ObjectClass,ok,"""BP_NYH_MNR_M3a_HandbrakeCrank_C""",no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.InputValue,ok,0,no intentado,sí
+DriverInput,HandbrakeCrank,DriverInput/HandbrakeCrank.Interacting,ok,false,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bDefaultToPressed,ok,false,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.PushSensitivity,ok,15,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.ReleasedOutputValue,ok,0,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.PressedOutputValue,ok,1,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bPressAndLock,ok,false,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.InputIdentifier,ok,"""WarningDevices""",no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bInputEnabled,ok,true,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.BindControllerMethods,ok,3,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bIsFaulty,ok,false,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.ActiveFaultTags,ok,[],no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bIsSlaveLinked,ok,true,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bTrackUsageStats,ok,false,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bReplicates,ok,true,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bAutoActivate,ok,true,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Property.bIsEditorOnly,ok,false,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.ObjectName,ok,"""Alerter_Cut-out""",no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.InputValue,ok,1,no intentado,sí
+DriverInput,Alerter_Cut-out,DriverInput/Alerter_Cut-out.Interacting,ok,false,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bDefaultToPressed,ok,false,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.PushSensitivity,ok,15,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.ReleasedOutputValue,ok,0,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.PressedOutputValue,ok,1,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bPressAndLock,ok,false,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.InputIdentifier,ok,"""WarningDevices""",no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bInputEnabled,ok,true,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.BindControllerMethods,ok,3,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bIsFaulty,ok,false,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.ActiveFaultTags,ok,[],no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bIsSlaveLinked,ok,true,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bTrackUsageStats,ok,false,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bReplicates,ok,true,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bAutoActivate,ok,true,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Property.bIsEditorOnly,ok,false,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.ObjectName,ok,"""DeadmansFootSwitch_Cut-out""",no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.InputValue,ok,1,no intentado,sí
+DriverInput,DeadmansFootSwitch_Cut-out,DriverInput/DeadmansFootSwitch_Cut-out.Interacting,ok,false,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bDefaultToPressed,ok,false,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bUseDecreaseInputToOperate,ok,false,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.OutputToggleInputValue,ok,0.5,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.PushSensitivity,ok,15,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.ReleasedOutputValue,ok,0,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.PressedOutputValue,ok,1,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bPressAndLock,ok,false,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.InputIdentifier,ok,"""None""",no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bInputEnabled,ok,true,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.BindControllerMethods,ok,3,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bCanEnterGuardModeFromHere,ok,false,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.InteractionEnvironmentComponent,ok,"""DriverEnvironment""",no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bIsFaulty,ok,false,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.ActiveFaultTags,ok,[],no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.DisplayInfo,ok,"{""bCustomNumberFormatting"": false, ""bUseGrouping"": true, ""maximumFractionalDigits"": 3, ""maximumIntegralDigits"": 324, ""mi",no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bIsSlaveLinked,ok,true,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bTrackUsageStats,ok,false,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.StatDefinition,ok,"{""statCategories"": [], ""statName"": """", ""statTags"": [], ""statType"": ""None"", ""statUnit"": ""Unspecified""}",no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bReplicates,ok,true,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bAutoActivate,ok,true,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Property.bIsEditorOnly,ok,false,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.ObjectName,ok,"""SnowBrake""",no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.ObjectClass,ok,"""PushButtonComponent""",no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.InputValue,ok,0,no intentado,sí
+DriverInput,SnowBrake,DriverInput/SnowBrake.Interacting,ok,false,no intentado,sí

@@ -1,1 +1,3 @@
 todo.csv
+# La raíz ignora *.csv; este resumen sí va a git.
+!freno_v1.csv
