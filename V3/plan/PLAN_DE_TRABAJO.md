@@ -12,7 +12,8 @@ la Fase 1 y el mod mínimo entra en la Fase 2. Pasos M0–M7 en
 [documentacion/mod-lua.md](documentacion/mod-lua.md#hoja-de-ruta-del-mod).
 
 ```text
-Fase 0  Debate y decisiones           ← estamos aquí
+Fase L  Laboratorio primero (lab Lua + panel de datos)   ← estamos aquí
+Fase 0  Debate y decisiones (casi cerrada)
 Fase 1  Arquitectura escrita (empieza por el contrato con el mod)
 Fase 2  Cimientos (repo, CI, arnés de replay, mod mínimo)
 Fase 3  Núcleo + Class 323 en paridad con V2
@@ -21,6 +22,23 @@ Fase 5  Juego real: bucle cerrado y panel
 Fase 6  Retirada de V2 y legacy
 Fase 7+ Ampliaciones (hoja de ruta)
 ```
+
+## Fase L — Laboratorio primero (2026-11-13, usuario)
+
+Antes de cerrar la arquitectura se completa el **laboratorio Lua** y se obtienen datos reales. Con
+lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden cambiar).
+
+1. **Revisar el laboratorio de V2** (`mods/ApiExplorerMod`, ~2 520 líneas, 27 sesiones exportadas):
+   qué funcionó, qué falló y por qué, qué patrones son seguros. Investigación **R-13**.
+2. **Escribir `TSW6Lab` mínimo** (V3) para la M3A: catálogo + referencias `Simulation_*` + captura
+   Lua y HTTP a la vez ([R-12](investigaciones/R-12-m3a-http-vs-lua.md), paso 2). Tests con busted.
+3. **Panel para ver los datos** («cuatro ojos ven más que dos»): el usuario mira el panel y Claude
+   lee los mismos ficheros con scripts. Comparar HTTP con Lua, ver series por postura del tren y
+   clasificar campos.
+4. **Revisar la organización de V3** con lo aprendido.
+
+- **Salida:** hay datos de la M3A capturados con el lab V3, vistos en el panel y clasificados; se
+  sabe qué física del tren alcanza Lua.
 
 ## Fase 0 — Debate y decisiones
 

@@ -45,3 +45,4 @@ Solo después de esos dos pasos se decide si un campo se usa y en qué trenes.
 | R-10 | [Revisión del mod Lua de V2](R-10-revision-mod-lua.md): qué hay, lecciones, qué no sirve a largo plazo | C.3, H, 0002 | No        | ✅ Hecha 2026-11-13 |
 | R-11 | Mapa de ruta: ¿el juego expone posición de paradas, señales y pendiente por delante? ¿Cuánto deriva el odómetro entre pasadas? | Idea «mapa de ruta», E.1 | Sí | Pendiente  |
 | R-12 | [M3A: qué expone HTTP y qué alcanza Lua](R-12-m3a-http-vs-lua.md) | 0004, paquete M3A, lab V3 | Paso 1 no; 2–3 sí | Paso 1 ✅ 2026-11-13 |
+| R-13 | [Revisión del laboratorio Lua de V2](R-13-revision-lab-v2.md): qué funcionó, qué falló, requisitos del lab V3 | TSW6Lab, R-12 | No | ✅ Hecha 2026-11-13 |

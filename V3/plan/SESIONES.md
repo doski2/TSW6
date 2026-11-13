@@ -61,10 +61,22 @@ nombres desde Lua. El laboratorio se hace **nuevo en V3** (H.6).
   **0003** pasan a `Aceptada`.
 - Instalado en el PC: Lua 5.4.6 + luarocks, WinLibs (MinGW) y **busted 2.3.0** (H.5).
 
-**Siguiente sesión — empezar por aquí:** escribir el **`TSW6Lab` mínimo para la M3A** (R-12 paso 2)
+**Cambio de orden (usuario):** primero el **laboratorio** hasta obtener datos, con un **panel**
+para verlos entre los dos; después, si hace falta, se reorganiza V3. → PLAN_DE_TRABAJO, **Fase L**.
+
+~~**Siguiente sesión — empezar por aquí:** escribir el **`TSW6Lab` mínimo para la M3A** (R-12 paso 2)
 con la estructura de 0003: `V3/mods/shared/`, `V3/mods/TSW6Lab/`, `V3/mods/tests/` (busted) y
 `V3/trenes/m3a_mnr/`. Primero el catálogo (qué expone el tren, con nombres H.10) y las referencias
-`Property.Simulation_*`.
+`Property.Simulation_*`.~~ Va dentro de la Fase L, después de revisar el lab de V2 (R-13).
+
+**R-13 hecha** ([revisión del lab V2](investigaciones/R-13-revision-lab-v2.md)): HUD, DriverAid y
+palancas por nombre funcionan; fallan el catálogo (listas fijas, reflect del actor = 0), Simulation
+(buscado por nombre de nodo) y las capturas (fotos que se sobrescriben). Requisitos para `TSW6Lab`.
+**Pista nueva:** volcado de cabeceras UE4SS (`Ctrl+H`, nunca hecho) para saber qué funciones tiene
+`SimulationRuntime` sin tocar nada en vivo.
+
+**Siguiente:** el usuario pulsa `Ctrl+H` en cabina de la M3A (paso 0 de R-13) → Claude analiza
+`CXXHeaderDump\` → se escribe `TSW6Lab` mínimo.
 
 ---
 
