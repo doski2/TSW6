@@ -71,10 +71,14 @@ function M.nuevo(opts)
         if opts.sin_controlador then return nil, "objeto no válido" end
         return { Stations = { { StationName = fname, DistanceToStationCM = 120000, PlatformLength = 18000, MarkerType = 0 } } }
     end
-    local objetivo = { bIsConditionMet = false, CurrentTime = 12.5, MinimumTime = { Ticks = 300000000 } }
+    local texto = function(s) return setmetatable({}, { __index = { ToString = function() return s end } }) end
+    local objetivo = { bIsConditionMet = false, CurrentTime = 12.5, MinimumTime = { Ticks = 300000000 },
+                       ObjectiveName = texto("Intercambio de pasajeros"), ObjectiveDescription = texto("Croton-Harmon") }
+    local servicio = { ServiceName = texto("2000"), CurrentSubActionIndex = 3 }
     function ue.objetivo()
         if opts.sin_objetivo then return nil, "sin objetivo actual" end
-        return objetivo, "ObjectiveActionCargoComponent"
+        return objetivo, "ObjectiveActionCargoComponent",
+            { raiz = servicio, cadena = { "ObjectiveAction_ServiceBP_C", "ObjectiveActionCargoComponent" } }
     end
     function ue.distancia_objetivo()
         if opts.sin_objetivo then return nil, "sin TS2HUDObjectiveWidget" end

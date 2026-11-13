@@ -58,14 +58,18 @@ function M.contexto(ue, pc, props_objetivo)
     if da then ctx.driver_aid = valor.aplanar(da, 4, 20) else errores[#errores + 1] = "DriverAid: " .. tostring(e1) end
     local td, e2 = ue.track_data(pc)
     if td then ctx.track_data = valor.aplanar(td, 4, 20) else errores[#errores + 1] = "TrackData: " .. tostring(e2) end
-    local obj, clase_o_err = ue.objetivo()
+    local obj, clase_o_err, info = ue.objetivo()
     if obj then
-        local props = {}
-        for _, p in ipairs(props_objetivo or {}) do
-            local v = valor.aplanar(ue.leer_crudo(obj, p), 3, 20)
-            if v ~= nil then props[p] = v end
+        local function props_de(o)
+            local props = {}
+            for _, p in ipairs(props_objetivo or {}) do
+                local v = valor.aplanar(ue.leer_crudo(o, p), 3, 20)
+                if v ~= nil then props[p] = v end
+            end
+            return props
         end
-        ctx.objetivo = { clase = clase_o_err, props = props }
+        ctx.objetivo = { clase = clase_o_err, props = props_de(obj), cadena = info and info.cadena }
+        if info and info.raiz and info.raiz ~= obj then ctx.objetivo.servicio = props_de(info.raiz) end
     else
         errores[#errores + 1] = "objetivo: " .. tostring(clase_o_err)
     end

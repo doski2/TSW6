@@ -72,6 +72,10 @@ DriverAid.TrackData.Stations
 
 # Objetivo del HUD: tipo (¿parar o pasar? ¿intercambio de pasajeros?), distancia y si ya se puede salir
 HUD.Objetivo.Clase
+HUD.Objetivo.Cadena
+HUD.Objetivo.Nombre
+HUD.Objetivo.Descripcion
+HUD.Objetivo.Servicio
 HUD.Objetivo.Distancia
 HUD.Objetivo.Property.bCheckForStoppingOnTrackMarker
 HUD.Objetivo.Property.bHasPassedThroughLocation

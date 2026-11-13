@@ -101,13 +101,29 @@ local function primera(clase)
     return nil
 end
 
--- Objetivo actual del HUD: (objeto, nombre de su clase) o nil, motivo.
+-- Objetivo actual del HUD. El HUD apunta al objetivo del SERVICIO (ObjectiveAction_ServiceBP_C,
+-- comprobado 2026-11-14); el paso concreto (parar, pasajeros…) se encuentra bajando por
+-- GetSubActionList()[CurrentSubActionIndex] (índice desde 0 en UE).
+-- Devuelve (hoja, clase de la hoja, { raiz = objetivo del servicio, cadena = {clases} }) o nil, motivo.
 function M.objetivo()
     local hud = primera("TS2GameHUDWidget")
     if not hud then return nil, "sin TS2GameHUDWidget" end
-    local ok, obj = pcall(function() return hud.CurrentObjectiveAction end)
-    if not ok or not valido(obj) then return nil, "sin objetivo actual" end
-    return obj, M.clase(obj)
+    local ok, raiz = pcall(function() return hud.CurrentObjectiveAction end)
+    if not ok or not valido(raiz) then return nil, "sin objetivo actual" end
+    local actual, cadena = raiz, {}
+    for _ = 1, 5 do
+        cadena[#cadena + 1] = M.clase(actual)
+        local subs = {}
+        local ok_l = pcall(function()
+            recorrer(actual:GetSubActionList(), function(_, s) subs[#subs + 1] = s end)
+        end)
+        local ok_i, idx = pcall(function() return actual.CurrentSubActionIndex end)
+        if not ok_l or #subs == 0 or not ok_i or type(idx) ~= "number" then break end
+        local sub = subs[idx + 1]
+        if not valido(sub) then break end
+        actual = sub
+    end
+    return actual, M.clase(actual), { raiz = raiz, cadena = cadena }
 end
 
 -- Distancia que muestra el HUD hasta el objetivo (GetDistanceToObjective(float& OutDistance)).

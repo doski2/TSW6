@@ -64,14 +64,24 @@ function M.leer(ue, ctx, plan, pin)
                 v = una_vez(cache, "dist", function() return ue.distancia_objetivo() end)
             else
                 local o = una_vez(cache, "obj", function()
-                    local obj, clase = ue.objetivo()
-                    if obj then return { obj = obj, clase = clase } end
+                    local obj, clase, info = ue.objetivo()
+                    if obj then return { obj = obj, clase = clase, info = info or {} } end
                     return nil
                 end)
-                if o and p.dato == "Clase" then
-                    v = o.clase
-                elseif o and p.propiedad then
-                    v = ue.leer_prop(o.obj, p.propiedad)
+                if o then
+                    if p.dato == "Clase" then
+                        v = o.clase
+                    elseif p.dato == "Cadena" then
+                        v = o.info.cadena
+                    elseif p.dato == "Nombre" then
+                        v = valor.aplanar(ue.leer_crudo(o.obj, "ObjectiveName"))
+                    elseif p.dato == "Descripcion" then
+                        v = valor.aplanar(ue.leer_crudo(o.obj, "ObjectiveDescription"))
+                    elseif p.dato == "Servicio" then
+                        v = valor.aplanar(ue.leer_crudo(o.info.raiz or o.obj, "ServiceName"))
+                    elseif p.propiedad then
+                        v = ue.leer_prop(o.obj, p.propiedad)
+                    end
                 end
             end
         end

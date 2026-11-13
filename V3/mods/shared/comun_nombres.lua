@@ -13,6 +13,10 @@ local M = {}
 
 M.PREFIJO_HTTP = "CurrentDrivableActor"
 
+-- HUD.Objetivo.<dato>: Clase y Distancia (del paso actual), Cadena (clases desde el servicio hasta
+-- el paso), Nombre y Descripcion (texto del HUD del paso), Servicio (ServiceName del servicio).
+M.DATOS_OBJETIVO = { Clase = true, Distancia = true, Cadena = true, Nombre = true, Descripcion = true, Servicio = true }
+
 function M.sim(nodo, param)
     return "Simulation/" .. nodo .. "." .. param
 end
@@ -67,7 +71,7 @@ function M.partir(nombre)
         local resto = nombre:sub(14)
         local prop = resto:match("^Property%.(.+)$")
         if prop then return { tipo = t, propiedad = prop } end
-        if resto == "Clase" or resto == "Distancia" then return { tipo = t, dato = resto } end
+        if M.DATOS_OBJETIVO[resto] then return { tipo = t, dato = resto } end
         return nil
     elseif t == "hud" then
         local cuerpo = nombre:sub(10)
