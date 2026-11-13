@@ -39,6 +39,14 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   `BP (AirPipe)`, `MR (AirPipe)`, `Reservoir (MR)`, y `A-23 Braking Computer`.
 - Se leen desde Lua con `SimulationRuntime:GetNodePinFloatParameter` (R-13 § paso 0).
 
+## Constantes del modelo (catálogo 2026-11-14)
+
+- Carga por eje `AxleStaticLoad` 114 961 N (≈ 11,7 t; 4 ejes ≈ 47 t por coche); pasajero 70 kg.
+- Rueda 0,393 m de radio; rodadura 0,0004; fricción rueda-carril base 0,25 (mínimo 0,15–0,16).
+- Zapatas: `ForceMultiplier` 1,75, `ZeroVelocityFrictionEffort_N` 10 390 N, eficacia mínima con
+  lluvia 0,2; cilindro máx. 5,84 bar (`DirectBrakeMaxPressure`), limitadora 6,18 bar.
+- Horario de ejemplo: servicio 508, Harlem Line (`herramientas/servicio.py 508`).
+
 ## Laboratorio
 
 - `lab/candidatos.txt`: parámetros de Simulation que dio HTTP (generado con

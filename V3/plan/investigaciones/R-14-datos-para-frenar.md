@@ -150,6 +150,27 @@ Capturas en `trenes/m3a_mnr/investigacion/`: `20261113T230729Z` (4 min, sin para
   en `tsw_hud.db`; buscar en el andén (`UPlatformComponent`) o en el objetivo.
 - FACT: coste p50 3 ms, máx 90 ms (un pico aislado).
 
+## Datos que faltan para el frenado
+
+Pregunta del usuario (2026-11-14): ¿qué más ofrece el modelo de la M3A que sirva para frenar?
+Valores del catálogo `20261113T233734Z` (tren parado, freno aplicado).
+
+| Dato | Dónde | Valor visto | Para qué | Estado |
+| ---- | ----- | ----------- | -------- | ------ |
+| **Demanda de freno 0..1** | `DirectBrakeControlPowered.BrakeInputSignal`, `A-23 Braking Computer.Result` | 0,83 | Lo que el tren pide de verdad (también cuando frena ACSES): mejor que la palanca | En captura |
+| **Retardo inicial del freno** | `BrakingInitialNotchDelay.Result` | 1 | Tiempo muerto entre palanca y freno (R-12 midió 0,1–0,6 s) | En captura |
+| **Adherencia** | `Axle_1_1.CurrentTrackAdhesion`; `StaticFriction`/`KineticFrictionCoefficient` (base 0,25, mínimo 0,15–0,16) | 1 | Con lluvia u hojas baja y cae la deceleración posible | En captura |
+| **Rueda patinando al frenar** | `Axle_1_1.SpeedAtRail_MS` frente a `SpeedAtGround_MS`, `IsSlipping` | iguales | Rueda más lenta que el tren = se pasa de freno | En captura |
+| **Zapatas mojadas** | `BrakePad_1_1.BrakeMoisture` (eficacia mínima 0,2) | 0 | Con lluvia las zapatas frenan menos al principio | En captura |
+| **Curvas** | `Axle_1_1.TrackCurvature_M-1` / `TrackRadius_M` | 0 | Resistencia extra en curva | En captura |
+| Masa por eje / bogie | `Axle_1_1.AxleStaticLoad` 114 961 N (≈ 11,7 t), `Bogie_1.BogieStaticLoad` | — | Masa del coche (≈ 47 t) + pasajeros (70 kg) | Constante (`NOTAS.md`) |
+| Resistencia a la rodadura | `Axle_1_1.RollingResistanceCoefficient` 0,0004 | — | Comparar con los ~0,02 m/s² medidos (incluye aire) | Constante |
+| Fuerza de las zapatas | `BrakeRigging_1.ForceMultiplier` 1,75; `BrakePad_1_1.ZeroVelocityFrictionEffort_N` 10 390 N; `DirectBrakeMaxPressure` 5,84 bar; `LimitingValve.MaximumPressure` 6,18 bar | — | Modelo de fuerza de freno según presión | Constante |
+| **Masa y longitud de la formación** | Formación del juego o `tsw_hud.db` (`formations`: `length_m`, `car_count`) | — | Masa total para la distancia de frenado; dónde parar según nº de coches | **Necesita código** |
+| **Clima** | `WeatherManager` (HTTP lo tenía); en Lua, por buscar | — | Lluvia → adherencia y zapatas | **Necesita código** |
+| Dónde parar según la longitud | `MoveTo.CachedStopAtPlacement` (`FormationLength`, `AccuracyRangeLength`); `tsw_hud.db` `car_stop_signs` | — | Punto de parada correcto para 2, 4, 6, 8 coches | Por probar |
+| Confort | `RailVehiclePhysicsComponent0.MaxComfortableDeceleration` 0,447 m/s² (V2, HTTP) | — | Frenar suave en servicio normal | Por leer en Lua |
+
 ## Siguiente paso
 
 1. Ampliar el lab: leer `GetDriverAidData`, `GetTrackData`, `GetDistanceToObjective`, las puertas y

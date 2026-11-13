@@ -39,6 +39,9 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
 
 - **Salida:** hay datos de la M3A capturados con el lab V3, vistos en el panel y clasificados; se
   sabe qué física del tren alcanza Lua.
+- **Estado (2026-11-14):** puntos 1–3 hechos (R-13, `TSW6Lab` build `20261114d`, panel); datos de la
+  M3A medidos en el juego (R-12, R-14). Falta el **punto 4** (revisar la organización) y clasificar
+  campos (R-12 paso 3).
 
 ## Fase 0 — Debate y decisiones
 

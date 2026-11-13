@@ -100,3 +100,19 @@ Carga.Pasajeros
 Carga.Llenado
 Carga.EnRango
 Carga.Masa
+
+# Más datos para el frenado (2026-11-14, ver R-14 § Datos que faltan)
+# Demanda de freno «limpia» 0..1 (la que sale del ordenador de freno, también con ACSES)
+Simulation/DirectBrakeControlPowered.BrakeInputSignal
+Simulation/A-23 Braking Computer.Result
+# Retardo inicial del freno
+Simulation/BrakingInitialNotchDelay.Result
+# Deslizamiento de rueda al frenar (rueda más lenta que el tren = patina) y fricción real
+Simulation/Axle_1_1.SpeedAtRail_MS
+Simulation/Axle_1_1.SpeedAtGround_MS
+Simulation/Axle_1_1.KineticFrictionCoefficient
+Simulation/Axle_1_1.StaticFrictionCoefficient
+# Zapatas mojadas (lluvia): pierden eficacia hasta MinimumWeatherEfficiency
+Simulation/BrakePad_1_1.BrakeMoisture
+# Curvas (resistencia extra)
+Simulation/Axle_1_1.TrackCurvature_M-1

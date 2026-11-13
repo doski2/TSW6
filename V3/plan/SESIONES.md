@@ -4,6 +4,73 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ---
 
+## 2026-11-14 — Fase L: laboratorio en el juego (M3A, servicio 508)
+
+> Continuación de la sesión del 13 (pasó medianoche). Rama `v3/plan-mod-y-m3a`, sin subir a GitHub.
+
+**Estado de la Fase L:**
+
+| Punto | Estado |
+| ----- | ------ |
+| 1. Revisar el lab de V2 ([R-13](investigaciones/R-13-revision-lab-v2.md)) | ✅ |
+| 2. `TSW6Lab` (V3) | ✅ build `20261114d`, 48 tests busted, ≤ 3 ms por muestra |
+| 3. Panel (`herramientas/lab_panel.py`) | ✅ |
+| 4. Revisar la organización de V3 con lo aprendido | **Pendiente → siguiente sesión** |
+
+**Lo que el lab ya lee en la M3A (todo desde Lua, sin HTTP ni OCR):**
+
+- Física del freno (Simulation vía `SimulationRuntime:GetNodePinFloatParameter`): cilindros, aire,
+  freno híbrido (fuerza del motor frente a zapatas, reostático, amperios), pendiente bajo el eje.
+- Mando: 58 componentes (palanca, puertas…). Freno **continuo**; la palanca pide **deceleración**.
+- `GetDriverAidData`: límite actual/siguiente y distancia, aspecto (0 Clear · 1 Approach · 2 Stop) y
+  distancia a la señal, pendiente por delante.
+- Objetivo del HUD: servicio (**508**), paso (parar/pasar), texto, `HasReachedLocation`,
+  **distancia al punto de parada** (calculada: tren frente a objetivo).
+- Puertas, enclavamiento, **pasajeros y masa** del coche de cabina, **hora del juego**.
+- `herramientas/servicio.py`: horario del servicio desde `tsw_hud.db` (coincide con el juego).
+
+**Hallazgos clave** (detalle en [R-12](investigaciones/R-12-m3a-http-vs-lua.md),
+[R-14](investigaciones/R-14-datos-para-frenar.md) y `trenes/m3a_mnr/NOTAS.md`):
+
+- Freno híbrido: a 75 km/h motor −3 kN + zapatas +2,7 kN y −490 A; por debajo de 15 km/h solo zapatas.
+- ACSES (activo en el tren) frena solo a 1,1–1,25 m/s² ante rojo y al bajar el límite con exceso;
+  el agente **no lo modela, pero no debe provocarlo y debe detectarlo** (`A-23 BrakePos` = −4).
+- **Cuándo salir**: el objetivo pasa a la siguiente parada a la hora de salida del horario (+ puertas
+  cerradas + señal no en Stop).
+- No funciona desde Lua: listas dentro de structs de salida (`NextSignals`, `Stations` de
+  `GetTrackData`) y `GetDistanceToObjective` (= 0). Sustituidos por la distancia calculada y la base.
+
+**Capturas** (fuera de git, `trenes/m3a_mnr/investigacion/`): `20261113T223008Z` (zona de freno,
+parado y una frenada), `20261113T230729Z` (pendiente, sin parada), `20261113T231823Z` (parada NWP,
+señal roja, ACSES), `20261113T233734Z` (NWP + White Plains con distancia, pasajeros y hora).
+
+**Pregunta del usuario al cerrar:** ¿qué más datos del modelo de la M3A sirven para frenar? →
+[R-14 § Datos que faltan](investigaciones/R-14-datos-para-frenar.md#datos-que-faltan-para-el-frenado).
+Los de Simulation ya están en `captura.txt` (79 campos, sin tocar código).
+
+**Siguiente sesión — empezar por aquí:**
+
+1. **Fase L, punto 4: revisar la organización de V3** con lo aprendido. Temas propuestos:
+   - Paquete del tren: nombres genéricos (`speed`, `brake_demand`, `cyl_bar`, `signal_aspect`,
+     `dist_signal`, `dist_stop`, `limit`, `next_limit`, `dist_limit`, `gradient`, `doors`,
+     `objective_kind`, `can_depart`, `acses_active`…) unidos a campos del catálogo
+     (`campos.json`, 0004).
+   - Familia de mando «analógico con freno continuo que pide deceleración» (M3A) frente a muescas
+     (323) en la 0003.
+   - Regla de salida y detección de ACSES como datos del servicio y del tren, no del núcleo.
+   - ¿Sigue haciendo falta HTTP? Hoy solo para lo que Lua no da (casi nada).
+2. Pendientes de datos (en paralelo, en el juego):
+   - Captura con los campos nuevos (adherencia, demanda de freno, zapatas mojadas) y, si se puede,
+     **con lluvia** y con **varias frenadas a distinta fuerza y velocidad** (curva palanca →
+     deceleración, R-12).
+   - Masa y longitud de la **formación entera** y clima (necesitan código en el lab).
+   - Lado de las puertas en cada parada; comparar la distancia calculada con la del HUD.
+   - Probar el lab en la **323** (familia de muescas).
+3. Para volver a V2: `V3\herramientas\lab_instalar.ps1 -Modo v2` y reiniciar el juego (ahora
+   `mods.txt` está en modo lab).
+
+---
+
 ## 2026-11-13 (3) — A.3 y revisión de `mod-lua.md`
 
 **Respondido:** A.3. La v1 **solo frena** el tren (carteles, andén, semáforos, señales).
