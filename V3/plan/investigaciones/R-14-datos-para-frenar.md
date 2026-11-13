@@ -93,6 +93,41 @@
   hora salir**; el juego da la distancia en vivo. INFERENCE: la base es de V2 y puede tener huecos
   por ruta; se valida con lo que diga `GetTrackData`.
 
+## Resultados en el juego (2026-11-13/14, M3A, servicio 508, lab `20261114a`–`c`)
+
+Capturas en `trenes/m3a_mnr/investigacion/`: `20261113T230729Z` (4 min, sin parada) y
+`20261113T231823Z/captura_231918.jsonl` (6 min 45 s, parada en North White Plains y señal en rojo).
+
+- FACT: **DriverAid funciona en vivo**: límite actual y siguiente, distancia al límite, aspecto y
+  distancia a la señal, `bSignalIsPermissive`, pendiente. Nombres reales con mayúscula
+  (`DistanceToSignal`, `SpeedLimit`…). Aspecto (`ESignalAspectClass`): **0 = Clear, 1 = Approach,
+  2 = Stop**.
+- FACT: **listas vacías siempre**: `NextSignals`, `NextSpeedLimits` y `GetTrackData` (`Stations`,
+  `Markers`, `TrackHeights`); `LastPlayerPosition` sí llega. INFERENCE: UE4SS no rellena TArray dentro
+  de un struct de salida. Alternativas: `tsw_hud.db` por servicio y la posición del objetivo.
+- FACT: **distancia objetivo del HUD = 0 siempre** (`GetDistanceToObjective`). Pendiente: probar
+  `GetWorldLocation()` del objetivo frente a la posición del tren, o el widget visible correcto.
+- FACT: **objetivo**: el HUD apunta al del servicio; bajando por `GetSubActionList()` se llega al
+  paso. Servicio **`ServiceName = 508`**, texto «DETÉNGASE EN EL LUGAR», descripción «North White
+  Plains, vía 3 - 06:36:00». Paso `ObjectiveAction_MoveToBP_C` con `bCheckForStoppingOnTrackMarker`
+  = true (**parar**), `ConditionTolerance` 1000 y `PerfectAccuracyTolerance` 100 (INFERENCE: cm).
+- FACT: **secuencia de parada**: `bIsWithinToleranceRange` → true al entrar en la zona (t = 92 s);
+  `HasReachedLocation` → true al parar (146,2 s); el servicio pasa a «CARGAR VIAJEROS» (147,8 s);
+  puerta FR 0 → 1 en 1,7 s (148,9–150,6 s), cierra en 174–176 s; arranque 179 s.
+- UNKNOWN: **«embarque terminado»**: «CARGAR VIAJEROS» está en el servicio sin paso, no se ve
+  `bIsConditionMet`, y el objetivo no cambió hasta 322 s. Buscar en los componentes de carga de
+  pasajeros de cada coche (`UPassengerCargoModelComponent`).
+- FACT: **freno híbrido medido**: a 75 km/h, motor −3 kN + zapatas +2,7 kN (eje 1) y −490 A; por
+  debajo de ~15 km/h solo zapatas.
+- FACT: **ACSES (activo en el tren, confirmado por el usuario) frena dos veces**: ante la señal en
+  rojo (t = 233 s, a ~55 m, `A-23 BrakePos` = −4 con la palanca en freno mínimo y luego en neutro;
+  1,1–1,25 m/s²; para a **27,7 m** de la señal) y al bajar el límite de 80 a 56 km/h yendo a ~60
+  (t = 390 s, ~1,0–1,1 m/s²). Mientras actúa, la palanca no manda.
+- Decisión de alcance (2026-11-14): **ACSES no se modela, pero el agente debe no provocarlo y
+  detectar cuándo actúa** (`A-23 Braking Computer.BrakePos` = −4 sin que la palanca lo pida).
+- FACT: coste del lab tras el arreglo: p50 1 ms, p95 9 ms (antes 67 ms por `FindAllOf` en cada
+  muestra).
+
 ## Siguiente paso
 
 1. Ampliar el lab: leer `GetDriverAidData`, `GetTrackData`, `GetDistanceToObjective`, las puertas y

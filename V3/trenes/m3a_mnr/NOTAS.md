@@ -27,6 +27,12 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   `HUD_GetTrainBrakeHandle` a la captura para medirlo.
 - `BrakeCharging` (botón de cargar frenos).
 
+## Seguridad (ACSES/ATC)
+
+- El usuario lo lleva **activo**. Frena solo ante rojo y al bajar el límite con exceso
+  (R-14): `A-23 Braking Computer.BrakePos` = −4 y la palanca deja de mandar; 1,1–1,25 m/s².
+- El agente no lo modela, pero **no debe provocarlo** y debe **detectar** cuándo actúa.
+
 ## Física (Simulation)
 
 - Nodos de aire: `BrakeCylinder_1/2`, `BrakeCylinder_Direct_P`, `BrakeCylinderEMG`,
