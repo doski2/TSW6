@@ -157,6 +157,10 @@ juego, 20 444 líneas) y `RVM_NYH_MNR_M3a.hpp` (la clase de la M3A).
 - FACT: `FName("…")` funciona desde Lua (UNKNOWN 3, parte 1).
 - FACT: `K2_GetComponentsByClass` devuelve una **tabla Lua**, no un TArray con `:ForEach` → 0 mandos.
   Corregido en build `20261113b` (`ue.recorrer` acepta las dos formas).
+- FACT (build `20261113b`, 22:30): **58 mandos** sin listas de nombres (V2 encontraba 3):
+  35 `PushButtonComponent`, 9 `IrregularLeverComponent`, 7 `RailVehicleDoorComponent`,
+  5 `SimpleLeverComponent`, `DeadmanFootSwitch` y `HandbrakeCrank`. `MasterController` en
+  `CurrentInputValue` 0,27 (B3 según V2), `CurrentNotchID` 1, `CurrentOutputValue` −2.
 - INFERENCE: 286 de los 864 `ok` valen 0. Un parámetro inexistente podría devolver 0 en vez de
   error: hay que distinguirlo comparando con HTTP y con la captura (si nunca cambia).
 
