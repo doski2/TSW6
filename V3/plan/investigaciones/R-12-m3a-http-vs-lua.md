@@ -1,6 +1,6 @@
 # R-12 — M3A: qué expone el juego por HTTP y qué alcanza Lua
 
-- **Estado:** Paso 1 hecho (2026-11-13, sin juego). Faltan los pasos 2 y 3.
+- **Estado:** Pasos 1 y 2 hechos (2026-11-13). Falta el paso 3 (clasificar).
 - **Desbloquea:** catálogo y suscripción de la M3A ([0004](../decisiones/0004-el-mod-lee-todo-python-elige.md)),
   paquete `trenes/m3a/` ([0003](../decisiones/0003-estructura-por-tren-y-familia.md)), diseño del
   laboratorio V3, R-03 (latencia), R-11 (mapa de ruta).
@@ -87,6 +87,29 @@ Script: [datos/R-12/cruce_http_lua.py](datos/R-12/cruce_http_lua.py). Solo lee f
    (cilindros, `BP`, `MR`, `Reservoir`, `A-23 Braking Computer`), (c) `BrakeCharging` y `Enum_*`.
 3. Grabar a la vez HTTP y Lua con hora de cada lectura, en cinco posturas: parado neutro, B1, B2, B3
    y en marcha frenando. Comparar valores y medir retraso (también cierra parte de R-03).
+
+## Resultado del paso 2 (2026-11-13, lab V3 build `20261113b`)
+
+Catálogo: 58 mandos, 105 nodos, 864 parámetros de Simulation leídos desde Lua, 0 errores, 10 ms
+(detalle en [R-13](R-13-revision-lab-v2.md)). Captura `20261113T223008Z/captura_223400.jsonl`:
+1 872 muestras a 10 Hz, 0 fallos, ≤ 2 ms por muestra (21 campos). Vista en el panel
+(`herramientas/lab_panel.py`). La comparación simultánea con HTTP queda pendiente: con Lua basta
+para la física del freno.
+
+- FACT: **la aguja roja del HUD = presión del cilindro.** `BrakeCylinder_1`, `BrakeCylinder_2`,
+  `BrakeCylinder_Direct_P` y `HUD_GetBrakeGauge_1.RedNeedle` coinciden en toda la serie.
+- FACT: **mando** (con el usuario): tracción en 4 muescas, freno **continuo 0–100 %** en la palanca
+  0,27–0,64 (`CurrentOutputValue` −2,00 → −1,05, lineal); neutro 0,72. Ver
+  `trenes/m3a_mnr/NOTAS.md`.
+- FACT: **curva de freno lineal**: palanca 0,27 → 5,8 bar abs.; 0,63 → 2,7 bar; neutro 1,01 bar.
+- FACT: **respuesta rápida**: pasos pequeños t63 = 0,1–0,6 s; soltar a neutro ~3 s. Resolución
+  limitada por el muestreo (100 ms).
+- FACT: **la tubería de freno (BP) no baja al frenar** (va igual que MR). INFERENCE: la M3A manda el
+  cilindro directamente (electroneumático), no por reducción de BP.
+- FACT: deceleración con freno hasta ~0,7 m/s², con **dos ramas** en presión → deceleración.
+  UNKNOWN: retraso del cilindro o freno dinámico (`A-23 Braking Computer.*DynamicBrakeForce`).
+  Clave para la distancia de frenado: investigar con más capturas.
+- FACT: pico de −0,93 m/s² al pararse (golpe final de la parada).
 
 **Paso 3:** clasificar cada campo (`usado` / `candidato` / `descartado` / `desconocido`) según
 [README § Después de recoger datos](README.md#después-de-recoger-datos) y analizar a fondo los

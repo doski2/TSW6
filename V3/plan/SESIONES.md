@@ -91,7 +91,17 @@ Detalle en R-13 § Resultado del paso 0.
 - `herramientas/lab_instalar.ps1` (modo lab / v2, copia de `mods.txt`), probado contra una copia.
 - `herramientas/lab_candidatos.py` genera los candidatos desde el volcado HTTP.
 
-**Siguiente — en el juego (usuario):**
+**Hecho en el juego (mismo día):** catálogo con 58 mandos, 105 nodos y 864 parámetros de
+Simulation desde Lua; captura de 1 872 muestras en la M3A; **panel** (`herramientas/lab_panel.py`).
+Resultados en [R-12 § paso 2](investigaciones/R-12-m3a-http-vs-lua.md). El usuario da el
+**laboratorio por bueno por ahora**.
+
+**Siguiente sesión — empezar por aquí:** Fase L, punto 4: **revisar la organización de V3** con lo
+aprendido (p. ej. la M3A tiene freno analógico; el HUD da la presión del cilindro; Simulation se lee
+barato). Pendientes abiertos: clasificar campos (R-12 paso 3), las dos ramas de la deceleración,
+probar el lab en la 323.
+
+~~**Siguiente — en el juego (usuario):**~~
 
 1. `powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1` y reiniciar el juego.
 2. En cabina de la M3A: **F9** (catálogo) y avisar. Claude revisa `catalogo.json`.
