@@ -128,6 +128,28 @@ Capturas en `trenes/m3a_mnr/investigacion/`: `20261113T230729Z` (4 min, sin para
 - FACT: coste del lab tras el arreglo: p50 1 ms, p95 9 ms (antes 67 ms por `FindAllOf` en cada
   muestra).
 
+## Resultados con lab `20261114d` (captura `20261113T233734Z/captura_233821.jsonl`, 9 min)
+
+- FACT: **distancia al punto de parada** (`HUD.Objetivo.DistanciaParada`, línea recta entre
+  `GetFarLocation` del tren y `GetWorldLocation` del objetivo): baja de 529,6 m a **0,0 m** justo
+  cuando `HasReachedLocation` → true (North White Plains) y de 1 980 m a 0,0 m (White Plains).
+  Sustituye a `GetDistanceToObjective` (siempre 0). UNKNOWN: comparación con la cifra del HUD.
+- FACT: **pasajeros** (`Carga.*`, coche de cabina): NWP, puertas a la **derecha**, suben 35 en ~51 s
+  (t = 155–206 s); White Plains, puertas a la **izquierda**, bajan 6 y suben 2. **70 kg por
+  pasajero** (`Carga.Masa` +2 450 kg).
+- FACT: **hora del juego** (`Juego.Hora`) = `2019.11.14-06.31.35` (`AAAA.MM.DD-HH.MM.SS`).
+- FACT: **cuándo salir**: el paso «CARGAR VIAJEROS» acaba y el objetivo pasa al siguiente
+  `MoveTo` **a la hora de salida del horario**: NWP llega 06:34:01 (adelantado), sale el objetivo a
+  06:37:06 (horario 06:37:00); White Plains llega 06:39:55 (25 s tarde), objetivo a 06:40:36
+  (horario 06:40:00; INFERENCE: tiempo mínimo de parada ~40 s si se llega tarde).
+- Regla candidata para soltar el freno y salir: **objetivo pasa a la siguiente parada + puertas
+  cerradas + señal no en Stop** (en NWP la señal estuvo en Stop hasta 06:36:29).
+- FACT: `herramientas/servicio.py 508` reproduce el horario del juego (texto del HUD «North White
+  Plains, vía 3 - 06:36:00» = `tsw_hud.db`).
+- UNKNOWN: **lado de las puertas** en cada parada (derecha en NWP, izquierda en White Plains): no está
+  en `tsw_hud.db`; buscar en el andén (`UPlatformComponent`) o en el objetivo.
+- FACT: coste p50 3 ms, máx 90 ms (un pico aislado).
+
 ## Siguiente paso
 
 1. Ampliar el lab: leer `GetDriverAidData`, `GetTrackData`, `GetDistanceToObjective`, las puertas y
