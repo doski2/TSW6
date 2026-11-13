@@ -1,6 +1,6 @@
 # 0003 — Estructurar antes de construir: carpeta por tren y código común por familias
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada (2026-11-13)
 - **Fecha:** 2026-11-13
 - **Pregunta de origen:** PREGUNTAS.md § D.3, D.6 (comentario del usuario al revisar R-10, 2026-11-13)
 - **Investigaciones relacionadas:** R-10, R-05
@@ -43,7 +43,7 @@ Datos que lo apoyan:
 
 ## Decisión
 
-Pendiente de debate. Recomendación: **opción 3**, y escribir la estructura **antes** de escribir
+**Aceptada (2026-11-13): opción 3**, y escribir la estructura **antes** de escribir
 código (entregable de la Fase 1).
 
 Esquema provisional (los nombres se cierran en Fase 1). Actualizado el 2026-11-13 con

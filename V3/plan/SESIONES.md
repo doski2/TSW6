@@ -53,6 +53,19 @@ nombres desde Lua. El laboratorio se hace **nuevo en V3** (H.6).
 
 **Siguiente:** el usuario responde esas preguntas; después se escribe `TSW6Lab` mínimo para la M3A.
 
+**Respondido después (mismo día):**
+
+- ACSES/ATC fuera de alcance; por ahora solo la física del tren (R-12 actualizado).
+- Ruta de UE4SS: `...\TS2Prototype\Binaries\Win64\` (v3.0.1 Beta, Lua 5.4), mods en `Win64\Mods\` (H.11).
+- **«ok a todos»:** D.6a–d, H.1–H.5, H.7, H.8, H.10–H.12 con su recomendación. ADR **0002** y
+  **0003** pasan a `Aceptada`.
+- Instalado en el PC: Lua 5.4.6 + luarocks, WinLibs (MinGW) y **busted 2.3.0** (H.5).
+
+**Siguiente sesión — empezar por aquí:** escribir el **`TSW6Lab` mínimo para la M3A** (R-12 paso 2)
+con la estructura de 0003: `V3/mods/shared/`, `V3/mods/TSW6Lab/`, `V3/mods/tests/` (busted) y
+`V3/trenes/m3a_mnr/`. Primero el catálogo (qué expone el tren, con nombres H.10) y las referencias
+`Property.Simulation_*`.
+
 ---
 
 ## 2026-11-13 (2) — revisión de R-10

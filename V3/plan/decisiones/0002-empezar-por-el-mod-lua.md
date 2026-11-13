@@ -1,6 +1,6 @@
 # 0002 — Empezar V3 por el mod Lua y su contrato
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada (2026-11-13)
 - **Fecha:** 2026-11-13
 - **Pregunta de origen:** PREGUNTAS.md § H.1 (propuesta del usuario, 2026-11-13)
 - **Investigaciones relacionadas:** R-10, R-03, R-05, R-06
@@ -35,7 +35,7 @@ de la 323.
 
 ## Decisión
 
-Pendiente de debate. Recomendación: **opción 2, por etapas**:
+**Aceptada (2026-11-13): opción 2, por etapas**:
 
 1. **Sin código:** contrato escrito (`contrato-mod.md`, paso M0 de
    [mod-lua.md](../documentacion/mod-lua.md)) y respuestas a PREGUNTAS § H.

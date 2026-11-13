@@ -140,6 +140,7 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
     para tests)? Enlaza con F.3.
   - **D.6d** ¿Creamos las familias solo cuando haya un tren que las use? *Recomendación:* sí. Al
     principio solo habrá muescas (323), analógica (M3A) y cercanías.
+- ✅ **Respondida (2026-11-13):** «ok» a D.6a–d tal como están recomendadas (dos ejes, herramientas comunes, logs fuera de git, familias solo cuando haya tren). → [0003](decisiones/0003-estructura-por-tren-y-familia.md) `Aceptada`.
 
 ### D.4 Interfaz de usuario
 - tkinter (como hoy) · panel web local (navegador) · solo consola + informes HTML.
@@ -209,6 +210,7 @@ Sale de la revisión [R-10](investigaciones/R-10-revision-mod-lua.md). La propue
 - Propuesta del usuario (2026-11-13). Ver [decisiones/0002](decisiones/0002-empezar-por-el-mod-lua.md).
 - *Recomendación:* sí, por etapas. Primero el contrato escrito, después el formato y los tests sin
   juego, y al final el mod mínimo con la 323.
+- ✅ **Respondida (2026-11-13):** «ok» a la recomendación.
 
 ### H.2 ¿El tren sale del mod?
 - Hoy el mod lleva dentro tablas de la 323, marcadores MC de la M3A, el enum de rojo UK y los nombres
@@ -216,11 +218,13 @@ Sale de la revisión [R-10](investigaciones/R-10-revision-mod-lua.md). La propue
 - Opciones: (1) se queda como está · (2) Python manda la configuración del tren al empezar sesión
   (`vehicle_config`) · (3) el mod lee el paquete del tren directamente desde disco.
 - *Recomendación:* 2. Una sola fuente (el paquete) y el mod no necesita saber dónde está el repo.
+- ✅ **Respondida (2026-11-13):** «ok» a la recomendación.
 
 ### H.3 ¿Valores crudos o traducidos en el ciclo?
 - Hoy viajan cosas ya interpretadas (`lever_notch`, `power_neg`).
 - *Recomendación:* crudos (`input`/`output`/`step` de cada eje). Python traduce con el paquete. Así
   un tren nuevo no cambia el mod.
+- ✅ **Respondida (2026-11-13):** «ok» a la recomendación.
 
 ### H.4 ¿Formato y transporte?
 - Formato: `clave=valor` en una línea (como hoy) · JSON por línea · binario.
@@ -228,12 +232,16 @@ Sale de la revisión [R-10](investigaciones/R-10-revision-mod-lua.md). La propue
 - *Recomendación:* JSON por línea sobre **ficheros**, detrás de una interfaz. Solo se cambia de
   transporte si R-03 demuestra que el disco frena. Hay que medir que JSON no pase de ~1 ms por
   ciclo.
+- ✅ **Respondida (2026-11-13):** «ok» a la recomendación.
 
 ### H.5 ¿Tests de Lua sin juego?
 - ¿Qué versión de Lua lleva el UE4SS que usas (5.4)? ¿Te vale instalar Lua y un framework de tests
   (p. ej. `busted`) en Windows y en CI?
+- ✅ Dato (2026-11-13, `UE4SS.log`): **UE4SS v3.0.1 Beta** (SHA `fb22cb3`), que trae **Lua 5.4**.
+  En el PC no había Lua instalado (ni `lua` ni `luarocks`).
 - *Recomendación:* sí. Tests de formato y parseo con objetos UE simulados, más fixtures compartidos
   que genera Lua y lee Python.
+- ✅ **Respondida (2026-11-13):** «ok». Instalado: Lua 5.4.6 (winget `DEVCOM.Lua`, con luarocks 3.9.2), compilador WinLibs/MinGW (UCRT, para módulos C) y **busted 2.3.0**. Variables `LUA_PATH`/`LUA_CPATH` y `PATH` de usuario configuradas; `busted` funciona desde cualquier terminal.
 
 ### H.6 ¿Uno o dos mods?
 - Opciones: (1) producción y laboratorio separados, como en V2 · (2) un solo mod con modo lab
@@ -250,6 +258,7 @@ Sale de la revisión [R-10](investigaciones/R-10-revision-mod-lua.md). La propue
   segundos, soltar mandos a neutro · (c) aplicar freno.
 - *Recomendación:* empezar con (a) y medir. (b) y (c) son decisiones de seguridad que conviene
   probar en el juego antes de activarlas.
+- ✅ **Respondida (2026-11-13):** «ok» a la recomendación.
 
 ### H.8 ¿Qué ejes y sistemas tiene que soportar el contrato desde la versión 3.0?
 - Palanca combinada (323), MC analógica (M3A), freno independiente, dinámico separado, puertas,
@@ -258,6 +267,7 @@ Sale de la revisión [R-10](investigaciones/R-10-revision-mod-lua.md). La propue
   los dos que ya conocemos (323 y M3A) y crece con R-05.
 - Nota (A.3, 2026-11-13): como la v1 solo frena, los únicos ejes que se **escriben** en la v1 son
   los de freno. En la 323, la palanca combinada sirve para frenar. Leer, se lee todo (H.9).
+- ✅ **Respondida (2026-11-13):** «ok» a la recomendación.
 
 ### H.10 ¿Cómo se llama cada campo (nombre canónico)?
 - Hace falta un nombre estable para cada campo del catálogo, igual en Lua, en HTTP y entre sesiones.
@@ -266,18 +276,25 @@ Sale de la revisión [R-10](investigaciones/R-10-revision-mod-lua.md). La propue
   `Function.HUD_GetSpeed`. Así se compara Lua con HTTP campo a campo
   ([R-12](investigaciones/R-12-m3a-http-vs-lua.md)) y el paquete del tren usa nombres que ya
   conocemos.
+- ✅ **Respondida (2026-11-13):** «ok» a la recomendación.
 
 ### H.11 ¿Conviven el laboratorio V3 y los mods de V2?
 - Dos mods enganchados al mismo tick dan tirones (`mod-lua.md`).
 - *Recomendación:* durante una sesión de laboratorio V3, los mods de V2 **desactivados** en
   `mods.txt`. Un `.bat` para cambiar de uno a otro.
-- Dato que falta: **ruta de instalación de UE4SS** en tu PC (carpeta `Mods/` del juego).
+- ✅ Dato (2026-11-13): UE4SS está en
+  `C:\Program Files (x86)\Steam\steamapps\common\Train Sim World 6\WindowsNoEditor\TS2Prototype\Binaries\Win64\`
+  (diseño antiguo: `UE4SS.dll` junto al `.exe`, mods en `Win64\Mods\`, sin subcarpeta `ue4ss\`).
+  `mods.txt` hoy: `TelemetryProbeMod : 1`, `ApiExplorerMod : 0`. El lab V3 iría en `Mods\TSW6Lab\`
+  y, en sus sesiones, `TelemetryProbeMod : 0`.
+- ✅ **Respondida (2026-11-13):** «ok» a la recomendación.
 
 ### H.12 ¿Qué guarda una sesión de laboratorio y dónde?
 - *Recomendación:* `trenes/<id>/investigacion/<fecha>/` (fuera de git, como los logs, D.6c):
   `catalogo.json` (lo que expone el tren), `captura.jsonl` (lecturas con hora, Lua y HTTP a la vez)
   y `notas.md` (postura del tren en cada captura). A git solo van los resúmenes (como
   `freno_v1.csv`).
+- ✅ **Respondida (2026-11-13):** «ok» a la recomendación.
 
 ### H.9 ¿El mod lee todo lo posible?
 - Comentario del usuario (2026-11-13): que el mod lea todo lo posible y luego se decida qué se usa
