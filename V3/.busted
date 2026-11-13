@@ -1,0 +1,9 @@
+-- Tests Lua de V3 (busted 2.3, Lua 5.4). Desde V3\:  busted
+return {
+    default = {
+        ROOT = { "mods/tests" },
+        pattern = "_spec",
+        lpath = "mods/shared/?.lua;mods/TSW6Lab/Scripts/?.lua;mods/tests/?.lua",
+        output = "utfTerminal",
+    },
+}

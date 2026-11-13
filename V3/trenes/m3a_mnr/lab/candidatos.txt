@@ -1,0 +1,1388 @@
+# Candidatos de Simulation para el catálogo del lab (F9).
+# Generado por herramientas/lab_candidatos.py desde:
+#   tsw-api-export-CurrentDrivableActor-20261003T152838Z.json (2026-10-03T15:28:38.096193400+00:00)
+# 1384 parámetros que respondieron por HTTP.
+Simulation/A-23 Braking Computer.BackDynamicBrakeForce
+Simulation/A-23 Braking Computer.BrakePos
+Simulation/A-23 Braking Computer.CompensationFactor
+Simulation/A-23 Braking Computer.FrontDynamicBrakeForce
+Simulation/A-23 Braking Computer.IsBraking
+Simulation/A-23 Braking Computer.Result
+Simulation/A-23 Braking Computer.SnowBrake
+Simulation/AirCompressor.AirFlowWhenActive
+Simulation/AirCompressor.AutoCompressEnabled
+Simulation/AirCompressor.IsCompressing
+Simulation/AirCompressor.IsCutOff
+Simulation/AirCompressor.MaximumPressureToDeactivate
+Simulation/AirCompressor.MinimumPressureToActivate
+Simulation/AirCompressor.RateControl
+Simulation/AmmeterAbsMax.A
+Simulation/AmmeterAbsMax.B
+Simulation/AmmeterAbsMax.Result
+Simulation/AmmeterTotal.A
+Simulation/AmmeterTotal.B
+Simulation/AmmeterTotal.IsBraking
+Simulation/AmmeterTotal.IsParallel
+Simulation/AmmeterTotal.Result
+Simulation/Axle_1_1.AirSuspensionScale
+Simulation/Axle_1_1.AxleHeatIntensity
+Simulation/Axle_1_1.AxleRadius
+Simulation/Axle_1_1.AxleStaticLoad
+Simulation/Axle_1_1.BaseKineticFrictionCoefficient
+Simulation/Axle_1_1.BaseKineticFrictionCoefficientMinimum
+Simulation/Axle_1_1.BaseStaticFrictionCoefficient
+Simulation/Axle_1_1.BaseStaticFrictionCoefficientMinimum
+Simulation/Axle_1_1.CurrentTrackAdhesion
+Simulation/Axle_1_1.CurrentTrackUneveness
+Simulation/Axle_1_1.Derailed
+Simulation/Axle_1_1.FrictionForceAtWheel
+Simulation/Axle_1_1.HasViewRelevance
+Simulation/Axle_1_1.IsSanding
+Simulation/Axle_1_1.IsSlipping
+Simulation/Axle_1_1.KineticEnergy
+Simulation/Axle_1_1.KineticFrictionCoefficient
+Simulation/Axle_1_1.LocalForceAtWheel
+Simulation/Axle_1_1.Mass
+Simulation/Axle_1_1.MaxPowertrainAngularVelocity
+Simulation/Axle_1_1.MinPowertrainAngularVelocity
+Simulation/Axle_1_1.ParentForwardsOffsetCM
+Simulation/Axle_1_1.ParentHorizontalOffsetCM
+Simulation/Axle_1_1.ParentPitchOffsetDEGREES
+Simulation/Axle_1_1.ParentRollOffsetDEGREES
+Simulation/Axle_1_1.ParentVerticalOffsetCM
+Simulation/Axle_1_1.ParentYawOffsetDEGREES
+Simulation/Axle_1_1.PowertrainForceAtWheel
+Simulation/Axle_1_1.RollingResistanceCoefficient
+Simulation/Axle_1_1.SandDepth
+Simulation/Axle_1_1.SandFrictionCoefficient
+Simulation/Axle_1_1.SandingAdhesionFactor
+Simulation/Axle_1_1.SpeedAtGround_KPH
+Simulation/Axle_1_1.SpeedAtGround_MPH
+Simulation/Axle_1_1.SpeedAtGround_MS
+Simulation/Axle_1_1.SpeedAtRail_KPH
+Simulation/Axle_1_1.SpeedAtRail_MPH
+Simulation/Axle_1_1.SpeedAtRail_MS
+Simulation/Axle_1_1.StaticFrictionCoefficient
+Simulation/Axle_1_1.TotalDisplacementTravelled_FT
+Simulation/Axle_1_1.TotalDisplacementTravelled_M
+Simulation/Axle_1_1.TotalDisplacementTravelled_YD
+Simulation/Axle_1_1.TotalDistanceTravelled_FT
+Simulation/Axle_1_1.TotalDistanceTravelled_M
+Simulation/Axle_1_1.TotalDistanceTravelled_YD
+Simulation/Axle_1_1.TrackCurvature_M-1
+Simulation/Axle_1_1.TrackGradient_DEG
+Simulation/Axle_1_1.TrackGradient_RAD
+Simulation/Axle_1_1.TrackGradient_YOVERX
+Simulation/Axle_1_1.TrackRadius_M
+Simulation/Axle_1_1.UsageOfSandPerSecond
+Simulation/Axle_1_1.VelocityAtGround_KPH
+Simulation/Axle_1_1.VelocityAtGround_MPH
+Simulation/Axle_1_1.VelocityAtGround_MS
+Simulation/Axle_1_1.VelocityAtRail_KPH
+Simulation/Axle_1_1.VelocityAtRail_MPH
+Simulation/Axle_1_1.VelocityAtRail_MS
+Simulation/Axle_1_1.WheelRadius
+Simulation/Axle_1_1.WheelRotation_DEG
+Simulation/Axle_1_1.WheelRotation_RAD
+Simulation/Axle_1_1/Axle.AngularVelocity_RADS
+Simulation/Axle_1_1/Axle.AngularVelocity_RPM
+Simulation/Axle_1_1/Axle.LocalPower_HP
+Simulation/Axle_1_1/Axle.LocalPower_KW
+Simulation/Axle_1_1/Axle.LocalTorque_NM
+Simulation/Axle_1_1/Axle.LocalTractiveEffort
+Simulation/Axle_1_1/Axle.LocalTractiveEffort_Lbf
+Simulation/Axle_1_1/Axle.NetTorque_NM
+Simulation/Axle_1_1/Axle.NetTractiveEffort
+Simulation/Axle_1_1/Axle.NetTractiveEffort_Lbf
+Simulation/Axle_1_1/Axle.Power_HP
+Simulation/Axle_1_1/Axle.Power_KW
+Simulation/Axle_1_1/VirtualWheel.AngularVelocity_RADS
+Simulation/Axle_1_1/VirtualWheel.AngularVelocity_RPM
+Simulation/Axle_1_1/VirtualWheel.LocalPower_HP
+Simulation/Axle_1_1/VirtualWheel.LocalPower_KW
+Simulation/Axle_1_1/VirtualWheel.LocalTorque_NM
+Simulation/Axle_1_1/VirtualWheel.LocalTractiveEffort
+Simulation/Axle_1_1/VirtualWheel.LocalTractiveEffort_Lbf
+Simulation/Axle_1_1/VirtualWheel.NetTorque_NM
+Simulation/Axle_1_1/VirtualWheel.NetTractiveEffort
+Simulation/Axle_1_1/VirtualWheel.NetTractiveEffort_Lbf
+Simulation/Axle_1_1/VirtualWheel.Power_HP
+Simulation/Axle_1_1/VirtualWheel.Power_KW
+Simulation/Axle_1_1/Wheel.AngularVelocity_RADS
+Simulation/Axle_1_1/Wheel.AngularVelocity_RPM
+Simulation/Axle_1_1/Wheel.LocalForce_LBF
+Simulation/Axle_1_1/Wheel.LocalForce_N
+Simulation/Axle_1_1/Wheel.LocalPower_HP
+Simulation/Axle_1_1/Wheel.LocalPower_KW
+Simulation/Axle_1_1/Wheel.LocalTorque_NM
+Simulation/Axle_1_1/Wheel.LocalTractiveEffort
+Simulation/Axle_1_1/Wheel.LocalTractiveEffort_Lbf
+Simulation/Axle_1_1/Wheel.NetForce_LBF
+Simulation/Axle_1_1/Wheel.NetForce_N
+Simulation/Axle_1_1/Wheel.NetTorque_NM
+Simulation/Axle_1_1/Wheel.NetTractiveEffort
+Simulation/Axle_1_1/Wheel.NetTractiveEffort_Lbf
+Simulation/Axle_1_1/Wheel.Power_HP
+Simulation/Axle_1_1/Wheel.Power_KW
+Simulation/Axle_1_1/Wheel.Velocity_KPH
+Simulation/Axle_1_1/Wheel.Velocity_MPH
+Simulation/Axle_1_1/Wheel.Velocity_MS
+Simulation/Axle_1_2.AirSuspensionScale
+Simulation/Axle_1_2.AxleHeatIntensity
+Simulation/Axle_1_2.AxleRadius
+Simulation/Axle_1_2.AxleStaticLoad
+Simulation/Axle_1_2.BaseKineticFrictionCoefficient
+Simulation/Axle_1_2.BaseKineticFrictionCoefficientMinimum
+Simulation/Axle_1_2.BaseStaticFrictionCoefficient
+Simulation/Axle_1_2.BaseStaticFrictionCoefficientMinimum
+Simulation/Axle_1_2.CurrentTrackAdhesion
+Simulation/Axle_1_2.CurrentTrackUneveness
+Simulation/Axle_1_2.Derailed
+Simulation/Axle_1_2.FrictionForceAtWheel
+Simulation/Axle_1_2.HasViewRelevance
+Simulation/Axle_1_2.IsSanding
+Simulation/Axle_1_2.IsSlipping
+Simulation/Axle_1_2.KineticEnergy
+Simulation/Axle_1_2.KineticFrictionCoefficient
+Simulation/Axle_1_2.LocalForceAtWheel
+Simulation/Axle_1_2.Mass
+Simulation/Axle_1_2.MaxPowertrainAngularVelocity
+Simulation/Axle_1_2.MinPowertrainAngularVelocity
+Simulation/Axle_1_2.ParentForwardsOffsetCM
+Simulation/Axle_1_2.ParentHorizontalOffsetCM
+Simulation/Axle_1_2.ParentPitchOffsetDEGREES
+Simulation/Axle_1_2.ParentRollOffsetDEGREES
+Simulation/Axle_1_2.ParentVerticalOffsetCM
+Simulation/Axle_1_2.ParentYawOffsetDEGREES
+Simulation/Axle_1_2.PowertrainForceAtWheel
+Simulation/Axle_1_2.RollingResistanceCoefficient
+Simulation/Axle_1_2.SandDepth
+Simulation/Axle_1_2.SandFrictionCoefficient
+Simulation/Axle_1_2.SandingAdhesionFactor
+Simulation/Axle_1_2.SpeedAtGround_KPH
+Simulation/Axle_1_2.SpeedAtGround_MPH
+Simulation/Axle_1_2.SpeedAtGround_MS
+Simulation/Axle_1_2.SpeedAtRail_KPH
+Simulation/Axle_1_2.SpeedAtRail_MPH
+Simulation/Axle_1_2.SpeedAtRail_MS
+Simulation/Axle_1_2.StaticFrictionCoefficient
+Simulation/Axle_1_2.TotalDisplacementTravelled_FT
+Simulation/Axle_1_2.TotalDisplacementTravelled_M
+Simulation/Axle_1_2.TotalDisplacementTravelled_YD
+Simulation/Axle_1_2.TotalDistanceTravelled_FT
+Simulation/Axle_1_2.TotalDistanceTravelled_M
+Simulation/Axle_1_2.TotalDistanceTravelled_YD
+Simulation/Axle_1_2.TrackCurvature_M-1
+Simulation/Axle_1_2.TrackGradient_DEG
+Simulation/Axle_1_2.TrackGradient_RAD
+Simulation/Axle_1_2.TrackGradient_YOVERX
+Simulation/Axle_1_2.TrackRadius_M
+Simulation/Axle_1_2.UsageOfSandPerSecond
+Simulation/Axle_1_2.VelocityAtGround_KPH
+Simulation/Axle_1_2.VelocityAtGround_MPH
+Simulation/Axle_1_2.VelocityAtGround_MS
+Simulation/Axle_1_2.VelocityAtRail_KPH
+Simulation/Axle_1_2.VelocityAtRail_MPH
+Simulation/Axle_1_2.VelocityAtRail_MS
+Simulation/Axle_1_2.WheelRadius
+Simulation/Axle_1_2.WheelRotation_DEG
+Simulation/Axle_1_2.WheelRotation_RAD
+Simulation/Axle_1_2/Axle.AngularVelocity_RADS
+Simulation/Axle_1_2/Axle.AngularVelocity_RPM
+Simulation/Axle_1_2/Axle.LocalPower_HP
+Simulation/Axle_1_2/Axle.LocalPower_KW
+Simulation/Axle_1_2/Axle.LocalTorque_NM
+Simulation/Axle_1_2/Axle.LocalTractiveEffort
+Simulation/Axle_1_2/Axle.LocalTractiveEffort_Lbf
+Simulation/Axle_1_2/Axle.NetTorque_NM
+Simulation/Axle_1_2/Axle.NetTractiveEffort
+Simulation/Axle_1_2/Axle.NetTractiveEffort_Lbf
+Simulation/Axle_1_2/Axle.Power_HP
+Simulation/Axle_1_2/Axle.Power_KW
+Simulation/Axle_1_2/VirtualWheel.AngularVelocity_RADS
+Simulation/Axle_1_2/VirtualWheel.AngularVelocity_RPM
+Simulation/Axle_1_2/VirtualWheel.LocalPower_HP
+Simulation/Axle_1_2/VirtualWheel.LocalPower_KW
+Simulation/Axle_1_2/VirtualWheel.LocalTorque_NM
+Simulation/Axle_1_2/VirtualWheel.LocalTractiveEffort
+Simulation/Axle_1_2/VirtualWheel.LocalTractiveEffort_Lbf
+Simulation/Axle_1_2/VirtualWheel.NetTorque_NM
+Simulation/Axle_1_2/VirtualWheel.NetTractiveEffort
+Simulation/Axle_1_2/VirtualWheel.NetTractiveEffort_Lbf
+Simulation/Axle_1_2/VirtualWheel.Power_HP
+Simulation/Axle_1_2/VirtualWheel.Power_KW
+Simulation/Axle_1_2/Wheel.AngularVelocity_RADS
+Simulation/Axle_1_2/Wheel.AngularVelocity_RPM
+Simulation/Axle_1_2/Wheel.LocalForce_LBF
+Simulation/Axle_1_2/Wheel.LocalForce_N
+Simulation/Axle_1_2/Wheel.LocalPower_HP
+Simulation/Axle_1_2/Wheel.LocalPower_KW
+Simulation/Axle_1_2/Wheel.LocalTorque_NM
+Simulation/Axle_1_2/Wheel.LocalTractiveEffort
+Simulation/Axle_1_2/Wheel.LocalTractiveEffort_Lbf
+Simulation/Axle_1_2/Wheel.NetForce_LBF
+Simulation/Axle_1_2/Wheel.NetForce_N
+Simulation/Axle_1_2/Wheel.NetTorque_NM
+Simulation/Axle_1_2/Wheel.NetTractiveEffort
+Simulation/Axle_1_2/Wheel.NetTractiveEffort_Lbf
+Simulation/Axle_1_2/Wheel.Power_HP
+Simulation/Axle_1_2/Wheel.Power_KW
+Simulation/Axle_1_2/Wheel.Velocity_KPH
+Simulation/Axle_1_2/Wheel.Velocity_MPH
+Simulation/Axle_1_2/Wheel.Velocity_MS
+Simulation/Axle_2_1.AirSuspensionScale
+Simulation/Axle_2_1.AxleHeatIntensity
+Simulation/Axle_2_1.AxleRadius
+Simulation/Axle_2_1.AxleStaticLoad
+Simulation/Axle_2_1.BaseKineticFrictionCoefficient
+Simulation/Axle_2_1.BaseKineticFrictionCoefficientMinimum
+Simulation/Axle_2_1.BaseStaticFrictionCoefficient
+Simulation/Axle_2_1.BaseStaticFrictionCoefficientMinimum
+Simulation/Axle_2_1.CurrentTrackAdhesion
+Simulation/Axle_2_1.CurrentTrackUneveness
+Simulation/Axle_2_1.Derailed
+Simulation/Axle_2_1.FrictionForceAtWheel
+Simulation/Axle_2_1.HasViewRelevance
+Simulation/Axle_2_1.IsSanding
+Simulation/Axle_2_1.IsSlipping
+Simulation/Axle_2_1.KineticEnergy
+Simulation/Axle_2_1.KineticFrictionCoefficient
+Simulation/Axle_2_1.LocalForceAtWheel
+Simulation/Axle_2_1.Mass
+Simulation/Axle_2_1.MaxPowertrainAngularVelocity
+Simulation/Axle_2_1.MinPowertrainAngularVelocity
+Simulation/Axle_2_1.ParentForwardsOffsetCM
+Simulation/Axle_2_1.ParentHorizontalOffsetCM
+Simulation/Axle_2_1.ParentPitchOffsetDEGREES
+Simulation/Axle_2_1.ParentRollOffsetDEGREES
+Simulation/Axle_2_1.ParentVerticalOffsetCM
+Simulation/Axle_2_1.ParentYawOffsetDEGREES
+Simulation/Axle_2_1.PowertrainForceAtWheel
+Simulation/Axle_2_1.RollingResistanceCoefficient
+Simulation/Axle_2_1.SandDepth
+Simulation/Axle_2_1.SandFrictionCoefficient
+Simulation/Axle_2_1.SandingAdhesionFactor
+Simulation/Axle_2_1.SpeedAtGround_KPH
+Simulation/Axle_2_1.SpeedAtGround_MPH
+Simulation/Axle_2_1.SpeedAtGround_MS
+Simulation/Axle_2_1.SpeedAtRail_KPH
+Simulation/Axle_2_1.SpeedAtRail_MPH
+Simulation/Axle_2_1.SpeedAtRail_MS
+Simulation/Axle_2_1.StaticFrictionCoefficient
+Simulation/Axle_2_1.TotalDisplacementTravelled_FT
+Simulation/Axle_2_1.TotalDisplacementTravelled_M
+Simulation/Axle_2_1.TotalDisplacementTravelled_YD
+Simulation/Axle_2_1.TotalDistanceTravelled_FT
+Simulation/Axle_2_1.TotalDistanceTravelled_M
+Simulation/Axle_2_1.TotalDistanceTravelled_YD
+Simulation/Axle_2_1.TrackCurvature_M-1
+Simulation/Axle_2_1.TrackGradient_DEG
+Simulation/Axle_2_1.TrackGradient_RAD
+Simulation/Axle_2_1.TrackGradient_YOVERX
+Simulation/Axle_2_1.TrackRadius_M
+Simulation/Axle_2_1.UsageOfSandPerSecond
+Simulation/Axle_2_1.VelocityAtGround_KPH
+Simulation/Axle_2_1.VelocityAtGround_MPH
+Simulation/Axle_2_1.VelocityAtGround_MS
+Simulation/Axle_2_1.VelocityAtRail_KPH
+Simulation/Axle_2_1.VelocityAtRail_MPH
+Simulation/Axle_2_1.VelocityAtRail_MS
+Simulation/Axle_2_1.WheelRadius
+Simulation/Axle_2_1.WheelRotation_DEG
+Simulation/Axle_2_1.WheelRotation_RAD
+Simulation/Axle_2_1/Axle.AngularVelocity_RADS
+Simulation/Axle_2_1/Axle.AngularVelocity_RPM
+Simulation/Axle_2_1/Axle.LocalPower_HP
+Simulation/Axle_2_1/Axle.LocalPower_KW
+Simulation/Axle_2_1/Axle.LocalTorque_NM
+Simulation/Axle_2_1/Axle.LocalTractiveEffort
+Simulation/Axle_2_1/Axle.LocalTractiveEffort_Lbf
+Simulation/Axle_2_1/Axle.NetTorque_NM
+Simulation/Axle_2_1/Axle.NetTractiveEffort
+Simulation/Axle_2_1/Axle.NetTractiveEffort_Lbf
+Simulation/Axle_2_1/Axle.Power_HP
+Simulation/Axle_2_1/Axle.Power_KW
+Simulation/Axle_2_1/VirtualWheel.AngularVelocity_RADS
+Simulation/Axle_2_1/VirtualWheel.AngularVelocity_RPM
+Simulation/Axle_2_1/VirtualWheel.LocalPower_HP
+Simulation/Axle_2_1/VirtualWheel.LocalPower_KW
+Simulation/Axle_2_1/VirtualWheel.LocalTorque_NM
+Simulation/Axle_2_1/VirtualWheel.LocalTractiveEffort
+Simulation/Axle_2_1/VirtualWheel.LocalTractiveEffort_Lbf
+Simulation/Axle_2_1/VirtualWheel.NetTorque_NM
+Simulation/Axle_2_1/VirtualWheel.NetTractiveEffort
+Simulation/Axle_2_1/VirtualWheel.NetTractiveEffort_Lbf
+Simulation/Axle_2_1/VirtualWheel.Power_HP
+Simulation/Axle_2_1/VirtualWheel.Power_KW
+Simulation/Axle_2_1/Wheel.AngularVelocity_RADS
+Simulation/Axle_2_1/Wheel.AngularVelocity_RPM
+Simulation/Axle_2_1/Wheel.LocalForce_LBF
+Simulation/Axle_2_1/Wheel.LocalForce_N
+Simulation/Axle_2_1/Wheel.LocalPower_HP
+Simulation/Axle_2_1/Wheel.LocalPower_KW
+Simulation/Axle_2_1/Wheel.LocalTorque_NM
+Simulation/Axle_2_1/Wheel.LocalTractiveEffort
+Simulation/Axle_2_1/Wheel.LocalTractiveEffort_Lbf
+Simulation/Axle_2_1/Wheel.NetForce_LBF
+Simulation/Axle_2_1/Wheel.NetForce_N
+Simulation/Axle_2_1/Wheel.NetTorque_NM
+Simulation/Axle_2_1/Wheel.NetTractiveEffort
+Simulation/Axle_2_1/Wheel.NetTractiveEffort_Lbf
+Simulation/Axle_2_1/Wheel.Power_HP
+Simulation/Axle_2_1/Wheel.Power_KW
+Simulation/Axle_2_1/Wheel.Velocity_KPH
+Simulation/Axle_2_1/Wheel.Velocity_MPH
+Simulation/Axle_2_1/Wheel.Velocity_MS
+Simulation/Axle_2_2.AirSuspensionScale
+Simulation/Axle_2_2.AxleHeatIntensity
+Simulation/Axle_2_2.AxleRadius
+Simulation/Axle_2_2.AxleStaticLoad
+Simulation/Axle_2_2.BaseKineticFrictionCoefficient
+Simulation/Axle_2_2.BaseKineticFrictionCoefficientMinimum
+Simulation/Axle_2_2.BaseStaticFrictionCoefficient
+Simulation/Axle_2_2.BaseStaticFrictionCoefficientMinimum
+Simulation/Axle_2_2.CurrentTrackAdhesion
+Simulation/Axle_2_2.CurrentTrackUneveness
+Simulation/Axle_2_2.Derailed
+Simulation/Axle_2_2.FrictionForceAtWheel
+Simulation/Axle_2_2.HasViewRelevance
+Simulation/Axle_2_2.IsSanding
+Simulation/Axle_2_2.IsSlipping
+Simulation/Axle_2_2.KineticEnergy
+Simulation/Axle_2_2.KineticFrictionCoefficient
+Simulation/Axle_2_2.LocalForceAtWheel
+Simulation/Axle_2_2.Mass
+Simulation/Axle_2_2.MaxPowertrainAngularVelocity
+Simulation/Axle_2_2.MinPowertrainAngularVelocity
+Simulation/Axle_2_2.ParentForwardsOffsetCM
+Simulation/Axle_2_2.ParentHorizontalOffsetCM
+Simulation/Axle_2_2.ParentPitchOffsetDEGREES
+Simulation/Axle_2_2.ParentRollOffsetDEGREES
+Simulation/Axle_2_2.ParentVerticalOffsetCM
+Simulation/Axle_2_2.ParentYawOffsetDEGREES
+Simulation/Axle_2_2.PowertrainForceAtWheel
+Simulation/Axle_2_2.RollingResistanceCoefficient
+Simulation/Axle_2_2.SandDepth
+Simulation/Axle_2_2.SandFrictionCoefficient
+Simulation/Axle_2_2.SandingAdhesionFactor
+Simulation/Axle_2_2.SpeedAtGround_KPH
+Simulation/Axle_2_2.SpeedAtGround_MPH
+Simulation/Axle_2_2.SpeedAtGround_MS
+Simulation/Axle_2_2.SpeedAtRail_KPH
+Simulation/Axle_2_2.SpeedAtRail_MPH
+Simulation/Axle_2_2.SpeedAtRail_MS
+Simulation/Axle_2_2.StaticFrictionCoefficient
+Simulation/Axle_2_2.TotalDisplacementTravelled_FT
+Simulation/Axle_2_2.TotalDisplacementTravelled_M
+Simulation/Axle_2_2.TotalDisplacementTravelled_YD
+Simulation/Axle_2_2.TotalDistanceTravelled_FT
+Simulation/Axle_2_2.TotalDistanceTravelled_M
+Simulation/Axle_2_2.TotalDistanceTravelled_YD
+Simulation/Axle_2_2.TrackCurvature_M-1
+Simulation/Axle_2_2.TrackGradient_DEG
+Simulation/Axle_2_2.TrackGradient_RAD
+Simulation/Axle_2_2.TrackGradient_YOVERX
+Simulation/Axle_2_2.TrackRadius_M
+Simulation/Axle_2_2.UsageOfSandPerSecond
+Simulation/Axle_2_2.VelocityAtGround_KPH
+Simulation/Axle_2_2.VelocityAtGround_MPH
+Simulation/Axle_2_2.VelocityAtGround_MS
+Simulation/Axle_2_2.VelocityAtRail_KPH
+Simulation/Axle_2_2.VelocityAtRail_MPH
+Simulation/Axle_2_2.VelocityAtRail_MS
+Simulation/Axle_2_2.WheelRadius
+Simulation/Axle_2_2.WheelRotation_DEG
+Simulation/Axle_2_2.WheelRotation_RAD
+Simulation/Axle_2_2/Axle.AngularVelocity_RADS
+Simulation/Axle_2_2/Axle.AngularVelocity_RPM
+Simulation/Axle_2_2/Axle.LocalPower_HP
+Simulation/Axle_2_2/Axle.LocalPower_KW
+Simulation/Axle_2_2/Axle.LocalTorque_NM
+Simulation/Axle_2_2/Axle.LocalTractiveEffort
+Simulation/Axle_2_2/Axle.LocalTractiveEffort_Lbf
+Simulation/Axle_2_2/Axle.NetTorque_NM
+Simulation/Axle_2_2/Axle.NetTractiveEffort
+Simulation/Axle_2_2/Axle.NetTractiveEffort_Lbf
+Simulation/Axle_2_2/Axle.Power_HP
+Simulation/Axle_2_2/Axle.Power_KW
+Simulation/Axle_2_2/VirtualWheel.AngularVelocity_RADS
+Simulation/Axle_2_2/VirtualWheel.AngularVelocity_RPM
+Simulation/Axle_2_2/VirtualWheel.LocalPower_HP
+Simulation/Axle_2_2/VirtualWheel.LocalPower_KW
+Simulation/Axle_2_2/VirtualWheel.LocalTorque_NM
+Simulation/Axle_2_2/VirtualWheel.LocalTractiveEffort
+Simulation/Axle_2_2/VirtualWheel.LocalTractiveEffort_Lbf
+Simulation/Axle_2_2/VirtualWheel.NetTorque_NM
+Simulation/Axle_2_2/VirtualWheel.NetTractiveEffort
+Simulation/Axle_2_2/VirtualWheel.NetTractiveEffort_Lbf
+Simulation/Axle_2_2/VirtualWheel.Power_HP
+Simulation/Axle_2_2/VirtualWheel.Power_KW
+Simulation/Axle_2_2/Wheel.AngularVelocity_RADS
+Simulation/Axle_2_2/Wheel.AngularVelocity_RPM
+Simulation/Axle_2_2/Wheel.LocalForce_LBF
+Simulation/Axle_2_2/Wheel.LocalForce_N
+Simulation/Axle_2_2/Wheel.LocalPower_HP
+Simulation/Axle_2_2/Wheel.LocalPower_KW
+Simulation/Axle_2_2/Wheel.LocalTorque_NM
+Simulation/Axle_2_2/Wheel.LocalTractiveEffort
+Simulation/Axle_2_2/Wheel.LocalTractiveEffort_Lbf
+Simulation/Axle_2_2/Wheel.NetForce_LBF
+Simulation/Axle_2_2/Wheel.NetForce_N
+Simulation/Axle_2_2/Wheel.NetTorque_NM
+Simulation/Axle_2_2/Wheel.NetTractiveEffort
+Simulation/Axle_2_2/Wheel.NetTractiveEffort_Lbf
+Simulation/Axle_2_2/Wheel.Power_HP
+Simulation/Axle_2_2/Wheel.Power_KW
+Simulation/Axle_2_2/Wheel.Velocity_KPH
+Simulation/Axle_2_2/Wheel.Velocity_MPH
+Simulation/Axle_2_2/Wheel.Velocity_MS
+Simulation/BP (AirPipe).NodeData
+Simulation/BP (AirPipe).OutFlow
+Simulation/BP (AirPipe).Pressure
+Simulation/BP (AirPipe).PressurePSI
+Simulation/BP (AirPipe).Pressure_BAR
+Simulation/BP (AirPipe).Pressure_BAR_G
+Simulation/BP (AirPipe).Pressure_PSI_G
+Simulation/BP (AirPipe).Vacuum_INHG
+Simulation/BP (AirPipe).Vacuum_INHG_G
+Simulation/BP_B (AirHose).NodeData
+Simulation/BP_B (AngleCock).ValvePosition
+Simulation/BP_B (Exhaust).NodeData
+Simulation/BP_B (Exhaust).OutFlow
+Simulation/BP_F (AirHose).NodeData
+Simulation/BP_F (AngleCock).ValvePosition
+Simulation/BP_F (Exhaust).NodeData
+Simulation/BP_F (Exhaust).OutFlow
+Simulation/Bogie_1.AirSuspensionScale
+Simulation/Bogie_1.BogieStaticLoad
+Simulation/Bogie_1.Mass
+Simulation/Bogie_1.ParentForwardsOffsetCM
+Simulation/Bogie_1.ParentHorizontalOffsetCM
+Simulation/Bogie_1.ParentPitchOffsetDEGREES
+Simulation/Bogie_1.ParentRollOffsetDEGREES
+Simulation/Bogie_1.ParentVerticalOffsetCM
+Simulation/Bogie_1.ParentYawOffsetDEGREES
+Simulation/Bogie_2.AirSuspensionScale
+Simulation/Bogie_2.BogieStaticLoad
+Simulation/Bogie_2.Mass
+Simulation/Bogie_2.ParentForwardsOffsetCM
+Simulation/Bogie_2.ParentHorizontalOffsetCM
+Simulation/Bogie_2.ParentPitchOffsetDEGREES
+Simulation/Bogie_2.ParentRollOffsetDEGREES
+Simulation/Bogie_2.ParentVerticalOffsetCM
+Simulation/Bogie_2.ParentYawOffsetDEGREES
+Simulation/BrakeCylinderEMG.Pressure
+Simulation/BrakeCylinderEMG.PressurePSI
+Simulation/BrakeCylinderEMG.Pressure_BAR
+Simulation/BrakeCylinderEMG.Pressure_BAR_G
+Simulation/BrakeCylinderEMG.Pressure_PSI_G
+Simulation/BrakeCylinderEMG.Vacuum_INHG
+Simulation/BrakeCylinderEMG.Vacuum_INHG_G
+Simulation/BrakeCylinderRelayEValve.ValvePosition
+Simulation/BrakeCylinder_1.Flow
+Simulation/BrakeCylinder_1.PistonForce
+Simulation/BrakeCylinder_1.Pressure
+Simulation/BrakeCylinder_1.PressurePSI
+Simulation/BrakeCylinder_1.Pressure_BAR
+Simulation/BrakeCylinder_1.Pressure_BAR_G
+Simulation/BrakeCylinder_1.Pressure_PSI_G
+Simulation/BrakeCylinder_1.Vacuum_INHG
+Simulation/BrakeCylinder_1.Vacuum_INHG_G
+Simulation/BrakeCylinder_1/Air Inlet.Mass_g
+Simulation/BrakeCylinder_1/Air Inlet.Mass_kg
+Simulation/BrakeCylinder_2.Flow
+Simulation/BrakeCylinder_2.PistonForce
+Simulation/BrakeCylinder_2.Pressure
+Simulation/BrakeCylinder_2.PressurePSI
+Simulation/BrakeCylinder_2.Pressure_BAR
+Simulation/BrakeCylinder_2.Pressure_BAR_G
+Simulation/BrakeCylinder_2.Pressure_PSI_G
+Simulation/BrakeCylinder_2.Vacuum_INHG
+Simulation/BrakeCylinder_2.Vacuum_INHG_G
+Simulation/BrakeCylinder_2/Air Inlet.Mass_g
+Simulation/BrakeCylinder_2/Air Inlet.Mass_kg
+Simulation/BrakeCylinder_Direct_P.Pressure
+Simulation/BrakeCylinder_Direct_P.PressurePSI
+Simulation/BrakeCylinder_Direct_P.Pressure_BAR
+Simulation/BrakeCylinder_Direct_P.Pressure_BAR_G
+Simulation/BrakeCylinder_Direct_P.Pressure_PSI_G
+Simulation/BrakeCylinder_Direct_P.Vacuum_INHG
+Simulation/BrakeCylinder_Direct_P.Vacuum_INHG_G
+Simulation/BrakePad_1_1.BrakeMoisture
+Simulation/BrakePad_1_1.BrakePadRadius
+Simulation/BrakePad_1_1.MinimumWeatherEfficiency
+Simulation/BrakePad_1_1.MoistureBurnoffModifier
+Simulation/BrakePad_1_1.RigAnimationValue
+Simulation/BrakePad_1_1.SecondsToMaxMoisture
+Simulation/BrakePad_1_1.ZeroVelocityFrictionEffort_N
+Simulation/BrakePad_1_1/Output.LocalForce_LBF
+Simulation/BrakePad_1_1/Output.LocalForce_N
+Simulation/BrakePad_1_1/Output.LocalPower_HP
+Simulation/BrakePad_1_1/Output.LocalPower_KW
+Simulation/BrakePad_1_1/Output.NetForce_LBF
+Simulation/BrakePad_1_1/Output.NetForce_N
+Simulation/BrakePad_1_1/Output.Power_HP
+Simulation/BrakePad_1_1/Output.Power_KW
+Simulation/BrakePad_1_1/Output.Velocity_KPH
+Simulation/BrakePad_1_1/Output.Velocity_MPH
+Simulation/BrakePad_1_1/Output.Velocity_MS
+Simulation/BrakePad_1_2.BrakeMoisture
+Simulation/BrakePad_1_2.BrakePadRadius
+Simulation/BrakePad_1_2.MinimumWeatherEfficiency
+Simulation/BrakePad_1_2.MoistureBurnoffModifier
+Simulation/BrakePad_1_2.RigAnimationValue
+Simulation/BrakePad_1_2.SecondsToMaxMoisture
+Simulation/BrakePad_1_2.ZeroVelocityFrictionEffort_N
+Simulation/BrakePad_1_2/Output.LocalForce_LBF
+Simulation/BrakePad_1_2/Output.LocalForce_N
+Simulation/BrakePad_1_2/Output.LocalPower_HP
+Simulation/BrakePad_1_2/Output.LocalPower_KW
+Simulation/BrakePad_1_2/Output.NetForce_LBF
+Simulation/BrakePad_1_2/Output.NetForce_N
+Simulation/BrakePad_1_2/Output.Power_HP
+Simulation/BrakePad_1_2/Output.Power_KW
+Simulation/BrakePad_1_2/Output.Velocity_KPH
+Simulation/BrakePad_1_2/Output.Velocity_MPH
+Simulation/BrakePad_1_2/Output.Velocity_MS
+Simulation/BrakePad_2_1.BrakeMoisture
+Simulation/BrakePad_2_1.BrakePadRadius
+Simulation/BrakePad_2_1.MinimumWeatherEfficiency
+Simulation/BrakePad_2_1.MoistureBurnoffModifier
+Simulation/BrakePad_2_1.RigAnimationValue
+Simulation/BrakePad_2_1.SecondsToMaxMoisture
+Simulation/BrakePad_2_1.ZeroVelocityFrictionEffort_N
+Simulation/BrakePad_2_1/Output.LocalForce_LBF
+Simulation/BrakePad_2_1/Output.LocalForce_N
+Simulation/BrakePad_2_1/Output.LocalPower_HP
+Simulation/BrakePad_2_1/Output.LocalPower_KW
+Simulation/BrakePad_2_1/Output.NetForce_LBF
+Simulation/BrakePad_2_1/Output.NetForce_N
+Simulation/BrakePad_2_1/Output.Power_HP
+Simulation/BrakePad_2_1/Output.Power_KW
+Simulation/BrakePad_2_1/Output.Velocity_KPH
+Simulation/BrakePad_2_1/Output.Velocity_MPH
+Simulation/BrakePad_2_1/Output.Velocity_MS
+Simulation/BrakePad_2_2.BrakeMoisture
+Simulation/BrakePad_2_2.BrakePadRadius
+Simulation/BrakePad_2_2.MinimumWeatherEfficiency
+Simulation/BrakePad_2_2.MoistureBurnoffModifier
+Simulation/BrakePad_2_2.RigAnimationValue
+Simulation/BrakePad_2_2.SecondsToMaxMoisture
+Simulation/BrakePad_2_2.ZeroVelocityFrictionEffort_N
+Simulation/BrakePad_2_2/Output.LocalForce_LBF
+Simulation/BrakePad_2_2/Output.LocalForce_N
+Simulation/BrakePad_2_2/Output.LocalPower_HP
+Simulation/BrakePad_2_2/Output.LocalPower_KW
+Simulation/BrakePad_2_2/Output.NetForce_LBF
+Simulation/BrakePad_2_2/Output.NetForce_N
+Simulation/BrakePad_2_2/Output.Power_HP
+Simulation/BrakePad_2_2/Output.Power_KW
+Simulation/BrakePad_2_2/Output.Velocity_KPH
+Simulation/BrakePad_2_2/Output.Velocity_MPH
+Simulation/BrakePad_2_2/Output.Velocity_MS
+Simulation/BrakePipePressureSwitch.InputValue
+Simulation/BrakePipePressureSwitch.OutValue0
+Simulation/BrakePipePressureSwitch.OutValue1
+Simulation/BrakePipePressureSwitch.OutValue2
+Simulation/BrakePipePressureSwitch.OutValue3
+Simulation/BrakeRigging_1.ForceMultiplier
+Simulation/BrakeRigging_1.NodeData
+Simulation/BrakeRigging_2.ForceMultiplier
+Simulation/BrakeRigging_2.NodeData
+Simulation/BrakingController_1.Ammeter
+Simulation/BrakingController_1.IsBraking
+Simulation/BrakingController_1.Result
+Simulation/BrakingController_2.Ammeter
+Simulation/BrakingController_2.IsBraking
+Simulation/BrakingController_2.Result
+Simulation/BrakingInitialNotchDelay.IsBraking
+Simulation/BrakingInitialNotchDelay.Result
+Simulation/CamshaftController.AmmeterReading
+Simulation/CamshaftController.CurrentNotchIndex
+Simulation/CamshaftController.CurrentNotchValue
+Simulation/CamshaftController.CurrentOperatingMode
+Simulation/CamshaftController.CurrentOperation
+Simulation/CamshaftController.CurrentTransitionTime
+Simulation/CamshaftController.ForceRunDown
+Simulation/CamshaftController.InitialNotchDelay
+Simulation/CamshaftController.NotchUpDelay
+Simulation/CamshaftController.ProgressPoint
+Simulation/CamshaftController.TargetOperatingMode
+Simulation/CamshaftController.TargetOperation
+Simulation/ChargingMagnetValve.ValvePosition
+Simulation/ChargingValve.ValvePosition
+Simulation/CurrentCollector.HasSupplyVoltage
+Simulation/CurrentCollector.InputCurrentType
+Simulation/CurrentCollector.InputFrequency
+Simulation/CurrentCollector.InputVoltage
+Simulation/CurrentCollector.OutCurrentDC_A
+Simulation/CurrentCollector.OutCurrent_A
+Simulation/CurrentCollector.OutPower_KW
+Simulation/CurrentCollector.OutReactivePower_KW
+Simulation/CurrentCollector.OutVoltageDC_V
+Simulation/CurrentCollector.OutVoltage_V
+Simulation/CurrentCollector.PowerInput
+Simulation/CurrentCollector.SupplyVoltage
+Simulation/CurrentCollector.UseInputVoltageDirectly
+Simulation/CurrentCollector/A.PotentialDC_V
+Simulation/CurrentCollector/A.Potential_V
+Simulation/CurrentCollector/B.PotentialDC_V
+Simulation/CurrentCollector/B.Potential_V
+Simulation/CurrentFollower_1.CurrentPosition
+Simulation/CurrentFollower_1.OutValue0
+Simulation/CurrentFollower_1.OutValue1
+Simulation/CurrentFollower_1.OutValue2
+Simulation/CurrentFollower_1.OutValue3
+Simulation/CurrentFollower_1.RequestedPosition
+Simulation/CurrentFollower_1.TargetPosition
+Simulation/CurrentFollower_1.TransitionSpeed
+Simulation/CurrentFollower_1.UseRequestedPosition
+Simulation/CurrentFollower_2.CurrentPosition
+Simulation/CurrentFollower_2.OutValue0
+Simulation/CurrentFollower_2.OutValue1
+Simulation/CurrentFollower_2.OutValue2
+Simulation/CurrentFollower_2.OutValue3
+Simulation/CurrentFollower_2.RequestedPosition
+Simulation/CurrentFollower_2.TargetPosition
+Simulation/CurrentFollower_2.TransitionSpeed
+Simulation/CurrentFollower_2.UseRequestedPosition
+Simulation/DirectBrakeControlPowered.BrakeHoldActive
+Simulation/DirectBrakeControlPowered.BrakeInputSignal
+Simulation/DirectBrakeControlPowered.DirectBrakeHoldPressure
+Simulation/DirectBrakeControlPowered.DirectBrakeMaxPressure
+Simulation/DirectBrakeControlPowered.DirectBrakeOperatingPressureDifferential
+Simulation/Direct_ApplyEPV_P.ValvePosition
+Simulation/Direct_Exhaust.NodeData
+Simulation/Direct_Exhaust.OutFlow
+Simulation/Direct_ReleaseEPV_P.ValvePosition
+Simulation/DistributorExhaust.NodeData
+Simulation/DistributorExhaust.OutFlow
+Simulation/DoorBypassSwitch.CurrentState
+Simulation/DoorBypassSwitch.TargetState
+Simulation/DoorBypassSwitch/Primary.PotentialDC_V
+Simulation/DoorBypassSwitch/Primary.Potential_V
+Simulation/DoorBypassSwitch/Secondary.PotentialDC_V
+Simulation/DoorBypassSwitch/Secondary.Potential_V
+Simulation/DoorBypassSwitch/Tertiary.PotentialDC_V
+Simulation/DoorBypassSwitch/Tertiary.Potential_V
+Simulation/DoubleCheckValve.ValvePosition
+Simulation/Emergency (Exhaust).NodeData
+Simulation/Emergency (Exhaust).OutFlow
+Simulation/EmergencyRelay.CurrentState
+Simulation/EmergencyRelay.TargetState
+Simulation/EmergencyRelay/Primary.PotentialDC_V
+Simulation/EmergencyRelay/Primary.Potential_V
+Simulation/EmergencyRelay/Secondary.PotentialDC_V
+Simulation/EmergencyRelay/Secondary.Potential_V
+Simulation/EmergencyRelay/Tertiary.PotentialDC_V
+Simulation/EmergencyRelay/Tertiary.Potential_V
+Simulation/EmergencyValve.ValvePosition
+Simulation/FakeCurrentSource_1.NodeData
+Simulation/FakeCurrentSource_1.OutCurrentDC_A
+Simulation/FakeCurrentSource_1.OutCurrent_A
+Simulation/FakeCurrentSource_1.OutPower_KW
+Simulation/FakeCurrentSource_1.OutReactivePower_KW
+Simulation/FakeCurrentSource_1.OutVoltageDC_V
+Simulation/FakeCurrentSource_1.OutVoltage_V
+Simulation/FakeCurrentSource_1.SupplyCurrent
+Simulation/FakeCurrentSource_1/A.PotentialDC_V
+Simulation/FakeCurrentSource_1/A.Potential_V
+Simulation/FakeCurrentSource_1/B.PotentialDC_V
+Simulation/FakeCurrentSource_1/B.Potential_V
+Simulation/FakeCurrentSource_2.NodeData
+Simulation/FakeCurrentSource_2.OutCurrentDC_A
+Simulation/FakeCurrentSource_2.OutCurrent_A
+Simulation/FakeCurrentSource_2.OutPower_KW
+Simulation/FakeCurrentSource_2.OutReactivePower_KW
+Simulation/FakeCurrentSource_2.OutVoltageDC_V
+Simulation/FakeCurrentSource_2.OutVoltage_V
+Simulation/FakeCurrentSource_2.SupplyCurrent
+Simulation/FakeCurrentSource_2/A.PotentialDC_V
+Simulation/FakeCurrentSource_2/A.Potential_V
+Simulation/FakeCurrentSource_2/B.PotentialDC_V
+Simulation/FakeCurrentSource_2/B.Potential_V
+Simulation/FakeTractionBrakingContactor_1.CurrentState
+Simulation/FakeTractionBrakingContactor_1.TargetState
+Simulation/FakeTractionBrakingContactor_1/Primary A.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Primary A.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Primary B.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Primary B.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Primary C.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Primary C.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Primary D.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Primary D.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Secondary A.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Secondary A.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Secondary B.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Secondary B.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Secondary C.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Secondary C.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Secondary D.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Secondary D.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Tertiary A.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Tertiary A.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Tertiary B.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Tertiary B.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Tertiary C.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Tertiary C.Potential_V
+Simulation/FakeTractionBrakingContactor_1/Tertiary D.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_1/Tertiary D.Potential_V
+Simulation/FakeTractionBrakingContactor_2.CurrentState
+Simulation/FakeTractionBrakingContactor_2.TargetState
+Simulation/FakeTractionBrakingContactor_2/Primary A.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Primary A.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Primary B.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Primary B.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Primary C.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Primary C.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Primary D.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Primary D.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Secondary A.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Secondary A.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Secondary B.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Secondary B.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Secondary C.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Secondary C.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Secondary D.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Secondary D.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Tertiary A.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Tertiary A.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Tertiary B.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Tertiary B.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Tertiary C.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Tertiary C.Potential_V
+Simulation/FakeTractionBrakingContactor_2/Tertiary D.PotentialDC_V
+Simulation/FakeTractionBrakingContactor_2/Tertiary D.Potential_V
+Simulation/FieldShunt_1.C1
+Simulation/FieldShunt_1.CurrentPosition
+Simulation/FieldShunt_1.Exponent
+Simulation/FieldShunt_1.ExponentMode
+Simulation/FieldShunt_1.HeatableElementTemperature_C
+Simulation/FieldShunt_1.HeatableElementTemperature_F
+Simulation/FieldShunt_1.HeatableElementTemperature_K
+Simulation/FieldShunt_1.InCurrentDC_A
+Simulation/FieldShunt_1.InCurrent_A
+Simulation/FieldShunt_1.InPower_KW
+Simulation/FieldShunt_1.InReactivePower_KW
+Simulation/FieldShunt_1.InVoltageDC_V
+Simulation/FieldShunt_1.InVoltage_V
+Simulation/FieldShunt_1.MaximumResistance
+Simulation/FieldShunt_1.MinimumResistance
+Simulation/FieldShunt_1.PositionChangeSpeed
+Simulation/FieldShunt_1.Resistance
+Simulation/FieldShunt_1.SetMinTemperatureToAmbientTemperature
+Simulation/FieldShunt_1.TargetPosition
+Simulation/FieldShunt_1/A.PotentialDC_V
+Simulation/FieldShunt_1/A.Potential_V
+Simulation/FieldShunt_1/B.PotentialDC_V
+Simulation/FieldShunt_1/B.Potential_V
+Simulation/FieldShunt_2.C1
+Simulation/FieldShunt_2.CurrentPosition
+Simulation/FieldShunt_2.Exponent
+Simulation/FieldShunt_2.ExponentMode
+Simulation/FieldShunt_2.HeatableElementTemperature_C
+Simulation/FieldShunt_2.HeatableElementTemperature_F
+Simulation/FieldShunt_2.HeatableElementTemperature_K
+Simulation/FieldShunt_2.InCurrentDC_A
+Simulation/FieldShunt_2.InCurrent_A
+Simulation/FieldShunt_2.InPower_KW
+Simulation/FieldShunt_2.InReactivePower_KW
+Simulation/FieldShunt_2.InVoltageDC_V
+Simulation/FieldShunt_2.InVoltage_V
+Simulation/FieldShunt_2.MaximumResistance
+Simulation/FieldShunt_2.MinimumResistance
+Simulation/FieldShunt_2.PositionChangeSpeed
+Simulation/FieldShunt_2.Resistance
+Simulation/FieldShunt_2.SetMinTemperatureToAmbientTemperature
+Simulation/FieldShunt_2.TargetPosition
+Simulation/FieldShunt_2/A.PotentialDC_V
+Simulation/FieldShunt_2/A.Potential_V
+Simulation/FieldShunt_2/B.PotentialDC_V
+Simulation/FieldShunt_2/B.Potential_V
+Simulation/HUD_Accelerometer.CachedInput
+Simulation/HUD_Accelerometer.InputValue
+Simulation/HUD_Accelerometer.MovingAverageTimeSeconds
+Simulation/HUD_Accelerometer.RateOfChangeSmoothed
+Simulation/HUD_Accelerometer.RateOfChangeUnsmoothed
+Simulation/HUD_Ammeter_A.InputValue
+Simulation/HUD_Ammeter_A.MovingAverageTimeSeconds
+Simulation/HUD_Ammeter_A.Result
+Simulation/HUD_IsInterlockSet.DBS
+Simulation/HUD_IsInterlockSet.Emg
+Simulation/HUD_IsInterlockSet.PIR
+Simulation/HUD_IsInterlockSet.PKO
+Simulation/HUD_IsInterlockSet.Result
+Simulation/Handbrake.ApplicationPoint
+Simulation/Handbrake.ApplicationValue
+Simulation/Handbrake.BrakingForce_N
+Simulation/Handbrake.MaxBrakingForce
+Simulation/HasPower.DBS
+Simulation/HasPower.Emg
+Simulation/HasPower.LGContactor
+Simulation/HasPower.PIR
+Simulation/HasPower.PKO
+Simulation/HasPower.Result
+Simulation/IsAnyPoweredAxleSlipping.Axle11
+Simulation/IsAnyPoweredAxleSlipping.Axle12
+Simulation/IsAnyPoweredAxleSlipping.Axle21
+Simulation/IsAnyPoweredAxleSlipping.Axle22
+Simulation/IsAnyPoweredAxleSlipping.Result
+Simulation/LimitingValve.MaximumPressure
+Simulation/LimitingValve.MaximumPressurePSI
+Simulation/LimitingValve.ValvePosition
+Simulation/LineGroundContactor.CurrentState
+Simulation/LineGroundContactor.TargetState
+Simulation/LineGroundContactor/Primary A.PotentialDC_V
+Simulation/LineGroundContactor/Primary A.Potential_V
+Simulation/LineGroundContactor/Primary B.PotentialDC_V
+Simulation/LineGroundContactor/Primary B.Potential_V
+Simulation/LineGroundContactor/Secondary A.PotentialDC_V
+Simulation/LineGroundContactor/Secondary A.Potential_V
+Simulation/LineGroundContactor/Secondary B.PotentialDC_V
+Simulation/LineGroundContactor/Secondary B.Potential_V
+Simulation/LineGroundContactor/Tertiary A.PotentialDC_V
+Simulation/LineGroundContactor/Tertiary A.Potential_V
+Simulation/LineGroundContactor/Tertiary B.PotentialDC_V
+Simulation/LineGroundContactor/Tertiary B.Potential_V
+Simulation/LineGroundContactorController.CurrentPosition
+Simulation/LineGroundContactorController.DesiredState
+Simulation/LineGroundContactorController.HasSupplyVoltage
+Simulation/LineGroundContactorController.IsSlipping
+Simulation/LineGroundContactorController.Notch
+Simulation/LineGroundContactorController.Result
+Simulation/LineGroundDesiredState.CurrentPosition
+Simulation/LineGroundDesiredState.OutValue0
+Simulation/LineGroundDesiredState.OutValue1
+Simulation/LineGroundDesiredState.OutValue2
+Simulation/LineGroundDesiredState.OutValue3
+Simulation/LineGroundDesiredState.RequestedPosition
+Simulation/LineGroundDesiredState.TargetPosition
+Simulation/LineGroundDesiredState.TransitionSpeed
+Simulation/LineGroundDesiredState.UseRequestedPosition
+Simulation/MR (AirPipe).NodeData
+Simulation/MR (AirPipe).OutFlow
+Simulation/MR (AirPipe).Pressure
+Simulation/MR (AirPipe).PressurePSI
+Simulation/MR (AirPipe).Pressure_BAR
+Simulation/MR (AirPipe).Pressure_BAR_G
+Simulation/MR (AirPipe).Pressure_PSI_G
+Simulation/MR (AirPipe).Vacuum_INHG
+Simulation/MR (AirPipe).Vacuum_INHG_G
+Simulation/MR_B (AirHose).NodeData
+Simulation/MR_B (AngleCock).ValvePosition
+Simulation/MR_B (Exhaust).NodeData
+Simulation/MR_B (Exhaust).OutFlow
+Simulation/Min_Braking_Resistor_1.InCurrentDC_A
+Simulation/Min_Braking_Resistor_1.InCurrent_A
+Simulation/Min_Braking_Resistor_1.InPower_KW
+Simulation/Min_Braking_Resistor_1.InReactivePower_KW
+Simulation/Min_Braking_Resistor_1.InVoltageDC_V
+Simulation/Min_Braking_Resistor_1.InVoltage_V
+Simulation/Min_Braking_Resistor_1.NodeData
+Simulation/Min_Braking_Resistor_1.Resistance
+Simulation/Min_Braking_Resistor_1/A.PotentialDC_V
+Simulation/Min_Braking_Resistor_1/A.Potential_V
+Simulation/Min_Braking_Resistor_1/B.PotentialDC_V
+Simulation/Min_Braking_Resistor_1/B.Potential_V
+Simulation/Min_Braking_Resistor_2.InCurrentDC_A
+Simulation/Min_Braking_Resistor_2.InCurrent_A
+Simulation/Min_Braking_Resistor_2.InPower_KW
+Simulation/Min_Braking_Resistor_2.InReactivePower_KW
+Simulation/Min_Braking_Resistor_2.InVoltageDC_V
+Simulation/Min_Braking_Resistor_2.InVoltage_V
+Simulation/Min_Braking_Resistor_2.NodeData
+Simulation/Min_Braking_Resistor_2.Resistance
+Simulation/Min_Braking_Resistor_2/A.PotentialDC_V
+Simulation/Min_Braking_Resistor_2/A.Potential_V
+Simulation/Min_Braking_Resistor_2/B.PotentialDC_V
+Simulation/Min_Braking_Resistor_2/B.Potential_V
+Simulation/PowerInterlockRelay.CurrentState
+Simulation/PowerInterlockRelay.TargetState
+Simulation/PowerInterlockRelay/Primary.PotentialDC_V
+Simulation/PowerInterlockRelay/Primary.Potential_V
+Simulation/PowerInterlockRelay/Secondary.PotentialDC_V
+Simulation/PowerInterlockRelay/Secondary.Potential_V
+Simulation/PowerInterlockRelay/Tertiary.PotentialDC_V
+Simulation/PowerInterlockRelay/Tertiary.Potential_V
+Simulation/PowerKnockOutRelay.CurrentState
+Simulation/PowerKnockOutRelay.TargetState
+Simulation/PowerKnockOutRelay/Primary.PotentialDC_V
+Simulation/PowerKnockOutRelay/Primary.Potential_V
+Simulation/PowerKnockOutRelay/Secondary.PotentialDC_V
+Simulation/PowerKnockOutRelay/Secondary.Potential_V
+Simulation/PowerKnockOutRelay/Tertiary.PotentialDC_V
+Simulation/PowerKnockOutRelay/Tertiary.Potential_V
+Simulation/ProgressPoints.InputValue
+Simulation/ProgressPoints.OutValue0
+Simulation/ProgressPoints.OutValue1
+Simulation/ProgressPoints.OutValue2
+Simulation/ProgressPoints.OutValue3
+Simulation/Reservoir (MR).Pressure
+Simulation/Reservoir (MR).PressurePSI
+Simulation/Reservoir (MR).Pressure_BAR
+Simulation/Reservoir (MR).Pressure_BAR_G
+Simulation/Reservoir (MR).Pressure_PSI_G
+Simulation/Reservoir (MR).Vacuum_INHG
+Simulation/Reservoir (MR).Vacuum_INHG_G
+Simulation/Resistance.IsParallel
+Simulation/Resistance.ParallelResistance
+Simulation/Resistance.Result
+Simulation/Resistance.SeriesResistance
+Simulation/ResistanceCurves.InputValue
+Simulation/ResistanceCurves.OutValue0
+Simulation/ResistanceCurves.OutValue1
+Simulation/ResistanceCurves.OutValue2
+Simulation/ResistanceCurves.OutValue3
+Simulation/ResistanceCutOutSwitch_1.CurrentState
+Simulation/ResistanceCutOutSwitch_1.TargetState
+Simulation/ResistanceCutOutSwitch_1/Primary.PotentialDC_V
+Simulation/ResistanceCutOutSwitch_1/Primary.Potential_V
+Simulation/ResistanceCutOutSwitch_1/Secondary.PotentialDC_V
+Simulation/ResistanceCutOutSwitch_1/Secondary.Potential_V
+Simulation/ResistanceCutOutSwitch_1/Tertiary.PotentialDC_V
+Simulation/ResistanceCutOutSwitch_1/Tertiary.Potential_V
+Simulation/ResistanceCutOutSwitch_2.CurrentState
+Simulation/ResistanceCutOutSwitch_2.TargetState
+Simulation/ResistanceCutOutSwitch_2/Primary.PotentialDC_V
+Simulation/ResistanceCutOutSwitch_2/Primary.Potential_V
+Simulation/ResistanceCutOutSwitch_2/Secondary.PotentialDC_V
+Simulation/ResistanceCutOutSwitch_2/Secondary.Potential_V
+Simulation/ResistanceCutOutSwitch_2/Tertiary.PotentialDC_V
+Simulation/ResistanceCutOutSwitch_2/Tertiary.Potential_V
+Simulation/ResistanceCutOut_1.Result
+Simulation/ResistanceCutOut_1.X
+Simulation/ResistanceCutOut_2.Result
+Simulation/ResistanceCutOut_2.X
+Simulation/ResistanceGrid_1.C1
+Simulation/ResistanceGrid_1.CurrentPosition
+Simulation/ResistanceGrid_1.Exponent
+Simulation/ResistanceGrid_1.ExponentMode
+Simulation/ResistanceGrid_1.HeatableElementTemperature_C
+Simulation/ResistanceGrid_1.HeatableElementTemperature_F
+Simulation/ResistanceGrid_1.HeatableElementTemperature_K
+Simulation/ResistanceGrid_1.InCurrentDC_A
+Simulation/ResistanceGrid_1.InCurrent_A
+Simulation/ResistanceGrid_1.InPower_KW
+Simulation/ResistanceGrid_1.InReactivePower_KW
+Simulation/ResistanceGrid_1.InVoltageDC_V
+Simulation/ResistanceGrid_1.InVoltage_V
+Simulation/ResistanceGrid_1.MaximumResistance
+Simulation/ResistanceGrid_1.MinimumResistance
+Simulation/ResistanceGrid_1.PositionChangeSpeed
+Simulation/ResistanceGrid_1.Resistance
+Simulation/ResistanceGrid_1.SetMinTemperatureToAmbientTemperature
+Simulation/ResistanceGrid_1.TargetPosition
+Simulation/ResistanceGrid_1/A.PotentialDC_V
+Simulation/ResistanceGrid_1/A.Potential_V
+Simulation/ResistanceGrid_1/B.PotentialDC_V
+Simulation/ResistanceGrid_1/B.Potential_V
+Simulation/ResistanceGrid_2.C1
+Simulation/ResistanceGrid_2.CurrentPosition
+Simulation/ResistanceGrid_2.Exponent
+Simulation/ResistanceGrid_2.ExponentMode
+Simulation/ResistanceGrid_2.HeatableElementTemperature_C
+Simulation/ResistanceGrid_2.HeatableElementTemperature_F
+Simulation/ResistanceGrid_2.HeatableElementTemperature_K
+Simulation/ResistanceGrid_2.InCurrentDC_A
+Simulation/ResistanceGrid_2.InCurrent_A
+Simulation/ResistanceGrid_2.InPower_KW
+Simulation/ResistanceGrid_2.InReactivePower_KW
+Simulation/ResistanceGrid_2.InVoltageDC_V
+Simulation/ResistanceGrid_2.InVoltage_V
+Simulation/ResistanceGrid_2.MaximumResistance
+Simulation/ResistanceGrid_2.MinimumResistance
+Simulation/ResistanceGrid_2.PositionChangeSpeed
+Simulation/ResistanceGrid_2.Resistance
+Simulation/ResistanceGrid_2.SetMinTemperatureToAmbientTemperature
+Simulation/ResistanceGrid_2.TargetPosition
+Simulation/ResistanceGrid_2/A.PotentialDC_V
+Simulation/ResistanceGrid_2/A.Potential_V
+Simulation/ResistanceGrid_2/B.PotentialDC_V
+Simulation/ResistanceGrid_2/B.Potential_V
+Simulation/Reverse Field Polarity.CurrentPosition
+Simulation/Reverse Field Polarity.OutValue0
+Simulation/Reverse Field Polarity.OutValue1
+Simulation/Reverse Field Polarity.OutValue2
+Simulation/Reverse Field Polarity.OutValue3
+Simulation/Reverse Field Polarity.RequestedPosition
+Simulation/Reverse Field Polarity.TargetPosition
+Simulation/Reverse Field Polarity.TransitionSpeed
+Simulation/Reverse Field Polarity.UseRequestedPosition
+Simulation/SelectWeakField.ControllerNotch
+Simulation/SelectWeakField.IsParallel
+Simulation/SelectWeakField.Result
+Simulation/SelectWeakField.X
+Simulation/SelectWeakField.Y
+Simulation/SelectWeakField.Z
+Simulation/SeriesParallelContactor.CurrentState
+Simulation/SeriesParallelContactor.TargetState
+Simulation/SeriesParallelContactor/Primary A.PotentialDC_V
+Simulation/SeriesParallelContactor/Primary A.Potential_V
+Simulation/SeriesParallelContactor/Primary B.PotentialDC_V
+Simulation/SeriesParallelContactor/Primary B.Potential_V
+Simulation/SeriesParallelContactor/Secondary A.PotentialDC_V
+Simulation/SeriesParallelContactor/Secondary A.Potential_V
+Simulation/SeriesParallelContactor/Secondary B.PotentialDC_V
+Simulation/SeriesParallelContactor/Secondary B.Potential_V
+Simulation/SeriesParallelContactor/Tertiary A.PotentialDC_V
+Simulation/SeriesParallelContactor/Tertiary A.Potential_V
+Simulation/SeriesParallelContactor/Tertiary B.PotentialDC_V
+Simulation/SeriesParallelContactor/Tertiary B.Potential_V
+Simulation/Should Force Run Down.BrakingContactor
+Simulation/Should Force Run Down.IsSlipping
+Simulation/Should Force Run Down.LineGroundContactor
+Simulation/Should Force Run Down.Result
+Simulation/SnowBrake.BrakePressure
+Simulation/SnowBrake.Result
+Simulation/SnowBrake.SnowBrake
+Simulation/SnowBrakeInshot.CurrentPosition
+Simulation/SnowBrakeInshot.OutValue0
+Simulation/SnowBrakeInshot.OutValue1
+Simulation/SnowBrakeInshot.OutValue2
+Simulation/SnowBrakeInshot.OutValue3
+Simulation/SnowBrakeInshot.RequestedPosition
+Simulation/SnowBrakeInshot.TargetPosition
+Simulation/SnowBrakeInshot.TransitionSpeed
+Simulation/SnowBrakeInshot.UseRequestedPosition
+Simulation/TM_1_1.ActiveFieldDivertIndex
+Simulation/TM_1_1.ArmatureCurrentDC_A
+Simulation/TM_1_1.ArmatureResistance
+Simulation/TM_1_1.ArmatureResistanceTemperatureCoefficient
+Simulation/TM_1_1.BackEMFConstant
+Simulation/TM_1_1.BaseFieldStrength
+Simulation/TM_1_1.DriveshaftMass
+Simulation/TM_1_1.DriveshaftRadius
+Simulation/TM_1_1.EnvironmentConvectionCoefficient
+Simulation/TM_1_1.FieldCurrentDC_A
+Simulation/TM_1_1.FieldDivertStrength
+Simulation/TM_1_1.FieldDivertStrengthRateOfChange
+Simulation/TM_1_1.FieldResistance
+Simulation/TM_1_1.FieldResistanceTemperatureCoefficient
+Simulation/TM_1_1.FieldWindingsConnected
+Simulation/TM_1_1.FrictionTorque
+Simulation/TM_1_1.HeatEnergyFraction
+Simulation/TM_1_1.InCurrentDC_A
+Simulation/TM_1_1.InCurrent_A
+Simulation/TM_1_1.InPower_KW
+Simulation/TM_1_1.InReactivePower_KW
+Simulation/TM_1_1.InVoltageDC_V
+Simulation/TM_1_1.InVoltage_V
+Simulation/TM_1_1.MotorThermalConductivity
+Simulation/TM_1_1.OutArmatureVoltageDC_V
+Simulation/TM_1_1.OutArmatureVoltage_V
+Simulation/TM_1_1.OutFieldVoltageDC_V
+Simulation/TM_1_1.OutFieldVoltage_V
+Simulation/TM_1_1.ReverseFieldPolarity
+Simulation/TM_1_1.Temperature_C
+Simulation/TM_1_1.Temperature_F
+Simulation/TM_1_1.Temperature_K
+Simulation/TM_1_1/ArmatureIn.PotentialDC_V
+Simulation/TM_1_1/ArmatureIn.Potential_V
+Simulation/TM_1_1/ArmatureOut.PotentialDC_V
+Simulation/TM_1_1/ArmatureOut.Potential_V
+Simulation/TM_1_1/ArmatureVoltageSource.PotentialDC_V
+Simulation/TM_1_1/ArmatureVoltageSource.Potential_V
+Simulation/TM_1_1/Driveshaft.AngularVelocity_RADS
+Simulation/TM_1_1/Driveshaft.AngularVelocity_RPM
+Simulation/TM_1_1/Driveshaft.LocalPower_HP
+Simulation/TM_1_1/Driveshaft.LocalPower_KW
+Simulation/TM_1_1/Driveshaft.LocalTorque_NM
+Simulation/TM_1_1/Driveshaft.LocalTractiveEffort
+Simulation/TM_1_1/Driveshaft.LocalTractiveEffort_Lbf
+Simulation/TM_1_1/Driveshaft.NetTorque_NM
+Simulation/TM_1_1/Driveshaft.NetTractiveEffort
+Simulation/TM_1_1/Driveshaft.NetTractiveEffort_Lbf
+Simulation/TM_1_1/Driveshaft.Power_HP
+Simulation/TM_1_1/Driveshaft.Power_KW
+Simulation/TM_1_1/FieldIn.PotentialDC_V
+Simulation/TM_1_1/FieldIn.Potential_V
+Simulation/TM_1_1/FieldOut.PotentialDC_V
+Simulation/TM_1_1/FieldOut.Potential_V
+Simulation/TM_1_1/FieldVoltageSource.PotentialDC_V
+Simulation/TM_1_1/FieldVoltageSource.Potential_V
+Simulation/TM_1_2.ActiveFieldDivertIndex
+Simulation/TM_1_2.ArmatureCurrentDC_A
+Simulation/TM_1_2.ArmatureResistance
+Simulation/TM_1_2.ArmatureResistanceTemperatureCoefficient
+Simulation/TM_1_2.BackEMFConstant
+Simulation/TM_1_2.BaseFieldStrength
+Simulation/TM_1_2.DriveshaftMass
+Simulation/TM_1_2.DriveshaftRadius
+Simulation/TM_1_2.EnvironmentConvectionCoefficient
+Simulation/TM_1_2.FieldCurrentDC_A
+Simulation/TM_1_2.FieldDivertStrength
+Simulation/TM_1_2.FieldDivertStrengthRateOfChange
+Simulation/TM_1_2.FieldResistance
+Simulation/TM_1_2.FieldResistanceTemperatureCoefficient
+Simulation/TM_1_2.FieldWindingsConnected
+Simulation/TM_1_2.FrictionTorque
+Simulation/TM_1_2.HeatEnergyFraction
+Simulation/TM_1_2.InCurrentDC_A
+Simulation/TM_1_2.InCurrent_A
+Simulation/TM_1_2.InPower_KW
+Simulation/TM_1_2.InReactivePower_KW
+Simulation/TM_1_2.InVoltageDC_V
+Simulation/TM_1_2.InVoltage_V
+Simulation/TM_1_2.MotorThermalConductivity
+Simulation/TM_1_2.OutArmatureVoltageDC_V
+Simulation/TM_1_2.OutArmatureVoltage_V
+Simulation/TM_1_2.OutFieldVoltageDC_V
+Simulation/TM_1_2.OutFieldVoltage_V
+Simulation/TM_1_2.ReverseFieldPolarity
+Simulation/TM_1_2.Temperature_C
+Simulation/TM_1_2.Temperature_F
+Simulation/TM_1_2.Temperature_K
+Simulation/TM_1_2/ArmatureIn.PotentialDC_V
+Simulation/TM_1_2/ArmatureIn.Potential_V
+Simulation/TM_1_2/ArmatureOut.PotentialDC_V
+Simulation/TM_1_2/ArmatureOut.Potential_V
+Simulation/TM_1_2/ArmatureVoltageSource.PotentialDC_V
+Simulation/TM_1_2/ArmatureVoltageSource.Potential_V
+Simulation/TM_1_2/Driveshaft.AngularVelocity_RADS
+Simulation/TM_1_2/Driveshaft.AngularVelocity_RPM
+Simulation/TM_1_2/Driveshaft.LocalPower_HP
+Simulation/TM_1_2/Driveshaft.LocalPower_KW
+Simulation/TM_1_2/Driveshaft.LocalTorque_NM
+Simulation/TM_1_2/Driveshaft.LocalTractiveEffort
+Simulation/TM_1_2/Driveshaft.LocalTractiveEffort_Lbf
+Simulation/TM_1_2/Driveshaft.NetTorque_NM
+Simulation/TM_1_2/Driveshaft.NetTractiveEffort
+Simulation/TM_1_2/Driveshaft.NetTractiveEffort_Lbf
+Simulation/TM_1_2/Driveshaft.Power_HP
+Simulation/TM_1_2/Driveshaft.Power_KW
+Simulation/TM_1_2/FieldIn.PotentialDC_V
+Simulation/TM_1_2/FieldIn.Potential_V
+Simulation/TM_1_2/FieldOut.PotentialDC_V
+Simulation/TM_1_2/FieldOut.Potential_V
+Simulation/TM_1_2/FieldVoltageSource.PotentialDC_V
+Simulation/TM_1_2/FieldVoltageSource.Potential_V
+Simulation/TM_2_1.ActiveFieldDivertIndex
+Simulation/TM_2_1.ArmatureCurrentDC_A
+Simulation/TM_2_1.ArmatureResistance
+Simulation/TM_2_1.ArmatureResistanceTemperatureCoefficient
+Simulation/TM_2_1.BackEMFConstant
+Simulation/TM_2_1.BaseFieldStrength
+Simulation/TM_2_1.DriveshaftMass
+Simulation/TM_2_1.DriveshaftRadius
+Simulation/TM_2_1.EnvironmentConvectionCoefficient
+Simulation/TM_2_1.FieldCurrentDC_A
+Simulation/TM_2_1.FieldDivertStrength
+Simulation/TM_2_1.FieldDivertStrengthRateOfChange
+Simulation/TM_2_1.FieldResistance
+Simulation/TM_2_1.FieldResistanceTemperatureCoefficient
+Simulation/TM_2_1.FieldWindingsConnected
+Simulation/TM_2_1.FrictionTorque
+Simulation/TM_2_1.HeatEnergyFraction
+Simulation/TM_2_1.InCurrentDC_A
+Simulation/TM_2_1.InCurrent_A
+Simulation/TM_2_1.InPower_KW
+Simulation/TM_2_1.InReactivePower_KW
+Simulation/TM_2_1.InVoltageDC_V
+Simulation/TM_2_1.InVoltage_V
+Simulation/TM_2_1.MotorThermalConductivity
+Simulation/TM_2_1.OutArmatureVoltageDC_V
+Simulation/TM_2_1.OutArmatureVoltage_V
+Simulation/TM_2_1.OutFieldVoltageDC_V
+Simulation/TM_2_1.OutFieldVoltage_V
+Simulation/TM_2_1.ReverseFieldPolarity
+Simulation/TM_2_1.Temperature_C
+Simulation/TM_2_1.Temperature_F
+Simulation/TM_2_1.Temperature_K
+Simulation/TM_2_1/ArmatureIn.PotentialDC_V
+Simulation/TM_2_1/ArmatureIn.Potential_V
+Simulation/TM_2_1/ArmatureOut.PotentialDC_V
+Simulation/TM_2_1/ArmatureOut.Potential_V
+Simulation/TM_2_1/ArmatureVoltageSource.PotentialDC_V
+Simulation/TM_2_1/ArmatureVoltageSource.Potential_V
+Simulation/TM_2_1/Driveshaft.AngularVelocity_RADS
+Simulation/TM_2_1/Driveshaft.AngularVelocity_RPM
+Simulation/TM_2_1/Driveshaft.LocalPower_HP
+Simulation/TM_2_1/Driveshaft.LocalPower_KW
+Simulation/TM_2_1/Driveshaft.LocalTorque_NM
+Simulation/TM_2_1/Driveshaft.LocalTractiveEffort
+Simulation/TM_2_1/Driveshaft.LocalTractiveEffort_Lbf
+Simulation/TM_2_1/Driveshaft.NetTorque_NM
+Simulation/TM_2_1/Driveshaft.NetTractiveEffort
+Simulation/TM_2_1/Driveshaft.NetTractiveEffort_Lbf
+Simulation/TM_2_1/Driveshaft.Power_HP
+Simulation/TM_2_1/Driveshaft.Power_KW
+Simulation/TM_2_1/FieldIn.PotentialDC_V
+Simulation/TM_2_1/FieldIn.Potential_V
+Simulation/TM_2_1/FieldOut.PotentialDC_V
+Simulation/TM_2_1/FieldOut.Potential_V
+Simulation/TM_2_1/FieldVoltageSource.PotentialDC_V
+Simulation/TM_2_1/FieldVoltageSource.Potential_V
+Simulation/TM_2_2.ActiveFieldDivertIndex
+Simulation/TM_2_2.ArmatureCurrentDC_A
+Simulation/TM_2_2.ArmatureResistance
+Simulation/TM_2_2.ArmatureResistanceTemperatureCoefficient
+Simulation/TM_2_2.BackEMFConstant
+Simulation/TM_2_2.BaseFieldStrength
+Simulation/TM_2_2.DriveshaftMass
+Simulation/TM_2_2.DriveshaftRadius
+Simulation/TM_2_2.EnvironmentConvectionCoefficient
+Simulation/TM_2_2.FieldCurrentDC_A
+Simulation/TM_2_2.FieldDivertStrength
+Simulation/TM_2_2.FieldDivertStrengthRateOfChange
+Simulation/TM_2_2.FieldResistance
+Simulation/TM_2_2.FieldResistanceTemperatureCoefficient
+Simulation/TM_2_2.FieldWindingsConnected
+Simulation/TM_2_2.FrictionTorque
+Simulation/TM_2_2.HeatEnergyFraction
+Simulation/TM_2_2.InCurrentDC_A
+Simulation/TM_2_2.InCurrent_A
+Simulation/TM_2_2.InPower_KW
+Simulation/TM_2_2.InReactivePower_KW
+Simulation/TM_2_2.InVoltageDC_V
+Simulation/TM_2_2.InVoltage_V
+Simulation/TM_2_2.MotorThermalConductivity
+Simulation/TM_2_2.OutArmatureVoltageDC_V
+Simulation/TM_2_2.OutArmatureVoltage_V
+Simulation/TM_2_2.OutFieldVoltageDC_V
+Simulation/TM_2_2.OutFieldVoltage_V
+Simulation/TM_2_2.ReverseFieldPolarity
+Simulation/TM_2_2.Temperature_C
+Simulation/TM_2_2.Temperature_F
+Simulation/TM_2_2.Temperature_K
+Simulation/TM_2_2/ArmatureIn.PotentialDC_V
+Simulation/TM_2_2/ArmatureIn.Potential_V
+Simulation/TM_2_2/ArmatureOut.PotentialDC_V
+Simulation/TM_2_2/ArmatureOut.Potential_V
+Simulation/TM_2_2/ArmatureVoltageSource.PotentialDC_V
+Simulation/TM_2_2/ArmatureVoltageSource.Potential_V
+Simulation/TM_2_2/Driveshaft.AngularVelocity_RADS
+Simulation/TM_2_2/Driveshaft.AngularVelocity_RPM
+Simulation/TM_2_2/Driveshaft.LocalPower_HP
+Simulation/TM_2_2/Driveshaft.LocalPower_KW
+Simulation/TM_2_2/Driveshaft.LocalTorque_NM
+Simulation/TM_2_2/Driveshaft.LocalTractiveEffort
+Simulation/TM_2_2/Driveshaft.LocalTractiveEffort_Lbf
+Simulation/TM_2_2/Driveshaft.NetTorque_NM
+Simulation/TM_2_2/Driveshaft.NetTractiveEffort
+Simulation/TM_2_2/Driveshaft.NetTractiveEffort_Lbf
+Simulation/TM_2_2/Driveshaft.Power_HP
+Simulation/TM_2_2/Driveshaft.Power_KW
+Simulation/TM_2_2/FieldIn.PotentialDC_V
+Simulation/TM_2_2/FieldIn.Potential_V
+Simulation/TM_2_2/FieldOut.PotentialDC_V
+Simulation/TM_2_2/FieldOut.Potential_V
+Simulation/TM_2_2/FieldVoltageSource.PotentialDC_V
+Simulation/TM_2_2/FieldVoltageSource.Potential_V
+Simulation/Throttle Notch Input.CurrentPosition
+Simulation/Throttle Notch Input.OutValue0
+Simulation/Throttle Notch Input.OutValue1
+Simulation/Throttle Notch Input.OutValue2
+Simulation/Throttle Notch Input.OutValue3
+Simulation/Throttle Notch Input.RequestedPosition
+Simulation/Throttle Notch Input.TargetPosition
+Simulation/Throttle Notch Input.TransitionSpeed
+Simulation/Throttle Notch Input.UseRequestedPosition
+Simulation/TractionBrakingContactor.CurrentState
+Simulation/TractionBrakingContactor.TargetState
+Simulation/TractionBrakingContactor/Primary A.PotentialDC_V
+Simulation/TractionBrakingContactor/Primary A.Potential_V
+Simulation/TractionBrakingContactor/Primary B.PotentialDC_V
+Simulation/TractionBrakingContactor/Primary B.Potential_V
+Simulation/TractionBrakingContactor/Primary C.PotentialDC_V
+Simulation/TractionBrakingContactor/Primary C.Potential_V
+Simulation/TractionBrakingContactor/Primary D.PotentialDC_V
+Simulation/TractionBrakingContactor/Primary D.Potential_V
+Simulation/TractionBrakingContactor/Secondary A.PotentialDC_V
+Simulation/TractionBrakingContactor/Secondary A.Potential_V
+Simulation/TractionBrakingContactor/Secondary B.PotentialDC_V
+Simulation/TractionBrakingContactor/Secondary B.Potential_V
+Simulation/TractionBrakingContactor/Secondary C.PotentialDC_V
+Simulation/TractionBrakingContactor/Secondary C.Potential_V
+Simulation/TractionBrakingContactor/Secondary D.PotentialDC_V
+Simulation/TractionBrakingContactor/Secondary D.Potential_V
+Simulation/TractionBrakingContactor/Tertiary A.PotentialDC_V
+Simulation/TractionBrakingContactor/Tertiary A.Potential_V
+Simulation/TractionBrakingContactor/Tertiary B.PotentialDC_V
+Simulation/TractionBrakingContactor/Tertiary B.Potential_V
+Simulation/TractionBrakingContactor/Tertiary C.PotentialDC_V
+Simulation/TractionBrakingContactor/Tertiary C.Potential_V
+Simulation/TractionBrakingContactor/Tertiary D.PotentialDC_V
+Simulation/TractionBrakingContactor/Tertiary D.Potential_V
+Simulation/TractionBrakingContactorController.DesiredState
+Simulation/TractionBrakingContactorController.IsCurrentlyBraking
+Simulation/TractionBrakingContactorController.Notch
+Simulation/TractionBrakingContactorController.Result
+Simulation/TractionBrakingDesiredState.CurrentPosition
+Simulation/TractionBrakingDesiredState.OutValue0
+Simulation/TractionBrakingDesiredState.OutValue1
+Simulation/TractionBrakingDesiredState.OutValue2
+Simulation/TractionBrakingDesiredState.OutValue3
+Simulation/TractionBrakingDesiredState.RequestedPosition
+Simulation/TractionBrakingDesiredState.TargetPosition
+Simulation/TractionBrakingDesiredState.TransitionSpeed
+Simulation/TractionBrakingDesiredState.UseRequestedPosition
+Simulation/TruckCutOutSwitch_1.CurrentState
+Simulation/TruckCutOutSwitch_1.TargetState
+Simulation/TruckCutOutSwitch_1/Primary A.PotentialDC_V
+Simulation/TruckCutOutSwitch_1/Primary A.Potential_V
+Simulation/TruckCutOutSwitch_1/Primary B.PotentialDC_V
+Simulation/TruckCutOutSwitch_1/Primary B.Potential_V
+Simulation/TruckCutOutSwitch_1/Secondary A.PotentialDC_V
+Simulation/TruckCutOutSwitch_1/Secondary A.Potential_V
+Simulation/TruckCutOutSwitch_1/Secondary B.PotentialDC_V
+Simulation/TruckCutOutSwitch_1/Secondary B.Potential_V
+Simulation/TruckCutOutSwitch_1/Tertiary A.PotentialDC_V
+Simulation/TruckCutOutSwitch_1/Tertiary A.Potential_V
+Simulation/TruckCutOutSwitch_1/Tertiary B.PotentialDC_V
+Simulation/TruckCutOutSwitch_1/Tertiary B.Potential_V
+Simulation/TruckCutOutSwitch_2.CurrentState
+Simulation/TruckCutOutSwitch_2.TargetState
+Simulation/TruckCutOutSwitch_2/Primary A.PotentialDC_V
+Simulation/TruckCutOutSwitch_2/Primary A.Potential_V
+Simulation/TruckCutOutSwitch_2/Primary B.PotentialDC_V
+Simulation/TruckCutOutSwitch_2/Primary B.Potential_V
+Simulation/TruckCutOutSwitch_2/Secondary A.PotentialDC_V
+Simulation/TruckCutOutSwitch_2/Secondary A.Potential_V
+Simulation/TruckCutOutSwitch_2/Secondary B.PotentialDC_V
+Simulation/TruckCutOutSwitch_2/Secondary B.Potential_V
+Simulation/TruckCutOutSwitch_2/Tertiary A.PotentialDC_V
+Simulation/TruckCutOutSwitch_2/Tertiary A.Potential_V
+Simulation/TruckCutOutSwitch_2/Tertiary B.PotentialDC_V
+Simulation/TruckCutOutSwitch_2/Tertiary B.Potential_V
+Simulation/WeakFieldController.AmmeterReading
+Simulation/WeakFieldController.CurrentNotchIndex
+Simulation/WeakFieldController.CurrentNotchValue
+Simulation/WeakFieldController.CurrentOperatingMode
+Simulation/WeakFieldController.CurrentOperation
+Simulation/WeakFieldController.CurrentTransitionTime
+Simulation/WeakFieldController.ForceRunDown
+Simulation/WeakFieldController.InitialNotchDelay
+Simulation/WeakFieldController.NotchUpDelay
+Simulation/WeakFieldController.ProgressPoint
+Simulation/WeakFieldController.TargetOperatingMode
+Simulation/WeakFieldController.TargetOperation
+Simulation/WeakFieldCurves.InputValue
+Simulation/WeakFieldCurves.OutValue0
+Simulation/WeakFieldCurves.OutValue1
+Simulation/WeakFieldCurves.OutValue2
+Simulation/WeakFieldCurves.OutValue3
+Simulation/WeakFieldCutIn.Result
+Simulation/WeakFieldCutIn.X
+Simulation/WeakFieldProgressPoint.Result
+Simulation/WeakFieldProgressPoint.X
+Simulation/WeakFieldRunDown.IsParallel
+Simulation/WeakFieldRunDown.Notch
+Simulation/WeakFieldRunDown.Result
+Simulation/WeakFieldSwitch.CurrentState
+Simulation/WeakFieldSwitch.TargetState
+Simulation/WeakFieldSwitch/Primary A.PotentialDC_V
+Simulation/WeakFieldSwitch/Primary A.Potential_V
+Simulation/WeakFieldSwitch/Primary B.PotentialDC_V
+Simulation/WeakFieldSwitch/Primary B.Potential_V
+Simulation/WeakFieldSwitch/Secondary A.PotentialDC_V
+Simulation/WeakFieldSwitch/Secondary A.Potential_V
+Simulation/WeakFieldSwitch/Secondary B.PotentialDC_V
+Simulation/WeakFieldSwitch/Secondary B.Potential_V
+Simulation/WeakFieldSwitch/Tertiary A.PotentialDC_V
+Simulation/WeakFieldSwitch/Tertiary A.Potential_V
+Simulation/WeakFieldSwitch/Tertiary B.PotentialDC_V
+Simulation/WeakFieldSwitch/Tertiary B.Potential_V
+Simulation/WeakSeries.AllowParallel
+Simulation/WeakSeries.IsParallel
+Simulation/WeakSeries.Result
+Simulation/WeakSeries.WeakFieldNotch

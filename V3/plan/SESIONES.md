@@ -81,8 +81,23 @@ parámetro, pin)` y `PhysicsFunctionLibrary.GetSimulationNodeParameterAsFloat`. 
 estructuras, no objetos (por eso V2 fallaba). Mandos: `K2_GetComponentsByClass(VirtualHIDComponent)`.
 Detalle en R-13 § Resultado del paso 0.
 
-**Siguiente:** escribir `TSW6Lab` mínimo (catálogo de nodos y mandos + lectura de presiones por el
-runtime + captura JSONL), con tests busted.
+**`TSW6Lab` escrito** (`V3/mods/TSW6Lab/`, README dentro):
+
+- F9 = catálogo (mandos por `K2_GetComponentsByClass`, nodos del runtime, 1 384 candidatos de
+  Simulation desde `trenes/m3a_mnr/lab/candidatos.txt`). Shift+F9 = captura continua JSONL cada
+  100 ms de `lab/captura.txt` (22 campos de freno).
+- Todo lo que toca el juego está en `ue.lua`; el resto se prueba con un UE falso: **27 tests
+  busted en verde**. `main.lua` y `ue.lua` compilan, pero solo se prueban en el juego.
+- `herramientas/lab_instalar.ps1` (modo lab / v2, copia de `mods.txt`), probado contra una copia.
+- `herramientas/lab_candidatos.py` genera los candidatos desde el volcado HTTP.
+
+**Siguiente — en el juego (usuario):**
+
+1. `powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1` y reiniciar el juego.
+2. En cabina de la M3A: **F9** (catálogo) y avisar. Claude revisa `catalogo.json`.
+3. Si el catálogo lee Simulation: **Shift+F9**, las cinco posturas de R-12 (neutro, B1, B2, B3,
+   frenando en marcha), **Shift+F9** para parar.
+4. Después: panel para ver los datos (Fase L, punto 3).
 
 ---
 

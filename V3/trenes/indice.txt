@@ -1,0 +1,4 @@
+# Índice de trenes: «prefijo_de_clase_UE|id». Gana el prefijo más largo que encaje.
+# La clase sale de actor:GetClass() (p. ej. RVM_NYH_MNR_M3a-B_C).
+RVM_NYH_MNR_M3a|m3a_mnr
+RVM_BCC_WRM_Class323|class_323

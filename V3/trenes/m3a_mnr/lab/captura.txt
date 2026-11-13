@@ -1,0 +1,35 @@
+# Campos que el lab lee en cada muestra (Shift+F9). Nombres canónicos (H.10).
+# v1 solo frena: física del freno + lo mínimo para entender la serie.
+
+# Movimiento (HUD)
+Function.HUD_GetSpeed.Speed (ms)
+Function.HUD_GetAcceleration.Acceleration (ms2)
+
+# Mando (palanca combinada MasterController)
+MasterController.Property.CurrentInputValue
+MasterController.Property.CurrentOutputValue
+MasterController.Property.CurrentNotchID
+MasterController.Property.TargetInputValue
+BrakeCharging.Property.CurrentInputValue
+
+# Agujas de freno del HUD (¿roja = cilindro? R-12)
+Function.HUD_GetBrakeGauge_1.RedNeedle (Pa)
+Function.HUD_GetBrakeGauge_1.WhiteNeedle (Pa)
+
+# Aire y cilindros (Simulation, vía SimulationRuntime)
+Simulation/BrakeCylinder_1.Pressure
+Simulation/BrakeCylinder_2.Pressure
+Simulation/BrakeCylinder_Direct_P.Pressure
+Simulation/BrakeCylinderEMG.Pressure
+Simulation/BP (AirPipe).Pressure
+Simulation/MR (AirPipe).Pressure
+Simulation/Reservoir (MR).Pressure
+Simulation/BrakeCylinder_1.PistonForce
+
+# ¿Pressure_BAR es del grafo o lo calcula la HTTPAPI? (R-13, UNKNOWN 2)
+Simulation/BrakeCylinder_1.Pressure_BAR
+
+# Ordenador de freno
+Simulation/A-23 Braking Computer.BrakePos
+Simulation/A-23 Braking Computer.FrontDynamicBrakeForce
+Simulation/A-23 Braking Computer.BackDynamicBrakeForce

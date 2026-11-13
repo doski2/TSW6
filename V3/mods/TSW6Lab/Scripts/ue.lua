@@ -1,0 +1,140 @@
+-- Adaptador UE4SS: TODAS las llamadas al juego están aquí. El resto del lab recibe este módulo
+-- como parámetro, y en los tests se sustituye por uno falso (mods/tests/ue_falso.lua).
+--
+-- Reglas (R-13): todo en pcall; nunca introspección sobre objetos con IsValid() == false;
+-- Simulation solo por SimulationRuntime:GetNodePinFloatParameter (los nodos son structs).
+local M = {}
+
+local function valido(obj)
+    if obj == nil then return false end
+    local ok, v = pcall(function() return obj:IsValid() end)
+    return ok and v == true
+end
+
+local function texto(v)
+    if v == nil then return nil end
+    if type(v) == "string" then return v end
+    local ok, s = pcall(function() return v:ToString() end)
+    if ok and type(s) == "string" then return s end
+    return nil
+end
+
+local function numero_o_bool(v)
+    local t = type(v)
+    if t == "boolean" then return v end
+    if t == "number" and v == v and math.abs(v) < 3.4e38 then return v end
+    return nil
+end
+
+M.valido = valido
+
+function M.actor()
+    -- UEHelpers viene con UE4SS (Mods\shared); V2 lo usaba y funcionaba.
+    local ok, pc = pcall(function()
+        return require("UEHelpers").GetPlayerController()
+    end)
+    if not ok or not valido(pc) then return nil, "sin PlayerController" end
+    local ok2, a = pcall(function() return pc:GetDrivableActor() end)
+    if not ok2 or not valido(a) then return nil, "no estás en cabina" end
+    return a
+end
+
+function M.clase(obj)
+    if not valido(obj) then return nil end
+    local ok, s = pcall(function() return texto(obj:GetClass():GetFName()) end)
+    return ok and s or nil
+end
+
+function M.nombre(obj)
+    if not valido(obj) then return nil end
+    local ok, s = pcall(function() return texto(obj:GetFName()) end)
+    return ok and s or nil
+end
+
+-- Lista de componentes de mando del actor: { {nombre, clase, obj}, ... }
+function M.componentes_mando(actor)
+    local out, err = {}, nil
+    local ok, e = pcall(function()
+        local cls = StaticFindObject("/Script/TS2Prototype.VirtualHIDComponent")
+        if not valido(cls) then error("no encuentro la clase VirtualHIDComponent") end
+        local arr = actor:K2_GetComponentsByClass(cls)
+        arr:ForEach(function(_, elem)
+            local c = elem:get()
+            if valido(c) then
+                out[#out + 1] = { nombre = M.nombre(c), clase = M.clase(c), obj = c }
+            end
+        end)
+    end)
+    if not ok then err = tostring(e) end
+    return out, err
+end
+
+function M.componente(actor, nombre)
+    local ok, c = pcall(function() return actor[nombre] end)
+    if ok and valido(c) then return c end
+    return nil
+end
+
+function M.leer_prop(obj, prop)
+    if not valido(obj) then return nil end
+    local ok, v = pcall(function() return obj[prop] end)
+    if not ok then return nil end
+    return numero_o_bool(v)
+end
+
+function M.runtime(actor)
+    local sim = M.componente(actor, "Simulation")
+    if not sim then return nil, "el actor no tiene Simulation" end
+    local ok, rt = pcall(function() return sim:GetSimulation() end)
+    if not ok or not valido(rt) then return nil, "GetSimulation no devolvió un runtime válido" end
+    return rt
+end
+
+-- Nombres de todos los nodos del grafo (structs dentro de un objeto válido: se leen sin reflect).
+function M.nodos_sim(rt)
+    local out = {}
+    local ok, e = pcall(function()
+        rt.Nodes:ForEach(function(_, elem)
+            local n = texto(elem:get().Name)
+            if n then out[#out + 1] = n end
+        end)
+    end)
+    if not ok then return out, tostring(e) end
+    return out
+end
+
+function M.leer_sim(rt, nodo, param, pin)
+    local ok, v = pcall(function()
+        return rt:GetNodePinFloatParameter(FName(nodo), FName(param), pin)
+    end)
+    if not ok then return nil, tostring(v) end
+    local n = numero_o_bool(v)
+    if n == nil then return nil, "valor no numérico" end
+    return n
+end
+
+-- Funciones HUD_*: rellenan tablas de salida. Devuelve { campo = valor } aplanado.
+local SALIDAS_HUD = {
+    HUD_GetPowerHandle = 3, HUD_GetMaxPermittedSpeed = 3,
+    HUD_GetTrainBrakeHandle = 2, HUD_GetLocomotiveBrakeHandle = 2,
+    HUD_GetElectricBrakeHandle = 2, HUD_GetDirection = 2,
+    HUD_GetBrakeGauge_1 = 2, HUD_GetBrakeGauge_2 = 2,
+}
+
+function M.hud(actor, funcion)
+    local n = SALIDAS_HUD[funcion] or 1
+    local tablas = {}
+    for i = 1, n do tablas[i] = {} end
+    local ok, e = pcall(function() actor[funcion](actor, table.unpack(tablas)) end)
+    if not ok then return nil, tostring(e) end
+    local out = {}
+    for _, t in ipairs(tablas) do
+        for k, v in pairs(t) do
+            local x = numero_o_bool(v)
+            if type(k) == "string" and x ~= nil then out[k] = x end
+        end
+    end
+    return out
+end
+
+return M

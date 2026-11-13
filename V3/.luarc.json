@@ -1,0 +1,9 @@
+{
+  "runtime.version": "Lua 5.4",
+  "diagnostics.globals": [
+    "FName", "StaticFindObject", "FindFirstOf", "FindAllOf", "ExecuteInGameThread", "LoopAsync",
+    "RegisterKeyBind", "RegisterHook", "RegisterInitGameStatePostHook", "Key", "ModifierKey",
+    "describe", "it", "assert", "before_each", "after_each", "setup", "teardown"
+  ],
+  "workspace.library": ["mods/shared", "mods/TSW6Lab/Scripts", "mods/tests"]
+}
