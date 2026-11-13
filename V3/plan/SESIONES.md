@@ -75,8 +75,14 @@ palancas por nombre funcionan; fallan el catálogo (listas fijas, reflect del ac
 **Pista nueva:** volcado de cabeceras UE4SS (`Ctrl+H`, nunca hecho) para saber qué funciones tiene
 `SimulationRuntime` sin tocar nada en vivo.
 
-**Siguiente:** el usuario pulsa `Ctrl+H` en cabina de la M3A (paso 0 de R-13) → Claude analiza
-`CXXHeaderDump\` → se escribe `TSW6Lab` mínimo.
+**Paso 0 hecho:** `Ctrl+H` → 1 048 cabeceras (copia en `Desktop\investigacion tsw 6\sdk\`).
+Encontrado **cómo leer Simulation desde Lua**: `SimulationRuntime:GetNodePinFloatParameter(nodo,
+parámetro, pin)` y `PhysicsFunctionLibrary.GetSimulationNodeParameterAsFloat`. Los nodos son
+estructuras, no objetos (por eso V2 fallaba). Mandos: `K2_GetComponentsByClass(VirtualHIDComponent)`.
+Detalle en R-13 § Resultado del paso 0.
+
+**Siguiente:** escribir `TSW6Lab` mínimo (catálogo de nodos y mandos + lectura de presiones por el
+runtime + captura JSONL), con tests busted.
 
 ---
 

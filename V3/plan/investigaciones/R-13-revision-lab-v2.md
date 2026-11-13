@@ -101,3 +101,54 @@ Piezas comunes: `bridge.lua` (carpeta de sesión), `serialize.lua` (JSON propio)
 funciones existen.
 
 Después: escribir `TSW6Lab` mínimo con los requisitos de arriba.
+
+## Resultado del paso 0 — volcado de cabeceras (2026-11-13)
+
+`Ctrl+H` en cabina de la M3A: `SDK generated in 1.07 seconds`, 1 048 ficheros (6,9 MB). Copia en
+`Desktop\investigacion tsw 6\sdk\cxxheaders-20261113-m3a\` (el siguiente `Ctrl+H` borra la del
+juego). No va a git: es código generado del juego. Ficheros clave: `TS2Prototype.hpp` (motor del
+juego, 20 444 líneas) y `RVM_NYH_MNR_M3a.hpp` (la clase de la M3A).
+
+### Por qué V2 no podía leer Simulation
+
+- FACT: los nodos son **estructuras** (`FSimulationNode_BrakeCylinder`, `FSimulationNode_AirPipe`…),
+  guardadas en `USimulationRuntime.Nodes` (`TArray<FSimulationRuntimeNode>`). No son objetos UE, así
+  que `sim["BrakeCylinder_1"]` nunca podía devolver algo válido.
+
+### Cómo se lee (dos vías, ninguna toca objetos no válidos)
+
+1. FACT: **`USimulationRuntime`** (se obtiene con `actor.Simulation:GetSimulation()`, válido según
+   V2) tiene:
+
+   ```cpp
+   float GetNodePinFloatParameter(FName NodeName, FName ParameterName, int32 PinIndex);
+   int32 GetNodePinIntParameter(FName NodeName, FName ParameterName, int32 PinIndex);
+   bool  GetNodePinBooleanParameter(FName NodeName, FName ParameterName, int32 PinIndex);
+   TMap<FName, int32> CachedNodeIndexMap;   // lista de nodos por nombre
+   ```
+
+   Argumentos simples: nombre del nodo, nombre del parámetro y pin (las referencias del actor usan
+   `PinIndex = -1`). **Es la vía recomendada para el lab.**
+2. FACT: **`UPhysicsFunctionLibrary`** (librería de Blueprint) tiene
+   `GetSimulationNodeParameterAsFloat(WorldContextObject, FSimulationComponentParameterReference)`,
+   `DoesSimulationNodeExist(...)` y `BindFloatSimulationNodeParameterChangedEvent(...)` (aviso cuando
+   cambia un valor, sin leer en cada tick). Es lo que usa el blueprint de la M3A con sus 24
+   referencias `Simulation_*`.
+
+### Catálogo
+
+- Nodos: de `CachedNodeIndexMap` / `Nodes[i].Name` del runtime.
+- Parámetros de cada nodo: **no** están en las cabeceras (viven en los pines). INFERENCE: se toman
+  del volcado HTTP ([R-12](R-12-m3a-http-vs-lua.md): `Pressure`, `Pressure_BAR`, `PistonForce`…) y
+  el lab comprueba uno a uno si Lua devuelve lo mismo.
+- Mandos: todos son `UVirtualHIDComponent` (palancas: `UIrregularLeverComponent`). Se enumeran con
+  `actor:K2_GetComponentsByClass(VirtualHIDComponent)`: objetos válidos, sin listas de nombres.
+- `Enum_Brake`, `Enum_Throttle`… de la M3A son índices del enum `E_US_BBM122` (mensajes del panel),
+  no datos de física → `descartado`.
+
+### UNKNOWN (a comprobar en el lab, en este orden)
+
+1. Que `GetNodePinFloatParameter("BrakeCylinder_1", "Pressure", -1)` devuelva lo mismo que HTTP.
+2. Si `Pressure_BAR` es un parámetro real del grafo o una conversión que hace la HTTPAPI.
+3. Cómo pasar un `FName` y un `TSubclassOf` desde Lua en UE4SS 3.0.1 (`FName("…")`,
+   `StaticFindObject("/Script/TS2Prototype.VirtualHIDComponent")`).
