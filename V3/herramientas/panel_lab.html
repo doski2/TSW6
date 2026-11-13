@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del laboratorio</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f5f4f1; --surface-1: #fcfcfb; --border: #e2e0da; --grid: #ecebe7;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #77756f;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #6250d6;
+  --zona-freno: rgba(227, 73, 72, .08); --zona-neutro: rgba(119, 117, 111, .12); --zona-traccion: rgba(42, 120, 214, .08);
+  --critical: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --surface-0: #111110; --surface-1: #1a1a19; --border: #2e2e2b; --grid: #262624;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #96958c;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9;
+    --zona-freno: rgba(230, 103, 103, .10); --zona-neutro: rgba(150, 149, 140, .12); --zona-traccion: rgba(57, 135, 229, .10);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #111110; --surface-1: #1a1a19; --border: #2e2e2b; --grid: #262624;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #96958c;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9;
+  --zona-freno: rgba(230, 103, 103, .10); --zona-neutro: rgba(150, 149, 140, .12); --zona-traccion: rgba(57, 135, 229, .10);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 28px 0 10px; }
+p.sub { margin: 0 0 16px; color: var(--text-secondary); }
+.carga { border: 1.5px dashed var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface-1);
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.carga.encima { border-color: var(--s1); }
+.carga input { max-width: 100%; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.tile .k { color: var(--text-secondary); font-size: 12px; }
+.tile .v { font-size: 20px; font-variant-numeric: tabular-nums; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px 6px; margin-bottom: 10px; }
+.card-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.card-head .t { font-weight: 600; }
+.card-head .lectura { color: var(--text-secondary); font-size: 12.5px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 2px; }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda i { width: 14px; height: 0; border-top: 2px solid; display: inline-block; }
+.leyenda i.dash { border-top-style: dashed; }
+.leyenda i.zona { height: 10px; border: 0; border-radius: 2px; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.grid line { stroke: var(--grid); }
+.eje line { stroke: var(--border); }
+.cursor { stroke: var(--text-muted); stroke-width: 1; pointer-events: none; }
+.vacio { color: var(--text-muted); font-size: 13px; padding: 8px 0 12px; }
+.dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 600; }
+.tabla { overflow-x: auto; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 4px 8px; }
+select { max-width: 100%; font: inherit; padding: 4px 6px; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 6px; }
+.nota { color: var(--text-muted); font-size: 12.5px; margin: 6px 0 0; }
+.aviso { color: var(--critical); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Panel del laboratorio</h1>
+  <p class="sub">Capturas de <code>TSW6Lab</code> (<code>captura_*.jsonl</code>). Todo se calcula en el navegador; el fichero no sale del equipo.</p>
+
+  <div class="carga" id="carga">
+    <input type="file" id="fichero" accept=".jsonl,.json,.txt">
+    <span id="estado" class="nota">Arrastra aquí una captura o elígela.</span>
+  </div>
+  <div class="tiles" id="tiles"></div>
+
+  <div id="contenido" hidden>
+    <h2>En el tiempo</h2>
+    <p class="nota">Pasa el ratón por cualquier gráfica: el cursor se mueve en todas a la vez.</p>
+    <div id="tiempo"></div>
+
+    <h2>Relaciones del freno</h2>
+    <div class="dos">
+      <div class="card"><div class="card-head"><span class="t">Palanca → presión de cilindro (estable)</span><span class="lectura" id="lec-curva"></span></div>
+        <div id="curva"></div>
+        <p class="nota">Un punto por cada tramo en que la palanca estuvo quieta ≥ 2 s: la presión al final del tramo.</p></div>
+      <div class="card"><div class="card-head"><span class="t">Presión de cilindro → deceleración</span><span class="lectura" id="lec-decel"></span></div>
+        <div id="decel"></div>
+        <p class="nota">Muestras en marcha (&gt; 0,5 m/s) con freno aplicado. Presión manométrica (sobre la atmosférica).</p></div>
+    </div>
+
+    <h2>Respuesta del cilindro a la palanca</h2>
+    <div class="tabla"><table id="respuesta"></table></div>
+    <p class="nota">t63: tiempo hasta recorrer el 63 % del cambio de presión tras mover la palanca (constante de tiempo de un sistema de primer orden).</p>
+
+    <h2>Campo libre</h2>
+    <div class="card"><div class="card-head"><select id="libre"></select><span class="lectura" id="lec-libre"></span></div><div id="graf-libre"></div></div>
+
+    <h2>Todos los campos</h2>
+    <div class="tabla"><table id="resumen"></table></div>
+  </div>
+</main>
+
+<script>
+"use strict";
+// ---------- datos ----------
+const PA_BAR = 1e5, ATM_BAR = 1.01325;
+let D = null;           // { inicio, fin, muestras: [{t, ms, fallos, v}], campos: [] }
+let hoverT = null;
+const charts = [];      // gráficas de tiempo (para el cursor común)
+
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function fmt(x, d = 2) { return x == null || !isFinite(x) ? "—" : x.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+
+function parse(texto) {
+  const muestras = []; let inicio = null, fin = null, malas = 0;
+  for (const l of texto.split(/\r?\n/)) {
+    if (!l.trim()) continue;
+    let r; try { r = JSON.parse(l); } catch { malas++; continue; }
+    if (r.tipo === "inicio") inicio = r; else if (r.tipo === "fin") fin = r; else if (r.tipo === "muestra") muestras.push(r);
+  }
+  const campos = new Set(inicio?.campos || []);
+  muestras.forEach(m => Object.keys(m.v || {}).forEach(k => campos.add(k)));
+  return { inicio, fin, muestras, campos: [...campos], malas };
+}
+
+// Serie [[t, y]] de un campo, con transformación opcional.
+function serie(campo, f = x => x) {
+  const out = [];
+  for (const m of D.muestras) { const v = m.v[campo]; if (typeof v === "number") out.push([m.t, f(v)]); }
+  return out;
+}
+const tiene = c => D.campos.includes(c);
+const bar = c => serie(c, v => v / PA_BAR);
+
+// ---------- gráfica de tiempo ----------
+function graficaTiempo(cont, { titulo, series, unidad, dec = 2, zonas = [], yMin, yMax, alto = 170 }) {
+  series = series.filter(s => s.puntos.length);
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<div class="card-head"><span class="t">${titulo}</span><span class="lectura"></span></div>`;
+  if (!series.length) { card.insertAdjacentHTML("beforeend", `<div class="vacio">Esta captura no trae estos campos.</div>`); cont.append(card); return; }
+  const ley = document.createElement("div"); ley.className = "leyenda";
+  if (series.length > 1) series.forEach(s => ley.insertAdjacentHTML("beforeend", `<span><i class="${s.dash ? "dash" : ""}" style="border-color:${css(s.color)}"></i>${s.nombre}</span>`));
+  zonas.forEach(z => ley.insertAdjacentHTML("beforeend", `<span><i class="zona" style="background:${css(z.color)}"></i>${z.nombre}</span>`));
+  card.append(ley);
+  const host = document.createElement("div"); card.append(host); cont.append(card);
+  const lectura = card.querySelector(".lectura");
+  const g = { host, series, unidad, dec, zonas, yMin, yMax, alto, lectura, titulo };
+  charts.push(g); dibujarTiempo(g); return g;
+}
+
+function escalas(g, ancho) {
+  const M = { l: 48, r: 12, t: 8, b: 22 };
+  const t0 = D.muestras[0].t, t1 = D.muestras[D.muestras.length - 1].t;
+  let lo = g.yMin, hi = g.yMax;
+  if (lo == null || hi == null) {
+    let a = Infinity, b = -Infinity;
+    g.series.forEach(s => s.puntos.forEach(p => { if (p[1] < a) a = p[1]; if (p[1] > b) b = p[1]; }));
+    if (a === b) { a -= 1; b += 1; }
+    const pad = (b - a) * 0.08; lo = lo ?? a - pad; hi = hi ?? b + pad;
+  }
+  const W = ancho - M.l - M.r, H = g.alto - M.t - M.b;
+  return { M, W, H, x: t => M.l + (t - t0) / (t1 - t0 || 1) * W, y: v => M.t + (1 - (v - lo) / (hi - lo || 1)) * H,
+           tx: px => t0 + (px - M.l) / W * (t1 - t0), lo, hi, t0, t1 };
+}
+
+function ticks(lo, hi, n = 4) {
+  const paso = Math.pow(10, Math.floor(Math.log10((hi - lo) / n || 1)));
+  const k = [1, 2, 2.5, 5, 10].find(m => (hi - lo) / (paso * m) <= n) * paso;
+  const out = []; for (let v = Math.ceil(lo / k) * k; v <= hi + 1e-9; v += k) out.push(+v.toFixed(10)); return out;
+}
+
+function dibujarTiempo(g) {
+  const ancho = g.host.clientWidth || 600, e = escalas(g, ancho); g.e = e;
+  let s = `<svg viewBox="0 0 ${ancho} ${g.alto}" height="${g.alto}" role="img" aria-label="${g.titulo}">`;
+  g.zonas.forEach(z => { const ya = e.y(Math.min(z.hasta, e.hi)), yb = e.y(Math.max(z.desde, e.lo));
+    s += `<rect x="${e.M.l}" y="${ya}" width="${e.W}" height="${Math.max(1, yb - ya)}" fill="${css(z.color)}"/>`; });
+  s += `<g class="grid">`; ticks(e.lo, e.hi).forEach(v => s += `<line x1="${e.M.l}" x2="${e.M.l + e.W}" y1="${e.y(v)}" y2="${e.y(v)}"/><text x="${e.M.l - 6}" y="${e.y(v) + 4}" text-anchor="end">${fmt(v, Math.abs(e.hi - e.lo) < 5 ? 2 : 0)}</text>`);
+  s += `</g><g class="eje">`; ticks(e.t0, e.t1, 8).forEach(t => s += `<text x="${e.x(t)}" y="${g.alto - 6}" text-anchor="middle">${fmt(t, 0)} s</text>`);
+  s += `<line x1="${e.M.l}" x2="${e.M.l + e.W}" y1="${e.M.t + e.H}" y2="${e.M.t + e.H}"/></g>`;
+  g.series.forEach(se => {
+    const d = se.puntos.map((p, i) => (i ? "L" : "M") + e.x(p[0]).toFixed(1) + " " + e.y(p[1]).toFixed(1)).join("");
+    s += `<path d="${d}" fill="none" stroke="${css(se.color)}" stroke-width="2" stroke-linejoin="round" ${se.dash ? 'stroke-dasharray="5 4"' : ""}/>`;
+  });
+  s += `<line class="cursor" y1="${e.M.t}" y2="${e.M.t + e.H}" x1="-10" x2="-10"/><g class="puntos"></g>`;
+  s += `<rect x="${e.M.l}" y="0" width="${e.W}" height="${g.alto}" fill="transparent" class="zona-hover"/></svg>`;
+  g.host.innerHTML = s;
+  const r = g.host.querySelector(".zona-hover");
+  r.addEventListener("mousemove", ev => { const b = r.getBoundingClientRect(); moverCursor(e.tx(e.M.l + (ev.clientX - b.left) / b.width * e.W)); });
+  r.addEventListener("mouseleave", () => moverCursor(null));
+  pintarCursor(g);
+}
+
+function valorEn(puntos, t) {
+  let lo = 0, hi = puntos.length - 1; if (hi < 0) return null;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (puntos[m][0] < t) lo = m; else hi = m; }
+  return Math.abs(puntos[lo][0] - t) < Math.abs(puntos[hi][0] - t) ? puntos[lo] : puntos[hi];
+}
+
+function pintarCursor(g) {
+  const cur = g.host.querySelector(".cursor"), pts = g.host.querySelector(".puntos"); if (!cur) return;
+  if (hoverT == null) { cur.setAttribute("visibility", "hidden"); pts.innerHTML = ""; g.lectura.textContent = ""; return; }
+  const x = g.e.x(hoverT); cur.setAttribute("x1", x); cur.setAttribute("x2", x); cur.setAttribute("visibility", "visible");
+  let html = "", txt = [`t = ${fmt(hoverT, 1)} s`];
+  g.series.forEach(se => { const p = valorEn(se.puntos, hoverT); if (!p) return;
+    html += `<circle cx="${g.e.x(p[0])}" cy="${g.e.y(p[1])}" r="4" fill="${css(se.color)}" stroke="${css("--surface-1")}" stroke-width="2"/>`;
+    txt.push(`${se.nombre}: ${fmt(p[1], g.dec)}${g.unidad ? " " + g.unidad : ""}`); });
+  pts.innerHTML = html; g.lectura.textContent = txt.join(" · ");
+}
+function moverCursor(t) { hoverT = t; charts.forEach(pintarCursor); }
+
+// ---------- dispersión ----------
+function dispersion(host, lectura, puntos, { xNombre, yNombre, xDec = 2, yDec = 2, color = "--s1" }) {
+  if (!puntos.length) { host.innerHTML = `<div class="vacio">No hay datos suficientes en esta captura.</div>`; return; }
+  const ancho = host.clientWidth || 500, alto = 240, M = { l: 48, r: 12, t: 10, b: 34 };
+  const xs = puntos.map(p => p.x), ys = puntos.map(p => p.y);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(0, ...ys), y1 = Math.max(...ys);
+  const px = (x1 - x0) * .06 || .1, py = (y1 - y0) * .08 || .1; x0 -= px; x1 += px; y1 += py;
+  const W = ancho - M.l - M.r, H = alto - M.t - M.b;
+  const X = v => M.l + (v - x0) / (x1 - x0) * W, Y = v => M.t + (1 - (v - y0) / (y1 - y0)) * H;
+  let s = `<svg viewBox="0 0 ${ancho} ${alto}" height="${alto}" role="img" aria-label="${yNombre} frente a ${xNombre}"><g class="grid">`;
+  ticks(y0, y1).forEach(v => s += `<line x1="${M.l}" x2="${M.l + W}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${M.l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, yDec)}</text>`);
+  s += `</g><g class="eje">`; ticks(x0, x1, 6).forEach(v => s += `<text x="${X(v)}" y="${M.t + H + 16}" text-anchor="middle">${fmt(v, xDec)}</text>`);
+  s += `<line x1="${M.l}" x2="${M.l + W}" y1="${M.t + H}" y2="${M.t + H}"/><text x="${M.l + W}" y="${alto - 2}" text-anchor="end">${xNombre}</text>`;
+  s += `<text x="${M.l}" y="${M.t - 0}" text-anchor="start" dy="-2">${yNombre}</text></g>`;
+  puntos.forEach((p, i) => s += `<circle data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${css(color)}" fill-opacity=".75" stroke="${css("--surface-1")}" stroke-width="1.5"/>`);
+  s += `<circle class="sel" r="7" fill="none" stroke="${css("--text-primary")}" stroke-width="1.5" visibility="hidden"/></svg>`;
+  host.innerHTML = s;
+  const svg = host.querySelector("svg"), sel = host.querySelector(".sel");
+  svg.addEventListener("mousemove", ev => {
+    const b = svg.getBoundingClientRect(), mx = (ev.clientX - b.left) / b.width * ancho, my = (ev.clientY - b.top) / b.height * alto;
+    let best = -1, bd = 400; puntos.forEach((p, i) => { const d = (X(p.x) - mx) ** 2 + (Y(p.y) - my) ** 2; if (d < bd) { bd = d; best = i; } });
+    if (best < 0) { sel.setAttribute("visibility", "hidden"); lectura.textContent = ""; return; }
+    const p = puntos[best]; sel.setAttribute("cx", X(p.x)); sel.setAttribute("cy", Y(p.y)); sel.setAttribute("visibility", "visible");
+    lectura.textContent = `${xNombre}: ${fmt(p.x, xDec)} · ${yNombre}: ${fmt(p.y, yDec)}${p.t != null ? ` · t = ${fmt(p.t, 1)} s` : ""}`;
+  });
+  svg.addEventListener("mouseleave", () => { sel.setAttribute("visibility", "hidden"); lectura.textContent = ""; });
+}
+
+// ---------- análisis ----------
+const C = {
+  mc: "MasterController.Property.CurrentInputValue",
+  hudFreno: "Function.HUD_GetTrainBrakeHandle.HandlePosition",
+  cil1: "Simulation/BrakeCylinder_1.Pressure", cil2: "Simulation/BrakeCylinder_2.Pressure",
+  cilD: "Simulation/BrakeCylinder_Direct_P.Pressure", roja: "Function.HUD_GetBrakeGauge_1.RedNeedle (Pa)",
+  bp: "Simulation/BP (AirPipe).Pressure", mr: "Simulation/MR (AirPipe).Pressure", dep: "Simulation/Reservoir (MR).Pressure",
+  vel: "Function.HUD_GetSpeed.Speed (ms)", acc: "Function.HUD_GetAcceleration.Acceleration (ms2)",
+};
+
+// Tramos con la palanca quieta (|Δ| < 0,005) de al menos `min` s.
+function tramosQuietos(min = 2) {
+  const m = D.muestras.filter(x => typeof x.v[C.mc] === "number"), out = [];
+  let i0 = 0;
+  for (let i = 1; i <= m.length; i++) {
+    if (i === m.length || Math.abs(m[i].v[C.mc] - m[i0].v[C.mc]) > 0.005) {
+      if (m[i - 1].t - m[i0].t >= min) out.push({ a: m[i0], b: m[i - 1], i0, i1: i - 1, lista: m });
+      i0 = i;
+    }
+  }
+  return out;
+}
+
+function curvaFreno() {
+  return tramosQuietos().filter(q => typeof q.b.v[C.cil1] === "number")
+    .map(q => ({ x: q.b.v[C.mc], y: q.b.v[C.cil1] / PA_BAR, t: q.b.t }));
+}
+
+function curvaDecel() {
+  return D.muestras.filter(m => m.v[C.vel] > 0.5 && m.v[C.cil1] / PA_BAR > ATM_BAR + 0.15 && typeof m.v[C.acc] === "number")
+    .map(m => ({ x: m.v[C.cil1] / PA_BAR - ATM_BAR, y: -m.v[C.acc], t: m.t }));
+}
+
+// Para cada tramo quieto precedido de un movimiento de palanca: presión antes, después y t63.
+function respuestas() {
+  const q = tramosQuietos(2), out = [];
+  for (let k = 1; k < q.length; k++) {
+    const prev = q[k - 1], cur = q[k], lista = cur.lista;
+    const p0 = prev.b.v[C.cil1], p1 = cur.b.v[C.cil1]; if (typeof p0 !== "number" || typeof p1 !== "number") continue;
+    const dp = p1 - p0; if (Math.abs(dp) < 0.05 * PA_BAR) continue;
+    const tMov = lista[prev.i1 + 1]?.t ?? cur.a.t; let t63 = null;
+    for (let i = prev.i1 + 1; i <= cur.i1; i++) { const p = lista[i].v[C.cil1]; if (typeof p === "number" && (p - p0) / dp >= 0.63) { t63 = lista[i].t - tMov; break; } }
+    out.push({ t: tMov, de: prev.b.v[C.mc], a: cur.b.v[C.mc], p0: p0 / PA_BAR, p1: p1 / PA_BAR, t63 });
+  }
+  return out;
+}
+
+function percentil(a, p) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; }
+
+// ---------- montaje ----------
+function pintar() {
+  charts.length = 0; hoverT = null;
+  const { inicio, fin, muestras } = D, t1 = muestras.at(-1)?.t ?? 0, ms = muestras.map(m => m.ms || 0);
+  const fallos = muestras.reduce((a, m) => a + (m.fallos || 0), 0);
+  const tiles = [
+    ["Tren", inicio?.tren || inicio?.clase || "—"], ["Muestras", muestras.length.toLocaleString("es-ES")],
+    ["Duración", fmt(t1, 1) + " s"], ["Cada", (inicio?.periodo_ms ?? "—") + " ms"],
+    ["Fallos de lectura", fallos.toLocaleString("es-ES")], ["Coste p95 / máx", `${fmt(percentil(ms, .95), 1)} / ${fmt(Math.max(...ms), 1)} ms`],
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")
+    + (fin ? "" : `<div class="tile"><div class="k">Aviso</div><div class="v aviso" style="font-size:14px">La captura no tiene línea de fin (¿sigue en marcha?)</div></div>`);
+  document.getElementById("contenido").hidden = false;
+
+  const T = document.getElementById("tiempo"); T.innerHTML = "";
+  graficaTiempo(T, { titulo: "Mando", unidad: "", dec: 3, yMin: 0, yMax: 1.02,
+    series: [{ nombre: "Palanca (MasterController)", color: "--s1", puntos: serie(C.mc) },
+             { nombre: "Freno HUD", color: "--s2", dash: true, puntos: serie(C.hudFreno) }],
+    zonas: [{ nombre: "Freno 0,27–0,64", desde: 0.27, hasta: 0.64, color: "--zona-freno" },
+            { nombre: "Neutro 0,72", desde: 0.70, hasta: 0.74, color: "--zona-neutro" },
+            { nombre: "Tracción 0,80–1", desde: 0.80, hasta: 1.0, color: "--zona-traccion" }] });
+  graficaTiempo(T, { titulo: "Cilindros de freno", unidad: "bar", dec: 2,
+    series: [{ nombre: "Cilindro 1", color: "--s1", puntos: bar(C.cil1) }, { nombre: "Cilindro 2", color: "--s3", puntos: bar(C.cil2) },
+             { nombre: "Directo P", color: "--s4", puntos: bar(C.cilD) }, { nombre: "Aguja roja HUD", color: "--s2", dash: true, puntos: bar(C.roja) }] });
+  graficaTiempo(T, { titulo: "Aire", unidad: "bar", dec: 2,
+    series: [{ nombre: "Tubería de freno (BP)", color: "--s1", puntos: bar(C.bp) }, { nombre: "Tubería principal (MR)", color: "--s2", puntos: bar(C.mr) },
+             { nombre: "Depósito (MR)", color: "--s3", dash: true, puntos: bar(C.dep) }] });
+  graficaTiempo(T, { titulo: "Velocidad", unidad: "km/h", dec: 1, series: [{ nombre: "Velocidad", color: "--s1", puntos: serie(C.vel, v => v * 3.6) }] });
+  graficaTiempo(T, { titulo: "Aceleración", unidad: "m/s²", dec: 3, series: [{ nombre: "Aceleración", color: "--s1", puntos: serie(C.acc) }] });
+
+  dispersion(document.getElementById("curva"), document.getElementById("lec-curva"), curvaFreno(),
+    { xNombre: "palanca", yNombre: "cilindro (bar abs.)", xDec: 3, yDec: 2 });
+  dispersion(document.getElementById("decel"), document.getElementById("lec-decel"), curvaDecel(),
+    { xNombre: "cilindro (bar man.)", yNombre: "deceleración (m/s²)", xDec: 2, yDec: 2 });
+
+  const R = respuestas();
+  document.getElementById("respuesta").innerHTML = R.length
+    ? `<thead><tr><th>t (s)</th><th>Palanca de → a</th><th>Cilindro antes (bar)</th><th>después (bar)</th><th>t63 (s)</th></tr></thead><tbody>`
+      + R.map(r => `<tr><td>${fmt(r.t, 1)}</td><td>${fmt(r.de, 3)} → ${fmt(r.a, 3)}</td><td>${fmt(r.p0)}</td><td>${fmt(r.p1)}</td><td>${fmt(r.t63, 1)}</td></tr>`).join("") + "</tbody>"
+    : `<tbody><tr><td>No hay cambios de palanca con la palanca quieta ≥ 2 s antes y después.</td></tr></tbody>`;
+
+  const sel = document.getElementById("libre");
+  sel.innerHTML = D.campos.map(c => `<option>${c}</option>`).join("");
+  const libre = () => { const host = document.getElementById("graf-libre"); host.innerHTML = "";
+    charts.splice(charts.findIndex(g => g.libre) >>> 0, charts.some(g => g.libre) ? 1 : 0);
+    const g = graficaTiempo(host, { titulo: sel.value, series: [{ nombre: sel.value.split(/[./]/).slice(-1)[0], color: "--s1", puntos: serie(sel.value) }], dec: 3 });
+    if (g) { g.libre = true; g.lectura = document.getElementById("lec-libre"); host.querySelector(".card-head")?.remove(); host.firstChild.style.border = "0"; host.firstChild.style.padding = "0"; } };
+  sel.onchange = libre; libre();
+
+  document.getElementById("resumen").innerHTML = `<thead><tr><th>Campo</th><th>Muestras</th><th>Mín.</th><th>Máx.</th><th>Media</th><th>Último</th></tr></thead><tbody>`
+    + D.campos.map(c => { const s = serie(c).map(p => p[1]); if (!s.length) return `<tr><td>${c}</td><td>0</td><td colspan="4">sin datos</td></tr>`;
+      const media = s.reduce((a, b) => a + b, 0) / s.length;
+      return `<tr><td>${c}</td><td>${s.length}</td><td>${fmt(Math.min(...s), 3)}</td><td>${fmt(Math.max(...s), 3)}</td><td>${fmt(media, 3)}</td><td>${fmt(s.at(-1), 3)}</td></tr>`; }).join("") + "</tbody>";
+}
+
+function cargarTexto(texto, nombre) {
+  const d = parse(texto);
+  if (!d.muestras.length) { document.getElementById("estado").textContent = `${nombre}: no hay muestras.`; return; }
+  D = d; document.getElementById("estado").textContent = `${nombre} · ${d.muestras.length} muestras${d.malas ? ` · ${d.malas} líneas ilegibles` : ""}`;
+  pintar();
+}
+
+// ---------- entrada ----------
+const carga = document.getElementById("carga");
+document.getElementById("fichero").addEventListener("change", e => { const f = e.target.files[0]; if (f) f.text().then(t => cargarTexto(t, f.name)); });
+["dragenter", "dragover"].forEach(ev => carga.addEventListener(ev, e => { e.preventDefault(); carga.classList.add("encima"); }));
+["dragleave", "drop"].forEach(ev => carga.addEventListener(ev, e => { e.preventDefault(); carga.classList.remove("encima"); }));
+carga.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) f.text().then(t => cargarTexto(t, f.name)); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => D && pintar(), 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => D && pintar());
+
+// Captura incrustada (la usa lab_panel.py para abrir el panel ya cargado).
+addEventListener("DOMContentLoaded", () => {
+  const incr = document.getElementById("captura-incrustada");
+  if (incr && incr.textContent.trim()) cargarTexto(incr.textContent, incr.dataset.nombre || "captura incrustada");
+});
+</script>
+<script type="application/jsonl" id="captura-incrustada"></script>
+</body>
+</html>
