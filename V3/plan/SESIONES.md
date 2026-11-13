@@ -96,6 +96,12 @@ Simulation desde Lua; captura de 1 872 muestras en la M3A; **panel** (`herramien
 Resultados en [R-12 § paso 2](investigaciones/R-12-m3a-http-vs-lua.md). El usuario da el
 **laboratorio por bueno por ahora**.
 
+**Pregunta del usuario:** ¿basta con estos datos para frenar en semáforos, límites y estaciones,
+leer puertas y saber cuándo salir? ¿Distancia objetivo del HUD sin OCR? → [R-14](investigaciones/R-14-datos-para-frenar.md).
+Respuesta: física del freno con base, el resto no está capturado aún, pero las cabeceras dan la vía
+desde Lua (`GetTrackData`, `GetDistanceToObjective`, puertas, enclavamiento). `tsw_hud.db` sirve
+(horarios, tiempos de parada, carteles de parada por nº de coches).
+
 **Siguiente sesión — empezar por aquí:** Fase L, punto 4: **revisar la organización de V3** con lo
 aprendido (p. ej. la M3A tiene freno analógico; el HUD da la presión del cilindro; Simulation se lee
 barato). Pendientes abiertos: clasificar campos (R-12 paso 3), las dos ramas de la deceleración,
