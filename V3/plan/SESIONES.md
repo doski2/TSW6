@@ -50,6 +50,9 @@ Los de Simulation ya están en `captura.txt` (79 campos, sin tocar código).
 
 **Siguiente sesión — empezar por aquí:**
 
+> **Orden acordado con el usuario (2026-11-14):** primero **seguir investigando los datos pendientes**
+> (punto 2 de abajo y la tabla de R-14 § Datos que faltan); después, con todo delante, el punto 1.
+
 1. **Fase L, punto 4: revisar la organización de V3** con lo aprendido. Temas propuestos:
    - Paquete del tren: nombres genéricos (`speed`, `brake_demand`, `cyl_bar`, `signal_aspect`,
      `dist_signal`, `dist_stop`, `limit`, `next_limit`, `dist_limit`, `gradient`, `doors`,
