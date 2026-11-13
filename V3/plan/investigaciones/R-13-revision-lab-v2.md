@@ -146,6 +146,20 @@ juego, 20 444 líneas) y `RVM_NYH_MNR_M3a.hpp` (la clase de la M3A).
 - `Enum_Brake`, `Enum_Throttle`… de la M3A son índices del enum `E_US_BBM122` (mensajes del panel),
   no datos de física → `descartado`.
 
+### Primer catálogo en el juego (2026-11-13, build `20261113a`, M3A-B)
+
+- FACT: **Simulation se lee desde Lua.** 105 nodos (`runtime.Nodes`), 864 candidatos `ok`,
+  520 `sin_nodo` (los subnodos tipo `Axle_1_1/Axle`), 0 errores, **9 ms** el catálogo entero.
+- FACT: valores coherentes con freno aplicado: `BrakeCylinder_1.Pressure` = 581 940 Pa
+  (`Pressure_BAR` 5,819; `Pressure_BAR_G` 4,806 = 5,819 − 1,013), `PistonForce` 24 496 N,
+  `A-23 Braking Computer.BrakePos` = −4.
+- FACT: **`Pressure_BAR` es parámetro del grafo**, no conversión de la HTTPAPI (UNKNOWN 2 cerrado).
+- FACT: `FName("…")` funciona desde Lua (UNKNOWN 3, parte 1).
+- FACT: `K2_GetComponentsByClass` devuelve una **tabla Lua**, no un TArray con `:ForEach` → 0 mandos.
+  Corregido en build `20261113b` (`ue.recorrer` acepta las dos formas).
+- INFERENCE: 286 de los 864 `ok` valen 0. Un parámetro inexistente podría devolver 0 en vez de
+  error: hay que distinguirlo comparando con HTTP y con la captura (si nunca cambia).
+
 ### UNKNOWN (a comprobar en el lab, en este orden)
 
 1. Que `GetNodePinFloatParameter("BrakeCylinder_1", "Pressure", -1)` devuelva lo mismo que HTTP.

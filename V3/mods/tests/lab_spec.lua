@@ -141,3 +141,18 @@ describe("salida", function()
         assert.are.equal("m3a_mnr", id)
     end)
 end)
+
+describe("ue.recorrer", function()
+    local ue = require("ue")
+
+    it("recorre tablas Lua y desenvuelve los elementos con :get()", function()
+        local envuelto = { get = function() return "B" end }
+        local vistos = {}
+        ue.recorrer({ "A", envuelto }, function(i, v) vistos[i] = v end)
+        assert.are.same({ "A", "B" }, vistos)
+    end)
+
+    it("falla con un mensaje claro si no sabe recorrer", function()
+        assert.has_error(function() ue.recorrer(42, function() end) end)
+    end)
+end)

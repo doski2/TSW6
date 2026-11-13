@@ -2,7 +2,7 @@
 -- se lee de V3\trenes\<id>\lab\.
 local M = {}
 
-M.BUILD = "20261113a"
+M.BUILD = "20261113b" -- b: K2_GetComponentsByClass devuelve tabla Lua, no TArray con :ForEach
 M.ESQUEMA = "tsw6-lab/1"
 
 -- Teclas (libres: el probe de V2 usa F7/F8, el ApiExplorer de V2 F5–F7, F10 = consola).

@@ -28,6 +28,30 @@ end
 
 M.valido = valido
 
+-- Recorre un TArray de UE4SS. Según de dónde venga llega como userdata con :ForEach (propiedad,
+-- p. ej. runtime.Nodes) o como tabla Lua (valor devuelto por una UFunction: K2_GetComponentsByClass,
+-- comprobado en el juego el 2026-11-13). Cada elemento puede venir envuelto (:get()) o directo.
+local function desenvolver(elem)
+    local ok, v = pcall(function() return elem:get() end)
+    if ok and v ~= nil then return v end
+    return elem
+end
+
+local function recorrer(arr, fn)
+    if type(arr) == "table" then
+        for i, e in ipairs(arr) do fn(i, desenvolver(e)) end
+        return
+    end
+    local ok = pcall(function() return arr.ForEach end)
+    if ok and arr.ForEach then
+        arr:ForEach(function(i, e) fn(i, desenvolver(e)) end)
+        return
+    end
+    error("no sé recorrer un " .. type(arr))
+end
+
+M.recorrer = recorrer
+
 function M.actor()
     -- UEHelpers viene con UE4SS (Mods\shared); V2 lo usaba y funcionaba.
     local ok, pc = pcall(function()
@@ -58,8 +82,7 @@ function M.componentes_mando(actor)
         local cls = StaticFindObject("/Script/TS2Prototype.VirtualHIDComponent")
         if not valido(cls) then error("no encuentro la clase VirtualHIDComponent") end
         local arr = actor:K2_GetComponentsByClass(cls)
-        arr:ForEach(function(_, elem)
-            local c = elem:get()
+        recorrer(arr, function(_, c)
             if valido(c) then
                 out[#out + 1] = { nombre = M.nombre(c), clase = M.clase(c), obj = c }
             end
@@ -94,8 +117,8 @@ end
 function M.nodos_sim(rt)
     local out = {}
     local ok, e = pcall(function()
-        rt.Nodes:ForEach(function(_, elem)
-            local n = texto(elem:get().Name)
+        recorrer(rt.Nodes, function(_, nodo)
+            local n = texto(nodo.Name)
             if n then out[#out + 1] = n end
         end)
     end)
