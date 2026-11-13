@@ -4,9 +4,22 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
 
 ## Mando
 
-- Palanca combinada `MasterController` (`IrregularLeverComponent`), 7 muescas. Freno en la parte
-  baja del recorrido (V2: neutro 0,72 · B1 0,64 · B2 0,45 · B3 0,27; ver
-  `data/vehicles/m3a_mnr.json` en V2).
+- Palanca combinada `MasterController` (`IrregularLeverComponent`).
+- FACT (usuario + captura `20261113T223008Z`, 2026-11-13): **tracción en 4 muescas** y **freno
+  continuo de 0 a 100 %** (el HUD lo muestra sin muescas).
+
+  | `CurrentInputValue` | `CurrentNotchID` | `CurrentOutputValue` | Qué es |
+  | ------------------- | ---------------- | -------------------- | ------ |
+  | 0,27 → 0,63 | 1 | −2,00 → −1,08 (lineal) | Freno continuo (máximo en 0,27) |
+  | 0,64 | 2 | −1,05 | Freno mínimo |
+  | 0,72 | 3 | 0 | Neutro |
+  | 0,80 · 0,88 · 0,95 · 1,0 | 4 · 5 · 6 · 7 | +1 · +2 · +3 · +4 | Tracción 1–4 |
+
+  Cilindro de freno: 5,8 bar abs. en 0,27; ~2,5 bar en 0,64; 1,01 bar (suelto) en neutro.
+- Los B1/B2/B3 de V2 (0,64 · 0,45 · 0,27, en `data/vehicles/m3a_mnr.json`) eran tres puntos de esa
+  zona continua. En V3 el freno de la M3A se trata como **eje analógico**.
+- UNKNOWN: cómo pasa el juego de la palanca al % del HUD. Se añade
+  `HUD_GetTrainBrakeHandle` a la captura para medirlo.
 - `BrakeCharging` (botón de cargar frenos).
 
 ## Física (Simulation)

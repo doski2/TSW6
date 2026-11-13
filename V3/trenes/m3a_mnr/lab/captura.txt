@@ -12,6 +12,9 @@ MasterController.Property.CurrentNotchID
 MasterController.Property.TargetInputValue
 BrakeCharging.Property.CurrentInputValue
 
+# % de freno que muestra el HUD (0–100 %, continuo)
+Function.HUD_GetTrainBrakeHandle.HandlePosition
+
 # Agujas de freno del HUD (¿roja = cilindro? R-12)
 Function.HUD_GetBrakeGauge_1.RedNeedle (Pa)
 Function.HUD_GetBrakeGauge_1.WhiteNeedle (Pa)
