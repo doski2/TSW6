@@ -18,6 +18,11 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   Cilindro de freno: 5,8 bar abs. en 0,27; ~2,5 bar en 0,64; 1,01 bar (suelto) en neutro.
 - Los B1/B2/B3 de V2 (0,64 · 0,45 · 0,27, en `data/vehicles/m3a_mnr.json`) eran tres puntos de esa
   zona continua. En V3 el freno de la M3A se trata como **eje analógico**.
+- FACT/INFERENCE (R-12): **freno híbrido** reostático + aire; la palanca pide **deceleración**
+  (0,64 → ~0,39 m/s² … 0,455 → ~0,80, una sola frenada en llano). El cilindro compensa al eléctrico,
+  así que la presión no es función de la palanca en marcha.
+- Nodos del reostático: `TractionBrakingContactor`, `BrakingController_1/2`, `Min_Braking_Resistor_1/2`,
+  `TM_1_1…2_2` (motores DC).
 - UNKNOWN: cómo pasa el juego de la palanca al % del HUD. Se añade
   `HUD_GetTrainBrakeHandle` a la captura para medirlo.
 - `BrakeCharging` (botón de cargar frenos).

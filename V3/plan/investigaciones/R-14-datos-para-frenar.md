@@ -58,6 +58,24 @@
   en rojo **y** hora de salida cumplida (horario). UNKNOWN: si el juego expone «embarque
   terminado».
 
+### ¿Parar o solo pasar? (comentario del usuario: en pasajeros casi siempre es parada)
+
+- `UTS2GameHUDWidget.CurrentObjectiveAction` es el **objetivo actual** del HUD. Su clase lo dice:
+  - `UObjectiveActionMoveToComponent`: ir a un punto. **Parar** si `bCheckForStoppingOnTrackMarker`
+    / colocación `StopAt`; **pasar** si es un marcador `GoVia` (`bHasPassedThroughLocation`).
+    `ConditionTest` (`EObjectiveActionMoveToCondition`: Overlap, Front, Back, Within,
+    ContainedWithin) y `ConditionTolerance` dicen cuánto margen hay.
+  - `UObjectiveActionCargoComponent`: intercambio de pasajeros, con `MinimumTime` (parada mínima),
+    `CurrentTime` y **`bIsConditionMet`** → **cuándo se puede soltar el freno y salir**.
+- En la base de datos, `STOP AT LOCATION` frente a `GO VIA LOCATION` dice lo mismo por horario.
+
+### Desnivel
+
+- En vivo bajo el tren: `Simulation/Axle_1_1.TrackGradient_YOVERX` / `_DEG` / `_RAD` (lab, ya en
+  `captura.txt`). Por delante: `GetDriverAidData.Gradient` y `GetTrackData.TrackHeights[]`.
+- Hace falta para la distancia de frenado: la deceleración medida en llano (R-12) cambia con la
+  pendiente.
+
 ### Nombre del servicio
 
 - `FTS2PlayerInfo.CurrentServiceName` existe en las cabeceras. UNKNOWN: qué función lo devuelve.

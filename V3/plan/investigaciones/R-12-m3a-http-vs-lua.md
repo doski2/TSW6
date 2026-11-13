@@ -106,9 +106,18 @@ para la física del freno.
   limitada por el muestreo (100 ms).
 - FACT: **la tubería de freno (BP) no baja al frenar** (va igual que MR). INFERENCE: la M3A manda el
   cilindro directamente (electroneumático), no por reducción de BP.
-- FACT: deceleración con freno hasta ~0,7 m/s², con **dos ramas** en presión → deceleración.
-  UNKNOWN: retraso del cilindro o freno dinámico (`A-23 Braking Computer.*DynamicBrakeForce`).
-  Clave para la distancia de frenado: investigar con más capturas.
+- FACT: deceleración con freno hasta ~0,8 m/s², con **dos ramas** en presión → deceleración.
+- FACT (usuario + captura): **freno híbrido** (reostático + aire). Con la palanca quieta en 0,495
+  (t = 129–133 s) la deceleración se mantiene en ~0,69 m/s² mientras el cilindro **sube solo** de
+  1,97 a 2,46 bar al bajar la velocidad; con la palanca quieta en 0,64 (t = 116–118 s) el cilindro
+  **baja** mientras la deceleración sube. El aire compensa al eléctrico. Eso explica las dos ramas.
+- INFERENCE: **en la M3A la palanca pide deceleración, no presión.** En esta frenada (vía casi
+  llana): 0,64 → ~0,39 m/s² · 0,59 → ~0,47 · 0,545 → ~0,57 · 0,495 → ~0,69 · 0,455 → ~0,80
+  (casi lineal). Hay que confirmarlo con más frenadas y con pendiente.
+- FACT: `A-23 Braking Computer.*DynamicBrakeForce` ≈ 0 en toda la frenada: el eléctrico no se ve ahí.
+  Se añaden a la captura las fuerzas en la rueda (`Axle_1_1.PowertrainForceAtWheel` frente a
+  `FrictionForceAtWheel`), el reostático (`BrakingController_1`, `Min_Braking_Resistor_1`, amperios)
+  y el desnivel (`Axle_1_1.TrackGradient_*`).
 - FACT: pico de −0,93 m/s² al pararse (golpe final de la parada).
 
 **Paso 3:** clasificar cada campo (`usado` / `candidato` / `descartado` / `desconocido`) según

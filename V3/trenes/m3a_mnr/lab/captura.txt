@@ -36,3 +36,22 @@ Simulation/BrakeCylinder_1.Pressure_BAR
 Simulation/A-23 Braking Computer.BrakePos
 Simulation/A-23 Braking Computer.FrontDynamicBrakeForce
 Simulation/A-23 Braking Computer.BackDynamicBrakeForce
+
+# Freno híbrido: reostático (motores → resistencias) + aire (R-14)
+Function.HUD_GetAmmeter.Amps
+Simulation/BrakingController_1.IsBraking
+Simulation/BrakingController_1.Ammeter
+Simulation/Min_Braking_Resistor_1.InPower_KW
+Simulation/TM_1_1.ArmatureCurrentDC_A
+Simulation/TractionBrakingContactor.CurrentState
+
+# Fuerzas en la rueda: motor (eléctrico) frente a zapatas (aire)
+Simulation/Axle_1_1.PowertrainForceAtWheel
+Simulation/Axle_1_1.FrictionForceAtWheel
+Simulation/Axle_1_1.LocalForceAtWheel
+
+# Desnivel y adherencia bajo el eje
+Simulation/Axle_1_1.TrackGradient_YOVERX
+Simulation/Axle_1_1.TrackGradient_DEG
+Simulation/Axle_1_1.CurrentTrackAdhesion
+Simulation/Axle_1_1.IsSlipping
