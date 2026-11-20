@@ -46,10 +46,15 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 **No hecho (necesita el juego o al usuario):** probar 20261120a; responder I.1–I.7; la 323.
 
+**Respondido después (mismo día):** «ok a todas las de la I» → [0005](decisiones/0005-organizacion-tras-fase-l.md)
+`Aceptada`. Aplicado: 0003 (familia `mando/curva/`), H.10 y `mod-lua.md` (tabla de nombres
+canónicos, HTTP fuera de la v1), `trenes/m3a_mnr/campos.json` y `fisica.json` (borrador), y
+`analisis_freno.py`/`analisis_parada.py` leen `campos.json` y `fisica.json`. Con esto, la **Fase L
+queda cerrada** salvo probar 20261120a y clasificar campos.
+
 **Siguiente sesión — empezar por aquí:**
 
-1. **El usuario responde PREGUNTAS § I** (vale «ok a todas» o un cambio por número). Con eso, 0005
-   pasa a `Aceptada` y se actualizan 0003, H.10 y `mod-lua.md`.
+1. ~~El usuario responde PREGUNTAS § I~~ ✅ «ok a todas».
 2. **Probar el lab 20261120a en el juego** (guion de abajo). Claude revisa el catálogo y la
    captura y pasa `herramientas/analisis_freno.py --tren m3a_mnr` y
    `herramientas/analisis_parada.py <captura>` (paradas: centro/cabeza/nota del juego, puertas,

@@ -42,8 +42,8 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
 - **Estado (2026-11-14):** puntos 1–3 hechos (R-13, `TSW6Lab` build `20261114d`, panel); datos de la
   M3A medidos en el juego (R-12, R-14). Falta el **punto 4** (revisar la organización) y clasificar
   campos (R-12 paso 3).
-- **Estado (2026-11-20):** punto 4 **propuesto** en [decisiones/0005](decisiones/0005-organizacion-tras-fase-l.md)
-  (PREGUNTAS § I, pendiente del usuario). Lab build `20261120a` escrito sin juego (formación,
+- **Estado (2026-11-20):** punto 4 **hecho**: [decisiones/0005](decisiones/0005-organizacion-tras-fase-l.md)
+  `Aceptada` («ok a todas» las de PREGUNTAS § I). Lab build `20261120a` escrito sin juego (formación,
   distancia desde la cabeza, pasos del servicio, clima), **por probar**. Modelo del freno de la M3A
   sacado de las capturas existentes (R-14 § Análisis sin juego).
 

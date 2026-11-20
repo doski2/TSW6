@@ -57,6 +57,11 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   lluvia 0,2; cilindro máx. 5,84 bar (`DirectBrakeMaxPressure`), limitadora 6,18 bar.
 - Horario de ejemplo: servicio 508, Harlem Line (`herramientas/servicio.py 508`).
 
+## Paquete del tren (ADR 0005)
+
+- `campos.json`: nombre genérico → nombre canónico (I.2). Lo leen las herramientas (I.7).
+- `fisica.json`: curva de freno, tiempo muerto, deceleración máxima y deriva (I.1). Borrador.
+
 ## Laboratorio
 
 - `lab/candidatos.txt`: parámetros de Simulation que dio HTTP (generado con

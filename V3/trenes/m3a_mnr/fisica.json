@@ -1,0 +1,14 @@
+{
+  "_doc": "Física medida de la M3A (ADR 0005 I.1). Fuente: R-14 § Análisis sin juego (2026-11-20), 4 capturas de 2026-11-13/14. Borrador: faltan frenadas fuertes en marcha, pendiente y lluvia.",
+  "curva_freno": {
+    "continua": true,
+    "neutro": 0.72,
+    "puntos": [[0.66, 0.30], [0.27, 1.18]],
+    "_puntos": "[posición de MasterController, deceleración pedida en m/s²]; se interpola"
+  },
+  "demanda_freno": { "a": -6.07, "b": 7.68, "_doc": "BrakePos = a + b·palanca; -4 = máximo de servicio (también ACSES)" },
+  "tiempo_muerto_s": 0.55,
+  "tau_s": 0.9,
+  "decel_max_servicio_ms2": 1.18,
+  "deriva": { "c0_ms2": 0.0144, "c2_s2_m": 0.000036, "k_pendiente_ms2": 7.5, "largo_media_m": 260 }
+}

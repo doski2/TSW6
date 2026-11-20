@@ -1,6 +1,6 @@
 # 0003 — Estructurar antes de construir: carpeta por tren y código común por familias
 
-- **Estado:** Aceptada (2026-11-13)
+- **Estado:** Aceptada (2026-11-13). Concretada por [0005](0005-organizacion-tras-fase-l.md) (2026-11-20)
 - **Fecha:** 2026-11-13
 - **Pregunta de origen:** PREGUNTAS.md § D.3, D.6 (comentario del usuario al revisar R-10, 2026-11-13)
 - **Investigaciones relacionadas:** R-10, R-05
@@ -55,7 +55,8 @@ V3/
     core/          bucle, árbitro, tipos (no sabe nada de trenes concretos)
     politicas/     cartel, andén, semáforo/señal, emergencia
     mando/         cómo se convierte «quiero −0,8 m/s²» en mandos:
-                   muescas/, analogico/, separado/, independiente/
+                   curva/ (muescas y analógico: puntos posición → deceleración, 0005 I.1),
+                   separado/, independiente/ (cuando haya un tren que los use)
     servicio/      perfiles de servicio: cercanias/, larga_distancia/,
                    mercancias/, maniobras/ (márgenes, precisión, curvas)
     adaptadores/   ipc (mod Lua), http, ficheros
@@ -93,5 +94,6 @@ Reglas:
 - Más difícil: hay que acertar con las familias. Si se separan demasiado pronto (p. ej. cercanías y
   larga distancia por separado sin necesitarlo) habrá carpetas vacías o casi iguales.
 - A revisar: qué familias existen de verdad se decide con trenes reales (B.1, R-05), no en abstracto.
-  Al principio solo habrá `muescas` + `analogico` y `cercanias`.
+  Al principio solo habrá `curva` (323 y M3A, [0005](0005-organizacion-tras-fase-l.md) I.1) y
+  `cercanias`.
 - Afecta al mod Lua: refuerza H.2 (el tren sale del mod y llega como `vehicle_config`).

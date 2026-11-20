@@ -94,8 +94,29 @@ tren. Sirve para escribir el paquete del tren y para detectar cambios entre vers
 
 Python responde con lo que sacó del paquete del tren:
 
-- **Suscripción:** qué rutas del catálogo van en el `tick` y con qué nombre genérico (`speed`,
-  `signal_stop`, `brake_cyl`…). Un campo nuevo es un cambio de datos, no de Lua.
+- **Suscripción:** qué rutas del catálogo van en el `tick` y con qué nombre genérico. Sale de
+  `trenes/<id>/campos.json` (nombre genérico → nombre canónico, [0005](../decisiones/0005-organizacion-tras-fase-l.md)
+  I.2). Un campo nuevo es un cambio de datos, no de Lua.
+
+#### Nombres canónicos (H.10 + 0005 I.3)
+
+Dos familias. La lista viva está en `mods/shared/comun_nombres.lua`.
+
+| Forma | Qué es | Ejemplo |
+| ----- | ------ | ------- |
+| `Simulation/<nodo>.<parámetro>` | Grafo de física (`GetNodePinFloatParameter`) | `Simulation/BrakeCylinder_1.Pressure` |
+| `<componente>.Property.<prop>` | Mando o componente del actor | `MasterController.Property.CurrentInputValue` |
+| `Function.<función>.<campo>` | Funciones `HUD_*` del actor | `Function.HUD_GetSpeed.Speed (ms)` |
+| `Property.<prop>` | Propiedad del actor | — |
+| `DriverAid.Data.<campo>` | `GetDriverAidData` del controlador | `DriverAid.Data.DistanceToSignal` |
+| `HUD.Objetivo.<dato>` · `.Property.<p>` · `.Carga.Property.<p>` | Objetivo del HUD, geometría de la parada, paso de carga (calculado) | `HUD.Objetivo.Cabeza` |
+| `Carga.<dato>` | Pasajeros del coche de cabina | `Carga.Pasajeros` |
+| `Tren.<dato>` | `URailVehicleComponent` y formación | `Tren.MasaFormacion` |
+| `Clima.<dato>` | `AWeatherManager2` | `Clima.Lluvia` |
+| `Juego.<dato>` | Hora del juego | `Juego.Hora` |
+
+Las cuatro primeras tienen la forma de la ruta HTTP (para comparar con el lab); las demás son
+propias de V3 y no existen en HTTP. **HTTP no forma parte de la v1** (0005 I.4).
 - **Canal ancho (`wide`):** si se activa, el mod manda a ~1 Hz todos los campos baratos del
   catálogo, repartidos entre ticks, para investigar.
 

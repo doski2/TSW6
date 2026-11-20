@@ -12,7 +12,8 @@ Por cada parada (HasReachedLocation pasa a true) imprime:
   - datos de la formación (longitud, masa, coches) la primera vez que aparecen.
 Además compara la distancia de frenado del juego (Tren.DistanciaFrenado) con v²/(2·a) medida.
 
-Los campos que no estén en la captura (builds antiguos) salen como «—».
+Los campos que no estén en la captura (builds antiguos) salen como «—». Los que tienen nombre genérico
+salen de `trenes/<id>/campos.json` (ADR 0005 I.7); el resto son nombres propios del lab.
 """
 import json
 import pathlib
@@ -55,7 +56,33 @@ C = {
     "lluvia": "Clima.Lluvia",
     "humedad": "Clima.Humedad",
 }
+GENERICOS = {"v": "velocidad_ms", "a": "aceleracion_ms2", "hora": "hora", "llegado": "parado_ok",
+             "recta": "dist_parada_centro_m", "cabeza": "dist_parada_m", "embarque": "embarque_ok",
+             "lado_desb": "puertas_lado", "masa": "masa_kg", "lf": "longitud_cm"}
 LADO = {0: "ninguno", 1: "izquierda", 2: "derecha", 3: "ambos"}
+
+
+def tren_de(ruta):
+    """Id del tren a partir de la ruta V3/trenes/<id>/investigacion/<sesión>/captura_*.jsonl."""
+    p = pathlib.Path(ruta).resolve().parts
+    if "trenes" in p and p.index("trenes") + 1 < len(p):
+        return p[p.index("trenes") + 1]
+    return None
+
+
+def usar_campos(tren, campos, genericos):
+    """Sustituye en `campos` los nombres canónicos por los de trenes/<tren>/campos.json (0005 I.7).
+    `genericos`: clave interna → nombre genérico. Lo que el tren no tenga se queda como está."""
+    if not tren:
+        return None
+    ruta = V3 / "trenes" / tren / "campos.json"
+    if not ruta.exists():
+        return None
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    for clave, generico in genericos.items():
+        if generico in datos:
+            campos[clave] = datos[generico]
+    return ruta
 
 
 def fmt(x, d=1):
@@ -169,6 +196,7 @@ def main(args):
     except (AttributeError, ValueError):
         pass
     ruta = pathlib.Path(args[0]).resolve() if args else ultima_captura()
+    usar_campos(tren_de(ruta), C, GENERICOS)
     inicio, ms = cargar(ruta)
     print(f"Captura {ruta.parent.name}/{ruta.name}: build {inicio.get('build', '?')}, {len(ms)} muestras")
     formacion(ms)

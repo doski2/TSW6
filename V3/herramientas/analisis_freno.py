@@ -14,7 +14,9 @@ Tres análisis, en Python puro (sin numpy):
    frente a `A-23 Braking Computer.BrakePos` (M3A) si está en la captura.
 3. Respuesta a cambios de palanca: tiempo muerto (10 %) y constante de tiempo (63 %).
 
-Los nombres de los campos van arriba (CAMPOS): son los de la M3A. Para otro tren, cambiar ahí.
+Los nombres de los campos salen de `trenes/<id>/campos.json` (ADR 0005 I.7; el tren se saca de
+`--tren` o de la ruta de la captura). CAMPOS solo es el valor por defecto (M3A). El neutro de la
+palanca sale de `trenes/<id>/fisica.json` (`curva_freno.neutro`) si existe.
 """
 import bisect
 import json
@@ -35,10 +37,36 @@ CAMPOS = {
     "cil": "Simulation/BrakeCylinder_1.Pressure",
     "amps": "Function.HUD_GetAmmeter.Amps",
 }
-NEUTRO = 0.72          # palanca en neutro (M3A)
+# Clave interna → nombre genérico de campos.json.
+GENERICOS = {"v": "velocidad_ms", "a": "aceleracion_ms2", "L": "mando_freno", "g": "pendiente_eje",
+             "bp": "demanda_freno", "cil": "cilindro_pa", "amps": "amperios"}
+NEUTRO = 0.72          # palanca en neutro (M3A; fisica.json lo sustituye)
 FRENO_MAX = 0.66       # por debajo: zona de freno continuo
 ACSES = -3.99          # BrakePos ≤ esto = freno máximo (ACSES o palanca a fondo): se excluye
 LARGOS = [0, 52, 104, 156, 208, 260, 312, 416]
+
+
+def tren_de(ruta):
+    """Id del tren a partir de la ruta V3/trenes/<id>/investigacion/<sesión>/captura_*.jsonl."""
+    p = pathlib.Path(ruta).resolve().parts
+    if "trenes" in p and p.index("trenes") + 1 < len(p):
+        return p[p.index("trenes") + 1]
+    return None
+
+
+def usar_campos(tren, campos, genericos):
+    """Sustituye en `campos` los nombres canónicos por los de trenes/<tren>/campos.json (0005 I.7).
+    `genericos`: clave interna → nombre genérico. Lo que el tren no tenga se queda como está."""
+    if not tren:
+        return None
+    ruta = V3 / "trenes" / tren / "campos.json"
+    if not ruta.exists():
+        return None
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    for clave, generico in genericos.items():
+        if generico in datos:
+            campos[clave] = datos[generico]
+    return ruta
 
 
 def lstsq(X, y):
@@ -222,7 +250,7 @@ def main(args):
         sys.stdout.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
         pass
-    largo_fijo = None
+    largo_fijo, tren = None, None
     if "--largo" in args:
         i = args.index("--largo")
         largo_fijo = float(args[i + 1])
@@ -234,6 +262,13 @@ def main(args):
         args += [str(p) for p in sorted(V3.glob(f"trenes/{tren}/investigacion/*/captura_*.jsonl"))]
     if not args:
         sys.exit(__doc__)
+    global NEUTRO
+    tren_id = tren or tren_de(args[0])
+    ruta_campos = usar_campos(tren_id, CAMPOS, GENERICOS)
+    fisica = V3 / "trenes" / str(tren_id) / "fisica.json"
+    if fisica.exists():
+        NEUTRO = json.loads(fisica.read_text(encoding="utf-8")).get("curva_freno", {}).get("neutro", NEUTRO)
+    print(f"Tren {tren_id}: campos de {ruta_campos.name if ruta_campos else 'CAMPOS por defecto (M3A)'}, neutro {NEUTRO}")
     capturas = [cargar(a) for a in args]
     print("Capturas:", ", ".join(f"{pathlib.Path(a).parent.name} ({len(c[0])} muestras)" for a, c in zip(args, capturas)))
     mejor = deriva(capturas, [largo_fijo] if largo_fijo is not None else LARGOS)

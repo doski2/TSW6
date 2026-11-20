@@ -1,6 +1,6 @@
 # 0005 — Organización de V3 tras la Fase L (punto 4)
 
-- **Estado:** Propuesta (2026-11-20, escrita por Claude sin el usuario; se responde en PREGUNTAS § I)
+- **Estado:** Aceptada (2026-11-20, «ok a todas» las de PREGUNTAS § I)
 - **Fecha:** 2026-11-20
 - **Pregunta de origen:** PLAN_DE_TRABAJO, Fase L punto 4; SESIONES 2026-11-14 (temas propuestos)
 - **Investigaciones relacionadas:** R-12, R-13, R-14
@@ -38,9 +38,9 @@ Lo aprendido en la Fase L (2026-11-13/14 en el juego, 2026-11-20 analizando sin 
 3. **Rehacer la estructura** (p. ej. quitar las familias). No hay datos que lo pidan: lo medido
    encaja en 0003.
 
-## Decisión (propuesta)
+## Decisión
 
-Opción 2. Cada punto se corresponde con una pregunta de [PREGUNTAS § I](../PREGUNTAS.md#i-organización-tras-la-fase-l):
+**Aceptada (2026-11-20): opción 2**, los siete puntos. Cada punto se corresponde con una pregunta de [PREGUNTAS § I](../PREGUNTAS.md#i-organización-tras-la-fase-l):
 
 1. **I.1 — Una sola familia de freno: la «curva de mando».** En lugar de `mando/muescas/` y
    `mando/analogico/` como código separado, un único modelo: **lista de puntos (posición del mando →
@@ -101,7 +101,7 @@ Opción 2. Cada punto se corresponde con una pregunta de [PREGUNTAS § I](../PRE
    leen los nombres de `trenes/<id>/campos.json` (I.2) en vez de llevarlos dentro. Hasta que exista
    `campos.json`, el diccionario `CAMPOS` de cada herramienta se marca como «M3A».
 
-`fisica.json` de la M3A, primer borrador con lo medido (se escribe cuando se acepte I.1):
+`fisica.json` de la M3A, primer borrador con lo medido (escrito en `trenes/m3a_mnr/fisica.json`):
 
 ```json
 {
