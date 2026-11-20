@@ -54,8 +54,11 @@ queda cerrada** salvo probar 20261120a y clasificar campos.
 
 **Siguiente sesión — empezar por aquí:**
 
+> **Acordado con el usuario (2026-11-20): lo PRIMERO de la próxima sesión es probar el lab
+> 20261120a en el juego** (el usuario no podía en ese momento). Nada más antes de esto.
+
 1. ~~El usuario responde PREGUNTAS § I~~ ✅ «ok a todas».
-2. **Probar el lab 20261120a en el juego** (guion de abajo). Claude revisa el catálogo y la
+2. **PRIMERO — Probar el lab 20261120a en el juego** (guion de abajo). Claude revisa el catálogo y la
    captura y pasa `herramientas/analisis_freno.py --tren m3a_mnr` y
    `herramientas/analisis_parada.py <captura>` (paradas: centro/cabeza/nota del juego, puertas,
    embarque, salida; distancia de frenado del juego frente a la medida).
