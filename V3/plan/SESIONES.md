@@ -51,7 +51,9 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 1. **El usuario responde PREGUNTAS § I** (vale «ok a todas» o un cambio por número). Con eso, 0005
    pasa a `Aceptada` y se actualizan 0003, H.10 y `mod-lua.md`.
 2. **Probar el lab 20261120a en el juego** (guion de abajo). Claude revisa el catálogo y la
-   captura y pasa `analisis_freno.py`.
+   captura y pasa `herramientas/analisis_freno.py --tren m3a_mnr` y
+   `herramientas/analisis_parada.py <captura>` (paradas: centro/cabeza/nota del juego, puertas,
+   embarque, salida; distancia de frenado del juego frente a la medida).
 3. Después: clasificar campos (R-12 paso 3) y el lab en la 323.
 
 **Guion de prueba en el juego (M3A, ~15 min):**
