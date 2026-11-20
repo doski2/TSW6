@@ -314,3 +314,51 @@ Sale de la revisión [R-10](investigaciones/R-10-revision-mod-lua.md). La propue
   - **H.9c** Con esto, ¿sigue haciendo falta un mod de laboratorio aparte (H.6)? *Recomendación:*
     sí, pero más pequeño. El catálogo ligero va en el mod normal; la introspección profunda (lo
     que puede colgar el juego) sigue aparte y se activa a mano.
+
+---
+
+## I. Organización tras la Fase L
+
+Propuesta completa en [decisiones/0005](decisiones/0005-organizacion-tras-fase-l.md) (escrita el
+2026-11-20 sin el usuario, con lo medido en R-12 y R-14). Vale «ok a todas» o un cambio por número.
+
+### I.1 ¿Una sola familia de freno («curva de mando») para la 323 y la M3A?
+- Hoy (0003): `mando/muescas/` y `mando/analogico/` por separado.
+- Propuesta: un único modelo, **puntos posición → deceleración** + `continua`. La 323 = muescas
+  sueltas; la M3A = recta (−1 en 0,66 … −4 en 0,27, ≈ 0,30 m/s² por unidad de `BrakePos`).
+- *Recomendación:* sí. Lo medido en la M3A (pide deceleración, casi sin depender de la velocidad)
+  encaja en el mismo modelo que la 323 de V2.
+
+### I.2 ¿`campos.json` une nombre genérico → nombre canónico, con las unidades en el nombre?
+- Ejemplo en 0005 (`velocidad`, `dist_senal_cm`, `dist_parada_m`, `embarque_ok`…).
+- *Recomendación:* sí. La lista de nombres genéricos es común y vive en el núcleo; cada tren pone
+  solo los que tiene.
+
+### I.3 ¿Nombres canónicos en dos familias (rutas HTTP del tren + prefijos propios)?
+- H.10 decía «la forma de la ruta HTTP», pero ya usamos `HUD.Objetivo.*`, `Carga.*`, `Juego.*`,
+  `Tren.*` y `Clima.*`, que no existen en HTTP.
+- *Recomendación:* sí, y documentar los prefijos propios en `mod-lua.md`.
+
+### I.4 ¿HTTP fuera de la v1?
+- Desde Lua llega todo lo que se usa; lo único que solo daba HTTP (listas de `TrackData`) se
+  sustituye por `tsw_hud.db` + el objetivo del HUD.
+- *Recomendación:* sí. HTTP solo como herramienta de laboratorio.
+
+### I.5 ¿ACSES y la regla de salida como datos del tren y del servicio?
+- ACSES: `tren.json` dice cómo detectarlo (`demanda_freno` = −4 sin que el mando lo pida). El núcleo
+  solo sabe que «el tren está frenando solo» y no le pelea. Techo de deceleración: la máxima de
+  servicio (≈ 1,2 m/s²).
+- Salida: perfil de servicio → soltar el freno cuando el objetivo pase a la siguiente parada, las
+  puertas estén cerradas y la señal no esté en Stop.
+- *Recomendación:* sí a las dos.
+- Duda abierta: **¿el agente debe frenar antes que ACSES (curva más suave) o le basta con no pasar
+  del límite?** *Recomendación:* frenar antes, con la deceleración de confort
+  (`Tren.DecelConfort`, ≈ 0,45 m/s² en V2), y dejar la máxima de servicio solo para emergencias.
+
+### I.6 ¿El mod de la Fase 2 (`TSW6Bridge`) parte del código del lab?
+- *Recomendación:* sí. Reutiliza `shared/` y `ue/lectura/valor/pasos.lua` (catálogo + suscripción
+  ya probados en el juego) y solo añade IPC y comandos. El lab sigue aparte (H.9c).
+
+### I.7 ¿Las herramientas leen los nombres de `campos.json` del tren?
+- Hoy `analisis_freno.py` lleva dentro los nombres de la M3A.
+- *Recomendación:* sí, cuando exista `campos.json` (I.2). Mientras, se marca como «M3A».

@@ -4,6 +4,78 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ---
 
+## 2026-11-20 — Trabajo sin juego (el usuario, fuera): lab 20261120a, análisis del freno, punto 4
+
+> El usuario salió unas horas y pidió avanzar sin juego hasta que hiciera falta probar en él.
+> Rama `v3/plan-mod-y-m3a`, commits locales, sin push.
+
+**Hecho:**
+
+1. **Lab build `20261120a`** (escrito sin juego, **por probar**). Lo que faltaba en R-14 § Datos
+   que faltan, buscado en las cabeceras UE4SS:
+   - `Tren.*` desde `ARailVehicle.RailVehiclePhysicsComponent` (`URailVehicleComponent`):
+     longitud y masa del coche y de la formación, nº de coches y posición de la cabina,
+     deceleración de confort, **distancia de frenado que calcula el juego**
+     (`GetStoppingDisplacement`), velocidad con signo, lado de las puertas desbloqueadas y del andén.
+   - `HUD.Objetivo.Cabeza`: **distancia desde la cabeza del tren con signo** (proyección sobre el
+     eje del coche − medio coche; negativa si se ha pasado). Y `Precision`/`Puntuacion`: cómo
+     **puntúa el juego la parada** (`GetStopAtPlacementAccuracy`/`ScorePercentage` del `MoveTo`).
+   - `HUD.Objetivo.Pasos` (lista de pasos del servicio, solo cuando cambia) y
+     `HUD.Objetivo.Carga.*` (siguiente «cargar viajeros»: `bIsConditionMet` = **embarque
+     terminado**, `DoorSide`, tiempos).
+   - `Clima.*` desde `AWeatherManager2`.
+   - El catálogo (F9) guarda formación coche a coche, árbol de pasos, parada, tren y clima.
+   - `config.LEER_ANDEN`: apaga la única llamada arriesgada (salidas por referencia de tipo objeto).
+   - **70 tests busted** en verde (antes 48). `lab/captura.txt`: 123 campos, todos válidos.
+   - Detalle: [R-14 § Build 20261120a](investigaciones/R-14-datos-para-frenar.md#build-20261120a-escrito-sin-juego-por-probar).
+2. **Análisis de las 4 capturas existentes** (herramienta nueva `herramientas/analisis_freno.py`,
+   Python puro y repetible). Resultados en
+   [R-14 § Análisis sin juego](investigaciones/R-14-datos-para-frenar.md#análisis-sin-juego-de-las-cuatro-capturas-2026-11-20)
+   y en `trenes/m3a_mnr/NOTAS.md`:
+   - `BrakePos` lineal con la palanca: **−1 en 0,66 y −4 en 0,27**; deceleración ≈ **0,30 m/s² por
+     unidad** (máx. ≈ 1,2 m/s²). **ACSES (−4) = freno de servicio máximo.**
+   - La deceleración casi no depende de la velocidad (0–25 m/s).
+   - Respuesta desde neutro: tiempo muerto 0,5–0,6 s, 63 % a 1,2–1,55 s.
+   - Deriva: 0,0144 + 0,000036·v² m/s². `DriverAid.Gradient` = 100 × pendiente del eje (positiva =
+     subida). INFERENCE: cuenta la pendiente media bajo el tren (~260–312 m).
+3. **Fase L, punto 4 — propuesta** en [decisiones/0005](decisiones/0005-organizacion-tras-fase-l.md)
+   (`Propuesta`) y [PREGUNTAS § I](PREGUNTAS.md#i-organización-tras-la-fase-l) (I.1–I.7): una sola
+   «curva de mando» para la 323 y la M3A, `campos.json` con nombres genéricos, nombres canónicos en
+   dos familias, HTTP fuera de la v1, ACSES y la regla de salida como datos, el mod de la Fase 2 parte
+   del lab, y herramientas que leen `campos.json`.
+
+**No hecho (necesita el juego o al usuario):** probar 20261120a; responder I.1–I.7; la 323.
+
+**Siguiente sesión — empezar por aquí:**
+
+1. **El usuario responde PREGUNTAS § I** (vale «ok a todas» o un cambio por número). Con eso, 0005
+   pasa a `Aceptada` y se actualizan 0003, H.10 y `mod-lua.md`.
+2. **Probar el lab 20261120a en el juego** (guion de abajo). Claude revisa el catálogo y la
+   captura y pasa `analisis_freno.py`.
+3. Después: clasificar campos (R-12 paso 3) y el lab en la 323.
+
+**Guion de prueba en el juego (M3A, ~15 min):**
+
+1. Con el juego cerrado: `powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1`
+   (modo lab; copia el lab nuevo). Abrir el juego. En `UE4SS.log` debe salir
+   `[TSW6Lab] cargado (build 20261120a, …)`.
+2. En cabina de la M3A (servicio con paradas, p. ej. el 508): **F9**. Avisar: Claude mira en
+   `catalogo.json` `contexto.formacion`, `tren`, `clima`, `pasos` y `paso_carga`.
+3. **Shift+F9** (captura) y conducir hasta una estación: frenar, parar, abrir, esperar, cerrar y
+   salir. Por el camino, si es seguro:
+   - **Frenadas fuertes en marcha** (lo que más falta): a 15–20 m/s, palanca a **0,45** durante
+     ≥ 3 s; otra vez a **0,36**; y una a **0,27** (máximo). Soltar a neutro entre una y otra.
+   - Si hay una cuesta marcada, una frenada en ella.
+   - Anotar la hora aproximada de cada cosa (o decirla al terminar).
+4. **Shift+F9** para parar. Pasar la ruta de la carpeta de la sesión.
+5. Opcional: otra captura **con lluvia** (ajustes de clima del escenario) con una frenada a 0,59.
+6. **Si el juego se cuelga o se cierra al pulsar F9 o Shift+F9:** poner `M.LEER_ANDEN = false` en
+   `V3\mods\TSW6Lab\Scripts\config.lua`, reinstalar (paso 1) y repetir. Avisar a Claude con el final
+   de `UE4SS.log`.
+7. Para volver a V2: `lab_instalar.ps1 -Modo v2` y reiniciar el juego.
+
+---
+
 ## 2026-11-14 — Fase L: laboratorio en el juego (M3A, servicio 508)
 
 > Continuación de la sesión del 13 (pasó medianoche). Rama `v3/plan-mod-y-m3a`, sin subir a GitHub.
