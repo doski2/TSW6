@@ -51,7 +51,7 @@ function M.sim(ue, rt, nodos, candidatos, pin)
 end
 
 -- Foto de lo que da el controlador y el HUD (R-14), aplanada, para descubrir los nombres reales.
-function M.contexto(ue, pc, props_objetivo)
+function M.contexto(ue, pc, props_objetivo, actor, cfg)
     local valor = require("valor")
     local ctx, errores = {}, {}
     local da, e1 = ue.driver_aid(pc)
@@ -75,6 +75,40 @@ function M.contexto(ue, pc, props_objetivo)
     end
     local d, e3 = ue.distancia_objetivo()
     if d then ctx.distancia_objetivo = d else errores[#errores + 1] = "distancia objetivo: " .. tostring(e3) end
+    -- 20261120a: pasos del servicio, geometría de la parada, formación y clima.
+    if obj and info then
+        local pasos = require("pasos")
+        local arbol = pasos.resumen(ue, info.raiz or obj, 3, 60)
+        if #arbol > 0 then ctx.pasos = arbol end
+        local pc_carga, i_carga = pasos.carga(ue, info.raiz, obj)
+        if pc_carga then
+            local props = {}
+            for _, p in ipairs(props_objetivo or {}) do
+                local v = valor.aplanar(ue.leer_crudo(pc_carga, p), 3, 20)
+                if v ~= nil then props[p] = v end
+            end
+            for _, p in ipairs({ "DoorSide", "bWaitToComplete", "WaitTime", "bLockDoorsToComplete",
+                                 "bCheckForUnloading", "bCargoCancelled" }) do
+                local v = valor.aplanar(ue.leer_crudo(pc_carga, p), 3, 20)
+                if v ~= nil then props[p] = v end
+            end
+            ctx.paso_carga = { clase = ue.clase(pc_carga), indice = i_carga, props = props }
+        end
+        if actor then
+            local g, eg = ue.geometria_parada(actor, obj)
+            if g then ctx.parada = g else errores[#errores + 1] = "parada: " .. tostring(eg) end
+        end
+    end
+    if actor then
+        local tl, et = ue.tren_lento(actor, { sin_anden = cfg and cfg.LEER_ANDEN == false })
+        if tl then ctx.tren = tl else errores[#errores + 1] = "tren: " .. tostring(et) end
+        local tr = ue.tren_rapido(actor)
+        if tr then ctx.tren_marcha = tr end
+        local f, ef = ue.formacion(actor)
+        if f then ctx.formacion = f else errores[#errores + 1] = "formación: " .. tostring(ef) end
+    end
+    local cl, ec = ue.clima()
+    if cl then ctx.clima = cl else errores[#errores + 1] = "clima: " .. tostring(ec) end
     return ctx, errores
 end
 
@@ -102,7 +136,7 @@ function M.construir(ue, actor, candidatos, cfg, pc)
         cat.sim, cat.resumen.sim = M.sim(ue, rt, nodos, candidatos, cfg.PIN_SIM)
     end
     local errs
-    cat.contexto, errs = M.contexto(ue, pc, cfg.PROPS_OBJETIVO)
+    cat.contexto, errs = M.contexto(ue, pc, cfg.PROPS_OBJETIVO, actor, cfg)
     for _, e in ipairs(errs) do cat.errores[#cat.errores + 1] = e end
     cat.resumen.mandos = #cat.mandos
     cat.resumen.nodos = #cat.nodos

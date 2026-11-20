@@ -74,13 +74,63 @@ function M.nuevo(opts)
     local texto = function(s) return setmetatable({}, { __index = { ToString = function() return s end } }) end
     local objetivo = { bIsConditionMet = false, CurrentTime = 12.5, MinimumTime = { Ticks = 300000000 },
                        ObjectiveName = texto("Intercambio de pasajeros"), ObjectiveDescription = texto("Croton-Harmon") }
-    local servicio = { ServiceName = texto("2000"), CurrentSubActionIndex = 3 }
+    objetivo.clase = "ObjectiveActionCargoComponent"
+    objetivo.DoorSide = 2
+    -- Pasos del servicio (índices UE desde 0): 0 MoveTo, 1 Cargo, 2 MoveTo, 3 MoveTo (actual), 4 Cargo
+    -- (= objetivo). El 3 lleva su propio paso de carga un nivel más abajo solo si opts.carga_anidada.
+    local moveto = { clase = "ObjectiveAction_MoveToBP_C", State = 4, HasReachedLocation = false,
+                     ObjectiveName = texto("DETÉNGASE EN EL LUGAR"), subs = {} }
+    local carga_vieja = { clase = "ObjectiveActionCargoComponent", State = 8, bIsConditionMet = true, DoorSide = 1 }
+    local carga_anidada = { clase = "ObjectiveActionCargoComponent", State = 0, bIsConditionMet = false, DoorSide = 1 }
+    if opts.carga_anidada then moveto.subs = { carga_anidada } end
+    local servicio = { clase = "ObjectiveAction_ServiceBP_C", ServiceName = texto("2000"), CurrentSubActionIndex = 3,
+                       subs = { { clase = "ObjectiveAction_MoveToBP_C", State = 8 }, carga_vieja,
+                                { clase = "ObjectiveAction_MoveToBP_C", State = 8 }, moveto, objetivo } }
+    ue.pasos = { moveto = moveto, carga_vieja = carga_vieja, carga_anidada = carga_anidada, servicio = servicio }
     ue.llamadas_obj = 0
     function ue.objetivo()
         ue.llamadas_obj = ue.llamadas_obj + 1
         if opts.sin_objetivo then return nil, "sin objetivo actual" end
+        if opts.hoja_moveto then
+            return moveto, moveto.clase,
+                { raiz = servicio, cadena = { "ObjectiveAction_ServiceBP_C", "ObjectiveAction_MoveToBP_C" } }
+        end
         return objetivo, "ObjectiveActionCargoComponent",
             { raiz = servicio, cadena = { "ObjectiveAction_ServiceBP_C", "ObjectiveActionCargoComponent" } }
+    end
+    function ue.subacciones(o) return (o and o.subs) or {} end
+
+    -- Formación, geometría de la parada y clima (20261120a). Longitudes en cm, como (se supone) el juego.
+    ue.llamadas_tren_l, ue.llamadas_tren_r, ue.llamadas_geo, ue.llamadas_clima = 0, 0, 0, 0
+    ue.vel = 10 -- m/s con signo (GetForwardsVelocity)
+    ue.long = 120 -- m (proyección centro del coche → objetivo)
+    function ue.tren_lento(_, cache)
+        ue.llamadas_tren_l = ue.llamadas_tren_l + 1
+        if opts.sin_tren then return nil, "sin RailVehicleComponent" end
+        if cache then cache.coches = cache.coches or { 1, 2, 3, 4 } end
+        return { Longitud = 2600, LongitudFormacion = 10400, MasaFormacion = 196000, MasaCoche = 49000,
+                 Coches = 4, IndiceCabina = 1, DecelConfort = 0.447, LadoDesbloqueado = 0, AndenLado = 2 }
+    end
+    function ue.tren_rapido(_)
+        ue.llamadas_tren_r = ue.llamadas_tren_r + 1
+        if opts.sin_tren then return nil, "sin RailVehicleComponent" end
+        return { VelocidadAdelante = ue.vel, DistanciaFrenado = 9000 }
+    end
+    function ue.formacion(_)
+        if opts.sin_tren then return nil, "sin RailVehicleComponent" end
+        return { { clase = "RVM_NYH_MNR_M3a-A_C", cabina = true, longitud = 2600, masa_kg = 49000 },
+                 { clase = "RVM_NYH_MNR_M3a-B_C", cabina = false, longitud = 2600, masa_kg = 49000 } }
+    end
+    function ue.geometria_parada(_, obj)
+        ue.llamadas_geo = ue.llamadas_geo + 1
+        if not obj then return nil, "sin objetivo" end
+        return { recta = math.abs(ue.long) + 0.5, longitudinal = ue.long, lateral = 0.5,
+                 precision = 350, puntuacion = 80, en_marcador = false, longitud_formacion = 10400 }
+    end
+    function ue.clima()
+        ue.llamadas_clima = ue.llamadas_clima + 1
+        if opts.sin_clima then return nil, "sin WeatherManager2" end
+        return { Lluvia = 0.6, Humedad = 0.8, Temperatura = 12 }
     end
     function ue.distancia_objetivo()
         if opts.sin_objetivo then return nil, "sin TS2HUDObjectiveWidget" end

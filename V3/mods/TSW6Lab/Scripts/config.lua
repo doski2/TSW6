@@ -2,7 +2,7 @@
 -- se lee de V3\trenes\<id>\lab\.
 local M = {}
 
-M.BUILD = "20261114d" -- d: distancia al punto de parada, pasajeros del coche y hora del juego
+M.BUILD = "20261120a" -- a: formación, distancia desde la cabeza con signo, pasos del servicio, clima (sin probar)
 M.ESQUEMA = "tsw6-lab/1"
 
 -- Teclas (libres: el probe de V2 usa F7/F8, el ApiExplorer de V2 F5–F7, F10 = consola).
@@ -16,6 +16,10 @@ M.PERIODO_MS = 100
 
 -- TrackData y el objetivo del HUD son caros: se leen 1 de cada LENTO_CADA muestras (1 s).
 M.LENTO_CADA = 10
+
+-- Andén ocupado (GetOccupiedPlatformMarkerData: lado de las puertas). Es la única llamada con
+-- parámetros de salida de tipo objeto; si el juego se cuelga o se cierra al capturar, poner false.
+M.LEER_ANDEN = true
 
 -- Pin por defecto al leer parámetros de Simulation (las referencias del actor usan -1).
 M.PIN_SIM = -1

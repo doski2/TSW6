@@ -3,6 +3,7 @@
 -- Las llamadas caras (DriverAid, TrackData, HUD, objetivo) se hacen como mucho una vez por muestra.
 local nombres = require("comun_nombres")
 local valor = require("valor")
+local pasos = require("pasos")
 
 local M = {}
 
@@ -32,7 +33,13 @@ end
 
 -- Lo lento (TrackData, objetivo del HUD) se lee 1 de cada `ctx.lento_cada` muestras y, entre medias,
 -- se repite el último valor. Clave de la caché → ¿es lenta?
-local LENTAS = { td = true, obj = true, dist = true, hora = true }
+local LENTAS = { td = true, obj = true, dist = true, hora = true, tren_l = true, clima = true,
+                 pcarga = true, pasos = true }
+
+-- HUD.Objetivo.<dato> que salen de ue.geometria_parada → campo de su resultado.
+local GEO = { Longitudinal = "longitudinal", Lateral = "lateral", Cabeza = true, Precision = "precision",
+              Puntuacion = "puntuacion", EnMarcador = "en_marcador", LongitudFormacion = "longitud_formacion",
+              RangoPrecision = "rango_precision" }
 
 -- ctx = { actor, pc, rt = runtime o nil, comps = caché de componentes, lento_cada = n }
 function M.leer(ue, ctx, plan, pin)
@@ -50,7 +57,7 @@ function M.leer(ue, ctx, plan, pin)
     end })
     ctx.comps = ctx.comps or {}
     for _, p in ipairs(plan) do
-        local v
+        local v, omitir
         if p.tipo == "sim" then
             if ctx.rt then v = ue.leer_sim(ctx.rt, p.nodo, p.param, pin) end
         elseif p.tipo == "hud" then
@@ -83,7 +90,18 @@ function M.leer(ue, ctx, plan, pin)
                     return nil
                 end)
                 if o then
-                    if p.dato == "Clase" then
+                    if p.carga then
+                        local pc = una_vez(cache, "pcarga", function()
+                            local s, i = pasos.carga(ue, o.info.raiz, o.obj)
+                            if s then return { obj = s, indice = i, clase = ue.clase(s) } end
+                            return nil
+                        end)
+                        if pc then
+                            if p.dato == "Clase" then v = pc.clase
+                            elseif p.dato == "Indice" then v = pc.indice
+                            elseif p.propiedad then v = valor.aplanar(ue.leer_crudo(pc.obj, p.propiedad), 2) end
+                        end
+                    elseif p.dato == "Clase" then
                         v = o.clase
                     elseif p.dato == "Cadena" then
                         v = o.info.cadena
@@ -93,6 +111,39 @@ function M.leer(ue, ctx, plan, pin)
                         v = valor.aplanar(ue.leer_crudo(o.obj, "ObjectiveDescription"))
                     elseif p.dato == "Servicio" then
                         v = valor.aplanar(ue.leer_crudo(o.info.raiz or o.obj, "ServiceName"))
+                    elseif GEO[p.dato] then
+                        -- Geometría de la parada: cada muestra (como DistanciaParada).
+                        local g = cache.geo
+                        if g == nil then
+                            g = ue.geometria_parada(ctx.actor, o.obj) or false
+                            rawset(cache, "geo", g)
+                        end
+                        if g then
+                            if p.dato == "Cabeza" then
+                                local tl = una_vez(cache, "tren_l", function() return ue.tren_lento(ctx.actor, ctx.tren) end)
+                                local tr = una_vez(cache, "tren_r", function() return ue.tren_rapido(ctx.actor) end)
+                                ctx.sentido = ctx.sentido or {}
+                                v = pasos.cabeza(g.longitudinal, tr and tr.VelocidadAdelante, tl and tl.Longitud, ctx.sentido)
+                            else
+                                v = g[GEO[p.dato]]
+                            end
+                        end
+                    elseif p.dato == "Pasos" then
+                        -- Lista larga: solo se escribe cuando cambia (si no, no cuenta como fallo).
+                        local r = una_vez(cache, "pasos", function()
+                            local r = pasos.resumen(ue, o.info.raiz or o.obj, 2, 40)
+                            if #r == 0 then return nil end
+                            return r
+                        end)
+                        if r then
+                            local firma = pasos.firma(r)
+                            if firma ~= ctx.firma_pasos then
+                                ctx.firma_pasos = firma
+                                v = r
+                            else
+                                omitir = true
+                            end
+                        end
                     elseif p.dato == "DistanciaParada" then
                         -- El objetivo se busca a 1 Hz, pero la distancia se calcula en cada muestra.
                         v = cache.dpar
@@ -115,7 +166,21 @@ function M.leer(ue, ctx, plan, pin)
             local c = una_vez(cache, "carga", function() return ue.carga(ctx.actor, ctx.carga) end)
             if c then v = c[p.dato] end
         end
-        if v == nil then fallos = fallos + 1 else valores[p.nombre] = v end
+        if p.tipo == "tren" then
+            ctx.tren = ctx.tren or {}
+            local t
+            if p.lento then
+                t = una_vez(cache, "tren_l", function() return ue.tren_lento(ctx.actor, ctx.tren) end)
+            else
+                t = una_vez(cache, "tren_r", function() return ue.tren_rapido(ctx.actor) end)
+            end
+            if t then v = t[p.dato] end
+        end
+        if p.tipo == "clima" then
+            local c = una_vez(cache, "clima", function() return ue.clima() end)
+            if c then v = c[p.dato] end
+        end
+        if v ~= nil then valores[p.nombre] = v elseif not omitir then fallos = fallos + 1 end
     end
     return valores, fallos
 end

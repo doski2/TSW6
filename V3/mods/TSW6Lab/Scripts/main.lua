@@ -109,7 +109,7 @@ local function empezar()
     for i, p in ipairs(plan) do campos[i] = p.nombre end
     estado.plan = plan
     estado.ctx = { actor = info.actor, pc = info.pc, rt = ue.runtime(info.actor), comps = {},
-                   lento_cada = config.LENTO_CADA }
+                   lento_cada = config.LENTO_CADA, tren = { sin_anden = not config.LEER_ANDEN } }
     estado.escritor = escritor
     estado.captura = Captura.nueva(os.clock)
     escritor.linea(json.encode(estado.captura:empezar({

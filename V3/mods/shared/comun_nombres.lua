@@ -9,6 +9,9 @@
 --   DriverAid.TrackData.<campo>       GetTrackData del controlador (estaciones, marcadores, alturas)
 --   HUD.Objetivo.Clase | .Distancia   objetivo actual del HUD (tipo y distancia que muestra)
 --   HUD.Objetivo.Property.<prop>      propiedad del objetivo (p. ej. bIsConditionMet)
+--   HUD.Objetivo.Carga.Property.<p>   propiedad del siguiente paso de carga de pasajeros
+--   Tren.<dato>                       URailVehicleComponent del coche y su formación
+--   Clima.<dato>                      AWeatherManager2 (lluvia, humedad, temperatura…)
 local M = {}
 
 M.PREFIJO_HTTP = "CurrentDrivableActor"
@@ -16,7 +19,31 @@ M.PREFIJO_HTTP = "CurrentDrivableActor"
 -- HUD.Objetivo.<dato>: Clase y Distancia (del paso actual), Cadena (clases desde el servicio hasta
 -- el paso), Nombre y Descripcion (texto del HUD del paso), Servicio (ServiceName del servicio).
 M.DATOS_OBJETIVO = { Clase = true, Distancia = true, Cadena = true, Nombre = true, Descripcion = true, Servicio = true,
-                     DistanciaParada = true }
+                     DistanciaParada = true,
+                     -- 20261120a: geometría de la parada (eje del coche) y lo que el MoveTo sabe de ella
+                     Longitudinal = true, Lateral = true, Cabeza = true, Precision = true, Puntuacion = true,
+                     EnMarcador = true, LongitudFormacion = true, RangoPrecision = true,
+                     -- lista compacta de los pasos del servicio (para encontrar «cargar viajeros»)
+                     Pasos = true }
+
+-- HUD.Objetivo.Carga.<dato> | HUD.Objetivo.Carga.Property.<prop>: siguiente paso de carga de
+-- pasajeros del servicio (UObjectiveActionCargoComponent): bIsConditionMet, DoorSide, tiempos.
+M.DATOS_OBJETIVO_CARGA = { Clase = true, Indice = true }
+
+-- Tren.<dato>: URailVehicleComponent del coche de cabina y su formación (20261120a).
+-- Lentos (1 Hz): no cambian con la marcha. Rápidos: cada muestra.
+M.DATOS_TREN_LENTO = { Longitud = true, LongitudEnFormacion = true, LongitudEntreTopes = true,
+                       LongitudFormacion = true, MasaFormacion = true, MasaFormacionVacia = true,
+                       MasaCoche = true, MasaCarga = true, DecelConfort = true, AcelConfort = true,
+                       VelMaxFormacion = true, Ejes = true, LadoDesbloqueado = true,
+                       PuertasDesbloqueadas = true, Coches = true, IndiceCabina = true,
+                       EnAnden = true, AndenDentro = true, AndenLado = true }
+M.DATOS_TREN_RAPIDO = { VelocidadAdelante = true, DistanciaFrenado = true, DistanciaFrenado2 = true,
+                        DistanciaRecorrida = true }
+
+-- Clima.<dato>: AWeatherManager2 (1 Hz).
+M.DATOS_CLIMA = { Lluvia = true, Humedad = true, Temperatura = true, NieveSuelo = true,
+                  NieveAcumulada = true, Tormenta = true, Nubes = true, Viento = true }
 
 -- Carga.<dato>: pasajeros del coche de cabina (Pasajeros, Llenado, EnRango, Masa).
 M.DATOS_CARGA = { Pasajeros = true, Llenado = true, EnRango = true, Masa = true }
@@ -57,6 +84,8 @@ function M.tipo(nombre)
     if nombre:sub(1, 13) == "HUD.Objetivo." then return "objetivo" end
     if nombre:sub(1, 6) == "Carga." then return "carga" end
     if nombre:sub(1, 6) == "Juego." then return "juego" end
+    if nombre:sub(1, 5) == "Tren." then return "tren" end
+    if nombre:sub(1, 6) == "Clima." then return "clima" end
     if nombre:sub(1, 9) == "Function." then return "hud" end
     if nombre:sub(1, 9) == "Property." then return "actor" end
     if nombre:find(".Property.", 1, true) then return "mando" end
@@ -80,12 +109,28 @@ function M.partir(nombre)
         local resto = nombre:sub(14)
         local prop = resto:match("^Property%.(.+)$")
         if prop then return { tipo = t, propiedad = prop } end
+        local carga = resto:match("^Carga%.(.+)$")
+        if carga then
+            local cp = carga:match("^Property%.(.+)$")
+            if cp then return { tipo = t, carga = true, propiedad = cp } end
+            if M.DATOS_OBJETIVO_CARGA[carga] then return { tipo = t, carga = true, dato = carga } end
+            return nil
+        end
         if M.DATOS_OBJETIVO[resto] then return { tipo = t, dato = resto } end
         return nil
     elseif t == "carga" or t == "juego" then
         local dato = nombre:sub(7)
         local validos = t == "carga" and M.DATOS_CARGA or M.DATOS_JUEGO
         if validos[dato] then return { tipo = t, dato = dato } end
+        return nil
+    elseif t == "tren" then
+        local dato = nombre:sub(6)
+        if M.DATOS_TREN_LENTO[dato] then return { tipo = t, dato = dato, lento = true } end
+        if M.DATOS_TREN_RAPIDO[dato] then return { tipo = t, dato = dato, lento = false } end
+        return nil
+    elseif t == "clima" then
+        local dato = nombre:sub(7)
+        if M.DATOS_CLIMA[dato] then return { tipo = t, dato = dato } end
         return nil
     elseif t == "hud" then
         local cuerpo = nombre:sub(10)

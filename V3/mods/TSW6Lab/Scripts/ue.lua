@@ -249,6 +249,244 @@ function M.hora()
     return s
 end
 
+-- ---------------------------------------------------------------------------------------------
+-- Build 20261120a (sin juego, por probar): formación, geometría de la parada, pasos del servicio y
+-- clima. Fuente: cabeceras UE4SS (URailVehicleComponent, UObjectiveActionMoveToComponent,
+-- UObjectiveActionCargoComponent, AWeatherManager2). Ver R-14 § Build 20261120a.
+-- ---------------------------------------------------------------------------------------------
+
+-- Llama a obj:fn(...) y devuelve el valor solo si es número o booleano.
+local function llamar_num(obj, fn, ...)
+    if not valido(obj) then return nil end
+    local args = table.pack(...)
+    local ok, v = pcall(function() return obj[fn](obj, table.unpack(args, 1, args.n)) end)
+    if not ok then return nil end
+    return numero_o_bool(v)
+end
+
+-- Igual, pero devuelve el valor tal cual (structs, listas, objetos).
+local function llamar(obj, fn, ...)
+    if not valido(obj) then return nil end
+    local args = table.pack(...)
+    local ok, v = pcall(function() return obj[fn](obj, table.unpack(args, 1, args.n)) end)
+    if not ok then return nil, tostring(v) end
+    return v
+end
+
+M.llamar_num = llamar_num
+
+-- URailVehicleComponent del actor (física del coche). ARailVehicle lo tiene en la propiedad
+-- RailVehiclePhysicsComponent (la HTTPAPI lo llamaba «RailVehiclePhysicsComponent0»).
+function M.vehiculo(actor)
+    local ok, rv = pcall(function() return actor.RailVehiclePhysicsComponent end)
+    if ok and valido(rv) then return rv end
+    local comps = M.componentes_de(actor, "RailVehicleComponent")
+    if comps[1] then return comps[1].obj end
+    return nil, "sin RailVehicleComponent"
+end
+
+local function direccion(obj)
+    if not valido(obj) then return nil end
+    local ok, a = pcall(function() return obj:GetAddress() end)
+    if ok and a ~= nil then return a end
+    return M.nombre(obj)
+end
+
+-- Coches de la formación de delante a detrás (EActorConnectionIterationMode.FrontToBack = 2).
+-- Devuelve { {obj, clase, nombre, cabina = bool}, ... } o nil, motivo.
+function M.coches(actor, rv)
+    rv = rv or M.vehiculo(actor)
+    if not rv then return nil, "sin RailVehicleComponent" end
+    local arr, e = llamar(rv, "GetFormation", 2)
+    if arr == nil then return nil, "GetFormation: " .. tostring(e) end
+    local propio = direccion(actor)
+    local out = {}
+    local ok, e2 = pcall(function()
+        recorrer(arr, function(_, a)
+            if valido(a) then
+                out[#out + 1] = { obj = a, clase = M.clase(a), nombre = M.nombre(a), cabina = direccion(a) == propio }
+            end
+        end)
+    end)
+    if not ok then return nil, tostring(e2) end
+    return out
+end
+
+-- Datos de la formación que casi no cambian (se leen a 1 Hz). Unidades sin confirmar: se guardan
+-- tal cual las da el juego (INFERENCE: longitudes en cm, masas en kg).
+function M.tren_lento(actor, cache)
+    cache = cache or {}
+    local rv = M.vehiculo(actor)
+    if not rv then return nil, "sin RailVehicleComponent" end
+    local r = {
+        Longitud = llamar_num(rv, "GetLength"),
+        LongitudEnFormacion = llamar_num(rv, "GetLengthWithinFormation"),
+        LongitudEntreTopes = llamar_num(rv, "GetLengthBetweenCouplers"),
+        LongitudFormacion = llamar_num(rv, "GetFormationLength"),
+        MasaFormacion = llamar_num(rv, "GetFormationMassInKg", true),
+        MasaFormacionVacia = llamar_num(rv, "GetFormationMassInKg", false),
+        MasaCoche = llamar_num(rv, "GetMassOfRailVehicleInKg", true),
+        MasaCarga = llamar_num(rv, "GetMassOfCargo"),
+        DecelConfort = llamar_num(rv, "GetTargetMaxComfortableDeceleration", true),
+        AcelConfort = llamar_num(rv, "GetTargetMaxComfortableAcceleration", true),
+        VelMaxFormacion = llamar_num(rv, "GetFormationMaxSpeed"),
+        Ejes = llamar_num(rv, "GetAxleCount"),
+        -- EDoorSide: 0 None · 1 Left · 2 Right · 3 Both. LockState 0 = Unlocked.
+        LadoDesbloqueado = llamar_num(rv, "GetDoorSidesForDoorLockState", 0),
+        PuertasDesbloqueadas = llamar_num(rv, "AreDoorsInFormationUnlocked", 3),
+    }
+    -- La lista de coches se busca una vez por captura (no cambia salvo acoplar/desacoplar).
+    if cache.coches == nil then cache.coches = M.coches(actor, rv) or false end
+    if cache.coches then
+        r.Coches = #cache.coches
+        for i, c in ipairs(cache.coches) do
+            if c.cabina then r.IndiceCabina = i end
+        end
+    end
+    -- Andén ocupado: GetOccupiedPlatformMarkerData(VehicleOffset, out Clase, out bDentro, out DoorSide).
+    -- UNKNOWN: cómo devuelve UE4SS parámetros de salida que no son struct. Se prueban dos formas.
+    if cache.sin_anden then return r end
+    local o1, o2, o3 = {}, {}, {}
+    local ok, ret, _, x3, x4 = pcall(function() return rv:GetOccupiedPlatformMarkerData(0, o1, o2, o3) end)
+    if ok then
+        r.EnAnden = numero_o_bool(ret)
+        local function primero(t, ...)
+            for _, k in ipairs({ ... }) do
+                local v = numero_o_bool(t[k])
+                if v ~= nil then return v end
+            end
+            return nil
+        end
+        r.AndenDentro = primero(o2, "bIsWithinPlatform", "bisWithinPlatform") or numero_o_bool(x3)
+        r.AndenLado = primero(o3, "DoorSide", "doorSide") or numero_o_bool(x4)
+    end
+    return r
+end
+
+-- Lo que cambia con la marcha (cada muestra).
+function M.tren_rapido(actor)
+    local rv = M.vehiculo(actor)
+    if not rv then return nil, "sin RailVehicleComponent" end
+    return {
+        VelocidadAdelante = llamar_num(rv, "GetForwardsVelocity"),
+        DistanciaFrenado = llamar_num(rv, "GetStoppingDisplacement", true),
+        DistanciaFrenado2 = llamar_num(rv, "GetStoppingDisplacement2", true),
+        DistanciaRecorrida = M.leer_prop(rv, "DistanceTravelled"),
+    }
+end
+
+-- Por coche, para el catálogo (F9).
+function M.formacion(actor)
+    local coches, e = M.coches(actor)
+    if not coches then return nil, e end
+    local out = {}
+    for i, c in ipairs(coches) do
+        local rv = M.vehiculo(c.obj)
+        out[i] = {
+            clase = c.clase, nombre = c.nombre, cabina = c.cabina,
+            longitud = llamar_num(rv, "GetLength"),
+            longitud_en_formacion = llamar_num(rv, "GetLengthWithinFormation"),
+            masa_kg = llamar_num(rv, "GetMassOfRailVehicleInKg", true),
+            masa_vacio_kg = llamar_num(rv, "GetMassOfRailVehicleInKg", false),
+            ejes = llamar_num(rv, "GetAxleCount"),
+        }
+    end
+    return out
+end
+
+-- Geometría de la parada: vector tren → objetivo proyectado sobre el eje del coche de cabina.
+--   recta        = distancia en línea recta (m), la misma que DistanciaParada
+--   longitudinal = proyección sobre GetForwardVector del coche (m, con signo)
+--   lateral      = lo que queda fuera del eje (m): crece en curva o si el objetivo no está en la vía
+-- Además, lo que el propio MoveTo sabe de la parada (precisión y puntuación con las que el juego
+-- califica la parada; INFERENCE: Accuracy en cm desde la posición perfecta).
+function M.geometria_parada(actor, obj)
+    if not valido(actor) or not valido(obj) then return nil, "sin tren u objetivo" end
+    local r = {}
+    local ok_h, hay = pcall(function() return obj:HasWorldLocation(false) end)
+    if not (ok_h and hay == false) then
+        local ok1, a = pcall(function() return actor:GetFarLocation() end)
+        local ok2, b = pcall(function() return obj:GetWorldLocation() end)
+        local ax, ay, az, bx, by, bz
+        if ok1 then ax, ay, az = xyz(a) end
+        if ok2 then bx, by, bz = xyz(b) end
+        if ax and bx then
+            local dx, dy, dz = bx - ax, by - ay, bz - az
+            r.recta = math.sqrt(dx * dx + dy * dy + dz * dz) / 100
+            local rv = M.vehiculo(actor)
+            local f = rv and llamar(rv, "GetForwardVector")
+            if f == nil then
+                local okf, ff = pcall(function() return actor:GetActorForwardVector() end)
+                if okf then f = ff end
+            end
+            local fx, fy, fz = xyz(f)
+            if fx then
+                local n = math.sqrt(fx * fx + fy * fy + fz * fz)
+                if n > 0 then
+                    r.longitudinal = (dx * fx + dy * fy + dz * fz) / n / 100
+                    r.lateral = math.sqrt(math.max(0, r.recta ^ 2 - r.longitudinal ^ 2))
+                end
+            end
+        end
+    end
+    r.precision = llamar_num(obj, "GetStopAtPlacementAccuracy")
+    r.puntuacion = llamar_num(obj, "GetStopAtPlacementScorePercentage")
+    r.en_marcador = llamar_num(obj, "IsVehicleIntersectingNetworkMarker")
+    local ok_c, cp = pcall(function() return obj.CachedStopAtPlacement end)
+    if ok_c and cp ~= nil then
+        local ok_l, l = pcall(function() return cp.FormationLength end)
+        if ok_l then r.longitud_formacion = numero_o_bool(l) end
+        local ok_r, rr = pcall(function() return cp.AccuracyRangeLength end)
+        if ok_r then r.rango_precision = numero_o_bool(rr) end
+    end
+    return r
+end
+
+-- Subacciones de un objetivo (lista Lua) y su índice actual (desde 0 en UE).
+function M.subacciones(obj)
+    local subs = {}
+    if not valido(obj) then return subs end
+    pcall(function()
+        recorrer(obj:GetSubActionList(), function(_, s) if valido(s) then subs[#subs + 1] = s end end)
+    end)
+    return subs
+end
+
+-- Clima: AWeatherManager2 (TimeOfDay). Se llega por GameState.WeatherManager; si no, se busca.
+local clima_mgr
+local function gestor_clima()
+    if clima_mgr and valido(clima_mgr) then return clima_mgr end
+    clima_mgr = nil
+    local ok, gs = pcall(function()
+        local h = require("UEHelpers")
+        return h.GetGameplayStatics():GetGameState(h.GetWorldContextObject())
+    end)
+    if ok and valido(gs) then
+        local ok2, w = pcall(function() return gs.WeatherManager end)
+        if ok2 and valido(w) then clima_mgr = w; return w end
+    end
+    for _, clase in ipairs({ "WeatherManager2", "BP_WeatherManager_C", "WeatherManager2_BP_C" }) do
+        local w = primera(clase)
+        if w then clima_mgr = w; return w end
+    end
+    return nil
+end
+
+function M.clima()
+    local w = gestor_clima()
+    if not w then return nil, "sin WeatherManager2" end
+    return {
+        Lluvia = llamar_num(w, "GetPrecipitation"),
+        Humedad = llamar_num(w, "GetWetness"),
+        Temperatura = llamar_num(w, "GetTemperature"),
+        NieveSuelo = llamar_num(w, "GetGroundSnow"),
+        NieveAcumulada = llamar_num(w, "GetPiledSnow"),
+        Tormenta = llamar_num(w, "GetStormIntensity"),
+        Nubes = llamar_num(w, "GetCloudiness"),
+        Viento = llamar_num(w, "GetWindStrength"),
+    }
+end
+
 -- Lista de componentes de mando del actor: { {nombre, clase, obj}, ... }
 function M.componentes_mando(actor)
     return M.componentes_de(actor, "VirtualHIDComponent")

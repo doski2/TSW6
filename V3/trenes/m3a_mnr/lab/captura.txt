@@ -116,3 +116,55 @@ Simulation/Axle_1_1.StaticFrictionCoefficient
 Simulation/BrakePad_1_1.BrakeMoisture
 # Curvas (resistencia extra)
 Simulation/Axle_1_1.TrackCurvature_M-1
+
+# Build 20261120a (2026-11-20, sin probar en el juego): ver R-14 § Build 20261120a
+# Formación y coche de cabina (URailVehicleComponent). Unidades tal cual (INFERENCE: cm y kg)
+Tren.Longitud
+Tren.LongitudEnFormacion
+Tren.LongitudFormacion
+Tren.MasaFormacion
+Tren.MasaFormacionVacia
+Tren.MasaCoche
+Tren.MasaCarga
+Tren.Coches
+Tren.IndiceCabina
+Tren.Ejes
+Tren.DecelConfort
+Tren.VelMaxFormacion
+# Puertas: lado desbloqueado (EDoorSide 0 ninguno · 1 izq. · 2 dcha. · 3 ambos) y andén ocupado
+Tren.LadoDesbloqueado
+Tren.PuertasDesbloqueadas
+Tren.EnAnden
+Tren.AndenDentro
+Tren.AndenLado
+# Marcha: velocidad con signo respecto al eje del coche y distancia de frenado que calcula el juego
+Tren.VelocidadAdelante
+Tren.DistanciaFrenado
+Tren.DistanciaFrenado2
+Tren.DistanciaRecorrida
+# Parada: proyección sobre el eje del coche (con signo), desde la cabeza, y la nota del propio juego
+HUD.Objetivo.Longitudinal
+HUD.Objetivo.Lateral
+HUD.Objetivo.Cabeza
+HUD.Objetivo.Precision
+HUD.Objetivo.Puntuacion
+HUD.Objetivo.EnMarcador
+HUD.Objetivo.LongitudFormacion
+HUD.Objetivo.RangoPrecision
+# Pasos del servicio y el siguiente «cargar viajeros»: ¿terminó el embarque? ¿qué lado?
+HUD.Objetivo.Pasos
+HUD.Objetivo.Carga.Clase
+HUD.Objetivo.Carga.Indice
+HUD.Objetivo.Carga.Property.State
+HUD.Objetivo.Carga.Property.bIsConditionMet
+HUD.Objetivo.Carga.Property.DoorSide
+HUD.Objetivo.Carga.Property.CurrentTime
+HUD.Objetivo.Carga.Property.MinimumTime
+HUD.Objetivo.Carga.Property.WaitTime
+HUD.Objetivo.Carga.Property.bWaitToComplete
+# Clima (lluvia → adherencia y zapatas mojadas)
+Clima.Lluvia
+Clima.Humedad
+Clima.Temperatura
+Clima.NieveSuelo
+Clima.Tormenta
