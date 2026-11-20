@@ -1,6 +1,6 @@
 # R-14 — Qué datos necesita la v1 para frenar, parar y volver a salir
 
-- **Estado:** Abierta (2026-11-13). Búsqueda en cabeceras hecha; falta probar en el juego.
+- **Estado:** Abierta (2026-11-13). Actualizada 2026-11-20: análisis sin juego de las capturas y build 20261120a por probar.
 - **Pregunta del usuario (2026-11-13):** ¿con lo capturado ya se puede calcular una frenada óptima
   en semáforos, reducir en los límites y parar en estaciones? ¿Leer las puertas al frenar y abrir,
   y que el agente sepa cuándo soltar el freno para seguir? ¿Sacar la **distancia objetivo del HUD**
@@ -177,14 +177,82 @@ Valores del catálogo `20261113T233734Z` (tren parado, freno aplicado).
 | Masa por eje / bogie | `Axle_1_1.AxleStaticLoad` 114 961 N (≈ 11,7 t), `Bogie_1.BogieStaticLoad` | — | Masa del coche (≈ 47 t) + pasajeros (70 kg) | Constante (`NOTAS.md`) |
 | Resistencia a la rodadura | `Axle_1_1.RollingResistanceCoefficient` 0,0004 | — | Comparar con los ~0,02 m/s² medidos (incluye aire) | Constante |
 | Fuerza de las zapatas | `BrakeRigging_1.ForceMultiplier` 1,75; `BrakePad_1_1.ZeroVelocityFrictionEffort_N` 10 390 N; `DirectBrakeMaxPressure` 5,84 bar; `LimitingValve.MaximumPressure` 6,18 bar | — | Modelo de fuerza de freno según presión | Constante |
-| **Masa y longitud de la formación** | Formación del juego o `tsw_hud.db` (`formations`: `length_m`, `car_count`) | — | Masa total para la distancia de frenado; dónde parar según nº de coches | **Necesita código** |
-| **Clima** | `WeatherManager` (HTTP lo tenía); en Lua, por buscar | — | Lluvia → adherencia y zapatas | **Necesita código** |
-| Distancia desde la **cabeza** del tren | Longitud del coche de cabina y posición de su centro; signo con `bHasPassedThroughLocation` | 13,6 m al parar en NWP | La distancia actual es desde el centro del coche (~13 m de error) | **Necesita código** |
+| **Masa y longitud de la formación** | `URailVehicleComponent`: `GetFormationMassInKg`, `GetFormationLength`, `GetFormation` (`Tren.*`) | — | Masa total para la distancia de frenado; dónde parar según nº de coches | Código en **20261120a**, por probar |
+| **Clima** | `AWeatherManager2` vía `GameState.WeatherManager` (`Clima.*`) | — | Lluvia → adherencia y zapatas | Código en **20261120a**, por probar |
+| Distancia desde la **cabeza** del tren | Proyección sobre `GetForwardVector` del coche − media `GetLength`; signo con `GetForwardsVelocity` (`HUD.Objetivo.Cabeza`) | 13,6 m al parar en NWP | La distancia actual es desde el centro del coche (~13 m de error) | Código en **20261120a**, por probar |
 | Dónde parar según el nº de coches | `MoveTo.CachedStopAtPlacement`; `tsw_hud.db` `car_stop_signs` | — | Ya lo resuelve el objetivo; solo como respaldo sin objetivo | No prioritario |
-| Confort | `RailVehiclePhysicsComponent0.MaxComfortableDeceleration` 0,447 m/s² (V2, HTTP) | — | Frenar suave en servicio normal | Por leer en Lua |
+| Confort | `GetTargetMaxComfortableDeceleration(true)` (`Tren.DecelConfort`); V2 por HTTP: 0,447 m/s² | — | Frenar suave en servicio normal | Código en **20261120a**, por probar |
+
+## Análisis sin juego de las cuatro capturas (2026-11-20)
+
+Herramienta nueva: `herramientas/analisis_freno.py --tren m3a_mnr` (Python puro, repetible con
+capturas nuevas). Capturas `20261113T223008Z`, `…230729Z`, `…231823Z` y `…233734Z` (13 792 muestras).
+
+- FACT: `HUD_GetAcceleration` = dv/dt de `HUD_GetSpeed` (correlación 0,991, sesgo 0,002 m/s²).
+  Sirve como medida directa de la deceleración.
+- FACT: `DriverAid.Data.Gradient` = 100 × `Axle_1_1.TrackGradient_YOVERX`: es la misma pendiente,
+  en %. **Positiva = subida** (frena el tren).
+- FACT (ajuste con 4 913 muestras en deriva): **resistencia al avance** ≈ 0,0144 + 0,000036·v² m/s²
+  (≈ 0,03 m/s² a 20 m/s). Error del modelo: 0,006 m/s².
+- INFERENCE: la pendiente que cuenta es la **media bajo todo el tren**, no la del eje 1. Con la del
+  eje, el coeficiente sale −5,5; promediando los últimos 260–312 m recorridos sale −7,5/−7,8 y el
+  error baja a la mitad. Falta confirmarlo con `Tren.LongitudFormacion` (20261120a). La diferencia
+  hasta −9,81 puede ser la inercia de las partes que giran (factor ≈ 1,3) o un tren más largo.
+- FACT: **curva palanca → deceleración** (en régimen, deriva restada, ACSES excluido):
+
+  | Palanca | Deceleración (m/s²) | `BrakePos` | Velocidad (m/s) | Muestras |
+  | ------- | ------------------- | ---------- | --------------- | -------- |
+  | 0,64 | 0,33 | −1,15 | 0,3–20 | 324 |
+  | 0,59 | 0,40 | −1,52 | 9–18 | 188 |
+  | 0,54 | 0,56 | −1,87 | 7–8 | 22 |
+  | 0,49 | 0,68 | −2,26 | 3–5 | 32 |
+  | 0,45 · 0,36 | 0,82 · 0,95 | −2,59 · −3,31 | < 1,5 (final de parada) | 9 · 12 |
+
+  Recta: **decel ≈ 1,80 − 2,32 · palanca** (error 0,03 m/s²; cero en 0,78).
+- FACT: **`A-23 Braking Computer.BrakePos` es lineal con la palanca**: −6,07 + 7,68 · palanca →
+  **−1 en 0,66 (freno mínimo) y −4 en 0,27 (freno máximo)**. Además, **decel ≈ 0,30 · |BrakePos|**
+  (−4 → 1,18 m/s²).
+- INFERENCE: cuando ACSES pone `BrakePos` = −4 está pidiendo **el freno de servicio máximo**, y por
+  eso frenaba a 1,1–1,25 m/s². Para el agente: **la deceleración máxima de servicio es ≈ 1,2 m/s²**.
+- FACT: la deceleración **casi no depende de la velocidad** (con 0,64: 0,31–0,37 m/s² entre 0 y
+  25 m/s; con 0,59: 0,39–0,46). El aire compensa al reostático (R-12). El agente puede tratar la
+  palanca como «pide deceleración».
+- FACT: **respuesta a la palanca**, de neutro a freno: **tiempo muerto 0,5–0,6 s, 63 % a 1,2–1,55 s**.
+  Con el freno ya aplicado: tiempo muerto 0–0,3 s y 63 % a 0,4–0,8 s (8 escalones).
+- Falta (en el juego): frenadas fuertes (0,27–0,45) **en marcha** (hoy solo las hay por debajo de
+  1,5 m/s), frenadas con **pendiente** marcada, con **lluvia**, y la formación (masa y longitud)
+  para comprobar la pendiente media.
+
+## Build 20261120a (escrito sin juego, por probar)
+
+Lo que el lab intenta leer de nuevo (los nombres están en `lab/captura.txt` y el detalle en `ue.lua`):
+
+| Nombre | Fuente (cabeceras) | Para qué |
+| ------ | ------------------ | -------- |
+| `Tren.Longitud`, `.LongitudFormacion`, `.MasaFormacion`, `.MasaCoche`, `.Coches`, `.IndiceCabina` | `ARailVehicle.RailVehiclePhysicsComponent` (`URailVehicleComponent`): `GetLength`, `GetFormationLength`, `GetFormationMassInKg(true)`, `GetFormation(FrontToBack)` | Masa y longitud reales, pendiente media, dónde va la cabina |
+| `Tren.DecelConfort` | `GetTargetMaxComfortableDeceleration(true)` | Deceleración «de confort» del propio juego |
+| `Tren.DistanciaFrenado`, `.DistanciaFrenado2` | `GetStoppingDisplacement(true)` / `2` | **Distancia de frenado que calcula el juego**, para compararla con la nuestra |
+| `Tren.VelocidadAdelante` | `GetForwardsVelocity` | Velocidad con signo (sentido respecto al eje del coche) |
+| `Tren.LadoDesbloqueado`, `.PuertasDesbloqueadas` | `GetDoorSidesForDoorLockState(Unlocked)`, `AreDoorsInFormationUnlocked(Both)` | Lado de las puertas abiertas en la formación |
+| `Tren.EnAnden`, `.AndenDentro`, `.AndenLado` | `GetOccupiedPlatformMarkerData` (salidas por referencia) | **Lado del andén** antes de abrir. `config.LEER_ANDEN = false` lo apaga si da problemas |
+| `HUD.Objetivo.Longitudinal`, `.Lateral` | (objetivo − centro del coche) proyectado sobre `GetForwardVector` | Distancia con signo; la lateral ≈ 0 si el objetivo está en la vía |
+| `HUD.Objetivo.Cabeza` | longitudinal × sentido de la marcha − media longitud del coche | **Distancia desde la cabeza del tren**, negativa si se ha pasado |
+| `HUD.Objetivo.Precision`, `.Puntuacion`, `.EnMarcador`, `.RangoPrecision` | `MoveTo`: `GetStopAtPlacementAccuracy`, `GetStopAtPlacementScorePercentage`, `IsVehicleIntersectingNetworkMarker`, `CachedStopAtPlacement` | **Cómo puntúa el juego la parada**: el objetivo del agente |
+| `HUD.Objetivo.Pasos` | `GetSubActionList()` del servicio (2 niveles; solo se escribe cuando cambia) | Ver la lista de pasos y encontrar «cargar viajeros» |
+| `HUD.Objetivo.Carga.*` | siguiente `UObjectiveActionCargoComponent`: `bIsConditionMet`, `DoorSide`, `CurrentTime`, `MinimumTime`, `WaitTime` | **Embarque terminado** y lado de las puertas desde el objetivo |
+| `Clima.Lluvia`, `.Humedad`, `.Temperatura`, `.NieveSuelo`, `.Tormenta` | `AWeatherManager2` (`GameState.WeatherManager`) | Lluvia → adherencia y zapatas mojadas |
+
+El catálogo (F9) guarda además `contexto.formacion` (coche a coche), `contexto.pasos` (3 niveles),
+`contexto.paso_carga`, `contexto.parada`, `contexto.tren`, `contexto.tren_marcha` y `contexto.clima`.
+
+UNKNOWN que debería resolver la primera captura: las unidades de `GetLength` (se supone cm), si el
+origen del actor es el centro del coche, si `GetFormation` devuelve la lista, cómo devuelve UE4SS las
+salidas por referencia que no son struct, y si «CARGAR VIAJEROS» es un `Cargo` dentro de la lista
+del servicio.
 
 ## Siguiente paso
 
+0. Probar el build 20261120a en el juego (guion en `SESIONES.md`, sesión 2026-11-20).
 1. Ampliar el lab: leer `GetDriverAidData`, `GetTrackData`, `GetDistanceToObjective`, las puertas y
    el enclavamiento (nuevos tipos de nombre en H.10, p. ej. `Controller.GetTrackData.Stations`).
 2. Captura en el juego **llegando a una estación**: frenar, parar, abrir, cerrar, salir.

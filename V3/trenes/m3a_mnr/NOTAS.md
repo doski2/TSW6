@@ -21,6 +21,16 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
 - FACT/INFERENCE (R-12): **freno híbrido** reostático + aire; la palanca pide **deceleración**
   (0,64 → ~0,39 m/s² … 0,455 → ~0,80, una sola frenada en llano). El cilindro compensa al eléctrico,
   así que la presión no es función de la palanca en marcha.
+- **Modelo del freno** (4 capturas, `herramientas/analisis_freno.py`, R-14 § Análisis sin juego,
+  2026-11-20):
+  - `A-23 Braking Computer.BrakePos` = −6,07 + 7,68 · palanca: **−1 en 0,66, −4 en 0,27**.
+  - Deceleración pedida ≈ **0,30 m/s² por unidad de `BrakePos`** (máximo de servicio ≈ 1,2 m/s², el
+    mismo que usa ACSES). Casi independiente de la velocidad entre 0 y 25 m/s.
+  - Respuesta desde neutro: tiempo muerto 0,5–0,6 s, 63 % a 1,2–1,55 s. Con freno ya aplicado:
+    0–0,3 s y 0,4–0,8 s.
+  - Deriva: resistencia ≈ 0,0144 + 0,000036·v² m/s²; pendiente media bajo el tren (≈ 260–312 m)
+    con coeficiente ≈ −7,5 m/s² por unidad (INFERENCE, por confirmar con la longitud de la
+    formación). `DriverAid.Gradient` = 100 × pendiente del eje; positiva = subida.
 - Nodos del reostático: `TractionBrakingContactor`, `BrakingController_1/2`, `Min_Braking_Resistor_1/2`,
   `TM_1_1…2_2` (motores DC).
 - UNKNOWN: cómo pasa el juego de la palanca al % del HUD. Se añade
