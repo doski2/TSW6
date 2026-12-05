@@ -44,6 +44,8 @@ reintentos de Python (C4), medio segundo por reintento.
   2 ciclos (~0,2 s).
 - Sirve para otros trenes con muescas sin cambiar nada en Python.
 - Pedir una posición que el juego no admite (0,68 en la M3A) hace parpadear la palanca 5 ciclos.
-  Por eso `fisica.json` tiene que decir los huecos y el núcleo no pedir nunca dentro (deuda).
+  Por eso Python sabe las posiciones válidas: `trenes/<id>/muescas.json`, sacado del catálogo
+  (`Notches`, `bBlocker`), con `config.muescas.Muescas` (`valida`, `ajustar`, `bloqueos_entre`).
+  La carga rechaza una curva con puntos entre muescas (el 0,66 de la M3A pasó a 0,64).
 - Si el jugador o ACSES mueven la palanca justo después de una orden, el mod podría devolverla a lo
   pedido durante como mucho 5 ciclos (0,5 s).

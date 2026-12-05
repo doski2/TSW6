@@ -4,8 +4,8 @@
   "curva_freno": {
     "continua": true,
     "neutro": 0.72,
-    "puntos": [[0.66, 0.30], [0.59, 0.40], [0.45, 0.66], [0.32, 0.87], [0.27, 0.91]],
-    "_puntos": "[posición de MasterController, deceleración en m/s² en marcha (> 8 m/s)]; se interpola. 0,27 = máximo de servicio (BrakePos −4), medido el 2026-12-05",
+    "puntos": [[0.64, 0.33], [0.59, 0.40], [0.45, 0.66], [0.32, 0.87], [0.27, 0.91]],
+    "_puntos": "[posición de MasterController, deceleración en m/s² en marcha (> 8 m/s)]; se interpola. 0,27 = máximo de servicio (BrakePos −4), medido el 2026-12-05. 0,64 = freno mínimo (muesca con bloqueo, BrakePos −1,15): antes [0.66, 0.30], sacado de la recta de BrakePos, pero 0,66 no es una posición (muescas.json, ADR 0009). Solo valen 0,27–0,63, 0,64 y 0,72",
     "refuerzo_baja_v": { "v_ms": 4, "factor": 1.15, "_doc": "por debajo de ~4 m/s el freno eléctrico se apaga y el aire lo sobrecompensa: con la misma palanca frena ~15 % más (0,27: 0,91 → 1,05)" }
   },
   "demanda_freno": { "a": -6.07, "b": 7.69, "_doc": "BrakePos = a + b·palanca; -4 = máximo de servicio (palanca 0,27 o ACSES)" },

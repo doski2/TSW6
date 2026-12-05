@@ -115,7 +115,8 @@ las da, `muescas` (`Notches`: `MinimumInputValue`, `MaximumInputValue`, `bBlocke
 (`ValueMap`: `InputValue`, `OutputValue`, `LinearOutputValueInterval`), más `NotchSnapSensitivity`,
 `DefaultInputValue` y `BlockedMin/MaxInputValue` en sus valores. Una muesca con mínimo < máximo es
 una zona continua; con mínimo = máximo, un punto; entre muescas la palanca no se queda
-(`trenes/m3a_mnr/NOTAS.md` § Mando). De ahí sale qué posiciones puede pedir el núcleo.
+(`trenes/m3a_mnr/NOTAS.md` § Mando). De ahí sale qué posiciones puede pedir el núcleo:
+`herramientas.muescas` las guarda en `trenes/<id>/muescas.json` (`config.muescas.Muescas`).
 
 Al terminar, el mod añade a `mod.jsonl`:
 

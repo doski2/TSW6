@@ -1,0 +1,349 @@
+{
+ "_doc": "Mandos con muescas del catálogo del puente 20261205m2c (sesión 20261205T221801Z, M3A). Solo para tests: el catálogo completo está en investigacion/ (fuera de git).",
+ "mandos": [
+  {
+   "nombre": "DepartureTest",
+   "clase": "IrregularLeverComponent",
+   "muescas": [
+    {
+     "MaximumInputValue": 0,
+     "MinimumInputValue": 0,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.5,
+     "MinimumInputValue": 0.5,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 1,
+     "MinimumInputValue": 1,
+     "bBlocker": false
+    }
+   ],
+   "mapa": [
+    {
+     "InputValue": 0,
+     "LinearOutputValueInterval": 0,
+     "OutputValue": -1
+    },
+    {
+     "InputValue": 0.5,
+     "LinearOutputValueInterval": 0,
+     "OutputValue": 0
+    },
+    {
+     "InputValue": 1,
+     "LinearOutputValueInterval": 0,
+     "OutputValue": 1
+    }
+   ]
+  },
+  {
+   "nombre": "DoorPanelKeySwitch_L",
+   "clase": "IrregularLeverComponent",
+   "muescas": [
+    {
+     "MaximumInputValue": 0,
+     "MinimumInputValue": 0,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.5,
+     "MinimumInputValue": 0.5,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 1,
+     "MinimumInputValue": 1,
+     "bBlocker": false
+    }
+   ],
+   "mapa": [
+    {
+     "InputValue": 0,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 0
+    },
+    {
+     "InputValue": 0.5,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 1
+    },
+    {
+     "InputValue": 1,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 2
+    }
+   ]
+  },
+  {
+   "nombre": "DoorPanelKeySwitch_R",
+   "clase": "IrregularLeverComponent",
+   "muescas": [
+    {
+     "MaximumInputValue": 0,
+     "MinimumInputValue": 0,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.5,
+     "MinimumInputValue": 0.5,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 1,
+     "MinimumInputValue": 1,
+     "bBlocker": false
+    }
+   ],
+   "mapa": [
+    {
+     "InputValue": 0,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 0
+    },
+    {
+     "InputValue": 0.5,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 1
+    },
+    {
+     "InputValue": 1,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 2
+    }
+   ]
+  },
+  {
+   "nombre": "HandBrake_Release",
+   "clase": "IrregularLeverComponent",
+   "muescas": [
+    {
+     "MaximumInputValue": 0,
+     "MinimumInputValue": 0,
+     "bBlocker": false
+    }
+   ],
+   "mapa": [
+    {
+     "InputValue": 0,
+     "LinearOutputValueInterval": 0,
+     "OutputValue": 0
+    },
+    {
+     "InputValue": 1,
+     "LinearOutputValueInterval": 0,
+     "OutputValue": 1
+    }
+   ]
+  },
+  {
+   "nombre": "Headlights/AuxLights",
+   "clase": "IrregularLeverComponent",
+   "muescas": [
+    {
+     "MaximumInputValue": 0,
+     "MinimumInputValue": 0,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.5,
+     "MinimumInputValue": 0.5,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 1,
+     "MinimumInputValue": 1,
+     "bBlocker": false
+    }
+   ],
+   "mapa": [
+    {
+     "InputValue": 0,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": -1
+    },
+    {
+     "InputValue": 0.5,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 0
+    },
+    {
+     "InputValue": 1,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 1
+    }
+   ]
+  },
+  {
+   "nombre": "MasterController",
+   "clase": "IrregularLeverComponent",
+   "muescas": [
+    {
+     "MaximumInputValue": 0,
+     "MinimumInputValue": 0,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.6299999952,
+     "MinimumInputValue": 0.2700000107,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.6399999857,
+     "MinimumInputValue": 0.6399999857,
+     "bBlocker": true
+    },
+    {
+     "MaximumInputValue": 0.7200000286,
+     "MinimumInputValue": 0.7200000286,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.8500000238,
+     "MinimumInputValue": 0.8500000238,
+     "bBlocker": true
+    },
+    {
+     "MaximumInputValue": 0.8999999762,
+     "MinimumInputValue": 0.8999999762,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.9499999881,
+     "MinimumInputValue": 0.9499999881,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 1,
+     "MinimumInputValue": 1,
+     "bBlocker": false
+    }
+   ],
+   "mapa": [
+    {
+     "InputValue": 0,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": -3
+    },
+    {
+     "InputValue": 0.2700000107,
+     "LinearOutputValueInterval": 0.009999999776,
+     "OutputValue": -2
+    },
+    {
+     "InputValue": 0.6399999857,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": -1.049999952
+    },
+    {
+     "InputValue": 0.7200000286,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 0
+    },
+    {
+     "InputValue": 0.8500000238,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 1
+    },
+    {
+     "InputValue": 0.8999999762,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 2
+    },
+    {
+     "InputValue": 0.9499999881,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 3
+    },
+    {
+     "InputValue": 1,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 4
+    }
+   ]
+  },
+  {
+   "nombre": "Radio_ChannelChanger",
+   "clase": "IrregularLeverComponent",
+   "muescas": [
+    {
+     "MaximumInputValue": 0,
+     "MinimumInputValue": 0,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.25,
+     "MinimumInputValue": 0.25,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.5,
+     "MinimumInputValue": 0.5,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.75,
+     "MinimumInputValue": 0.75,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 1,
+     "MinimumInputValue": 1,
+     "bBlocker": false
+    }
+   ],
+   "mapa": [
+    {
+     "InputValue": -0.1000000015,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 1
+    },
+    {
+     "InputValue": 1.100000024,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 5
+    }
+   ]
+  },
+  {
+   "nombre": "Reverser",
+   "clase": "IrregularLeverComponent",
+   "muescas": [
+    {
+     "MaximumInputValue": 0,
+     "MinimumInputValue": 0,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.3330000043,
+     "MinimumInputValue": 0.3330000043,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 0.6660000086,
+     "MinimumInputValue": 0.6660000086,
+     "bBlocker": false
+    },
+    {
+     "MaximumInputValue": 1,
+     "MinimumInputValue": 1,
+     "bBlocker": false
+    }
+   ],
+   "mapa": [
+    {
+     "InputValue": 0,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": -1
+    },
+    {
+     "InputValue": 1,
+     "LinearOutputValueInterval": 1,
+     "OutputValue": 2
+    }
+   ]
+  }
+ ]
+}

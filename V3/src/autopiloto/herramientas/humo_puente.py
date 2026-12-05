@@ -29,6 +29,7 @@ from autopiloto.adaptadores.mod.ficheros import TransporteFicheros, carpeta_por_
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
+from autopiloto.config.muescas import Muescas, cargar_muescas
 from autopiloto.herramientas.consola import salida_utf8
 
 GENERACION = 1
@@ -57,6 +58,7 @@ class Informe:
     reaplicada: int = 0
     motivo_orden: str | None = None
     restaurado: bool | None = None
+    avisos: list[str] = field(default_factory=list[str])
     errores: list[str] = field(default_factory=list[str])
 
     @property
@@ -103,6 +105,10 @@ class Humo:
         self.ejes: dict[str, float] = {}
         self.mando: str | None = None  # nombre canónico de la palanca del freno
         self.neutro: float | None = None
+        self.fondo: float | None = None
+        self.rango: tuple[float, float] | None = None
+        self.componente: str | None = None
+        self.muescas: Muescas | None = None  # las guardadas en trenes/<id>/muescas.json
         self.previo: float | None = None
         self.t_config: float | None = None
         self.ciclos_desde_orden = 0
@@ -120,19 +126,68 @@ class Humo:
         cfg = cargar(tren, raiz=self.raiz)
         mensaje = config_para(cfg, GENERACION)
         freno = cast("dict[str, dict[str, object]]", mensaje["mandos"])["freno"]
-        self.mando = f"{freno['componente']}.Property.CurrentInputValue"
+        self.componente = str(freno["componente"])
+        self.mando = f"{self.componente}.Property.CurrentInputValue"
         self.neutro = cfg.numero("tren.mandos.freno.neutro")
+        self.fondo = cfg.numero("tren.mandos.freno.fondo")
+        lo, hi = cast("list[float]", freno["rango"])
+        self.rango = (float(lo), float(hi))
+        self.muescas = cargar_muescas(tren, self.raiz).get(self.componente)
         self.t.escribir_config(mensaje)
         self.id, self.ejes, self.t_config = 0, {}, None
 
     def _evento(self, e: Evento) -> None:
         self.informe.eventos.append(e.evento)
-        if e.evento == "config_aplicada":
+        if e.evento == "catalogo":
+            self._comparar_muescas()
+        elif e.evento == "config_aplicada":
             self.informe.config_aplicada = True
         elif e.evento == "config_rechazada":
             motivos = cast("list[str]", e.datos.get("motivos") or [])
             self.informe.motivos_rechazo.extend(motivos)
             self.informe.errores.append("el mod rechazó la config")
+
+    def _comparar_muescas(self) -> None:
+        """Las muescas del juego (catálogo) frente a las guardadas: si cambian, regenerar."""
+        if self.componente is None:
+            return
+        vivas = Muescas.de_catalogo(self.t.leer_catalogo() or {}, self.componente)
+        if vivas is None or self.muescas is None:
+            return
+        if not vivas.iguales(self.muescas):
+            self.informe.avisos.append(
+                f"las muescas de {self.componente} en el juego no son las de muescas.json: "
+                f"{vivas.a_json()} (herramientas.muescas --escribir)"
+            )
+
+    def _posicion_previa(self, actual: object) -> float | None:
+        """Dónde está la palanca, para pedirlo sin moverla y devolverla al final.
+
+        La palanca es float32 (0.72 se lee 0.7200000286): más de 4 decimales es ruido y el mod
+        rechazaría el valor por pasarse del rango por 3e-8. Fuera del rango del freno (p. ej. en
+        emergencia, 0, como queda al cargar la M3A) se pide el fondo: frena, no suelta.
+        """
+        if not isinstance(actual, int | float):
+            return self.neutro
+        x = round(float(actual), 4)
+        if self.rango is not None and not self.rango[0] <= x <= self.rango[1]:
+            self.informe.avisos.append(
+                f"la palanca está en {x}, fuera del rango del freno {list(self.rango)}: "
+                f"se pide el fondo ({self.fondo}) y ahí se queda"
+            )
+            return self.fondo
+        return x
+
+    def _valor_pedido(self) -> float | None:
+        """``--freno`` (o la posición previa), llevado a una posición válida si hay muescas."""
+        v = self.freno if self.freno is not None else self.previo
+        if v is not None and self.muescas is not None and not self.muescas.valida(v):
+            ajustado = self.muescas.ajustar(v)
+            self.informe.avisos.append(
+                f"{v} no es una posición de {self.componente}: se pide {ajustado}"
+            )
+            return ajustado
+        return v
 
     def _pedir(self, valor: float) -> None:
         self.id += 1
@@ -164,15 +219,12 @@ class Humo:
             self.t_config = ahora
         actual = c.v.get(self.mando or "")
         if self.id == 0 and ahora - self.t_config >= self.espera_orden_s:
-            # La palanca es float32 (0.72 se lee 0.7200000286): más de 4 decimales es ruido y el
-            # mod rechazaría el valor por pasarse del rango por 3e-8.
-            self.previo = (
-                round(float(actual), 4) if isinstance(actual, int | float) else self.neutro
-            )
-            if self.previo is None:
+            self.previo = self._posicion_previa(actual)
+            valor = self._valor_pedido()
+            if self.previo is None or valor is None:
                 inf.errores.append("no sé dónde está la palanca del freno")
                 return
-            self._pedir(self.freno if self.freno is not None else self.previo)
+            self._pedir(valor)
             inf.pedido = self.ejes["freno"]
             return
         if self.id == 0 or inf.motivo_orden:
@@ -284,6 +336,7 @@ def texto_informe(inf: Informe) -> str:
     ]
     for nombre, n in inf.fallos_campos.most_common(10):
         lineas.append(f"  falla {n}×: {nombre} ({inf.motivos_fallo.get(nombre, '?')})")
+    lineas += [f"AVISO: {a}" for a in inf.avisos]
     lineas += [f"ERROR: {e}" for e in inf.errores]
     lineas.append("HUMO OK" if inf.ok else "HUMO FALLA")
     return "\n".join(lineas)

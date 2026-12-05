@@ -46,10 +46,21 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   decía 0,80 · 0,88: corregido). V2 se dejaba la última porque recorría el `TArray` desde 0. Al
   cargar el tren la palanca está en 0 (emergencia).
 
+- **Python usa las muescas** (pedido del usuario): `config/muescas.py` (`Muescas`: `valida`,
+  `ajustar`, `bloqueos_entre`, `iguales`; en `config` porque la carga las usa y `config` no importa
+  del resto); `herramientas.muescas <catálogo> --tren X [--escribir]` → `trenes/<id>/muescas.json`
+  (esquema `tsw6-muescas/1`, una muesca por línea); la carga comprueba neutro y puntos de la curva
+  → `fisica.json` de la M3A: `[0.66, 0.30]` → **`[0.64, 0.33]`** (lo medido en NOTAS; el 0,66 salía
+  de la recta de `BrakePos`); `linea_base_v2.json` regenerado (solo cambia la curva).
+  `humo_puente`: palanca fuera del rango (emergencia, 0) → pide el fondo; `--freno` entre muescas
+  → la más cercana con aviso; compara las muescas del juego con las guardadas. Tolerancia 0,001
+  (con 0,005 desaparecía el hueco 0,63–0,64). Fixture `trenes/m3a_mnr/tests/fixtures/
+  catalogo_muescas.json` (`investigacion/` no va a git). 222 tests de Python.
+
 **Siguiente — empezar por aquí:**
 
-1. Las posiciones válidas de cada palanca salen del catálogo (`muescas`): que Python las use (el
-   núcleo nunca pide entre muescas) y `fisica.json` deje el punto 0,66 → 0,64 (deuda).
+1. Con juego, cuando toque: `humo_puente` con la palanca en emergencia (debe pedir el fondo) y
+   `--freno 0.68` (debe pedir 0,72).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
    dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
 3. Sin juego: seguir la Fase 2 (arnés de V2, comparación por resultados y episodios, 0008).

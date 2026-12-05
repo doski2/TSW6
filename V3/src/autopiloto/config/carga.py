@@ -19,6 +19,7 @@ from autopiloto.config.capas import Aporte, Capa, ConfigResuelta, leer_claves, r
 from autopiloto.config.defecto import DEFECTO
 from autopiloto.config.errores import ErrorDeConfig
 from autopiloto.config.esquemas import RAIZ_V3, como_dict, leer_json, leer_toml
+from autopiloto.config.muescas import Muescas, cargar_muescas
 
 
 def _sin_esquema(d: Mapping[str, object]) -> dict[str, object]:
@@ -61,14 +62,34 @@ def _puntos(fisica: Mapping[str, object]) -> list[tuple[float, float]]:
     return salida
 
 
+def _comprobar_posiciones(
+    palanca: Muescas,
+    curva: Mapping[str, object],
+    puntos: list[tuple[float, float]],
+    f_fisica: Path,
+    control: str,
+) -> None:
+    """El neutro y cada punto de la curva son posiciones donde la palanca puede quedarse (0009)."""
+    posiciones = [("curva_freno.neutro", _num(curva.get("neutro")))]
+    posiciones += [(f"curva_freno.puntos.{i}", p) for i, (p, _) in enumerate(puntos)]
+    for clave, p in posiciones:
+        if p is not None and not palanca.valida(p):
+            motivo = (
+                f"{p} no es una posición de {control} (muescas.json): el juego la lleva a "
+                f"{palanca.ajustar(p)}"
+            )
+            raise ErrorDeConfig(f_fisica, clave, motivo)
+
+
 def comprobar_tren(
     id_tren: str,
     tren: Mapping[str, object],
     fisica: Mapping[str, object],
     campos: Mapping[str, object],
     carpeta: Path,
+    muescas: Mapping[str, Muescas] | None = None,
 ) -> None:
-    """Lo que un esquema no puede ver: que los tres ficheros del tren cuadran entre sí."""
+    """Lo que un esquema no puede ver: que los ficheros del tren cuadran entre sí."""
     f_tren, f_fisica = carpeta / "tren.json", carpeta / "fisica.json"
     if tren.get("id") != id_tren:
         raise ErrorDeConfig(f_tren, "id", f"«{tren.get('id')}» no es el de su carpeta ({id_tren})")
@@ -84,6 +105,9 @@ def comprobar_tren(
         if abs(p1 - neutro) <= abs(p0 - neutro) or d1 <= d0:
             motivo = "los puntos deben alejarse del neutro y frenar cada vez más"
             raise ErrorDeConfig(f_fisica, "curva_freno.puntos", motivo)
+    palanca = (muescas or {}).get(str(freno.get("control")))
+    if palanca is not None:
+        _comprobar_posiciones(palanca, curva, puntos, f_fisica, str(freno.get("control")))
     for i, s in enumerate(cast("list[object]", tren.get("seguridad") or [])):
         campo = (como_dict((como_dict(s) or {}).get("detectar")) or {}).get("campo")
         if campo not in campos:
@@ -125,7 +149,7 @@ def cargar(
     d_tren = leer_json(carpeta / "tren.json", raiz)
     d_fisica = leer_json(carpeta / "fisica.json", raiz)
     d_campos = leer_json(carpeta / "campos.json", raiz)
-    comprobar_tren(tren, d_tren, d_fisica, d_campos, carpeta)
+    comprobar_tren(tren, d_tren, d_fisica, d_campos, carpeta, cargar_muescas(tren, raiz))
     for nombre, d in (("tren", d_tren), ("fisica", d_fisica), ("campos", d_campos)):
         aportes.append(
             Aporte(Capa.TREN, str(carpeta / f"{nombre}.json"), {nombre: _sin_esquema(d)})

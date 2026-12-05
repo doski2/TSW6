@@ -123,6 +123,10 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
 
 - `campos.json`: nombre genérico → nombre canónico (I.2). Lo leen las herramientas (I.7).
 - `fisica.json`: curva de freno, tiempo muerto, deceleración máxima y deriva (I.1). Borrador.
+  El primer punto es `[0.64, 0.33]` (medido); antes `[0.66, 0.30]`, de la recta de `BrakePos`.
+- `muescas.json`: muescas de cada palanca, generado con `herramientas.muescas` desde el catálogo
+  `20261205T221801Z` (0009). La carga comprueba que el neutro y cada punto de la curva son
+  posiciones válidas; `humo_puente` ajusta `--freno` y avisa si el juego cambia las muescas.
 
 ## Laboratorio
 

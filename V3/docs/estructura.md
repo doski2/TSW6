@@ -95,6 +95,7 @@ UE con el id (ya existe y lo usa el lab).
 | `tren.json` | Identidad, familias, mandos, seguridad | A mano, desde el catálogo | sí | falta |
 | `fisica.json` | Curva de freno, tiempos, deriva, máximos | A mano, con las herramientas | sí | ✅ borrador |
 | `campos.json` | Nombre genérico → nombre canónico | A mano, desde el catálogo | sí | ✅ |
+| `muescas.json` | Muescas de cada palanca: zonas, puntos y bloqueos (0009). La carga comprueba con ellas la curva de `fisica.json` | `herramientas.muescas`, desde el catálogo | sí | ✅ |
 | `formaciones.json` | Lo que cambia por formación (6 u 8 coches…) | A mano, con lo medido | sí | falta |
 | `NOTAS.md` | Qué se sabe del tren y problemas conocidos | Claude y el usuario | sí | ✅ |
 | `lab/` | Qué captura el lab en este tren (`captura.txt`, `candidatos.txt`) | A mano | sí | ✅ |
