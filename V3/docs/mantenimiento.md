@@ -1,7 +1,8 @@
 # Plan de mantenimiento de V3
 
-**Estado:** propuesta (2026-12-05), a aprobar. Amplía la sección «Mantenimiento a largo plazo» de
-[PLAN_DE_TRABAJO](../plan/PLAN_DE_TRABAJO.md), que queda como resumen y enlaza aquí.
+**Estado:** **aprobado** por el usuario (2026-12-05), M1–M5 con la recomendación. Amplía la
+sección «Mantenimiento a largo plazo» de [PLAN_DE_TRABAJO](../plan/PLAN_DE_TRABAJO.md), que queda
+como resumen y enlaza aquí.
 
 **Para qué sirve:** V3 es de uso personal (A.4), pero va a durar años y a crecer con muchos trenes y
 rutas (0007). Además, el juego y UE4SS cambian sin avisar. Este plan dice qué se revisa, cuándo y
@@ -32,6 +33,8 @@ con qué herramienta, para que el proyecto no se degrade entre sesiones ni tras 
 | Tests unitarios                     | `pytest` (`tests/`)              | cualquier fallo                        |
 | Tests por tren                      | `pytest` (`trenes/*/tests/`)     | un episodio o fixture no cumple        |
 | Mod Lua                             | `busted`                         | cualquier fallo                        |
+| Datos                               | `pytest` (`tests/test_config.py`)| un fichero de datos no pasa su esquema |
+| Lo que crece (§ 6)                  | `herramientas.limites`           | un fichero o carpeta pasa del máximo   |
 
 Reglas que acompañan a la CI:
 
@@ -79,58 +82,86 @@ Lista mínima para un tren nuevo:
 Para una ruta nueva, lo mismo en `rutas/<id>/` (0007, estructura.md), con su `ruta.json` y lo que
 R-15 decida para reconocerla.
 
-## 6. Datos, fixtures y tamaño del repositorio
+## 6. Lo que crece: límites, datos y tamaño del repositorio
+
+Todo lo que crece tiene un límite escrito. Los de ficheros y carpetas están en `pyproject.toml`
+(`[tool.autopiloto.limites]`) y los comprueba `python -m autopiloto.herramientas.limites` en la CI.
+El **aviso** es la señal para partir o archivar; el **máximo** hace fallar la CI. Un límite se puede
+subir, en `pyproject.toml` y con el motivo en un comentario: lo que no se puede es pasarlo sin
+decidirlo.
+
+| Qué | Aviso | Máximo | Al pasar el aviso |
+| --- | --- | --- | --- |
+| Módulo Python (`src/`, `herramientas/`) | 400 líneas | 600 | partir el módulo (p. ej. métricas / CLI) |
+| Test Python | 400 líneas | 800 | partir por tema |
+| Fichero Lua del mod | 400 líneas | 800 | partir el módulo |
+| `plan/SESIONES.md` | 300 líneas | 600 | archivar los meses anteriores en `plan/sesiones/AAAA-MM.md` |
+| Otros `.md` (docs, plan, notas) | 400 líneas | 800 | archivar lo cerrado o partir el documento |
+| Episodios y fixtures de un tren (M5) | 20 MB | — (solo aviso) | recortar ventanas o quitar episodios repetidos |
+
+Lo que pasa hoy del aviso está en [plan/deuda.md](../plan/deuda.md), con qué lo resuelve.
+
+Datos:
 
 | Qué                                | Dónde                                 | Regla                                             |
 | ---------------------------------- | ------------------------------------- | ------------------------------------------------- |
 | Logs completos de V2 (474 MB hoy)  | `logs/v2/` (fuera de git)             | no se suben; copia de seguridad aparte            |
-| Episodios (5,1 MB, M3A)            | `trenes/<tren>/tests/episodios_v2/`   | en git; techo orientativo de **20 MB por tren**   |
+| Episodios (5,1 MB, M3A)            | `trenes/<tren>/tests/episodios_v2/`   | en git; límite de arriba                          |
 | Línea base                         | `trenes/<tren>/linea_base_v2.json`    | se regenera solo con logs nuevos de V2            |
 | Capturas de lab                    | `trenes/<tren>/lab/`                  | en git solo las que respaldan un dato usado       |
+| Logs del agente V3 (desde la F3)   | `trenes/<tren>/logs/` (fuera de git)  | ver abajo                                         |
 
-- Los episodios y la línea base **se regeneran con las herramientas, nunca a mano**. Si hay que
-  regenerarlos, se hace en un commit aparte que diga por qué.
-- Cuando V2 deje de usarse, la línea base y los episodios se congelan: pasan a ser la referencia
-  histórica y no se regeneran más.
+- Los episodios y la línea base **se regeneran con las herramientas, nunca a mano**, en un commit
+  aparte que diga por qué.
+- Cuando V2 deje de usarse, la línea base y los episodios se congelan como referencia histórica.
+- **Logs del agente:** con todos los campos del lab serían ~165 MB por hora (contrato-mod.md § 3).
+  Fuera de git no molestan al repositorio, pero sí al disco: cuando exista el registro (Fase 3) se
+  decide cuánto se guarda y si se comprime. Está apuntado en la deuda.
+- **Ficheros del contrato en `%TEMP%`:** `ciclo.json` y `orden.json` se sobrescriben; `mod.jsonl`
+  crece, pero el mod lo vacía al empezar partida (contrato-mod.md § 3).
 
 ## 7. Dependencias y entorno
 
+- **Versiones fijas (M2):** `uv.lock` fija las de ejecución (`jsonschema`) y las de desarrollo. La
+  CI instala con `uv sync --locked`: si `pyproject.toml` y `uv.lock` no cuadran, falla. Se
+  actualizan en la revisión de cada fase (`uv lock --upgrade`, README).
+- **Una dependencia nueva** se apunta en SESIONES con el motivo. Hoy solo hay una de ejecución:
+  `jsonschema` (los esquemas de `esquemas/`, estándar JSON Schema 2020-12).
 - **Python:** 3.12 y 3.13 en la CI. Una versión nueva de Python se añade a la matriz antes de usarla
   en local.
-- **Herramientas de desarrollo:** hoy solo tienen versión mínima (`>=`). Se propone fijarlas
-  (pregunta M2) para que una actualización de ruff o pyright no rompa la CI sin cambios en el código.
-- **Entorno local:** `V3\.venv` con el Python de `uv`. **El Python 3.13 del sistema está roto**
+- **Entorno local:** `V3\.venv`, creado por `uv sync`. **El Python 3.13 del sistema está roto**
   (`Lib\json\__init__.py` recortado), así que no se usa para V3 hasta que se repare.
 - **UE4SS y Lua:** la versión de UE4SS con la que se probó cada lab queda anotada (§ 4.1).
 
 ## 8. Deuda técnica e ideas
 
-- La **deuda** (atajos que se dejan a sabiendas) se apunta en `plan/deuda.md` (pregunta M3), con
-  fecha, motivo y qué la desbloquea. Si es pequeña, basta un `# DEUDA:` en el código, que la revisión
-  trimestral busca con grep.
+- La **deuda** (atajos que se dejan a sabiendas) se apunta en [plan/deuda.md](../plan/deuda.md)
+  (M3), con fecha, motivo y qué la desbloquea. Si es pequeña, basta un `# DEUDA:` en el código, que
+  la revisión de cada fase busca con grep.
 - Las **ideas** siguen en `plan/ideas/`. No son compromisos.
 
 ## 9. Revisión periódica
 
-Una vez por trimestre, o al cerrar cada fase si llega antes (pregunta M4). Unos 30 minutos:
+Al cerrar cada fase mientras dure el desarrollo; después, una vez por trimestre (M4). Unos 30
+minutos:
 
 1. Repasar la deuda y los `# DEUDA:`: ¿algo ya se puede pagar?
 2. Repasar las ideas: ¿alguna pasa al plan?
 3. Actualizar las dependencias en una rama, con la CI en verde.
 4. Comprobar que la versión del juego y de UE4SS coincide con lo anotado (§ 4).
-5. Comprobar el tamaño de los fixtures (§ 6).
+5. Pasar `herramientas.limites` y resolver o anotar cada aviso (§ 6).
 6. Revisar los ADR en `Propuesta` que lleven más de un trimestre: aceptar, rechazar o cerrar.
 7. Escribir una línea en SESIONES con el resultado.
 
-## 10. Preguntas para aprobar
+## 10. Decisiones (2026-12-05)
 
-- **M1.** ¿Se acepta este documento como el plan de mantenimiento, con PLAN_DE_TRABAJO solo como
-  resumen? *Recomendado: sí.*
-- **M2.** ¿Fijar las versiones de las herramientas de desarrollo con un `uv.lock`, que se actualiza
-  en la revisión trimestral? *Recomendado: sí; `uv` ya está instalado y es lo que creó el `.venv`.*
-- **M3.** ¿Llevar la deuda en `plan/deuda.md` además de los `# DEUDA:` del código? *Recomendado:
-  sí.*
-- **M4.** ¿Revisar cada trimestre o al cerrar cada fase, lo que llegue antes? *Recomendado: al
-  cerrar cada fase mientras dure el desarrollo, y cada trimestre después.*
-- **M5.** ¿Pongo un techo de 20 MB de fixtures por tren, que la CI compruebe y que avise al pasarlo?
-  *Recomendado: sí, como aviso y no como fallo.*
+Todas con la recomendación:
+
+- **M1.** Este documento es el plan de mantenimiento; PLAN_DE_TRABAJO queda como resumen.
+- **M2.** Versiones fijas con `uv.lock`, actualizadas en cada revisión.
+- **M3.** La deuda va en [plan/deuda.md](../plan/deuda.md), además de los `# DEUDA:` del código.
+- **M4.** Revisión al cerrar cada fase mientras dure el desarrollo; después, cada trimestre.
+- **M5.** Aviso (no fallo) a partir de 20 MB de episodios y fixtures por tren.
+
+Añadido con las decisiones, a petición del usuario («algún límite de líneas, algo que pueda
+crecer»): los límites de § 6 y su herramienta.

@@ -28,6 +28,7 @@ from autopiloto.adaptadores.ficheros.log_v2 import (
     leer_filas,
     muestra_desde_tick,
 )
+from autopiloto.config.indice import tren_de_clase
 from autopiloto.herramientas.linea_base import (
     V3,
     CurvaFreno,
@@ -37,7 +38,6 @@ from autopiloto.herramientas.linea_base import (
     emergencias_v2,
     frenadas_del_tren,
     techo_del_tren,
-    tren_de_clase,
 )
 from autopiloto.nucleo.medidas import MPH_A_MS, Medidas
 

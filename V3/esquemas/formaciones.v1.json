@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-formaciones/1",
+  "title": "trenes/<id>/formaciones.json: lo que cambia por formación (estructura.md § 3)",
+  "type": "object",
+  "required": ["esquema", "formaciones"],
+  "additionalProperties": false,
+  "patternProperties": { "^_": {} },
+  "properties": {
+    "esquema": { "const": "tsw6-formaciones/1" },
+    "formaciones": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^(_.*|[a-z0-9][a-z0-9_]*)$" },
+      "patternProperties": {
+        "^[a-z0-9]": {
+          "type": "object",
+          "required": ["coches"],
+          "additionalProperties": false,
+          "patternProperties": { "^_": {} },
+          "properties": {
+            "coches": { "type": "integer", "minimum": 1, "maximum": 30 },
+            "masa_t": {
+              "type": "array",
+              "prefixItems": [{ "type": "number", "minimum": 0 }, { "type": "number", "minimum": 0 }],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "fisica": {
+              "type": "object",
+              "additionalProperties": false,
+              "patternProperties": { "^_": {} },
+              "properties": {
+                "factor_freno": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+                "decel_max_servicio_ms2": { "type": "number", "exclusiveMinimum": 0, "maximum": 3 },
+                "tiempo_muerto_s": { "type": "number", "minimum": 0, "maximum": 10 },
+                "tau_s": { "type": "number", "minimum": 0, "maximum": 10 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

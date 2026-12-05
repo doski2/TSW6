@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-campos/1",
+  "title": "trenes/<id>/campos.json: nombre genérico → nombre canónico del catálogo (0005 I.2, I.3)",
+  "type": "object",
+  "required": ["esquema", "velocidad_ms", "mando_freno"],
+  "propertyNames": { "pattern": "^(_.*|[a-z][a-z0-9_]*)$" },
+  "properties": { "esquema": { "const": "tsw6-campos/1" } },
+  "patternProperties": { "^[a-z]": { "type": "string", "minLength": 1 } }
+}

@@ -1,0 +1,8 @@
+{
+  "esquema": "tsw6-ruta/1",
+  "id": "gct_mnr",
+  "nombre": "Grand Central Corridor (MNR)",
+  "reconocer": { "tsw_hud_db": "Grand Central Corridor (MNR)" },
+  "_reconocer": "nombre que usa V2 (vehicle_package.py); cómo leerlo en V3 está por investigar (R-15)",
+  "estaciones": {}
+}

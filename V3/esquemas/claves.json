@@ -1,0 +1,15 @@
+{
+  "esquema": "tsw6-claves/1",
+  "_doc": "Qué capas pueden definir cada clave de la configuración resuelta y si el panel la puede cambiar (estructura.md § 5). Manda el prefijo declarado más largo; una clave que no encaja con ninguno es un error. Los tipos, unidades y rangos están en el esquema de cada fichero. La capa «defecto» (el código) siempre puede.",
+  "claves": {
+    "sesion": { "capas": ["sesion"], "panel": false, "doc": "lo leído al empezar: servicio, coches, masa…" },
+    "tren": { "capas": ["tren"], "panel": false, "doc": "tren.json" },
+    "campos": { "capas": ["tren"], "panel": false, "doc": "campos.json" },
+    "fisica": { "capas": ["tren", "formacion"], "panel": false, "doc": "fisica.json; la formación solo cambia lo que su esquema permite" },
+    "ruta": { "capas": ["ruta"], "panel": false, "doc": "ruta.json" },
+    "ruta.estaciones": { "capas": ["ruta"], "panel": true, "doc": "ajustes por estación y vía" },
+    "frenado.estilo": { "capas": ["usuario"], "panel": true },
+    "frenado.margen_parada_m": { "capas": ["usuario"], "panel": true, "unidades": "m" },
+    "panel.puerto": { "capas": ["usuario"], "panel": false }
+  }
+}

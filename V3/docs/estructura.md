@@ -51,9 +51,9 @@ V3/
     contrato-mod.md         contrato 3.0 con el mod (Fase 1, segundo)
     arquitectura.md         capas, flujo de un tick, tipos (Fase 1, tercero)
   plan/                     planificación: preguntas, ADR, investigaciones      hoy
-  esquemas/                 JSON Schema de cada fichero de datos                F2
+  esquemas/                 JSON Schema de cada fichero de datos                hoy
   config/
-    usuario.toml            preferencias del usuario (capa «usuario»), en git  F2
+    usuario.toml            preferencias del usuario (capa «usuario»), en git  hoy
   src/autopiloto/           el paquete Python (E6)                              hoy
     nucleo/                 bucle de etapas, árbitro, tipos; no sabe de trenes
     config/                 carga, valida y resuelve las capas de configuración
@@ -63,7 +63,7 @@ V3/
     adaptadores/            mod/ (IPC con TSW6Bridge), ficheros/ (logs, replay)
     panel/                  panel web local (D.4)
     herramientas/           análisis y utilidades, con el tren como parámetro
-  tests/                    tests del núcleo y del código común (pytest)       F2
+  tests/                    tests del núcleo y del código común (pytest)       hoy
   mods/                     mods Lua de UE4SS                                   hoy
     shared/                 código común de los mods (JSON, nombres, texto)    hoy
     TSW6Lab/                laboratorio: catálogo y captura                    hoy
@@ -212,6 +212,15 @@ confundirla con la familia de servicio (`servicio/cercanias/`).
    origen (capa y fichero), para el panel y para los logs.
 4. Al empezar la sesión se valida todo. Un fallo para la sesión con un mensaje que dice fichero,
    clave y motivo.
+
+**Cómo está hecho (Fase 2, 2026-12-05):** el tipo, el rango y las unidades (por el sufijo del nombre)
+de cada clave están en el JSON Schema de su fichero (`esquemas/tren.v1.json`…, uno por
+`"esquema": "tsw6-x/N"`). Las capas que pueden definir cada clave, y si el panel la cambia, están en
+`esquemas/claves.json`; manda el prefijo declarado más largo. Además de los esquemas, la carga
+comprueba que los ficheros de un tren cuadran entre sí: neutro y fondo de `tren.json` frente a la
+curva de `fisica.json`, una curva que frena cada vez más y campos de `seguridad` que existen en
+`campos.json`. Código: `src/autopiloto/config/` (`cargar(tren, ruta, sesion)`). La formación se
+elige por `sesion.coches` y, si hay dos con los mismos coches, por la masa.
 
 **`config/usuario.toml`** (ejemplo):
 

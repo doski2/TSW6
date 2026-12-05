@@ -1,0 +1,8 @@
+{
+  "esquema": "tsw6-formaciones/1",
+  "_doc": "Se elige por Tren.Coches al empezar. Masas de R-14 (lab 20261120a). El factor de freno de 8 coches (−6 a −9 %, fisica.json _masa) está por confirmar: no se pone hasta medirlo (0006).",
+  "formaciones": {
+    "6_coches": { "coches": 6, "masa_t": [320, 340] },
+    "8_coches": { "coches": 8, "masa_t": [455, 475] }
+  }
+}

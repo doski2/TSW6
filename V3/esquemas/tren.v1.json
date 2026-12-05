@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-tren/1",
+  "title": "trenes/<id>/tren.json: identidad, familias, mandos y seguridad (estructura.md § 3)",
+  "type": "object",
+  "required": ["esquema", "id", "nombre", "clase_ue", "familias", "mandos"],
+  "additionalProperties": false,
+  "patternProperties": { "^_": {} },
+  "properties": {
+    "esquema": { "const": "tsw6-tren/1" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "nombre": { "type": "string", "minLength": 1 },
+    "clase_ue": { "type": "string", "minLength": 1, "description": "prefijo de la clase UE (trenes/indice.txt)" },
+    "familias": {
+      "type": "object",
+      "required": ["mando", "servicio"],
+      "additionalProperties": false,
+      "properties": {
+        "mando": { "enum": ["curva"], "description": "una familia nueva se añade aquí al crearla (D.6d)" },
+        "servicio": { "enum": ["cercanias"] }
+      }
+    },
+    "mandos": {
+      "type": "object",
+      "required": ["freno"],
+      "additionalProperties": false,
+      "patternProperties": { "^_": {} },
+      "properties": {
+        "freno": {
+          "type": "object",
+          "required": ["control", "neutro", "fondo"],
+          "additionalProperties": false,
+          "patternProperties": { "^_": {} },
+          "properties": {
+            "control": { "type": "string", "minLength": 1 },
+            "neutro": { "type": "number", "minimum": 0, "maximum": 1 },
+            "fondo": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "seguridad": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sistema", "detectar"],
+        "additionalProperties": false,
+        "patternProperties": { "^_": {} },
+        "properties": {
+          "sistema": { "type": "string", "minLength": 1 },
+          "detectar": {
+            "type": "object",
+            "required": ["campo", "igual"],
+            "additionalProperties": false,
+            "properties": {
+              "campo": { "type": "string", "description": "nombre genérico de campos.json" },
+              "igual": { "type": "number" },
+              "sin_mando": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "puertas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lado": {
+          "type": "object",
+          "additionalProperties": { "enum": ["izquierda", "derecha"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "esquema": "tsw6-tren/1",
+  "id": "m3a_mnr",
+  "nombre": "M3A (Metro-North)",
+  "clase_ue": "RVM_NYH_MNR_M3a",
+  "familias": { "mando": "curva", "servicio": "cercanias" },
+  "mandos": {
+    "freno": { "control": "MasterController", "neutro": 0.72, "fondo": 0.27 },
+    "_freno": "la v1 solo escribe el freno (A.3); neutro y fondo deben coincidir con fisica.json (la carga lo comprueba)"
+  },
+  "seguridad": [
+    {
+      "sistema": "ACSES",
+      "detectar": { "campo": "demanda_freno", "igual": -4, "sin_mando": true },
+      "_doc": "0005 I.5: BrakePos −4 sin que el mando lo pida"
+    }
+  ],
+  "puertas": { "lado": { "1": "izquierda", "2": "derecha" } }
+}

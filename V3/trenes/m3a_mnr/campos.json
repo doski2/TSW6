@@ -1,4 +1,5 @@
 {
+  "esquema": "tsw6-campos/1",
   "_doc": "Nombre genérico (común, unidades en el nombre) → nombre canónico del catálogo de la M3A. ADR 0005 I.2/I.3. Las claves que empiezan por _ no son campos.",
   "velocidad_ms": "Function.HUD_GetSpeed.Speed (ms)",
   "aceleracion_ms2": "Function.HUD_GetAcceleration.Acceleration (ms2)",

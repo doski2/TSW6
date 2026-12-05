@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-fisica/1",
+  "title": "trenes/<id>/fisica.json: física medida del tren (0005 I.1, 0006)",
+  "type": "object",
+  "required": ["esquema", "curva_freno", "tiempo_muerto_s", "tau_s", "decel_max_servicio_ms2"],
+  "additionalProperties": false,
+  "patternProperties": { "^_": {} },
+  "$defs": {
+    "decel": { "type": "number", "exclusiveMinimum": 0, "maximum": 3 },
+    "pos": { "type": "number", "minimum": 0, "maximum": 1 },
+    "segundos": { "type": "number", "minimum": 0, "maximum": 10 },
+    "factor": { "type": "number", "minimum": 0.5, "maximum": 1.5 }
+  },
+  "properties": {
+    "esquema": { "const": "tsw6-fisica/1" },
+    "curva_freno": {
+      "type": "object",
+      "required": ["neutro", "puntos"],
+      "additionalProperties": false,
+      "patternProperties": { "^_": {} },
+      "properties": {
+        "continua": { "type": "boolean" },
+        "neutro": { "$ref": "#/$defs/pos" },
+        "puntos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "prefixItems": [{ "$ref": "#/$defs/pos" }, { "$ref": "#/$defs/decel" }],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "[posición del mando, deceleración en m/s² en marcha]; la carga comprueba que la deceleración crece"
+        },
+        "refuerzo_baja_v": {
+          "type": "object",
+          "required": ["v_ms", "factor"],
+          "additionalProperties": false,
+          "patternProperties": { "^_": {} },
+          "properties": {
+            "v_ms": { "type": "number", "minimum": 0, "maximum": 20 },
+            "factor": { "$ref": "#/$defs/factor" }
+          }
+        }
+      }
+    },
+    "demanda_freno": {
+      "type": "object",
+      "required": ["a", "b"],
+      "additionalProperties": false,
+      "patternProperties": { "^_": {} },
+      "properties": { "a": { "type": "number" }, "b": { "type": "number" } }
+    },
+    "freno_combinado": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^_": {} },
+      "properties": {
+        "tope_electrico_kN_eje": { "type": "number", "minimum": 0 },
+        "electrico_se_apaga_ms": { "type": "number", "minimum": 0 }
+      }
+    },
+    "tiempo_muerto_s": { "$ref": "#/$defs/segundos" },
+    "tau_s": { "$ref": "#/$defs/segundos" },
+    "decel_max_servicio_ms2": { "$ref": "#/$defs/decel" },
+    "decel_confort_juego_ms2": { "$ref": "#/$defs/decel" },
+    "factor_freno": {
+      "$ref": "#/$defs/factor",
+      "description": "multiplica la curva; por defecto 1, lo cambia la formación"
+    },
+    "deriva": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^_": {} },
+      "properties": {
+        "c0_ms2": { "type": "number" },
+        "c2_s2_m": { "type": "number" },
+        "k_pendiente_ms2": { "type": "number" },
+        "largo_media_m": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

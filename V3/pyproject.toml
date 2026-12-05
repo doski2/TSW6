@@ -8,7 +8,7 @@ description = "Autopiloto de Train Sim World 6 (V3): la v1 solo frena"
 readme = "README.md"
 requires-python = ">=3.12"
 dynamic = ["version"]
-dependencies = []
+dependencies = ["jsonschema>=4.23"]
 
 [project.optional-dependencies]
 dev = [
@@ -17,6 +17,7 @@ dev = [
     "ruff>=0.6",
     "pyright>=1.1.380",
     "import-linter>=2.1",
+    "types-jsonschema>=4.23",
 ]
 
 [tool.hatch.version]
@@ -40,7 +41,8 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "RUF"]
 # RUF001–003: avisan de caracteres «ambiguos» (–, ´) que son normales en texto en español.
-ignore = ["RUF001", "RUF002", "RUF003"]
+# N818: pide el sufijo inglés «Error» en las excepciones; los nombres van en español (E1).
+ignore = ["RUF001", "RUF002", "RUF003", "N818"]
 
 # ---------------------------------------------------------------- tipos (D.1: tipado estricto)
 [tool.pyright]
@@ -97,3 +99,37 @@ name = "Nadie usa el panel ni las herramientas"
 type = "forbidden"
 source_modules = ["autopiloto.nucleo", "autopiloto.adaptadores"]
 forbidden_modules = ["autopiloto.panel", "autopiloto.herramientas"]
+
+# ---------------------------------------------------------------- límites (docs/mantenimiento.md § 6)
+# Lo que crece. Aviso: señal para partir un módulo o archivar. Máximo: la CI falla. Se suben aquí,
+# con el motivo en un comentario. `python -m autopiloto.herramientas.limites`.
+[[tool.autopiloto.limites.lineas]]
+patrones = ["src/**/*.py", "herramientas/*.py"]
+aviso = 400
+maximo = 600
+
+[[tool.autopiloto.limites.lineas]]
+patrones = ["tests/**/*.py", "trenes/*/tests/*.py"]
+aviso = 400
+maximo = 800
+
+[[tool.autopiloto.limites.lineas]]
+patrones = ["mods/**/*.lua"]
+aviso = 400
+maximo = 800
+
+[[tool.autopiloto.limites.lineas]]
+# SESIONES se archiva por meses en plan/sesiones/ al pasar el aviso (mantenimiento.md § 6).
+patrones = ["plan/SESIONES.md"]
+aviso = 300
+maximo = 600
+
+[[tool.autopiloto.limites.lineas]]
+patrones = ["*.md", "docs/*.md", "plan/**/*.md", "trenes/*/NOTAS.md", "rutas/*/NOTAS.md"]
+aviso = 400
+maximo = 800
+
+[[tool.autopiloto.limites.carpetas]]
+# M5: episodios y fixtures de cada tren; solo aviso.
+patrones = ["trenes/*/tests"]
+aviso_mb = 20

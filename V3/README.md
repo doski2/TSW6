@@ -18,13 +18,17 @@ Documentos de la arquitectura: [docs/estructura.md](docs/estructura.md),
 Entorno propio en `V3\.venv` (fuera de git). Desde `V3\`:
 
 ```powershell
-uv venv .venv; uv pip install --python .venv\Scripts\python.exe -e ".[dev]"
-.venv\Scripts\ruff check src tests; .venv\Scripts\ruff format --check src tests
+uv sync --extra dev                           # crea .venv con las versiones de uv.lock (M2)
+.venv\Scripts\ruff check src tests trenes; .venv\Scripts\ruff format --check src tests trenes
 .venv\Scripts\pyright -p pyproject.toml      # -p: si no, coge el pyrightconfig.json de la raíz
 .venv\Scripts\lint-imports                    # capas de arquitectura.md § 2
 .venv\Scripts\python -m pytest
+.venv\Scripts\python -m autopiloto.herramientas.limites   # lo que crece (mantenimiento.md § 6)
 busted                                          # mods Lua
 ```
+
+Actualizar dependencias (en la revisión de cada fase, mantenimiento.md § 9): `uv lock --upgrade`,
+`uv sync --extra dev` y todo lo de arriba en verde.
 
 La CI ([.github/workflows/v3.yml](../.github/workflows/v3.yml)) pasa lo mismo en Linux y Windows.
 

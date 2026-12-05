@@ -1,0 +1,10 @@
+# Preferencias del usuario: la capa «usuario» de la configuración (estructura.md § 5, E4: en git).
+# Lo que no esté aquí sale de los valores por defecto del código (src/autopiloto/config/defecto.py).
+esquema = "tsw6-usuario/1"
+
+[frenado]
+estilo = "normal"          # conservador | normal | agresivo
+margen_parada_m = 1.0
+
+[panel]
+puerto = 8765

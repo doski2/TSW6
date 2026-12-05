@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-claves/1",
+  "title": "esquemas/claves.json: registro de claves de la configuración",
+  "type": "object",
+  "required": ["esquema", "claves"],
+  "additionalProperties": false,
+  "patternProperties": { "^_": {} },
+  "properties": {
+    "esquema": { "const": "tsw6-claves/1" },
+    "claves": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["capas", "panel"],
+        "additionalProperties": false,
+        "properties": {
+          "capas": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["sesion", "formacion", "tren", "ruta", "usuario"] }
+          },
+          "panel": { "type": "boolean" },
+          "unidades": { "type": "string" },
+          "doc": { "type": "string" }
+        }
+      }
+    }
+  }
+}

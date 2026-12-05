@@ -1,4 +1,5 @@
 {
+  "esquema": "tsw6-fisica/1",
   "_doc": "Física medida de la M3A (ADR 0005 I.1). Fuente: R-14 § Análisis sin juego (2026-11-20) y § Resultados con lab 20261120a (2026-12-05), 7 capturas (6 y 8 coches). Borrador: falta pendiente marcada y lluvia.",
   "curva_freno": {
     "continua": true,
@@ -19,6 +20,6 @@
   "decel_max_servicio_ms2": 0.91,
   "_decel_max": "en marcha; ~1,05 por debajo de 4 m/s. El ACSES midió 1,1–1,25 en noviembre: sin explicar (¿a baja velocidad?)",
   "decel_confort_juego_ms2": 0.447,
-  "masa": "con 8 coches y 460–470 t frena un 6–9 % menos que con 6 y 330 t (0,45: 0,64 frente a 0,70): el tren compensa casi toda la carga. Por confirmar con más frenadas iguales",
+  "_masa": "con 8 coches y 460–470 t frena un 6–9 % menos que con 6 y 330 t (0,45: 0,64 frente a 0,70): el tren compensa casi toda la carga. Por confirmar con más frenadas iguales",
   "deriva": { "c0_ms2": 0.0148, "c2_s2_m": 0.000029, "k_pendiente_ms2": 7.7, "largo_media_m": 260 }
 }

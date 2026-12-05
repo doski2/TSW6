@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-usuario/1",
+  "title": "config/usuario.toml: preferencias del usuario (estructura.md § 5)",
+  "type": "object",
+  "required": ["esquema"],
+  "additionalProperties": false,
+  "properties": {
+    "esquema": { "const": "tsw6-usuario/1" },
+    "frenado": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "estilo": { "enum": ["conservador", "normal", "agresivo"] },
+        "margen_parada_m": { "type": "number", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "puerto": { "type": "integer", "minimum": 1024, "maximum": 65535 }
+      }
+    }
+  }
+}

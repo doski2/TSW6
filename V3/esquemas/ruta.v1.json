@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-ruta/1",
+  "title": "rutas/<id>/ruta.json: identidad y ajustes por estación y vía (estructura.md § 4)",
+  "type": "object",
+  "required": ["esquema", "id", "nombre", "reconocer"],
+  "additionalProperties": false,
+  "patternProperties": { "^_": {} },
+  "properties": {
+    "esquema": { "const": "tsw6-ruta/1" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "nombre": { "type": "string", "minLength": 1 },
+    "reconocer": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": { "tsw_hud_db": { "type": "string", "minLength": 1 } },
+      "description": "cómo se sabe que estamos en esta ruta (R-15)"
+    },
+    "estaciones": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "patternProperties": { "^_": {} },
+        "properties": {
+          "vias": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "patternProperties": { "^_": {} },
+              "properties": {
+                "ajuste_parada_m": { "type": "number", "minimum": -20, "maximum": 20 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

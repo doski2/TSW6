@@ -30,6 +30,7 @@ from autopiloto.adaptadores.ficheros.log_v2 import (
     leer_cabecera,
     leer_log_v2,
 )
+from autopiloto.config.indice import tren_de_clase
 from autopiloto.nucleo.medidas import MPH_A_MS, Medidas
 
 V3 = Path(__file__).resolve().parents[3]
@@ -310,21 +311,6 @@ def huecos(muestras: Sequence[Medidas], minimo_s: float = HUECO_S) -> list[Hueco
 
 
 # ------------------------------------------------------------------ línea de comandos
-
-
-def tren_de_clase(clase: str | None) -> str | None:
-    """Id del tren con ``trenes/indice.txt`` (gana el prefijo más largo)."""
-    if not clase:
-        return None
-    mejor: tuple[int, str] | None = None
-    for linea in (V3 / "trenes" / "indice.txt").read_text(encoding="utf-8").splitlines():
-        linea = linea.strip()
-        if not linea or linea.startswith("#") or "|" not in linea:
-            continue
-        prefijo, tren = (p.strip() for p in linea.split("|", 1))
-        if clase.startswith(prefijo) and (mejor is None or len(prefijo) > mejor[0]):
-            mejor = (len(prefijo), tren)
-    return mejor[1] if mejor else None
 
 
 def _fisica_tren(tren: str) -> dict[str, object]:

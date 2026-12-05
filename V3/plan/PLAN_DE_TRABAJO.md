@@ -90,6 +90,9 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
   puente propio (`%TEMP%\TSW6BridgeV3\`), sin tocar el probe de V2.
 - **Salida:** CI verde; línea base de V2 calculada para la M3A y episodios extraídos (R-02: 4,4 h de
   logs); el mod mínimo pasa el humo en el juego (`saludo` + 30 s de `ciclo` + una orden confirmada).
+- **Hecho (2026-12-05):** paquete y CI (sin probar en GitHub); arnés de V2 (línea base y 46
+  episodios de la M3A); `esquemas/` y `config/` (la resolución de capas, adelantada de la Fase 3);
+  plan de mantenimiento y límites de lo que crece. **Falta:** el mod (M1–M2) y ver la CI en GitHub.
 
 ## Fase 3 — Núcleo + M3A
 
@@ -97,7 +100,7 @@ Orden cambiado el 2026-12-05 (PREGUNTAS § J, B.1): primero la M3A, porque todo 
 es de ella.
 
 - **Entregables:** bucle de etapas, políticas cartel / andén / semáforo / emergencia, árbitro,
-  modelo de vehículo genérico, resolución de configuración por capas (0007), paquete M3A y
+  modelo de vehículo genérico, uso de la configuración por capas (0007, ya resuelta en la F2), paquete M3A y
   **simulador** de bucle cerrado con `fisica.json` (arquitectura.md A6: mide A.5 sin juego).
 - **Salida:** V3 pasa los episodios de la M3A e **iguala o mejora la línea base de V2** en el
   simulador ([0008](decisiones/0008-oraculo-por-resultados-y-episodios.md)); cobertura del núcleo ≥ 90 %.
@@ -139,9 +142,10 @@ esta tabla queda fuera de la v1. Cada punto tendrá su ADR antes de empezar.
 | Asistente para añadir trenes       | Fase 4         | Lab Lua → paquete → validación                          |
 | Más rutas y trenes                 | Fase 4         | Carpetas `rutas/<id>/` y `trenes/<id>/` (0007)           |
 
-## Mantenimiento a largo plazo (reglas permanentes, a aprobar)
+## Mantenimiento a largo plazo (reglas permanentes)
 
-Detalle y preguntas M1–M5: [docs/mantenimiento.md](../docs/mantenimiento.md) (propuesta).
+Resumen. El plan completo, aprobado el 2026-12-05 (M1–M5): [docs/mantenimiento.md](../docs/mantenimiento.md).
+Límites de lo que crece en `pyproject.toml`; deuda en [deuda.md](deuda.md).
 
 1. Todo PR pasa CI (lint, tipos, tests, episodios).
 2. Toda regla de conducción tiene test y, si cambia comportamiento, ADR.
