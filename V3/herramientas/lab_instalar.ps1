@@ -11,17 +11,35 @@
   -Modo v2  : no copia nada,  TSW6Lab : 0, TelemetryProbeMod : 1
   Antes de tocar mods.txt guarda una copia en mods.txt.bak. Con el juego abierto, los cambios de
   mods.txt se aplican al reiniciarlo.
+  Carpeta de mods: Win64\ue4ss\Mods con UE4SS v4 y Win64\Mods con v3; se elige por dónde está
+  UE4SS.dll. -Mods <carpeta> la fija a mano.
 #>
 param(
     [ValidateSet('lab', 'v2')] [string] $Modo = 'lab',
-    [string] $Juego = 'C:\Program Files (x86)\Steam\steamapps\common\Train Sim World 6'
+    [string] $Juego = 'C:\Program Files (x86)\Steam\steamapps\common\Train Sim World 6',
+    [string] $Mods = ''
 )
 $ErrorActionPreference = 'Stop'
 
 $V3 = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$Mods = Join-Path $Juego 'WindowsNoEditor\TS2Prototype\Binaries\Win64\Mods'
+
+# Carpeta Mods según dónde esté UE4SS.dll: v4 la pone en Win64\ue4ss\ (mods en ue4ss\Mods);
+# v3 la tiene en Win64\ (mods en Win64\Mods). Sin dll, vale la única carpeta que tenga mods.txt.
+function Find-CarpetaMods([string] $win64) {
+    $v4 = Join-Path $win64 'ue4ss'
+    if (Test-Path (Join-Path $v4 'UE4SS.dll')) { return Join-Path $v4 'Mods' }
+    if (Test-Path (Join-Path $win64 'UE4SS.dll')) { return Join-Path $win64 'Mods' }
+    $con = @(@((Join-Path $v4 'Mods'), (Join-Path $win64 'Mods')) |
+             Where-Object { Test-Path (Join-Path $_ 'mods.txt') })
+    if ($con.Count -eq 1) { return $con[0] }
+    if ($con.Count -gt 1) { throw "Hay mods.txt en $($con -join ' y ') y no encuentro UE4SS.dll para elegir. Pasa -Mods." }
+    throw "No encuentro UE4SS en $win64 (ni ue4ss\Mods ni Mods con mods.txt). Pasa la ruta del juego con -Juego o la carpeta con -Mods."
+}
+
+if (-not $Mods) { $Mods = Find-CarpetaMods (Join-Path $Juego 'WindowsNoEditor\TS2Prototype\Binaries\Win64') }
 $ModsTxt = Join-Path $Mods 'mods.txt'
-if (-not (Test-Path $ModsTxt)) { throw "No encuentro $ModsTxt. Pasa la ruta del juego con -Juego." }
+if (-not (Test-Path $ModsTxt)) { throw "No encuentro $ModsTxt. Pasa la ruta del juego con -Juego o la carpeta con -Mods." }
+Write-Host "Carpeta de mods: $Mods"
 
 function Set-ModLinea([string[]] $lineas, [string] $mod, [int] $valor) {
     $patron = '^\s*' + [regex]::Escape($mod) + '\s*:\s*\d+\s*$'
