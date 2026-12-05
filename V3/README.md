@@ -12,6 +12,6 @@ No importar nada de `V2/` ni de `tsw6/` desde el código de V3.
 **Siguiente paso:** el mod Lua y su contrato ([decisión 0002](plan/decisiones/0002-empezar-por-el-mod-lua.md),
 [preguntas § H](plan/PREGUNTAS.md#h-mod-lua)).
 
-Estructura prevista (aún vacía salvo `plan/`): `src/` (Python), `mods/` (Lua), `docs/`, `tests/`.
+Estructura: [docs/estructura.md](docs/estructura.md) (borrador de la Fase 1, por aprobar).
 
 Origen: PR #4 (`claude/project-thread-nc3odx`), que proponía estos documentos en `plan/` en la raíz.

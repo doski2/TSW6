@@ -1,0 +1,287 @@
+# Estructura de V3
+
+- **Estado:** borrador para aprobar (Fase 1, primer documento). No se escribe código de la Fase 2
+  hasta aprobarlo.
+- **Fecha:** 2026-12-05
+- **Sale de:** [0003](../plan/decisiones/0003-estructura-por-tren-y-familia.md) (carpeta por tren y
+  familias), [0005](../plan/decisiones/0005-organizacion-tras-fase-l.md) (curva de mando,
+  `campos.json`), [0006](../plan/decisiones/0006-freno-m3a-tras-lab-20261120a.md) y
+  [0007](../plan/decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md) (rutas y
+  configuración por capas).
+
+Qué carpetas tiene V3, qué puede ir en cada una y cómo se describe un tren, una ruta y la
+configuración. Las dudas abiertas están al final, en [§ 9](#9-dudas-abiertas), numeradas como
+**E1, E2…** para poder contestarlas por número.
+
+---
+
+## 1. Reglas
+
+1. **Los trenes y las rutas son datos.** En `trenes/<id>/` y `rutas/<id>/` no hay lógica de
+   conducción: solo datos, pruebas, logs y notas (0003, regla 1).
+2. **El código vive una sola vez, en su familia.** Si un tren necesita un comportamiento nuevo, se
+   añade a su familia (`mando/` o `servicio/`) y vale para todos los trenes de esa familia (0003,
+   regla 2).
+3. **Un tren o una ruta nuevos no cambian `core/`.** Si hace falta, se discute la abstracción con
+   ADR (plan, regla 3).
+4. **Arreglar un tren no puede romper otro.** Los tests de todos los trenes corren en cada PR
+   (0003, regla 3).
+5. **Herramientas comunes**, con el tren y la ruta como parámetro. Una herramienta exclusiva de un
+   tren es la excepción y lleva el motivo escrito (0003, regla 4).
+6. **Los ficheros son la fuente de la configuración.** El panel los lee y escribe; no guarda nada
+   aparte (0007).
+7. **Todo fichero de datos tiene esquema y versión** y se valida al cargar. Un error de datos para
+   con un mensaje claro; nunca se sustituye por un valor por defecto en silencio (0007).
+8. **Lo grande va fuera de git** (sesiones, logs, catálogos completos). A git van los resúmenes y
+   los recortes que usan los tests (D.6c, F.3, H.12).
+
+## 2. El árbol
+
+Leyenda: **hoy** = ya existe · **F2** = se crea en la Fase 2 · *(fuera de git)*.
+
+```text
+V3/
+  README.md                 qué es y por dónde empezar                         hoy
+  AGENTS.md                 instrucciones únicas para asistentes de IA (F.4)   F2
+  pyproject.toml            paquete Python 3.12+, ruff, pyright, pytest        F2
+  docs/                     documentación definitiva                           hoy (este fichero)
+    estructura.md           este documento
+    contrato-mod.md         contrato 3.0 con el mod (Fase 1, segundo)
+    arquitectura.md         capas, flujo de un tick, tipos (Fase 1, tercero)
+  plan/                     planificación: preguntas, ADR, investigaciones      hoy
+  esquemas/                 JSON Schema de cada fichero de datos                F2
+  config/
+    usuario.toml            preferencias del usuario (capa «usuario»)          F2
+  src/tsw6/                 el paquete Python                                   F2
+    core/                   bucle de etapas, árbitro, tipos; no sabe de trenes
+    config/                 carga, valida y resuelve las capas de configuración
+    politicas/              cartel, andén, semáforo/señal, emergencia
+    mando/curva/            «quiero −0,8 m/s²» → posición del mando (0005 I.1)
+    servicio/cercanias/     perfil de servicio: márgenes, precisión, regla de salida
+    adaptadores/            mod/ (IPC con TSW6Bridge), ficheros/ (logs, replay)
+    panel/                  panel web local (D.4)
+    herramientas/           análisis y utilidades, con el tren como parámetro
+  tests/                    tests del núcleo y del código común (pytest)       F2
+  mods/                     mods Lua de UE4SS                                   hoy
+    shared/                 código común de los mods (JSON, nombres, texto)    hoy
+    TSW6Lab/                laboratorio: catálogo y captura                    hoy
+    TSW6Bridge/             el mod de producción (Fase 2, parte del lab: 0005 I.6)
+    tests/                  tests busted                                        hoy
+  herramientas/             scripts del lab de hoy (ver E3)                     hoy
+  trenes/
+    indice.txt              prefijo de clase UE → id del tren                  hoy
+    <id>/                   un tren (§ 3)                                       hoy (m3a_mnr)
+  rutas/
+    indice.txt              cómo se reconoce cada ruta → id (ver E2)           F2
+    <id>/                   una ruta (§ 4)                                      F2
+```
+
+Fuera de V3 y sin tocar: `V2/` (el oráculo, 0001), `tsw6/` (legacy) y `tsw_hud.db` (horarios, solo
+lectura). El código de V3 no importa nada de `V2/` ni de `tsw6/`.
+
+**Familias.** Solo se crea una familia cuando hay un tren que la usa (D.6d). Al empezar: `mando/curva/`
+(M3A y 323) y `servicio/cercanias/`. Lo previsto para más adelante (`mando/independiente/`,
+`servicio/mercancias/`…) no se crea vacío.
+
+## 3. Carpeta de un tren: `trenes/<id>/`
+
+El id es `snake_case` ASCII: `m3a_mnr`, `class_323`. `trenes/indice.txt` une el prefijo de la clase
+UE con el id (ya existe y lo usa el lab).
+
+| Fichero o carpeta | Qué es | Quién lo escribe | Git | Hoy |
+| --- | --- | --- | --- | --- |
+| `tren.json` | Identidad, familias, mandos, seguridad | A mano, desde el catálogo | sí | falta |
+| `fisica.json` | Curva de freno, tiempos, deriva, máximos | A mano, con las herramientas | sí | ✅ borrador |
+| `campos.json` | Nombre genérico → nombre canónico | A mano, desde el catálogo | sí | ✅ |
+| `formaciones.json` | Lo que cambia por formación (6 u 8 coches…) | A mano, con lo medido | sí | falta |
+| `NOTAS.md` | Qué se sabe del tren y problemas conocidos | Claude y el usuario | sí | ✅ |
+| `lab/` | Qué captura el lab en este tren (`captura.txt`, `candidatos.txt`) | A mano | sí | ✅ |
+| `catalogo/` | Resumen del catálogo por versión del juego (0004) | Herramienta | sí | falta |
+| `tests/` | Replay de sus logs y casos propios | Claude | sí | falta |
+| `tests/fixtures/` | Recortes de logs para los tests | Herramienta | sí | falta |
+| `investigacion/` | Sesiones del lab (catálogo completo y capturas) | El lab | *no* | ✅ |
+| `logs/` | Sesiones reales del agente | El agente | *no* | falta |
+| `herramientas/` | Solo si algo es exclusivo de este tren, con motivo | Claude | sí | no hace falta |
+
+**`tren.json`** (esquema `tsw6-tren/1`), lo mínimo de la v1:
+
+```json
+{
+  "esquema": "tsw6-tren/1",
+  "id": "m3a_mnr",
+  "nombre": "M3A (Metro-North)",
+  "clase_ue": "RVM_NYH_MNR_M3a",
+  "familias": { "mando": "curva", "servicio": "cercanias" },
+  "mandos": {
+    "freno": { "control": "MasterController", "neutro": 0.72, "fondo": 0.27 }
+  },
+  "seguridad": [
+    { "sistema": "ACSES", "detectar": { "campo": "demanda_freno", "igual": -4, "sin_mando": true } }
+  ],
+  "puertas": { "lado": { "1": "izquierda", "2": "derecha" } }
+}
+```
+
+- `mandos` dice qué eje se escribe y sus límites. La v1 solo escribe el freno (A.3); el contrato
+  admite cualquier eje (H.8).
+- `seguridad` es la 0005 I.5. Si un sistema es de la línea y no del tren, pasa a la ruta cuando haya
+  una segunda ruta que lo necesite (0007).
+- `fisica.json` y `campos.json` siguen como están hoy (0005, 0006). Su esquema se escribe en la
+  Fase 2 a partir de los ficheros actuales.
+
+**`formaciones.json`** (esquema `tsw6-formaciones/1`): solo lo que cambia respecto a `fisica.json`.
+La formación se reconoce por lo que lee el lab al empezar (`Tren.Coches`, `Tren.MasaFormacion`).
+
+```json
+{
+  "esquema": "tsw6-formaciones/1",
+  "formaciones": {
+    "6_coches": { "coches": 6, "masa_t": [320, 340] },
+    "8_coches": { "coches": 8, "masa_t": [455, 475], "fisica": { "factor_freno": 0.93 } }
+  }
+}
+```
+
+`factor_freno` 0,93 es un ejemplo sacado de la nota de masa de `fisica.json` (−6 a −9 %), **por
+confirmar** con más frenadas (0006).
+
+## 4. Carpeta de una ruta: `rutas/<id>/`
+
+Nueva con la 0007. Mismas reglas que un tren: datos, notas e investigación; nada de lógica.
+
+| Fichero o carpeta | Qué es | Git |
+| --- | --- | --- |
+| `ruta.json` | Identidad, seguridad de la línea, ajustes por estación y vía | sí |
+| `NOTAS.md` | Qué se sabe de la ruta | sí |
+| `mapa/` | Mapa de la ruta por odómetro (idea «Mapa de ruta», más adelante) | resumen sí |
+| `investigacion/` | Pasadas grabadas para hacer el mapa | *no* |
+
+**`ruta.json`** (esquema `tsw6-ruta/1`):
+
+```json
+{
+  "esquema": "tsw6-ruta/1",
+  "id": "gct_mnr",
+  "nombre": "Grand Central Corridor (MNR)",
+  "reconocer": { "tsw_hud_db": "Grand Central Corridor (MNR)" },
+  "estaciones": {
+    "North White Plains": {
+      "vias": { "3": { "ajuste_parada_m": -1.5, "_por_que": "el punto del juego queda corto" } }
+    }
+  }
+}
+```
+
+- Los nombres de estación y vía son los del objetivo del HUD («North White Plains, vía 3»).
+- `ajuste_parada_m` es un ejemplo del tipo de ajuste que el panel dejaría cambiar (0007). No hay
+  ninguno medido todavía.
+- Cómo se sabe en qué ruta estamos es **UNKNOWN** (ver E2).
+
+## 5. Configuración por capas
+
+De la más concreta a la más general (0007):
+
+```text
+sesión → formación → tren → ruta → usuario → valores por defecto del núcleo
+```
+
+| Capa | De dónde sale | Ejemplos |
+| --- | --- | --- |
+| sesión | Lo que se lee al empezar: servicio (p. ej. 508), formación real, clima | `servicio`, `lluvia` |
+| formación | `trenes/<id>/formaciones.json` | `factor_freno` |
+| tren | `trenes/<id>/tren.json`, `fisica.json`, `campos.json` | curva de freno, ACSES |
+| ruta | `rutas/<id>/ruta.json` | ajuste de una vía |
+| usuario | `config/usuario.toml` | márgenes, estilo, puerto del panel |
+| por defecto | El código (`src/tsw6/config/`) | lo que nadie más define |
+
+En la 0007 la capa más concreta se llama «servicio (sesión)». Aquí se llama **sesión**, para no
+confundirla con la familia de servicio (`servicio/cercanias/`).
+
+**Cómo se resuelve un valor:**
+
+1. Cada clave está declarada en `esquemas/` con su tipo, unidades, rango y **las capas que pueden
+   definirla**. Por ejemplo, la curva de freno solo puede venir del tren o de la formación, nunca del
+   usuario. Así una preferencia no puede pisar la física de un tren sin querer.
+2. Se busca de la capa más concreta a la más general y gana la primera que tenga la clave. Los
+   objetos se mezclan clave a clave; los números, textos y listas se sustituyen enteros.
+3. El resultado es la **configuración resuelta**, inmutable durante la sesión. Cada valor lleva su
+   origen (capa y fichero), para el panel y para los logs.
+4. Al empezar la sesión se valida todo. Un fallo para la sesión con un mensaje que dice fichero,
+   clave y motivo.
+
+**`config/usuario.toml`** (ejemplo):
+
+```toml
+[frenado]
+estilo = "normal"          # conservador | normal | agresivo
+margen_parada_m = 1.0
+
+[panel]
+puerto = 8765
+```
+
+**Qué se puede cambiar desde el panel:** lo marca el esquema de cada clave (`"panel": true`). Al
+empezar, solo los ajustes de usuario y los de estación y vía de una ruta. La física del tren se
+cambia en el fichero (0007).
+
+## 6. Código: `src/tsw6/`
+
+Un único paquete instalable (D.3), Python 3.12+ con tipado estricto (D.1). Las dependencias van en
+una sola dirección:
+
+```text
+panel, herramientas ─► core ◄─ politicas, mando, servicio
+                        ▲
+adaptadores ────────────┘        config ─► (lo usan todos; no depende de nadie)
+```
+
+- `core/` define los tipos (`WorldState`, `Target`, `Command`…) y el bucle de etapas (D.2). No
+  importa nada de `politicas/`, `mando/`, `servicio/` ni `adaptadores/`: los recibe ya construidos.
+- `politicas/`, `mando/` y `servicio/` reciben la configuración resuelta; no leen ficheros.
+- `adaptadores/` es lo único que habla con el exterior (mod, disco).
+- El detalle va en `docs/arquitectura.md`.
+
+## 7. Tests
+
+| Dónde | Qué | Con qué |
+| --- | --- | --- |
+| `tests/` | Núcleo, políticas, familias y resolución de capas | pytest |
+| `trenes/<id>/tests/` | Replay de los logs del tren y casos propios (paridad con V2, 0001) | pytest |
+| `mods/tests/` | Mods Lua con objetos UE simulados | busted (ya existe: 70 tests) |
+
+`pytest` recoge `tests/` y `trenes/*/tests/` en una sola pasada, así un cambio que rompe otro tren
+se ve en el mismo PR (regla 4).
+
+## 8. Fuera de git
+
+| Qué | Dónde | Cómo se excluye |
+| --- | --- | --- |
+| Sesiones del lab | `trenes/*/investigacion/`, `rutas/*/investigacion/` | `.gitignore` (ya está para trenes) |
+| Logs del agente | `trenes/*/logs/` | `.gitignore` |
+| Catálogos completos | dentro de `investigacion/` | — |
+
+A git van: resúmenes (`catalogo/`, tablas de `plan/investigaciones/datos/`), recortes para tests
+(`tests/fixtures/`) y todos los ficheros de configuración.
+
+## 9. Dudas abiertas
+
+- **E1. Idioma de los identificadores.** F.5 dice «identificadores en inglés, documentación en
+  español», pero todo lo que ya existe en V3 está en español: carpetas (`trenes/`, `mando/`),
+  claves JSON (`curva_freno`, `dist_parada_m`) y funciones (`usar_campos`, `tren_de`). Opciones:
+  (a) **todo en español**, como hoy, y se corrige F.5; (b) código Python en inglés y datos (JSON,
+  carpetas de trenes y rutas) en español; (c) todo en inglés, renombrando lo de hoy.
+  *Recomendación:* (a). Hay mucho escrito ya, el proyecto es personal (A.4) y mezclar idiomas obliga
+  a traducir en cada frontera. Los tipos del núcleo de la Fase 1 (`WorldState`…) pasarían a
+  `EstadoMundo`, `Objetivo`, `Orden`.
+- **E2. Cómo se reconoce la ruta.** El lab no lee hoy el nombre de la ruta. Se puede sacar de
+  `tsw_hud.db` con el servicio (como `servicio.py`), pero un mismo número puede existir en varias
+  rutas. *Recomendación:* probar en el lab a leer el mapa o la ruta del juego (investigación nueva) y,
+  mientras, usar `tsw_hud.db` + la primera estación del objetivo.
+- **E3. `V3/herramientas/` de hoy.** Son scripts sueltos (`analisis_freno.py`, `lab_panel.py`…).
+  *Recomendación:* se quedan ahí hasta la Fase 2 y entonces pasan a `src/tsw6/herramientas/` con
+  sus tests. `lab_instalar.ps1` se queda en `herramientas/` (es de Windows, no del paquete).
+- **E4. `config/usuario.toml` en git.** *Recomendación:* sí, porque es un proyecto personal (A.4) y
+  así se ve el historial de los ajustes. Si algún día hay más usuarios, pasa a un
+  `usuario.ejemplo.toml`.
+- **E5. Ids de ruta.** *Recomendación:* `snake_case` ASCII, como los trenes, y `rutas/indice.txt`
+  con la forma que salga de E2.

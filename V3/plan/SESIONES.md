@@ -29,9 +29,9 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 **Siguiente sesión — empezar por aquí:**
 
-1. **Fase 1, primer documento:** `V3/docs/estructura.md` (árbol de carpetas con `trenes/`,
-   `rutas/`, `config/`, familias, capas de configuración y esquema de cada fichero). El usuario lo
-   aprueba antes de seguir con `contrato-mod.md` y `arquitectura.md`.
+1. **Fase 1:** el usuario revisa el borrador [docs/estructura.md](../docs/estructura.md) (escrito el
+   2026-12-05) y contesta las dudas **E1–E5** (sobre todo E1: idioma de los identificadores). Después,
+   `contrato-mod.md` y `arquitectura.md`.
 2. Con juego: build del lab con `LoopInGameThreadWithDelay` (v4) y medir el periodo; captura con
    lluvia; más frenadas iguales con 6 y 8 coches; medir dónde se separan `DistanciaParada` y
    `Cabeza` (0006).
