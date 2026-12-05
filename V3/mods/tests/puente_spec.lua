@@ -1,0 +1,287 @@
+---@diagnostic disable: undefined-field, undefined-global
+-- Puente TSW6Bridge (M2) con el UE falso, un disco en memoria y un reloj a mano.
+local json = require("comun_json")
+local texto = require("comun_texto")
+local lectura = require("lectura")
+local ue_falso = require("ue_falso")
+local Puente = require("puente")
+
+local FIXTURES = "mods/shared/fixtures/contrato/"
+
+local function fixture_texto(nombre)
+    return assert(texto.leer_fichero(FIXTURES .. nombre))
+end
+
+local function disco()
+    local d = { ficheros = {}, escrituras = {} }
+    d.fs = {
+        leer = function(n) return d.ficheros[n] end,
+        escribir = function(n, s)
+            d.ficheros[n] = s .. "\n"
+            d.escrituras[n] = (d.escrituras[n] or 0) + 1
+            return true
+        end,
+        anadir = function(n, l)
+            d.ficheros[n] = (d.ficheros[n] or "") .. l .. "\n"
+            return true
+        end,
+        vaciar = function(n) d.ficheros[n] = "" end,
+    }
+    function d.lineas(n)
+        local out = {}
+        for l in (d.ficheros[n] or ""):gmatch("[^\n]+") do out[#out + 1] = assert(json.decode(l)) end
+        return out
+    end
+    function d.json(n) return assert(json.decode(d.ficheros[n])) end
+    function d.eventos(nombre)
+        local out = {}
+        for _, e in ipairs(d.lineas("mod.jsonl")) do
+            if e.tipo == "evento" and e.evento == nombre then out[#out + 1] = e end
+        end
+        return out
+    end
+    return d
+end
+
+-- opts: sin_tren, falla_escritura, catalogo
+local function montar(opts)
+    opts = opts or {}
+    local ue = ue_falso.nuevo()
+    local d = disco()
+    local reloj = { t = 100.0 }
+    local escritas = {}
+    local p = Puente.nuevo({
+        ue = ue,
+        lectura = lectura,
+        actor = function()
+            if opts.sin_tren then return nil, "sin controlador" end
+            return ue.actor, nil, {}
+        end,
+        escribir = function(comp, modo, v)
+            if opts.falla_escritura then return nil, "SetCurrentInputValue: acceso denegado" end
+            escritas[#escritas + 1] = { modo = modo, v = v }
+            comp.CurrentInputValue = v
+            return true
+        end,
+        fs = d.fs,
+        reloj = function() return reloj.t end,
+        hora_utc = function() return "2026-12-05T09:13:57Z" end,
+        info = { build = "prueba", ue4ss = "4.0.0", max_campos = 200 },
+        catalogo = opts.catalogo,
+    })
+    return p, d, ue, reloj, escritas
+end
+
+local function con_config_y_orden(d, cambiar_orden)
+    d.fs.escribir("config.json", fixture_texto("config_m3a.json"))
+    local o = json.decode(fixture_texto("orden.json"))
+    if cambiar_orden then cambiar_orden(o) end
+    d.fs.escribir("orden.json", json.encode(o))
+end
+
+describe("puente: al cargar el tren", function()
+    it("sin tren no escribe nada y dice por qué", function()
+        local p, d = montar({ sin_tren = true })
+        local ok, err = p:empezar("S")
+        assert.is_nil(ok)
+        assert.are.equal("sin controlador", err)
+        assert.is_nil(d.ficheros["mod.jsonl"])
+        assert.is_false(p:ciclo())
+    end)
+
+    it("vacía mod.jsonl y saluda con la clase y lo que sabe hacer", function()
+        local p, d = montar()
+        d.fs.anadir("mod.jsonl", '{"tipo":"evento","evento":"viejo","t":0}')
+        assert.is_true(p:empezar("20261205T091138Z"))
+        local l = d.lineas("mod.jsonl")
+        assert.are.equal(1, #l)
+        local s = l[1]
+        assert.are.same({ "saludo", "3.0", "RVM_NYH_MNR_M3a-B_C", "20261205T091138Z" }, { s.tipo, s.contrato, s.clase, s.sesion })
+        assert.are.same({ "entrada" }, s.capacidades.modos_escritura)
+        assert.are.equal(9, #s.capacidades.familias)
+    end)
+
+    it("escribe el catálogo y su evento", function()
+        local p, d = montar({ catalogo = function() return { resumen = { mandos = 2, nodos = 2 } } end })
+        p:empezar("S")
+        assert.are.same({ mandos = 2, nodos = 2 }, d.json("catalogo.json").resumen)
+        assert.are.equal(1, #d.eventos("catalogo"))
+    end)
+
+    it("un catálogo que falla no impide el saludo", function()
+        local p, d = montar({ catalogo = function() error("UObject no válido") end })
+        assert.is_true(p:empezar("S"))
+        assert.matches("catálogo: .*UObject no válido", d.eventos("error")[1].texto)
+    end)
+end)
+
+describe("puente: ciclo", function()
+    it("sin config publica los básicos y no acepta órdenes", function()
+        local p, d = montar()
+        p:empezar("S")
+        d.fs.escribir("orden.json", fixture_texto("orden.json"))
+        assert.is_true(p:ciclo())
+        local c = d.json("ciclo.json")
+        assert.are.same({ "ciclo", 1, 0 }, { c.tipo, c.seq, c.config })
+        assert.are.equal(12.5, c.v["Function.HUD_GetSpeed.Speed (ms)"])
+        assert.are.equal("06:36:12", c.v["Juego.Hora"])
+        assert.are.equal("rechazada", c.orden.estado)
+        assert.are.equal("sin configuración válida", c.orden.motivo)
+    end)
+
+    it("con la config de la M3A aplica la orden del freno y la confirma", function()
+        local p, d, ue, reloj, escritas = montar()
+        p:empezar("S")
+        con_config_y_orden(d)
+        reloj.t = reloj.t + 0.1
+        p:ciclo()
+        assert.are.same({ { modo = "entrada", v = 0.45 } }, escritas)
+        assert.are.equal(0.45, ue.actor.MasterController.CurrentInputValue)
+        local c = d.json("ciclo.json")
+        assert.are.equal(1, c.config)
+        assert.are.same({ id = 42, estado = "aplicada", ejes = { freno = { pedido = 0.45, leido = 0.45 } } }, c.orden)
+        assert.are.same({ ultimo = 1201, edad_s = 0 }, c.latido)
+        assert.are.equal(1, #d.eventos("config_aplicada"))
+        assert.are.equal(0.45, c.v["MasterController.Property.CurrentInputValue"])
+    end)
+
+    it("los campos que el tren no da van a fallos como ausentes", function()
+        local p, d = montar()
+        p:empezar("S")
+        con_config_y_orden(d)
+        p:ciclo()
+        local c = d.json("ciclo.json")
+        assert.are.equal("ausente", c.fallos["Function.HUD_GetAmmeter.Amps"])
+        assert.is_nil(c.fallos["Function.HUD_GetSpeed.Speed (ms)"])
+    end)
+
+    it("la misma orden no se vuelve a escribir; el latido envejece", function()
+        local p, d, _, reloj, escritas = montar()
+        p:empezar("S")
+        con_config_y_orden(d)
+        p:ciclo()
+        reloj.t = reloj.t + 2.5
+        p:ciclo()
+        assert.are.equal(1, #escritas)
+        local c = d.json("ciclo.json")
+        assert.are.equal(2, c.seq)
+        assert.are.equal(2.5, c.latido.edad_s)
+        assert.are.equal(1, #d.eventos("config_aplicada")) -- no relee la config en cada ciclo
+    end)
+
+    it("una orden nueva con el latido nuevo se aplica", function()
+        local p, d, ue = montar()
+        p:empezar("S")
+        con_config_y_orden(d)
+        p:ciclo()
+        con_config_y_orden(d, function(o) o.id, o.latido, o.ejes.freno = 43, 1202, 0.6 end)
+        p:ciclo()
+        assert.are.equal(0.6, ue.actor.MasterController.CurrentInputValue)
+        assert.are.equal(1202, d.json("ciclo.json").latido.ultimo)
+    end)
+
+    it("fuera de rango: rechaza y no toca el mando", function()
+        local p, d, ue, _, escritas = montar()
+        p:empezar("S")
+        con_config_y_orden(d, function(o) o.ejes.freno = 0.1 end)
+        p:ciclo()
+        assert.are.equal(0, #escritas)
+        assert.are.equal(0.27, ue.actor.MasterController.CurrentInputValue)
+        local o = d.json("ciclo.json").orden
+        assert.are.same({ "rechazada", "freno = 0.1 fuera de [0.27, 0.72]" }, { o.estado, o.motivo })
+    end)
+
+    it("si el juego da error al escribir: estado fallo con el motivo", function()
+        local p, d = montar({ falla_escritura = true })
+        p:empezar("S")
+        con_config_y_orden(d)
+        p:ciclo()
+        local o = d.json("ciclo.json").orden
+        assert.are.same({ "fallo", "freno: SetCurrentInputValue: acceso denegado" }, { o.estado, o.motivo })
+    end)
+
+    it("orden con id 0 y sin ejes: carga la config sin mover nada", function()
+        local p, d, _, _, escritas = montar()
+        p:empezar("S")
+        con_config_y_orden(d, function(o) o.id, o.ejes = 0, {} end)
+        p:ciclo()
+        assert.are.equal(0, #escritas)
+        assert.are.equal(1, d.json("ciclo.json").config)
+        assert.is_nil(d.json("ciclo.json").orden)
+    end)
+end)
+
+describe("puente: config mala y casos raros", function()
+    it("un componente que el tren no tiene rechaza la config, una sola vez", function()
+        local p, d = montar()
+        p:empezar("S")
+        local c = json.decode(fixture_texto("config_m3a.json"))
+        c.mandos.freno.componente = "NoExiste"
+        d.fs.escribir("config.json", json.encode(c))
+        d.fs.escribir("orden.json", fixture_texto("orden.json"))
+        p:ciclo()
+        p:ciclo()
+        local r = d.eventos("config_rechazada")
+        assert.are.equal(1, #r)
+        assert.are.same({ "mando freno: el tren no tiene el componente NoExiste" }, r[1].motivos)
+        assert.are.equal(0, d.json("ciclo.json").config)
+    end)
+
+    it("config.json a medias: se reintenta en el ciclo siguiente", function()
+        local p, d = montar()
+        p:empezar("S")
+        d.fs.escribir("config.json", fixture_texto("config_m3a.json"):sub(1, 80))
+        d.fs.escribir("orden.json", fixture_texto("orden.json"))
+        p:ciclo()
+        assert.are.equal(0, d.json("ciclo.json").config)
+        assert.are.equal(0, #d.eventos("config_rechazada"))
+        con_config_y_orden(d, function(o) o.id = 43 end)
+        p:ciclo()
+        assert.are.equal(1, d.json("ciclo.json").config)
+    end)
+
+    it("orden.json a medias se ignora", function()
+        local p, d = montar()
+        p:empezar("S")
+        con_config_y_orden(d)
+        p:ciclo()
+        d.fs.escribir("orden.json", '{"tipo":"orden","latido":12')
+        p:ciclo()
+        assert.are.equal("aplicada", d.json("ciclo.json").orden.estado)
+    end)
+
+    it("el actor deja de ser válido: evento y deja de escribir", function()
+        local p, d, ue = montar()
+        p:empezar("S")
+        p:ciclo()
+        ue.valido = function() return false end
+        assert.is_false(p:ciclo())
+        assert.are.equal(1, #d.eventos("actor_invalido"))
+        assert.are.equal(1, d.json("ciclo.json").seq)
+        assert.is_false(p:ciclo())
+    end)
+
+    it("cambio de partida: evento y vuelta a empezar sin config", function()
+        local p, d = montar()
+        p:empezar("S")
+        con_config_y_orden(d)
+        p:ciclo()
+        p:fin_partida()
+        assert.are.equal(1, #d.eventos("fin_partida"))
+        assert.is_true(p:empezar("S2"))
+        p:ciclo()
+        assert.are.equal(1, d.json("ciclo.json").seq)
+    end)
+
+    it("el periodo sale de la config", function()
+        local p, d = montar()
+        p:empezar("S")
+        assert.are.equal(100, p:periodo_ms())
+        local c = json.decode(fixture_texto("config_m3a.json"))
+        c.periodo_ms = 50
+        d.fs.escribir("config.json", json.encode(c))
+        d.fs.escribir("orden.json", fixture_texto("orden.json"))
+        p:ciclo()
+        assert.are.equal(50, p:periodo_ms())
+    end)
+end)

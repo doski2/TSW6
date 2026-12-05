@@ -1,0 +1,74 @@
+---@diagnostic disable: undefined-field, undefined-global
+-- main.lua del puente con UE4SS de mentira: que cargue, enganche los hooks y arranque el ciclo.
+-- No prueba el juego (eso es la prueba de humo de M2); prueba el pegamento.
+local json = require("comun_json")
+local ue_falso = require("ue_falso")
+
+local function cargar_main()
+    local g = { bucles = {}, hooks = {}, logs = {} }
+    local disco = {}
+    local guardado = {}
+    local function sustituir(nombre, valor)
+        guardado[nombre] = package.loaded[nombre]
+        package.loaded[nombre] = valor
+    end
+    local ue = ue_falso.nuevo()
+    ue.actor_falso = ue.actor
+    local real_ue = setmetatable({ actor = function() return ue.actor_falso, nil, {} end }, { __index = ue })
+    sustituir("ue", real_ue)
+    sustituir("ficheros", {
+        carpeta_por_defecto = function() return "MEMORIA" end,
+        asegurar = function() return true end,
+        nuevo = function()
+            return {
+                leer = function(n) return disco[n] end,
+                escribir = function(n, s) disco[n] = s; return true end,
+                anadir = function(n, l) disco[n] = (disco[n] or "") .. l .. "\n"; return true end,
+                vaciar = function(n) disco[n] = "" end,
+            }
+        end,
+    })
+    _G.ExecuteInGameThread = function(fn) fn() end
+    _G.LoopAsync = function(ms, fn) g.bucles[#g.bucles + 1] = { ms = ms, fn = fn } end
+    _G.RegisterInitGameStatePostHook = function(fn) g.hooks[#g.hooks + 1] = fn end
+    _G.print = function(s) g.logs[#g.logs + 1] = s end -- se restaura en after_each
+    local ok, err = pcall(dofile, "mods/TSW6Bridge/Scripts/main.lua")
+    for k, v in pairs(guardado) do package.loaded[k] = v end
+    package.loaded["ue"], package.loaded["ficheros"] = guardado.ue, guardado.ficheros
+    assert(ok, err)
+    return g, disco, ue
+end
+
+local PRINT = print
+
+describe("main.lua del puente (UE4SS de mentira)", function()
+    after_each(function() _G.print = PRINT end)
+
+    it("carga, engancha InitGameState y espera al tren", function()
+        local g = cargar_main()
+        assert.are.equal(1, #g.hooks)
+        assert.are.equal(1, #g.bucles) -- esperar_tren al cargar
+        assert.matches("cargado %(build .*, contrato 3%.0%)", g.logs[1])
+    end)
+
+    it("con tren: saludo, catálogo y bucle del ciclo a 100 ms que escribe ciclo.json", function()
+        local g, disco = cargar_main()
+        assert.is_true(g.bucles[1].fn()) -- encuentra el tren a la primera
+        local saludo = json.decode(disco["mod.jsonl"]:match("^[^\n]+"))
+        assert.are.equal("saludo", saludo.tipo)
+        assert.is_not_nil(disco["catalogo.json"])
+        assert.are.equal(2, #g.bucles)
+        assert.are.equal(100, g.bucles[2].ms)
+        assert.is_false(g.bucles[2].fn())
+        assert.are.equal(1, json.decode(disco["ciclo.json"]).seq)
+    end)
+
+    it("cambio de partida: fin_partida y vuelta a esperar el tren", function()
+        local g, disco = cargar_main()
+        g.bucles[1].fn()
+        g.hooks[1]()
+        assert.matches('"evento":"fin_partida"', disco["mod.jsonl"])
+        assert.is_true(g.bucles[2].fn()) -- el ciclo viejo se para
+        assert.are.equal(3, #g.bucles)   -- y hay una espera nueva
+    end)
+end)

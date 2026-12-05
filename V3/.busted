@@ -3,7 +3,7 @@ return {
     default = {
         ROOT = { "mods/tests" },
         pattern = "_spec",
-        lpath = "mods/shared/?.lua;mods/TSW6Lab/Scripts/?.lua;mods/tests/?.lua",
+        lpath = "mods/shared/?.lua;mods/TSW6Lab/Scripts/?.lua;mods/TSW6Bridge/Scripts/?.lua;mods/tests/?.lua",
         output = "utfTerminal",
     },
 }

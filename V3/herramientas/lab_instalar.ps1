@@ -1,21 +1,26 @@
 <#
 .SYNOPSIS
-  Instala el laboratorio TSW6Lab (V3) en el juego y cambia mods.txt entre laboratorio y V2 (H.11).
+  Instala los mods de V3 en el juego (laboratorio TSW6Lab o puente TSW6Bridge) y cambia mods.txt
+  entre ellos y V2 (H.11). Solo uno activo a la vez.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1            # modo lab
-  powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1 -Modo v2   # vuelve a V2
+  powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1               # modo lab
+  powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1 -Modo puente  # mod M2
+  powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1 -Modo v2      # vuelve a V2
 
 .NOTES
-  -Modo lab : copia el lab, TSW6Lab : 1, TelemetryProbeMod : 0, ApiExplorerMod : 0
-  -Modo v2  : no copia nada,  TSW6Lab : 0, TelemetryProbeMod : 1
+  -Modo lab    : copia el lab,    TSW6Lab : 1, TSW6Bridge : 0, TelemetryProbeMod : 0, ApiExplorerMod : 0
+  -Modo puente : copia el puente, TSW6Lab : 0, TSW6Bridge : 1, TelemetryProbeMod : 0, ApiExplorerMod : 0
+  -Modo v2     : no copia nada,   TSW6Lab : 0, TSW6Bridge : 0, TelemetryProbeMod : 1
+  El puente lleva, además de lo suyo, shared\ y los módulos del lab que lee (ue, lectura, valor,
+  pasos, catalogo y su config), todo en una carpeta.
   Antes de tocar mods.txt guarda una copia en mods.txt.bak. Con el juego abierto, los cambios de
   mods.txt se aplican al reiniciarlo.
   Carpeta de mods: Win64\ue4ss\Mods con UE4SS v4 y Win64\Mods con v3; se elige por dónde está
   UE4SS.dll. -Mods <carpeta> la fija a mano.
 #>
 param(
-    [ValidateSet('lab', 'v2')] [string] $Modo = 'lab',
+    [ValidateSet('lab', 'puente', 'v2')] [string] $Modo = 'lab',
     [string] $Juego = 'C:\Program Files (x86)\Steam\steamapps\common\Train Sim World 6',
     [string] $Mods = ''
 )
@@ -66,20 +71,32 @@ if ($Modo -eq 'lab') {
     Write-Host "Puntero: $docs\v3_root.txt -> $V3"
 }
 
+if ($Modo -eq 'puente') {
+    $destino = Join-Path $Mods 'TSW6Bridge\Scripts'
+    New-Item -ItemType Directory -Force $destino | Out-Null
+    Get-ChildItem $destino -Filter *.lua | Remove-Item -Force
+    Copy-Item (Join-Path $V3 'mods\shared\*.lua') $destino
+    foreach ($m in @('ue', 'lectura', 'valor', 'pasos', 'catalogo', 'config')) {
+        Copy-Item (Join-Path $V3 "mods\TSW6Lab\Scripts\$m.lua") $destino
+    }
+    Copy-Item (Join-Path $V3 'mods\TSW6Bridge\Scripts\*.lua') $destino
+    $n = (Get-ChildItem $destino -Filter *.lua).Count
+    Write-Host "Copiados $n ficheros Lua a $destino"
+    Write-Host "Puente: $env:TEMP\TSW6BridgeV3 (prueba de humo: python -m autopiloto.herramientas.humo_puente)"
+}
+
 Copy-Item $ModsTxt "$ModsTxt.bak" -Force
 $texto = [IO.File]::ReadAllText($ModsTxt)
 $lineas = $texto -split "`r?`n"
 if ($lineas.Count -gt 0 -and $lineas[-1] -eq '') { $lineas = $lineas[0..($lineas.Count - 2)] }
 
-if ($Modo -eq 'lab') {
-    $lineas = Set-ModLinea $lineas 'TSW6Lab' 1
-    $lineas = Set-ModLinea $lineas 'TelemetryProbeMod' 0
-    $lineas = Set-ModLinea $lineas 'ApiExplorerMod' 0
-} else {
-    $lineas = Set-ModLinea $lineas 'TSW6Lab' 0
-    $lineas = Set-ModLinea $lineas 'TelemetryProbeMod' 1
-}
+$activos = @{
+    'lab'    = @{ TSW6Lab = 1; TSW6Bridge = 0; TelemetryProbeMod = 0; ApiExplorerMod = 0 }
+    'puente' = @{ TSW6Lab = 0; TSW6Bridge = 1; TelemetryProbeMod = 0; ApiExplorerMod = 0 }
+    'v2'     = @{ TSW6Lab = 0; TSW6Bridge = 0; TelemetryProbeMod = 1 }
+}[$Modo]
+foreach ($mod in $activos.Keys) { $lineas = Set-ModLinea $lineas $mod $activos[$mod] }
 [IO.File]::WriteAllText($ModsTxt, ($lineas -join "`r`n") + "`r`n", (New-Object Text.UTF8Encoding($true)))
 
 Write-Host "mods.txt en modo $Modo (copia en mods.txt.bak):"
-Get-Content $ModsTxt | Where-Object { $_ -match 'TSW6Lab|TelemetryProbeMod|ApiExplorerMod|Keybinds' } | ForEach-Object { "  $_" }
+Get-Content $ModsTxt | Where-Object { $_ -match 'TSW6Lab|TSW6Bridge|TelemetryProbeMod|ApiExplorerMod|Keybinds' } | ForEach-Object { "  $_" }

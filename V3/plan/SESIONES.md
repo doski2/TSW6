@@ -113,13 +113,31 @@ recomendación y pidió «algún límite de líneas, algo que pueda crecer».
   (entiende sus 26 campos). `tren.json` lleva el modo de escritura (`entrada`). 156 tests de Python
   y 95 de Lua.
 
+**Mod M2 adelantado sin juego (misma sesión):** el usuario pidió adelantar M2 sin juego.
+
+- **`mods/TSW6Bridge/`**: `puente.lua` (núcleo inyectable: saludo, catálogo, config entera o
+  rechazada, componente que existe, orden aplicada/rechazada/fallo con confirmación, latido,
+  `actor_invalido`, `fin_partida`, periodo de la config), `ficheros.lua`, `main.lua` (UE4SS) y
+  `puente_config.lua` (build `20261205m2`). `lectura.leer` devuelve también qué campos fallan.
+- **Python**: `adaptadores/mod/ficheros.py` (escritura atómica con reintentos, `ciclo.json` a
+  medias o repetido se descarta, `mod.jsonl` por partes y vaciado) y
+  `herramientas/humo_puente.py` (la prueba de humo de M2; sin `--freno` no mueve nada, con
+  `--freno` devuelve la palanca).
+- **De extremo a extremo sin juego** (`tests/test_humo_puente.py`): el puente Lua con el UE falso
+  en otro proceso y Python, por ficheros reales: saludo, config aplicada, orden de freno confirmada
+  y palanca devuelta. En la CI de Linux se instala `lua5.4` para correrlo.
+- **`puente_main_spec.lua`** (UE4SS de mentira) encontró un fallo en `main.lua`: tras el primer
+  cambio de partida no volvía a esperar el tren. Arreglado.
+- Instalador: `lab_instalar.ps1 -Modo puente` (probado contra una carpeta de prueba). 164 tests de
+  Python (el de extremo a extremo incluido) y 116 de Lua.
+
 **Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
 
-1. **Mod M2** (necesita juego): `TSW6Bridge` mínimo con la M3A. Transporte por ficheros en
-   `%TEMP%\TSW6BridgeV3\` a los dos lados (Python escribe atómico), `saludo` + catálogo + `ciclo`
-   con la config, la orden del freno en modo `entrada` y su confirmación. Humo: `saludo` + 30 s de
-   `ciclo` + una orden confirmada. Sin juego se puede adelantar el transporte de Python y el bucle
-   del mod con el UE falso.
+1. **Con juego — prueba de humo de M2** (README de `mods/TSW6Bridge/`): instalar con
+   `-Modo puente`, cargar la M3A, `humo_puente --segundos 30` (sin mover nada) y luego con
+   `--freno 0.45` parado. Mirar: que `os.clock` avanza como el reloj de pared (frecuencia del
+   informe ≈ 10 Hz y edad del latido pequeña), qué campos fallan, coste por ciclo (`ms`), y que
+   el teclado no se bloquea. Al terminar, `-Modo v2` o `-Modo lab`.
 2. Pasar al paquete los `herramientas/*.py` del lab (E3) y partir `linea_base.py` (deuda).
 3. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches
    (factor de freno de `formaciones.json`), dónde se separan `DistanciaParada` y `Cabeza` (0006),

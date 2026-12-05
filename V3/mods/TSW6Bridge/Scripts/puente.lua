@@ -1,0 +1,206 @@
+-- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.0: V3/docs/contrato-mod.md).
+-- Lee y aplica: no decide nada. No sabe de UE4SS ni de discos: todo le llega en `deps`, así se
+-- prueba con el UE falso (mods/tests/puente_spec.lua). main.lua lo engancha al juego.
+--
+-- deps = {
+--   ue          adaptador UE (TSW6Lab/Scripts/ue.lua o el falso)
+--   lectura     TSW6Lab/Scripts/lectura.lua
+--   actor()     → actor, error, controlador
+--   escribir(componente, modo, valor) → true | nil, error   (modo "entrada": SetCurrentInputValue)
+--   fs          { leer(nombre) → texto|nil, escribir(nombre, texto), anadir(nombre, linea), vaciar(nombre) }
+--   reloj()     segundos (para t, ms y la edad del latido)
+--   hora_utc()  "2026-12-05T09:13:57Z"
+--   info        { build, ue4ss, max_campos }
+--   catalogo    opcional: function(ue, actor, pc) → tabla con .resumen (TSW6Lab/Scripts/catalogo.lua)
+-- }
+local json = require("comun_json")
+local contrato = require("contrato")
+
+local Puente = {}
+Puente.__index = Puente
+
+local MODOS = { "entrada" } -- «peldaño» llega con la 323 (Fase 4)
+local PROPIEDAD_LEIDA = { entrada = "CurrentInputValue" }
+
+local function familias()
+    local t = {}
+    for f in pairs(contrato.FAMILIAS) do t[#t + 1] = f end
+    return t
+end
+
+function Puente.nuevo(deps)
+    local p = setmetatable({ deps = deps, activo = false }, Puente)
+    p.capacidades = { familias = familias(), modos_escritura = MODOS, max_campos = deps.info.max_campos or 200 }
+    return p
+end
+
+function Puente:evento(nombre, extra)
+    self.deps.fs.anadir("mod.jsonl", json.encode(contrato.evento(nombre, self:t(), extra)))
+end
+
+function Puente:t()
+    return math.max(0, self.deps.reloj() - (self.t0 or self.deps.reloj()))
+end
+
+function Puente:periodo_ms()
+    return self.config and self.config.periodo_ms or 100
+end
+
+-- Plan de lectura: los básicos sin config (§ 4.3); con config, su suscripción.
+function Puente:planificar()
+    local lista = {}
+    if self.config then
+        for i, s in ipairs(self.config.suscripcion) do lista[i] = s.nombre end
+    else
+        for i, n in ipairs(contrato.BASICOS) do lista[i] = n end
+    end
+    self.plan = self.deps.lectura.plan(lista)
+    self.ctx.lento_cada = self.config and self.config.lento_cada or 10
+end
+
+-- Al cargar el tren (§ 4): saludo, catálogo y vuelta a «sin config».
+-- Devuelve true, o nil y el motivo (no hay tren todavía: se reintenta más tarde).
+function Puente:empezar(sesion)
+    local d = self.deps
+    local actor, err, pc = d.actor()
+    if not actor or not d.ue.valido(actor) then return nil, err or "sin tren" end
+    self.actor, self.pc, self.clase = actor, pc, d.ue.clase(actor)
+    self.t0, self.seq, self.activo = d.reloj(), 0, true
+    self.config, self.gen_vista, self.ultimo_id, self.estado_orden, self.latido = nil, nil, nil, nil, nil
+    self.ctx = { actor = actor, pc = pc, rt = d.ue.runtime(actor), comps = {}, tren = {} }
+    self:planificar()
+
+    d.fs.vaciar("mod.jsonl")
+    d.fs.anadir("mod.jsonl", json.encode(contrato.saludo({
+        build = d.info.build, ue4ss = d.info.ue4ss, sesion = sesion, clase = self.clase,
+        hora_utc = d.hora_utc(), familias = self.capacidades.familias,
+        modos_escritura = self.capacidades.modos_escritura, max_campos = self.capacidades.max_campos,
+    })))
+    if d.catalogo then
+        local t = d.reloj()
+        local ok, cat = pcall(d.catalogo, d.ue, actor, pc)
+        if ok and type(cat) == "table" then
+            d.fs.escribir("catalogo.json", json.encode_bonito(cat))
+            self:evento("catalogo", { ms = math.floor((d.reloj() - t) * 1000 + 0.5), resumen = cat.resumen })
+        else
+            self:evento("error", { texto = "catálogo: " .. tostring(cat) })
+        end
+    end
+    return true
+end
+
+-- Cambio de partida (InitGameState): se deja de leer y de escribir hasta el próximo empezar().
+function Puente:fin_partida()
+    if self.activo then self:evento("fin_partida") end
+    self.activo = false
+end
+
+-- Lee config.json una vez. Una config mala se rechaza entera; la de antes sigue (o ninguna).
+function Puente:leer_config()
+    local texto = self.deps.fs.leer("config.json")
+    local c = texto and json.decode(texto)
+    if type(c) ~= "table" then return end -- a medias o todavía no está: se reintenta
+    if c.generacion ~= nil and c.generacion == self.gen_vista then return end
+    self.gen_vista = c.generacion
+    local cfg, motivos = contrato.validar_config(c, self.capacidades)
+    if cfg then
+        motivos = {}
+        for eje, m in pairs(cfg.mandos) do
+            if not self.deps.ue.componente(self.actor, m.componente) then
+                motivos[#motivos + 1] = string.format("mando %s: el tren no tiene el componente %s", eje, m.componente)
+            end
+        end
+        if #motivos > 0 then cfg = nil end
+    end
+    if not cfg then
+        table.sort(motivos)
+        self:evento("config_rechazada", { generacion = math.type(c.generacion) == "integer" and c.generacion or 0,
+                                          motivos = motivos })
+        return
+    end
+    self.config = cfg
+    self.ctx.comps = {}
+    self:planificar()
+    self:evento("config_aplicada", { generacion = cfg.generacion })
+end
+
+-- Escribe los ejes de una orden aceptada y deja el estado para ciclo.orden (§ 7.3).
+function Puente:aplicar(r)
+    local ejes, claves = {}, {}
+    for eje in pairs(r.ejes) do claves[#claves + 1] = eje end
+    table.sort(claves)
+    for _, eje in ipairs(claves) do
+        local m = self.config.mandos[eje]
+        local comp = self.deps.ue.componente(self.actor, m.componente)
+        local ok, err = false, "el tren no tiene el componente " .. m.componente
+        if comp then ok, err = self.deps.escribir(comp, m.modo, r.ejes[eje]) end
+        if not ok then
+            self.estado_orden = contrato.estado_orden(r.id, "fallo", nil, string.format("%s: %s", eje, tostring(err)))
+            return
+        end
+        ejes[eje] = { pedido = r.ejes[eje] }
+    end
+    self.estado_orden = contrato.estado_orden(r.id, "aplicada", ejes)
+end
+
+-- Lo que leen ahora los mandos de la última orden aplicada (confirmación, § 7.3).
+function Puente:releer_mandos()
+    local o = self.estado_orden
+    if not (o and o.estado == "aplicada" and o.ejes and self.config) then return end
+    for eje, e in pairs(o.ejes) do
+        local m = self.config.mandos[eje]
+        local comp = m and self.deps.ue.componente(self.actor, m.componente)
+        e.leido = comp and self.deps.ue.leer_prop(comp, PROPIEDAD_LEIDA[m.modo]) or nil
+    end
+end
+
+function Puente:atender_orden()
+    local texto = self.deps.fs.leer("orden.json")
+    local o = texto and json.decode(texto)
+    if type(o) == "table" and o.tipo == "orden"
+        and (not self.config or o.config ~= self.config.generacion) then
+        self:leer_config()
+    end
+    local r = contrato.evaluar_orden(o, { config = self.config, ultimo_id = self.ultimo_id }, true)
+    if r.latido and (not self.latido or self.latido.ultimo ~= r.latido) then
+        self.latido = { ultimo = r.latido, t = self.deps.reloj() }
+    end
+    if r.accion == "aplicar" then
+        self.ultimo_id = r.id
+        if next(r.ejes) then self:aplicar(r) end
+    elseif r.accion == "rechazar" then
+        self.ultimo_id = r.id
+        self.estado_orden = contrato.estado_orden(r.id, "rechazada", nil, r.motivo)
+    end
+end
+
+-- Una vuelta (en el hilo del juego): orden → lectura → ciclo.json. Devuelve false si ya no hay tren.
+function Puente:ciclo()
+    if not self.activo then return false end
+    local d = self.deps
+    if not d.ue.valido(self.actor) then
+        self.activo = false
+        self:evento("actor_invalido")
+        return false
+    end
+    local a = d.reloj()
+    self:atender_orden()
+    local valores, _, fallidos = d.lectura.leer(d.ue, self.ctx, self.plan, -1)
+    self:releer_mandos()
+    local fallos = {}
+    for _, n in ipairs(fallidos or {}) do fallos[n] = "ausente" end
+    self.seq = self.seq + 1
+    local latido
+    if self.latido then
+        latido = { ultimo = self.latido.ultimo, edad_s = math.max(0, d.reloj() - self.latido.t) }
+    end
+    local msg = contrato.ciclo({
+        seq = self.seq, t = self:t(), ms = (d.reloj() - a) * 1000,
+        config = self.config and self.config.generacion or 0,
+        v = valores, fallos = fallos, orden = self.estado_orden, latido = latido,
+    })
+    d.fs.escribir("ciclo.json", json.encode(msg))
+    return true
+end
+
+return Puente

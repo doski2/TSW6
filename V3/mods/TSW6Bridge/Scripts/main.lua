@@ -1,0 +1,100 @@
+-- TSW6Bridge (V3) — puente con Python por ficheros (contrato 3.0, V3/docs/contrato-mod.md).
+-- Lee y aplica: no decide nada. Todo lo que se puede probar sin juego está en puente.lua; aquí solo
+-- se engancha a UE4SS (hooks, bucles, hilo del juego).
+-- Con el juego: solo uno de los dos mods de producción activo en mods.txt (V2 o este, mod-lua.md).
+local cfg = require("puente_config")
+local lab = require("config") -- config del lab: el catálogo la usa (PROPS_MANDO, PROPS_OBJETIVO…)
+local ue = require("ue")
+local lectura = require("lectura")
+local catalogo = require("catalogo")
+local ficheros = require("ficheros")
+local Puente = require("puente")
+
+local function log(fmt, ...)
+    print("[TSW6Bridge] " .. string.format(fmt, ...) .. "\n")
+end
+
+local carpeta = ficheros.carpeta_por_defecto()
+if not ficheros.asegurar(carpeta) then log("no puedo crear %s", carpeta) end
+
+local function escribir(comp, modo, valor)
+    if modo ~= "entrada" then return nil, "modo no soportado: " .. tostring(modo) end
+    -- Nunca BeginChangingVHID en el ciclo (regla heredada de V2): solo SetCurrentInputValue.
+    local ok, err = pcall(function() comp:SetCurrentInputValue(valor) end)
+    if not ok then return nil, tostring(err) end
+    return true
+end
+
+local puente = Puente.nuevo({
+    ue = ue,
+    lectura = lectura,
+    actor = function() return ue.actor() end,
+    escribir = escribir,
+    fs = ficheros.nuevo(carpeta),
+    -- INFERENCE: os.clock es lo que usa el lab para t y ms; comprobar en el juego (M2) que avanza
+    -- como el reloj de pared: la edad del latido depende de ello.
+    reloj = os.clock,
+    hora_utc = function() return os.date("!%Y-%m-%dT%H:%M:%SZ") end,
+    info = { build = cfg.BUILD, ue4ss = nil, max_campos = cfg.MAX_CAMPOS },
+    catalogo = cfg.CATALOGO and function(u, actor, pc) return catalogo.construir(u, actor, {}, lab, pc) end or nil,
+})
+
+local ocupado = false
+local function sesion_id() return os.date("!%Y%m%dT%H%M%SZ") end
+
+local function en_juego(fn, nombre)
+    if ocupado then return end
+    ocupado = true
+    ExecuteInGameThread(function()
+        local ok, e = pcall(fn)
+        if not ok then
+            log("%s: %s", nombre, tostring(e))
+            pcall(function() puente:evento("error", { texto = nombre .. ": " .. tostring(e) }) end)
+        end
+        ocupado = false
+    end)
+end
+
+-- Bucle del ciclo: se rehace si la config cambia el periodo.
+local function arrancar_ciclo()
+    local periodo = puente:periodo_ms()
+    LoopAsync(periodo, function()
+        if not puente.activo then return true end
+        if puente:periodo_ms() ~= periodo then
+            arrancar_ciclo()
+            return true
+        end
+        en_juego(function() puente:ciclo() end, "ciclo")
+        return false
+    end)
+end
+
+-- Espera a que haya tren; entonces saludo, catálogo y ciclo.
+local esperando = false
+local function esperar_tren()
+    if esperando then return end
+    esperando = true
+    local sesion = sesion_id()
+    LoopAsync(cfg.REINTENTO_TREN_MS, function()
+        if not puente.activo then
+            en_juego(function()
+                if puente:empezar(sesion) then
+                    log("tren %s: saludo y ciclo cada %d ms en %s", tostring(puente.clase), puente:periodo_ms(), carpeta)
+                    arrancar_ciclo()
+                end
+            end, "empezar")
+        end
+        -- La guarda se baja siempre que este bucle termina: si no, tras el primer cambio de
+        -- partida no habría una espera nueva (lo encontró puente_main_spec).
+        if puente.activo then esperando = false end
+        return puente.activo
+    end)
+end
+
+RegisterInitGameStatePostHook(function()
+    puente:fin_partida()
+    esperar_tren()
+end)
+
+log("cargado (build %s, contrato %s) -> %s", cfg.BUILD, require("contrato").VERSION, carpeta)
+esperar_tren() -- por si el mod se carga con la partida ya empezada

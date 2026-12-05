@@ -1,0 +1,32 @@
+# TSW6Bridge (V3)
+
+Puente entre el juego y Python V3, por ficheros en `%TEMP%\TSW6BridgeV3\`
+([contrato 3.0](../../docs/contrato-mod.md)). **Lee y aplica; no decide nada.** Paso **M2** de la
+hoja de ruta del mod (`plan/documentacion/mod-lua.md`).
+
+| Fichero | Qué hace | Tests |
+| --- | --- | --- |
+| `Scripts/puente.lua` | Núcleo: saludo, catálogo, config, orden, ciclo. Sin UE4SS ni disco (todo inyectado) | `mods/tests/puente_spec.lua` (UE falso) |
+| `Scripts/ficheros.lua` | Los ficheros del contrato en una carpeta | prueba de extremo a extremo |
+| `Scripts/main.lua` | Pegamento con UE4SS: hooks, `LoopAsync`, hilo del juego | `mods/tests/puente_main_spec.lua` (UE4SS de mentira) |
+| `Scripts/puente_config.lua` | Build y límites de esta versión | — |
+
+Además usa `mods/shared/` (`contrato`, `comun_json`…) y del lab `ue`, `lectura`, `valor`, `pasos`,
+`catalogo` y su `config`. El instalador lo junta todo en una carpeta:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1 -Modo puente
+```
+
+**Prueba de humo** (con el juego y la M3A cargada; desde `V3\`):
+
+```powershell
+.venv\Scripts\python -m autopiloto.herramientas.humo_puente --segundos 30              # no mueve nada
+.venv\Scripts\python -m autopiloto.herramientas.humo_puente --segundos 30 --freno 0.45 # y la devuelve
+```
+
+Sin juego, `tests/test_humo_puente.py` hace lo mismo contra este puente con el UE falso
+(`mods/tests/simular_puente.lua`).
+
+**Sin probar en el juego (build `20261205m2`).** Lo que hay que mirar en la primera prueba está en
+`plan/deuda.md` y en SESIONES.

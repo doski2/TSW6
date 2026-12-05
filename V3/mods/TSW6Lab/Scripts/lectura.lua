@@ -42,8 +42,9 @@ local GEO = { Longitudinal = "longitudinal", Lateral = "lateral", Cabeza = true,
               RangoPrecision = "rango_precision" }
 
 -- ctx = { actor, pc, rt = runtime o nil, comps = caché de componentes, lento_cada = n }
+-- Devuelve { nombre = valor }, cuántos fallaron y la lista de los que fallaron (para ciclo.fallos).
 function M.leer(ue, ctx, plan, pin)
-    local valores, fallos = {}, 0
+    local valores, fallos, fallidos = {}, 0, {}
     ctx.n = (ctx.n or 0) + 1
     ctx.ultimo = ctx.ultimo or {}
     local toca_lento = ((ctx.n - 1) % (ctx.lento_cada or 1)) == 0
@@ -180,9 +181,14 @@ function M.leer(ue, ctx, plan, pin)
             local c = una_vez(cache, "clima", function() return ue.clima() end)
             if c then v = c[p.dato] end
         end
-        if v ~= nil then valores[p.nombre] = v elseif not omitir then fallos = fallos + 1 end
+        if v ~= nil then
+            valores[p.nombre] = v
+        elseif not omitir then
+            fallos = fallos + 1
+            fallidos[#fallidos + 1] = p.nombre
+        end
     end
-    return valores, fallos
+    return valores, fallos, fallidos
 end
 
 return M

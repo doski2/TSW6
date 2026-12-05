@@ -199,7 +199,7 @@ Ningún fichero pasa de 300 líneas. La introspección profunda se activa a mano
 | ---- | -------------------------------------------------------------------------- | -------------- |
 | M0   | Contrato escrito y aprobado (`contrato-mod.md`), versión 3.0                | No             |
 | M1 ✅ | `shared/` + tests Lua en CI + formato `saludo`/`ciclo`/`orden` (2026-12-05) | No             |
-| M2   | `TSW6Bridge` mínimo: `saludo` + campos básicos + el freno, puente propio   | Sí (M3A, `entrada`) |
+| M2 ½ | `TSW6Bridge` mínimo: `saludo` + campos básicos + el freno, puente propio. **Hecho sin juego** (2026-12-05); falta la prueba de humo | Sí (M3A, `entrada`) |
 | M3   | `config` desde el paquete; la 323 (`peldaño`) sin tocar el núcleo          | Sí (323)       |
 | M4   | Marcas de tiempo + medición de latencia (cierra R-03)                      | Sí             |
 | M5   | `TSW6Lab` genera borrador de paquete; probado con un tren nuevo            | Sí (lab)       |
