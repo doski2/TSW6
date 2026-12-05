@@ -65,8 +65,13 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   reaplicar; la palanca no se movió. Humo OK. El usuario: tras una emergencia hay que volver a
   llenar el depósito de aire (¿`BrakeCharging`?).
 
+**Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
+el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
+
 **Siguiente — empezar por aquí:**
 
+0. Subir la rama y ver la CI en verde con los commits de hoy. Después, **Fase 3** (núcleo + M3A):
+   bucle de etapas, políticas, árbitro, modelo de vehículo y simulador con `fisica.json`.
 1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
    el aire (para que el agente la detecte y no arranque sin aire).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,

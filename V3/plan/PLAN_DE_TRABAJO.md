@@ -93,8 +93,11 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
 - **Hecho (2026-12-05):** paquete y CI (en verde en GitHub); arnés de V2 (línea base y 46
   episodios de la M3A); `esquemas/` y `config/` (la resolución de capas, adelantada de la Fase 3);
   plan de mantenimiento y límites de lo que crece; mod M1 y M2 sin juego (de extremo a extremo con
-  un UE falso); herramientas del lab dentro del paquete (E3). **Falta:** la prueba de humo de M2
-  en el juego.
+  un UE falso); herramientas del lab dentro del paquete (E3).
+- **Estado (2026-12-05): cerrada.** Humo de M2 en el juego OK (9 Hz, 3–4 ms por ciclo). De paso:
+  el mod cruza las muescas reaplicando la orden ([0009](decisiones/0009-el-mod-cruza-las-muescas.md)),
+  el catálogo lee las muescas de cada palanca y Python las usa (`trenes/<id>/muescas.json`).
+  Pendiente de ver la CI con estos commits.
 
 ## Fase 3 — Núcleo + M3A
 
