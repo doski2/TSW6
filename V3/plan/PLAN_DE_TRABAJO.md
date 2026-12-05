@@ -141,6 +141,8 @@ esta tabla queda fuera de la v1. Cada punto tendrá su ADR antes de empezar.
 
 ## Mantenimiento a largo plazo (reglas permanentes, a aprobar)
 
+Detalle y preguntas M1–M5: [docs/mantenimiento.md](../docs/mantenimiento.md) (propuesta).
+
 1. Todo PR pasa CI (lint, tipos, tests, episodios).
 2. Toda regla de conducción tiene test y, si cambia comportamiento, ADR.
 3. Un tren nuevo no puede cambiar `nucleo/`; si lo necesita, se discute la abstracción.
