@@ -1,6 +1,7 @@
 # 0003 — Estructurar antes de construir: carpeta por tren y código común por familias
 
-- **Estado:** Aceptada (2026-11-13). Concretada por [0005](0005-organizacion-tras-fase-l.md) (2026-11-20)
+- **Estado:** Aceptada (2026-11-13). Concretada por [0005](0005-organizacion-tras-fase-l.md) (2026-11-20);
+  ampliada con rutas y configuración por capas por [0007](0007-pensar-en-grande-trenes-rutas-configuracion.md) (2026-12-05)
 - **Fecha:** 2026-11-13
 - **Pregunta de origen:** PREGUNTAS.md § D.3, D.6 (comentario del usuario al revisar R-10, 2026-11-13)
 - **Investigaciones relacionadas:** R-10, R-05

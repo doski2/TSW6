@@ -1,6 +1,6 @@
 # 0001 — Base nueva desde cero usando V2 como oráculo
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada (2026-12-05, PREGUNTAS § J)
 - **Fecha:** 2026-11-12
 - **Pregunta de origen:** PREGUNTAS.md § A.1
 
@@ -35,7 +35,9 @@ Análisis del repositorio (2026-11-12, FACT salvo indicado):
 
 ## Decisión
 
-Pendiente de debate. Recomendación: opción 3.
+**Aceptada (2026-12-05): opción 3.** V2 es el oráculo: se congela y el motor nuevo se valida
+reproduciendo sus logs. Por el orden de trenes de J (M3A primero), el primer replay es con logs de la
+M3A.
 
 ## Consecuencias
 

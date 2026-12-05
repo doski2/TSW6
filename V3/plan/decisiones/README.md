@@ -8,8 +8,10 @@ Estados: `Propuesta` → `Aceptada` | `Rechazada` → (`Sustituida por NNNN`).
 
 | Nº   | Título                                                        | Estado    |
 | ---- | ------------------------------------------------------------- | --------- |
-| 0001 | [Base nueva desde cero usando V2 como oráculo](0001-desde-cero-con-oraculo.md) | Propuesta |
+| 0001 | [Base nueva desde cero usando V2 como oráculo](0001-desde-cero-con-oraculo.md) | Aceptada  |
 | 0002 | [Empezar V3 por el mod Lua y su contrato](0002-empezar-por-el-mod-lua.md)      | Aceptada  |
 | 0003 | [Estructurar antes de construir: carpeta por tren y familias](0003-estructura-por-tren-y-familia.md) | Aceptada  |
 | 0004 | [El mod lee todo lo posible; cada tren elige qué usa](0004-el-mod-lee-todo-python-elige.md) | Aceptada  |
 | 0005 | [Organización de V3 tras la Fase L](0005-organizacion-tras-fase-l.md) | Aceptada  |
+| 0006 | [Freno de la M3A corregido con el lab 20261120a](0006-freno-m3a-tras-lab-20261120a.md) | Aceptada  |
+| 0007 | [Pensar en grande: muchos trenes, rutas y configuración por capas](0007-pensar-en-grande-trenes-rutas-configuracion.md) | Aceptada  |

@@ -57,7 +57,7 @@ C = {
     "humedad": "Clima.Humedad",
 }
 GENERICOS = {"v": "velocidad_ms", "a": "aceleracion_ms2", "hora": "hora", "llegado": "parado_ok",
-             "recta": "dist_parada_centro_m", "cabeza": "dist_parada_m", "embarque": "embarque_ok",
+             "recta": "dist_parada_m", "cabeza": "dist_parada_cabeza_m", "embarque": "embarque_ok",
              "lado_desb": "puertas_lado", "masa": "masa_kg", "lf": "longitud_m"}
 LADO = {0: "ninguno", 1: "izquierda", 2: "derecha", 3: "ambos"}
 

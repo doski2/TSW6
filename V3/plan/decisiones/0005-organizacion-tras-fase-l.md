@@ -1,6 +1,7 @@
 # 0005 — Organización de V3 tras la Fase L (punto 4)
 
-- **Estado:** Aceptada (2026-11-20, «ok a todas» las de PREGUNTAS § I)
+- **Estado:** Aceptada (2026-11-20, «ok a todas» las de PREGUNTAS § I). Valores de I.2 e I.5
+  corregidos por [0006](0006-freno-m3a-tras-lab-20261120a.md) (2026-12-05)
 - **Fecha:** 2026-11-20
 - **Pregunta de origen:** PLAN_DE_TRABAJO, Fase L punto 4; SESIONES 2026-11-14 (temas propuestos)
 - **Investigaciones relacionadas:** R-12, R-13, R-14

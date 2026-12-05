@@ -12,6 +12,7 @@ Responder vale de cualquier forma: "A.1 → 3", un párrafo, o "no lo sé" (se a
 - Opciones: (1) refactor de V2 · (2) desde cero sin mirar atrás · (3) desde cero usando V2 como
   especificación de comportamiento.
 - *Recomendación:* 3. Ver [decisiones/0001](decisiones/0001-desde-cero-con-oraculo.md).
+- ✅ **Respondida (2026-12-05):** opción 3 → [0001](decisiones/0001-desde-cero-con-oraculo.md) `Aceptada`.
 
 ### A.2 ¿Qué es el producto en una frase?
 - Ejemplos: "un copiloto que frena por mí", "un autopiloto completo que conduce el servicio entero",
@@ -19,6 +20,7 @@ Responder vale de cualquier forma: "A.1 → 3", un párrafo, o "no lo sé" (se a
 - *Recomendación:* empezar como **autopiloto de servicio completo por fases** (frenado → tracción →
   horario), con el núcleo diseñado para todo eso desde el día 1 aunque se implemente por partes.
 - Por qué importa: decide si la tracción y el horario son módulos de primera clase o añadidos.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación: autopiloto de servicio completo por fases, con la base pensada en grande ([0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md)). La v1 solo frena (A.3).
 
 ### A.3 ¿Qué funciones entran y en qué orden?
 Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
@@ -41,11 +43,13 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
   de usuario, soporte de muchas rutas).
 - Por qué importa: si se publica, hacen falta instalador, configuración sin tocar código,
   compatibilidad con actualizaciones del juego y licencia.
+- ✅ **Respondida (2026-12-05):** «personal totalmente». Sin instalador ni soporte; publicar queda fuera del plan.
 
 ### A.5 ¿Qué significa "sólido" para ti?
-- Ejemplos medibles: "parar en andén a ±2 m el 95 % de las veces", "nunca pasar un cartel por encima
-  del límite", "añadir un tren en una tarde", "una sesión de 2 h sin cuelgues".
+- Ejemplos medibles: "parar a ±2 m el 95 % de las veces, nunca pasar un cartel por encima del límite,
+  nunca provocar el ACSES, y 2 h sin cuelgues".
 - *Recomendación:* fijar 4–6 métricas de este tipo; serán los criterios de salida de cada fase.
+- ✅ **Respondida (2026-12-05):** las cuatro del ejemplo: parada a ±2 m el 95 % de las veces, nunca pasar un cartel por encima del límite, nunca provocar el ACSES y 2 h sin cuelgues. Son la salida de la Fase 5.
 
 ---
 
@@ -55,6 +59,7 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
 - Hoy solo hay Class 323 (UK, EMU) y M3A (MNR, palanca MC analógica).
 - ¿Cuáles quieres después? Lista concreta de DLC si la tienes (ver `docs/v2/TRENES_DLC.md`).
 - Por qué importa: es **la** decisión que más condiciona el modelo de vehículo.
+- ✅ **Respondida (2026-12-05):** a largo plazo, **muchos trenes y rutas** ([0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md)). Orden: **M3A primero, después la 323**; los siguientes se eligen cuando toque.
 
 ### B.2 ¿Qué tipos de mando hay que soportar?
 - Palanca combinada con escalones (323) · combinada analógica (M3A) · tracción y freno separados ·
@@ -63,15 +68,18 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
 - *Recomendación:* modelar **ejes de control** genéricos (tracción, freno de servicio, freno
   independiente, dinámico) con capacidades declaradas en el paquete del tren, en lugar de "muescas
   B1–B3".
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación (concretada por la «curva de mando», 0005 I.1).
 
 ### B.3 ¿Mercancías y material europeo?
-- Mercancías (SD40-2, trenes largos, freno neumático lento) · Europa (PZB/LZB, ETCS) · solo pasajeros.
+- Mercancías (SD40-2, trenes largos, freno neumático lento) · Europa (PZB/LZB, ETCS) · pasajeros.
 - *Recomendación:* que la arquitectura lo permita, pero que no entre en v1.
+- ✅ **Respondida (2026-12-05):** el usuario quita el «solo»: mercancías, Europa y pasajeros. La arquitectura lo permite; en la v1 no entra.
 
 ### B.4 ¿Cómo se describe un tren?
 - Opciones: JSON a mano (como hoy) · JSON generado por el laboratorio (ApiExplorerMod) y revisado ·
   autodetección completa en el juego.
 - *Recomendación:* generado por el laboratorio y revisado, con esquema versionado y validado.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación (ya es así: catálogo del lab → `campos.json` y `fisica.json` revisados).
 
 ---
 
@@ -82,20 +90,24 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
   y horario, OCR del HUD como apoyo.
 - *Recomendación:* IPC con el mod como canal principal; HTTPAPI como segunda fuente; **ambos detrás
   de una misma interfaz** para poder simular y grabar.
+- ✅ **Respondida en la práctica (marcada el 2026-12-05):** el mod Lua; HTTP fuera de la v1 (0005 I.4).
 
 ### C.2 ¿Seguimos con el OCR del HUD?
 - Opciones: mantener · dejarlo como herramienta aparte · eliminar.
 - *Recomendación:* fuera del núcleo; solo como herramienta de diagnóstico si sigue aportando datos
   que no da la API.
+- ✅ **Respondida en la práctica (marcada el 2026-12-05):** sin OCR.
 
 ### C.3 ¿Cuánto vive en Lua y cuánto en Python?
 - Principio actual: "el probe observa, Python decide, IPC ejecuta".
 - *Recomendación:* mantenerlo. El mod Lua debe ser fino, versionado y con contrato explícito.
   Detalle en la sección [H](#h-mod-lua).
+- ✅ **Respondida en la práctica (marcada el 2026-12-05):** el mod lee, Python decide ([0004](decisiones/0004-el-mod-lee-todo-python-elige.md)).
 
 ### C.4 ¿Frecuencia objetivo del bucle?
 - ¿Cuántos ticks por segundo necesitamos y qué latencia máxima aceptamos entre leer y actuar?
 - Abre investigación R-03.
+- ✅ **Respondida en la práctica (marcada el 2026-12-05):** 10 Hz medidos en el lab, 4 ms por lectura (R-12, R-14).
 
 ---
 
@@ -105,6 +117,7 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
 - Python (como hoy) · Rust · C# · mixto.
 - *Recomendación:* **Python 3.12+ con tipado estricto** (pyright/mypy). El cuello de botella es el
   juego, no Python; y el oráculo y las herramientas ya están en Python.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación.
 
 ### D.2 Estilo del núcleo
 - Propuesta: **bucle de etapas puras** `leer → normalizar → modelo del mundo → planificar →
@@ -113,6 +126,7 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
   que proponen objetivos, y un **árbitro** único que elige.
 - Sin estado global (nada de `set_active_physics`): el contexto (tren, física, configuración) se pasa
   explícitamente.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación.
 
 ### D.3 Estructura del repositorio
 - Propuesta: un único paquete instalable (`pyproject.toml`, layout `src/`), sin hacks de
@@ -146,10 +160,12 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
 - tkinter (como hoy) · panel web local (navegador) · solo consola + informes HTML.
 - *Recomendación:* panel web local servido por el propio proceso: funciona en segunda pantalla, se
   puede ver desde el móvil y separa la UI del núcleo.
+- ✅ **Respondida (2026-12-05):** panel web local, con datos claros y precisos y algún gráfico puntual; muestra la configuración y deja cambiar lo habitual ([0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md)).
 
 ### D.5 Configuración
 - ¿Ficheros TOML/JSON por usuario, por ruta y por tren? ¿Perfiles?
 - *Recomendación:* TOML para configuración de usuario, JSON con esquema para paquetes de tren.
+- ✅ **Respondida (2026-12-05):** ficheros por capas (servicio → formación → tren → ruta → usuario), TOML para el usuario y JSON con esquema para lo demás; el panel lee y escribe en ellos ([0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md)).
 
 ---
 
@@ -159,10 +175,12 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
 - Hoy aprende perfiles de deceleración por tren (`logs/profiles/<vehicle>.json`).
 - *Recomendación:* central pero **opcional en ejecución**: el motor funciona con valores del paquete y
   el learner los refina; nunca decide por su cuenta.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación.
 
 ### E.2 ¿Modelo físico propio?
 - Hoy: deceleración por escalón + margen. ¿Queremos pendiente, masa, adherencia, retardo del aire?
 - Abre investigación R-04.
+- ✅ **Respondida en la práctica (marcada el 2026-12-05):** sí, `trenes/<id>/fisica.json` (0005, [0006](decisiones/0006-freno-m3a-tras-lab-20261120a.md)).
 
 ---
 
@@ -171,22 +189,27 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
 ### F.1 ¿Qué pruebas son obligatorias?
 - Propuesta: unitarias del núcleo, **replay de sesiones reales** (paridad con V2), simulador de bucle
   cerrado por tren, y pruebas de contrato del mod Lua.
+- ✅ **Respondida (2026-12-05):** «ok» a la propuesta.
 
 ### F.2 ¿CI en GitHub Actions?
 - *Recomendación:* sí, en cada PR: lint (ruff), tipos (pyright), tests en Linux y Windows.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación.
 
 ### F.3 ¿Dónde guardamos los logs de sesiones reales?
 - Son grandes. Opciones: Git LFS · release assets · carpeta local + subconjunto recortado en el repo.
 - *Recomendación:* fixtures recortados en el repo; logs completos fuera (LFS o almacenamiento aparte).
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación (igual que D.6c).
 
 ### F.4 Instrucciones para agentes de IA
 - Hoy hay tres juegos (`.cursor/`, `.codex/`, `.github/agents`).
 - *Recomendación:* una sola fuente (`AGENTS.md` + `docs/`) y, si hace falta, ficheros mínimos que
   apunten a ella.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación.
 
 ### F.5 Idioma
 - Código, commits y documentación: ¿español, inglés o mixto (código en inglés, docs en español)?
 - *Recomendación:* identificadores en inglés, documentación y commits en español.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación.
 
 ---
 
@@ -198,6 +221,7 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
 ### G.2 ¿Cómo prefieres revisar?
 - PRs pequeños y frecuentes · PRs grandes por fase.
 - *Recomendación:* PRs pequeños, cada uno con su criterio de salida.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación.
 
 ---
 
@@ -373,3 +397,41 @@ Propuesta completa en [decisiones/0005](decisiones/0005-organizacion-tras-fase-l
 - Hoy `analisis_freno.py` lleva dentro los nombres de la M3A.
 - *Recomendación:* sí, cuando exista `campos.json` (I.2). Mientras, se marca como «M3A».
 - ✅ **Respondida (2026-11-20):** «ok» a la recomendación.
+
+---
+
+## J. Cierre de la Fase 0
+
+Sesión del 2026-12-05, tras probar el lab `20261120a` en el juego. Con esto la Fase 0 queda cerrada:
+todas las preguntas de A–I tienen respuesta salvo **G.1** (tiempo disponible), que no bloquea.
+
+| Pregunta | Respuesta | Dónde queda |
+| --- | --- | --- |
+| A.1 | Desde cero, con V2 como oráculo | [0001](decisiones/0001-desde-cero-con-oraculo.md) `Aceptada` |
+| A.2, A.3 | Autopiloto completo por fases; la v1 solo frena | A.3, [0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md) |
+| A.4 | Personal | Publicar, fuera del plan |
+| A.5 | ±2 m el 95 %, nunca pasar un cartel, nunca provocar ACSES, 2 h sin cuelgues | Salida de la Fase 5 |
+| B.1 | Muchos trenes y rutas; **M3A primero**, luego la 323 | [PLAN](PLAN_DE_TRABAJO.md) Fases 3 y 4 |
+| B.2–B.4 | Recomendaciones | 0005 I.1, `campos.json`, `fisica.json` |
+| C.1–C.4, E.2 | Ya decididas en la práctica | 0004, 0005, R-12, R-14 |
+| D.1, D.2, E.1, F.1–F.5, G.2 | Recomendaciones, en bloque | Fase 1 |
+| D.4, D.5 | Panel web local; configuración por capas | [0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md) |
+
+### J.1 Pensar en grande
+
+- Comentario del usuario (2026-12-05): «pensar a largo plazo: muchos trenes, rutas y distintas
+  configuraciones de cada uno; algo que podamos modificar y adaptar; algo que podamos ver claro y
+  preciso, datos, algún gráfico puntual. Pensar en grande».
+- Aclarado en la misma sesión: la v1 **sigue solo frenando**; lo grande es la base. La configuración
+  vive en **ficheros por capas** y el panel la muestra y deja cambiar lo habitual.
+- ✅ **Respondida (2026-12-05)** → [0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md)
+  `Aceptada`: capas servicio → formación → tren → ruta → usuario, carpeta `rutas/<id>/` y panel
+  web local.
+
+### J.2 Correcciones a la 0005 con lo medido el 2026-12-05
+
+- Techo para no provocar ACSES 1,2 → **0,91 m/s²** en marcha; `dist_parada_m` =
+  `DistanciaParada` desde lejos y `dist_parada_cabeza_m` = `Cabeza` cerca; curva con refuerzo a baja
+  velocidad (+15 % por debajo de 4 m/s) y nota de masa.
+- ✅ **Respondida (2026-12-05):** «ok» → [0006](decisiones/0006-freno-m3a-tras-lab-20261120a.md)
+  `Aceptada`. `campos.json` y `analisis_parada.py` ya usan los nombres nuevos.

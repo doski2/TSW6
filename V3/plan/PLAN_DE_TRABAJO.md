@@ -12,12 +12,12 @@ la Fase 1 y el mod mínimo entra en la Fase 2. Pasos M0–M7 en
 [documentacion/mod-lua.md](documentacion/mod-lua.md#hoja-de-ruta-del-mod).
 
 ```text
-Fase L  Laboratorio primero (lab Lua + panel de datos)   ← estamos aquí
-Fase 0  Debate y decisiones (casi cerrada)
-Fase 1  Arquitectura escrita (empieza por el contrato con el mod)
+Fase L  Laboratorio primero (lab Lua + panel de datos)   ✅ 2026-12-05
+Fase 0  Debate y decisiones                              ✅ 2026-12-05 (PREGUNTAS § J)
+Fase 1  Arquitectura escrita (estructura, contrato, config) ← estamos aquí
 Fase 2  Cimientos (repo, CI, arnés de replay, mod mínimo)
-Fase 3  Núcleo + Class 323 en paridad con V2
-Fase 4  Segundo tren (M3A) sin tocar el núcleo
+Fase 3  Núcleo + M3A en paridad con V2
+Fase 4  Segundo tren (Class 323) sin tocar el núcleo
 Fase 5  Juego real: bucle cerrado y panel
 Fase 6  Retirada de V2 y legacy
 Fase 7+ Ampliaciones (hoja de ruta)
@@ -46,19 +46,27 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
   `Aceptada` («ok a todas» las de PREGUNTAS § I). Lab build `20261120a` escrito sin juego (formación,
   distancia desde la cabeza, pasos del servicio, clima), **por probar**. Modelo del freno de la M3A
   sacado de las capturas existentes (R-14 § Análisis sin juego).
+- **Estado (2026-12-05): terminada.** Lab `20261120a` probado en el juego con UE4SS v3 y v4
+  (R-14); freno de la M3A corregido en [0006](decisiones/0006-freno-m3a-tras-lab-20261120a.md).
+  Clasificar campos (R-12 paso 3) sigue como tarea del lab, sin bloquear.
 
 ## Fase 0 — Debate y decisiones
 
 - **Entregables:** respuestas a [PREGUNTAS.md](PREGUNTAS.md); ADR `Aceptada` para A.1–A.5, B.1–B.2,
   C.1, D.1–D.3, D.6 y H.1–H.4; investigaciones R-01, R-02 y R-10 cerradas (R-10 ✅ 2026-11-13).
 - **Salida:** sabemos qué producto hacemos, para qué trenes y con qué métricas de "sólido".
+- **Estado (2026-12-05): cerrada.** Resumen en [PREGUNTAS § J](PREGUNTAS.md#j-cierre-de-la-fase-0):
+  0001 `Aceptada`; v1 solo frena con la base pensada en grande ([0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md));
+  uso personal; métricas de A.5; **M3A primero**. Solo queda G.1 sin respuesta (no bloquea).
 
 ## Fase 1 — Arquitectura escrita
 
 - **Primero, la estructura (2026-11-13, [decisiones/0003](decisiones/0003-estructura-por-tren-y-familia.md)):**
   `docs/estructura.md` con el árbol de carpetas, la carpeta por tren (`trenes/<id>/`), las
   familias de mando y de servicio y qué puede ir en cada sitio. No se escribe código hasta
-  aprobarla.
+  aprobarla. Incluye `rutas/<id>/` y las capas de configuración (servicio → formación → tren →
+  ruta → usuario) de [0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md), con
+  el esquema de cada fichero.
 - **Después:** `docs/contrato-mod.md`, el contrato 3.0 con el mod Lua (paso **M0**):
   `hello`, `vehicle_config`, `tick`, `cmd`, versiones y capacidades. Los tipos del núcleo se
   diseñan a partir de él.
@@ -73,22 +81,26 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
 - **Entregables:** paquete instalable (`V3/pyproject.toml`, `V3/src/`), ruff + pyright + pytest en
   CI (Linux y Windows), **arnés de replay** que lee logs JSONL de V2 y compara decisiones de
   cualquier motor, conjunto de fixtures recortados.
-- **Mod (pasos M1–M2):** `V3/mods/shared/` y tests Lua en CI; mod mínimo `TSW6Bridge` con la 323 en
+- **Mod (pasos M1–M2):** `V3/mods/shared/` y tests Lua en CI; mod mínimo `TSW6Bridge` con la M3A en
   puente propio (`%TEMP%\TSW6BridgeV3\`), sin tocar el probe de V2.
 - **Salida:** CI verde; el arnés reproduce V2 contra sí mismo al 100 %; el mod mínimo pasa el humo
   en el juego (`hello` + 30 s de `tick` + un mando con ACK).
 
-## Fase 3 — Núcleo + Class 323
+## Fase 3 — Núcleo + M3A
+
+Orden cambiado el 2026-12-05 (PREGUNTAS § J, B.1): primero la M3A, porque todo lo medido con el lab
+es de ella.
 
 - **Entregables:** bucle de etapas, políticas cartel / andén / semáforo / emergencia, árbitro,
-  modelo de vehículo genérico, paquete 323.
-- **Salida:** paridad con V2 en los logs de la 323 (diferencias clasificadas y justificadas con ADR);
+  modelo de vehículo genérico, resolución de configuración por capas (0007), paquete M3A.
+- **Salida:** paridad con V2 en los logs de la M3A (diferencias clasificadas y justificadas con ADR);
   cobertura del núcleo ≥ 90 %.
 
 ## Fase 4 — Segundo tren sin tocar el núcleo
 
-- **Entregables:** paquete M3A + adaptador si hace falta.
-- **Salida:** paridad en logs M3A con **cero cambios** en `core/`. Si hay que cambiar el núcleo, se
+- **Entregables:** paquete Class 323 (con su lab: catálogo, `campos.json`, `fisica.json`) + adaptador
+  si hace falta.
+- **Salida:** paridad en logs de la 323 con **cero cambios** en `core/`. Si hay que cambiar el núcleo, se
   vuelve a la Fase 1 para corregir la abstracción.
 
 ## Fase 5 — Juego real
@@ -105,7 +117,8 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
 
 ## Fase 7+ — Hoja de ruta (ampliaciones)
 
-Orden tentativo; se reordena con la respuesta de B.1. Por A.3, la v1 **solo frena**: todo lo de
+Orden tentativo. B.1 (2026-12-05): muchos trenes y rutas a largo plazo; cada uno entra como datos
+(0007). Por A.3, la v1 **solo frena**: todo lo de
 esta tabla queda fuera de la v1. Cada punto tendrá su ADR antes de empezar.
 
 | Ampliación                         | Depende de     | Notas                                                   |
@@ -118,7 +131,7 @@ esta tabla queda fuera de la v1. Cada punto tendrá su ADR antes de empezar.
 | Mercancías (SD40-2)                | Freno indep.   | Freno neumático lento, trenes largos                    |
 | Sistemas de seguridad por región   | R-09           | AWS/TPWS, PZB… como políticas enchufables               |
 | Asistente para añadir trenes       | Fase 4         | Lab Lua → paquete → validación                          |
-| Publicación para la comunidad      | A.4            | Instalador, documentación de usuario, catálogo de trenes |
+| Más rutas y trenes                 | Fase 4         | Carpetas `rutas/<id>/` y `trenes/<id>/` (0007)           |
 
 ## Mantenimiento a largo plazo (reglas permanentes, a aprobar)
 

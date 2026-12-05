@@ -4,6 +4,41 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ---
 
+## 2026-12-05 (2) — Cierre de la Fase 0
+
+**Hecho:**
+
+1. **Respuestas del usuario** a la planificación de la sesión anterior (con preguntas en la sesión y
+   notas suyas en PREGUNTAS): A.4 uso **personal**; A.5 las cuatro métricas (±2 m el 95 %, nunca
+   pasar un cartel, nunca provocar ACSES, 2 h sin cuelgues); **M3A primero**, después la 323;
+   recomendaciones en bloque (A.1, A.2, B.2–B.4, D.1, D.2, D.4, D.5, E.1, F.1–F.5, G.2); C.1–C.4 y
+   E.2 marcadas como decididas en la práctica. Solo queda G.1 (no bloquea).
+2. **«Pensar en grande»** (comentario del usuario): muchos trenes, rutas y configuraciones, que se
+   puedan modificar, con datos claros y algún gráfico. Aclarado: la v1 sigue solo frenando; la
+   configuración va en ficheros por capas y el panel la muestra y deja cambiar lo habitual →
+   [0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md) `Aceptada` (capas
+   servicio → formación → tren → ruta → usuario, `rutas/<id>/`, panel web local).
+3. [0006](decisiones/0006-freno-m3a-tras-lab-20261120a.md) `Aceptada`: techo anti-ACSES **0,91 m/s²**,
+   `dist_parada_m` = `DistanciaParada` (desde lejos) y `dist_parada_cabeza_m` = `Cabeza` (cerca),
+   refuerzo a baja velocidad. `campos.json` y `analisis_parada.py` cambiados (probado con la captura
+   `092942`).
+4. [0001](decisiones/0001-desde-cero-con-oraculo.md) `Aceptada`. [PREGUNTAS § J](PREGUNTAS.md#j-cierre-de-la-fase-0)
+   con el resumen. PLAN: Fases L y 0 cerradas; **Fase 3 = núcleo + M3A, Fase 4 = 323**; la Fase 1
+   incluye rutas y capas de configuración; la fila «Publicación» de la Fase 7+ pasa a «Más rutas y
+   trenes».
+
+**Siguiente sesión — empezar por aquí:**
+
+1. **Fase 1, primer documento:** `V3/docs/estructura.md` (árbol de carpetas con `trenes/`,
+   `rutas/`, `config/`, familias, capas de configuración y esquema de cada fichero). El usuario lo
+   aprueba antes de seguir con `contrato-mod.md` y `arquitectura.md`.
+2. Con juego: build del lab con `LoopInGameThreadWithDelay` (v4) y medir el periodo; captura con
+   lluvia; más frenadas iguales con 6 y 8 coches; medir dónde se separan `DistanciaParada` y
+   `Cabeza` (0006).
+3. Clasificar campos (R-12 paso 3) y el lab en la 323 (para la Fase 4).
+
+---
+
 ## 2026-12-05 — Prueba del lab 20261120a en el juego (M3A, servicios 508 y 308) y UE4SS v4 instalada
 
 **Hecho:**
@@ -50,11 +85,8 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 **Notas de la prueba:** con la v3, el primer Shift+F9 no se registró y la captura empezó en el
 andén; la segunda se paró en marcha. Conviene mirar el log tras cada Shift+F9.
 
-**Siguiente sesión — empezar por aquí:**
-
-1. Build nuevo del lab: `LoopAsync` → `LoopInGameThreadWithDelay` (v4) y medir el periodo.
-2. Captura con lluvia (adherencia, zapatas mojadas) y más frenadas iguales con 6 y 8 coches.
-3. Clasificar campos (R-12 paso 3) y el lab en la 323.
+**Planificación de V3:** Claude propuso cerrar la Fase 0 (preguntas pendientes, ADR 0006 y orden de
+trenes); el usuario la revisó en la sesión siguiente (arriba).
 
 ---
 
