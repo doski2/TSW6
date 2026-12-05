@@ -35,7 +35,8 @@
             "control": { "type": "string", "minLength": 1 },
             "modo": { "enum": ["entrada", "peldaño"], "description": "cómo lo escribe el mod (contrato-mod.md § 7.2)" },
             "neutro": { "type": "number", "minimum": 0, "maximum": 1 },
-            "fondo": { "type": "number", "minimum": 0, "maximum": 1 }
+            "fondo": { "type": "number", "minimum": 0, "maximum": 1 },
+            "ritmo_por_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "description": "lo más que se mueve la palanca por segundo; por defecto 1,0 (V2: 0,05 por ciclo a 20 Hz)" }
           }
         }
       }

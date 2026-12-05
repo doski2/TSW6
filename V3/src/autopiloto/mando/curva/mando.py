@@ -1,0 +1,172 @@
+"""Mando por curva: ``Decision`` → posición de la palanca de freno (arquitectura.md § 3.5).
+
+Cuatro pasos, en este orden:
+
+1. **Directo**: la curva de ``fisica.json`` al revés, con el neutro como punto de deceleración 0,
+   el refuerzo por debajo de ``refuerzo_baja_v.v_ms`` y ``fisica.factor_freno`` (la formación).
+2. **Muescas** (ADR 0009): si la posición no es válida, la válida más cercana **con más freno**, que
+   cumple seguro (M3A: 0,68 → 0,64, nunca 0,72).
+3. **Corrección**: un factor sobre lo pedido que sube si el tren frena menos de lo pedido y baja si
+   frena más. Solo en ``frenar``, por encima de la velocidad del refuerzo y pasado el retardo del
+   freno desde que se empezó a frenar. Se olvida al soltar (la pendiente y la carga cambian).
+4. **Ritmo**: la palanca no se mueve más de ``ritmo_por_s`` por segundo (V2:
+   ``MC_IPC_FRACTION_STEP`` 0,05 por ciclo a 20 Hz = 1,0/s). Si el paso cae entre muescas, salta a
+   la siguiente válida camino del objetivo.
+
+La confirmación de la orden con ``ciclo.orden`` (§ 3.5.4) va en ``nucleo.paso()``: el mando no ve
+lo que contesta el mod.
+"""
+
+import math
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+
+from autopiloto.config.capas import ConfigResuelta
+from autopiloto.config.muescas import Muescas
+from autopiloto.nucleo.mundo import EstadoMundo
+from autopiloto.nucleo.tipos import Decision, Modo, Orden
+
+EJE = "freno"
+RITMO_POR_DEFECTO_S = 1.0
+"""Recorrido de la palanca por segundo si ``tren.json`` no dice otro (V2: 0,05 × 20 Hz)."""
+
+GANANCIA_POR_S = 0.5
+"""INFERENCE: cuánto se corrige por segundo por cada 100 % de error; a afinar con el simulador."""
+CORRECCION_MIN, CORRECCION_MAX = 0.7, 1.5
+"""INFERENCE: más allá, la curva está mal y no se arregla corrigiendo (V2 escalaba al 70 %)."""
+A_MIN_CORREGIR_MS2 = 0.15
+"""Por debajo, la deceleración medida es casi todo ruido (V2: ``DECEL_MIN_PRED_MS2``)."""
+
+
+@dataclass(frozen=True, slots=True)
+class PerfilCurva:
+    """Lo que el mando necesita del tren (``tren.json`` y ``fisica.json``)."""
+
+    neutro: float
+    fondo: float
+    puntos: tuple[tuple[float, float], ...]
+    """(posición, deceleración), con el neutro a 0, de menos a más freno."""
+    refuerzo_v_ms: float = 0.0
+    refuerzo_factor: float = 1.0
+    factor_freno: float = 1.0
+    muescas: Muescas | None = None
+    retardo_s: float = 0.0
+    ritmo_por_s: float = RITMO_POR_DEFECTO_S
+
+    @property
+    def a_max_ms2(self) -> float:
+        return self.puntos[-1][1]
+
+    @staticmethod
+    def de_config(config: ConfigResuelta, muescas: Mapping[str, Muescas]) -> "PerfilCurva":
+        neutro = config.numero("tren.mandos.freno.neutro")
+        crudos = config.valor("fisica.curva_freno.puntos")
+        assert isinstance(crudos, Sequence)
+        puntos = [(float(p[0]), float(p[1])) for p in crudos]  # type: ignore[index]
+        refuerzo = "fisica.curva_freno.refuerzo_baja_v"
+        ritmo = "tren.mandos.freno.ritmo_por_s"
+        return PerfilCurva(
+            neutro=neutro,
+            fondo=config.numero("tren.mandos.freno.fondo"),
+            puntos=((neutro, 0.0), *sorted(puntos, key=lambda p: p[1])),
+            refuerzo_v_ms=config.numero(f"{refuerzo}.v_ms") if config.tiene(refuerzo) else 0.0,
+            refuerzo_factor=config.numero(f"{refuerzo}.factor") if config.tiene(refuerzo) else 1.0,
+            factor_freno=config.numero("fisica.factor_freno"),
+            muescas=muescas.get(config.texto("tren.mandos.freno.control")),
+            retardo_s=config.numero("fisica.tiempo_muerto_s") + config.numero("fisica.tau_s"),
+            ritmo_por_s=config.numero(ritmo) if config.tiene(ritmo) else RITMO_POR_DEFECTO_S,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class MemoriaCurva:
+    t_s: float | None = None
+    posicion: float | None = None
+    """La última mandada."""
+    correccion: float = 1.0
+    frenando_desde_s: float | None = None
+
+
+def _hacia(desde: float, hasta: float, paso: float) -> float:
+    return hasta if abs(hasta - desde) <= paso else desde + math.copysign(paso, hasta - desde)
+
+
+def posicion_directa(a_ms2: float, v_ms: float | None, perfil: PerfilCurva) -> float:
+    """La curva al revés, sin muescas: la posición que da ``a_ms2`` a la velocidad ``v_ms``."""
+    refuerzo = v_ms is not None and v_ms < perfil.refuerzo_v_ms
+    a = a_ms2 / (perfil.factor_freno * (perfil.refuerzo_factor if refuerzo else 1.0))
+    if a <= 0:
+        return perfil.neutro
+    for (x0, a0), (x1, a1) in zip(perfil.puntos, perfil.puntos[1:], strict=False):
+        if a <= a1:
+            return x0 + (x1 - x0) * (a - a0) / (a1 - a0)
+    return perfil.fondo
+
+
+def con_mas_freno(x: float, perfil: PerfilCurva) -> float:
+    """``x`` si la palanca puede quedarse ahí; si no, la válida más cercana con más freno."""
+    m = perfil.muescas
+    if m is None or m.valida(x):
+        return x
+    return siguiente_valida(m, x, perfil.fondo)
+
+
+def siguiente_valida(m: Muescas, x: float, objetivo: float) -> float:
+    """La primera posición válida desde ``x`` camino de ``objetivo`` (``objetivo`` si no hay)."""
+    extremos = [e for mu in m.lista for e in (mu.minimo, mu.maximo)]
+    if objetivo >= x:
+        return min((e for e in extremos if x < e <= objetivo), default=objetivo)
+    return max((e for e in extremos if objetivo <= e < x), default=objetivo)
+
+
+def _corregir(
+    decision: Decision, mundo: EstadoMundo, perfil: PerfilCurva, memoria: MemoriaCurva, dt: float
+) -> float:
+    a, medida, v = decision.a_pedida_ms2, mundo.tren.decel_ms2, mundo.tren.v_ms
+    desde = memoria.frenando_desde_s
+    if (
+        decision.modo is not Modo.FRENAR
+        or a is None
+        or a < A_MIN_CORREGIR_MS2
+        or medida is None
+        or v is None
+        or v < perfil.refuerzo_v_ms
+        or desde is None
+        or mundo.t_s - desde < perfil.retardo_s
+    ):
+        return memoria.correccion
+    c = memoria.correccion + GANANCIA_POR_S * dt * (a - medida) / a
+    return min(max(c, CORRECCION_MIN), CORRECCION_MAX)
+
+
+def mandar(
+    decision: Decision, mundo: EstadoMundo, perfil: PerfilCurva, memoria: MemoriaCurva
+) -> tuple[Orden, MemoriaCurva]:
+    """Una orden por ciclo; en ``ceder`` sin ejes (manda la seguridad del tren)."""
+    t = mundo.t_s
+    if decision.a_pedida_ms2 is None:
+        return Orden(acciones=decision.acciones), MemoriaCurva(t, memoria.posicion)
+    a = decision.a_pedida_ms2
+    frenando = a > 0
+    desde = (
+        (memoria.frenando_desde_s if memoria.frenando_desde_s is not None else t)
+        if frenando
+        else None
+    )
+    dt = t - memoria.t_s if memoria.t_s is not None else 0.0
+    correccion = _corregir(decision, mundo, perfil, memoria, dt) if frenando else 1.0
+
+    if decision.modo is Modo.EMERGENCIA:
+        objetivo = perfil.fondo
+    else:
+        objetivo = con_mas_freno(posicion_directa(a * correccion, mundo.tren.v_ms, perfil), perfil)
+
+    actual = memoria.posicion if memoria.posicion is not None else mundo.tren.mando_freno
+    posicion = objetivo
+    if actual is not None and memoria.t_s is not None:
+        posicion = _hacia(actual, objetivo, perfil.ritmo_por_s * dt)
+        if perfil.muescas is not None and not perfil.muescas.valida(posicion):
+            posicion = siguiente_valida(perfil.muescas, posicion, objetivo)
+    posicion = round(posicion, 4)
+    nueva = MemoriaCurva(t, posicion, correccion, desde)
+    return Orden(ejes={EJE: posicion}, acciones=decision.acciones), nueva

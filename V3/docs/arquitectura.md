@@ -159,10 +159,13 @@ Convierte «quiero `a` m/s²» en posición del mando, con la familia del tren (
    `REGLAS_FRENOS_P1` § 7) y ajusta poco a poco. Solo cuando ya ha pasado el tiempo muerto.
 3. **Ritmo**: no mueve la palanca más deprisa de lo que diga el tren (V2:
    `MC_IPC_FRACTION_STEP`). El mod lo aplica tal cual (contrato § 7.2).
-4. **Confirmación**: sigue el `ciclo.orden` del mod y reenvía si no se confirma (contrato C4).
+4. **Confirmación**: sigue el `ciclo.orden` del mod y reenvía si no se confirma (contrato C4). Va en
+   `nucleo.paso()`, no en la familia: el mando no ve lo que contesta el mod.
 
 La 323 (muescas) usa el **mismo** código: su curva tiene puntos sueltos y la posición se redondea a la
-muesca más cercana que cumpla.
+muesca más cercana que cumpla. Hecho en `mando/curva/mando.py` (Fase 3, paso 4): entre muescas, la
+válida con más freno; el ritmo (`tren.json` → `mandos.freno.ritmo_por_s`, 1,0/s por defecto) salta
+los huecos camino del objetivo.
 
 ## 4. Tipos principales
 

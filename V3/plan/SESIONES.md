@@ -78,7 +78,11 @@ de `tren.json` con varios sistemas, calidad); 17 tests. **Paso 3 hecho:** `nucle
 (Protocol `Politica`: `nombre`, `necesita`, `proponer`; `faltan`) y `politicas/` cartel, zona y andén
 (retener parado ≤ 10 m o pasado hasta `embarque_ok`); claves `frenado.*` nuevas (capa usuario);
 14 tests, 3 con el árbitro. La zona empieza a frenar hacia 1,4 m/s sobre el límite (deuda).
-Siguiente: paso 4 (mando de curva con muescas).
+**Paso 4 hecho:** `mando/curva/mando.py`: curva al revés con el neutro a 0, refuerzo y
+`factor_freno`; entre muescas la válida con más freno (0,68 → 0,64); `emergencia` al fondo; `ceder`
+sin ejes; corrección por deceleración medida pasado el retardo (deuda); ritmo `ritmo_por_s` en
+`tren.json` (1,0/s), saltando huecos. La confirmación con `ciclo.orden` va en el paso 5. 22 tests.
+Siguiente: paso 5 (`nucleo.paso()` y la `Traza`).
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.

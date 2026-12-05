@@ -1,0 +1,147 @@
+"""Mando por curva (arquitectura.md § 3.5) con los datos de la M3A."""
+
+import dataclasses
+
+import pytest
+
+from autopiloto.config.carga import cargar
+from autopiloto.config.muescas import cargar_muescas
+from autopiloto.mando.curva.mando import (
+    CORRECCION_MAX,
+    EJE,
+    MemoriaCurva,
+    PerfilCurva,
+    con_mas_freno,
+    mandar,
+    posicion_directa,
+)
+from autopiloto.nucleo.medidas import Medidas
+from autopiloto.nucleo.mundo import EstadoMundo, MemoriaMundo, PerfilMundo, actualizar
+from autopiloto.nucleo.tipos import Accion, Decision, Modo
+
+PERFIL = PerfilCurva.de_config(cargar("m3a_mnr"), cargar_muescas("m3a_mnr"))
+SIN_MUESCAS = dataclasses.replace(PERFIL, muescas=None)
+
+
+def _mundo(t: float = 0.0, v: float = 20.0, decel: float | None = None) -> EstadoMundo:
+    m = Medidas(t_s=t, velocidad_ms=v, aceleracion_ms2=None if decel is None else -decel)
+    mundo = actualizar(m, MemoriaMundo(t_s=t, decel_ms2=decel), PerfilMundo())[0]
+    return mundo
+
+
+def _frenar(a: float | None, modo: Modo = Modo.FRENAR) -> Decision:
+    return Decision(modo, a, "prueba")
+
+
+# ------------------------------------------------------------------ directo y muescas
+
+
+def test_perfil_de_la_m3a() -> None:
+    assert (PERFIL.neutro, PERFIL.fondo, PERFIL.a_max_ms2) == (0.72, 0.27, 0.91)
+    assert PERFIL.puntos[0] == (0.72, 0.0) and PERFIL.muescas is not None
+    assert PERFIL.retardo_s == pytest.approx(1.45) and PERFIL.ritmo_por_s == 1.0
+
+
+@pytest.mark.parametrize(
+    ("a", "x"), [(0.0, 0.72), (0.33, 0.64), (0.40, 0.59), (0.66, 0.45), (0.91, 0.27), (1.5, 0.27)]
+)
+def test_curva_al_reves_da_los_puntos_medidos(a: float, x: float) -> None:
+    assert posicion_directa(a, 20.0, PERFIL) == pytest.approx(x)
+
+
+def test_refuerzo_a_baja_velocidad_y_factor_de_formacion() -> None:
+    assert posicion_directa(0.91 * 1.15, 3.0, PERFIL) == pytest.approx(0.27)
+    menos = dataclasses.replace(PERFIL, factor_freno=0.9)  # p. ej. 8 coches cargados
+    assert posicion_directa(0.594, 20.0, menos) == pytest.approx(0.45)
+
+
+@pytest.mark.parametrize(("a", "x"), [(0.05, 0.64), (0.2, 0.64), (0.33, 0.64), (0.34, 0.63)])
+def test_entre_muescas_elige_la_valida_con_mas_freno(a: float, x: float) -> None:
+    directa = posicion_directa(a, 20.0, PERFIL)
+    assert con_mas_freno(directa, PERFIL) == pytest.approx(x, abs=0.002)
+    assert con_mas_freno(directa, SIN_MUESCAS) == directa
+
+
+# ------------------------------------------------------------------ orden y modos
+
+
+def test_libre_suelta_y_emergencia_va_al_fondo() -> None:
+    orden, _ = mandar(_frenar(0.0, Modo.LIBRE), _mundo(), PERFIL, MemoriaCurva())
+    assert orden.ejes == {EJE: 0.72}
+    orden, _ = mandar(_frenar(0.91, Modo.EMERGENCIA), _mundo(v=2.0), PERFIL, MemoriaCurva())
+    assert orden.ejes == {EJE: 0.27}
+
+
+def test_ceder_no_manda_ejes_pero_pasan_las_acciones() -> None:
+    reconocer = Accion("pulsar", "AWS", "aviso")
+    d = Decision(Modo.CEDER, None, "ACSES", acciones=(reconocer,))
+    orden, memoria = mandar(d, _mundo(), PERFIL, MemoriaCurva(0.0, 0.5))
+    assert dict(orden.ejes) == {} and orden.acciones == (reconocer,)
+    assert memoria.posicion == 0.5
+
+
+# ------------------------------------------------------------------ ritmo
+
+
+def test_ritmo_salta_el_hueco_de_las_muescas_y_luego_baja_poco_a_poco() -> None:
+    memoria = MemoriaCurva(t_s=0.0, posicion=0.72)
+    vistas: list[float] = []
+    for i in range(1, 12):
+        orden, memoria = mandar(_frenar(0.91), _mundo(t=i * 0.05), PERFIL, memoria)
+        vistas.append(orden.ejes[EJE])
+    assert vistas[0] == 0.64  # 0,72 − 0,05 = 0,67 no es válida: la siguiente camino del fondo
+    assert vistas[1:4] == pytest.approx([0.59, 0.54, 0.49])
+    assert all(PERFIL.muescas is not None and PERFIL.muescas.valida(x) for x in vistas)
+    assert vistas[-1] == 0.27
+
+
+def test_soltar_tambien_lleva_ritmo() -> None:
+    memoria = MemoriaCurva(t_s=0.0, posicion=0.27)
+    orden, _ = mandar(_frenar(0.0, Modo.LIBRE), _mundo(t=0.05), PERFIL, memoria)
+    assert orden.ejes[EJE] == pytest.approx(0.32)
+
+
+def test_sin_memoria_va_directo_al_objetivo() -> None:
+    orden, memoria = mandar(_frenar(0.66), _mundo(), PERFIL, MemoriaCurva())
+    assert orden.ejes[EJE] == pytest.approx(0.45) and memoria.frenando_desde_s == 0.0
+
+
+# ------------------------------------------------------------------ corrección
+
+
+def _frenada(medida: float, segundos: float, v: float = 20.0) -> MemoriaCurva:
+    memoria = MemoriaCurva()
+    for i in range(int(segundos / 0.05) + 1):
+        t = i * 0.05
+        _, memoria = mandar(_frenar(0.66), _mundo(t=t, v=v, decel=medida), PERFIL, memoria)
+    return memoria
+
+
+def test_no_corrige_antes_del_retardo() -> None:
+    assert _frenada(0.3, 1.4).correccion == 1.0
+
+
+def test_frena_menos_de_lo_pedido_y_pide_mas() -> None:
+    memoria = _frenada(0.50, 4.0)
+    assert 1.05 < memoria.correccion < CORRECCION_MAX
+    assert memoria.posicion is not None and memoria.posicion < 0.45
+
+
+def test_frena_mas_de_lo_pedido_y_pide_menos() -> None:
+    assert _frenada(0.80, 4.0).correccion < 0.95
+
+
+def test_la_correccion_tiene_tope_y_se_olvida_al_soltar() -> None:
+    memoria = _frenada(0.1, 60.0)
+    assert memoria.correccion == CORRECCION_MAX
+    _, memoria = mandar(_frenar(0.0, Modo.LIBRE), _mundo(t=61.0), PERFIL, memoria)
+    assert memoria.correccion == 1.0 and memoria.frenando_desde_s is None
+
+
+def test_no_corrige_a_baja_velocidad_ni_parado() -> None:
+    assert _frenada(0.3, 4.0, v=3.0).correccion == 1.0
+    memoria = MemoriaCurva(0.0, 0.6, 1.0, 0.0)
+    _, memoria = mandar(
+        _frenar(0.447, Modo.PARADO), _mundo(t=5.0, v=0.0, decel=0.0), PERFIL, memoria
+    )
+    assert memoria.correccion == 1.0
