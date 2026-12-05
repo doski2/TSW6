@@ -13,7 +13,7 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   | 0,27 → 0,63 | 1 | −2,00 → −1,08 (lineal) | Freno continuo (máximo en 0,27) |
   | 0,64 | 2 | −1,05 | Freno mínimo |
   | 0,72 | 3 | 0 | Neutro |
-  | 0,80 · 0,88 · 0,95 · 1,0 | 4 · 5 · 6 · 7 | +1 · +2 · +3 · +4 | Tracción 1–4 |
+  | 0,85 · 0,90 · 0,95 · 1,0 | 4 · 5 · 6 · 7 | +1 · +2 · +3 · +4 | Tracción 1–4 (corregido con el catálogo `20261205T221801Z`; antes ponía 0,80 · 0,88) |
 
   Cilindro de freno: 5,8 bar abs. en 0,27; ~2,5 bar en 0,64; 1,01 bar (suelto) en neutro.
 - FACT (puente M2, `investigacion/20261205T220257Z_palanca/`, 2026-12-05): **escribir la palanca
@@ -34,20 +34,24 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   `{MinimumInputValue, MaximumInputValue, bBlocker}` y `ValueMap: TArray<{InputValue, OutputValue,
   LinearOutputValueInterval}>`. Una muesca con mínimo < máximo es una **zona continua**; con
   mínimo = máximo, un **punto**. Entre muescas no hay posiciones (`NotchSnapSensitivity` lleva al
-  más cercano). `bBlocker` explica, casi seguro, que 0,64 pare la palanca (INFERENCE: falta leerlo).
+  más cercano). `bBlocker` = la muesca para la palanca al cruzarla (FACT, abajo).
   `ULeverBaseComponent` da además `GetNotchCount()`, `GetNotchRange(i)`,
   `FindSurroundingNotchIndices(valor, bConstrainingOnly)`, `TargetInputValue`, `LeverConstraints`,
   `BlockedMin/MaxInputValue` y `LockLeverRange` (quizá lo que usa ACSES para limitar la palanca).
-- FACT (explorador de V2, `data/lab_exports/exports/20261007T215119Z/controls.json`, 2026-10-07):
-  `MasterController.Notches` de la M3A (V2 no leyó `bBlocker` ni `ValueMap`):
+- FACT (catálogo del puente `20261205m2c`, `investigacion/20261205T221801Z/catalogo.json`): las
+  muescas y el mapa de `MasterController` salen del juego. `NotchSnapSensitivity` = 1. (El
+  explorador de V2 leyó 7 de 8: recorría el `TArray` desde 0 y en UE4SS empieza en 1.)
 
-  | Índice (`CurrentNotchID`) | Entrada | Qué es |
-  | --- | --- | --- |
-  | 0 | 0 | Emergencia |
-  | 1 | 0,27 – 0,63 | Freno continuo |
-  | 2 | 0,64 | Freno mínimo (la muesca que para la palanca) |
-  | 3 | 0,72 | Neutro |
-  | 4 · 5 · 6 | 0,85 · 0,90 · 0,95 | Tracción (lista cortada a 7; la tabla de arriba dice 0,80 · 0,88 · 0,95 · 1,0: comprobar) |
+  | Índice (`CurrentNotchID`) | Entrada | `bBlocker` | Salida (`ValueMap`) | Qué es |
+  | --- | --- | --- | --- | --- |
+  | 0 | 0 | no | −3 | Emergencia |
+  | 1 | 0,27 – 0,63 | no | −2 → lineal (intervalo 0,01) | Freno continuo |
+  | 2 | 0,64 | **sí** | −1,05 | Freno mínimo: para la palanca al cruzarla |
+  | 3 | 0,72 | no | 0 | Neutro |
+  | 4 | 0,85 | **sí** | +1 | Tracción 1: también para la palanca |
+  | 5 · 6 · 7 | 0,90 · 0,95 · 1,0 | no | +2 · +3 · +4 | Tracción 2–4 |
+
+  Al cargar el tren la palanca está en 0 (emergencia), fuera del rango del freno de la v1.
 
 - Los B1/B2/B3 de V2 (0,64 · 0,45 · 0,27, en `data/vehicles/m3a_mnr.json`) eran tres puntos de esa
   zona continua. En V3 el freno de la M3A se trata como **eje analógico**.

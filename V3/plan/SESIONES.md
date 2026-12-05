@@ -39,10 +39,17 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   juego:** 0,72 ↔ 0,45 y 0,72 ↔ 0,27 llegan con una orden en 2 ciclos; 0,68/0,66 parpadean 5
   ciclos y quedan en 0,72/0,64 sin mover `BrakePos`. Humo OK (1 reaplicación).
 
+- **Muescas del juego** (SDK `cxxheaders-20261113-m3a`: `UIrregularLeverComponent.Notches` con
+  `{Min, Max, bBlocker}` y `ValueMap`): el catálogo las lee desde la build `20261205m2c`
+  (`ue.lista_structs`; contrato § 4.2). **Probado** (catálogo 13 ms): `MasterController` con 8
+  muescas; **`bBlocker` en 0,64 y en 0,85** (tracción 1); tracción 0,85 · 0,90 · 0,95 · 1,0 (NOTAS
+  decía 0,80 · 0,88: corregido). V2 se dejaba la última porque recorría el `TArray` desde 0. Al
+  cargar el tren la palanca está en 0 (emergencia).
+
 **Siguiente — empezar por aquí:**
 
-1. `fisica.json` y su esquema: decir el hueco 0,64–0,72 de la M3A (el núcleo nunca pide dentro) y
-   cambiar el punto 0,66 por 0,64 (deuda).
+1. Las posiciones válidas de cada palanca salen del catálogo (`muescas`): que Python las use (el
+   núcleo nunca pide entre muescas) y `fisica.json` deje el punto 0,66 → 0,64 (deuda).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
    dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
 3. Sin juego: seguir la Fase 2 (arnés de V2, comparación por resultados y episodios, 0008).
