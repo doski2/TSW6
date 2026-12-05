@@ -10,6 +10,11 @@
     "ruta.estaciones": { "capas": ["ruta"], "panel": true, "doc": "ajustes por estación y vía" },
     "frenado.estilo": { "capas": ["usuario"], "panel": true },
     "frenado.margen_parada_m": { "capas": ["usuario"], "panel": true, "unidades": "m" },
+    "frenado.margen_cartel_ms": { "capas": ["usuario"], "panel": true, "unidades": "m/s", "doc": "llegar al cartel siguiente tanto por debajo de su límite (V2: 1 mph)" },
+    "frenado.margen_cartel_m": { "capas": ["usuario"], "panel": true, "unidades": "m", "doc": "y tantos metros antes del cartel" },
+    "frenado.margen_zona_ms": { "capas": ["usuario"], "panel": true, "unidades": "m/s", "doc": "tolerancia sobre el límite vigente (V2: 0,5 mph; el juego penaliza a partir de 1 mph)" },
+    "frenado.horizonte_zona_s": { "capas": ["usuario"], "panel": true, "unidades": "s", "doc": "en cuánto tiempo volver al límite vigente si se pasa" },
+    "frenado.retener_m": { "capas": ["usuario"], "panel": true, "unidades": "m", "doc": "parado a menos de esto del punto de parada, se retiene hasta el embarque" },
     "panel.puerto": { "capas": ["usuario"], "panel": false }
   }
 }

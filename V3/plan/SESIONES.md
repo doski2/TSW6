@@ -74,7 +74,11 @@ el retardo descontado, histéresis 0,447 → 0,22, techo 0,91 con 2 % de toleran
 tren nuevo, ya en SI, `valor(nombre)`); `nucleo/normalizar.py` (canónico → genérico con
 `campos.json`, `_cm` → m); `nucleo/mundo.py` (`EstadoMundo`: deceleración filtrada τ 0,5 s, distancia
 a la parada 0006 con cambio a la cabeza por debajo de 150 m (supuesto, deuda), seguridad por reglas
-de `tren.json` con varios sistemas, calidad); 17 tests. Siguiente: paso 3 (políticas).
+de `tren.json` con varios sistemas, calidad); 17 tests. **Paso 3 hecho:** `nucleo/politica.py`
+(Protocol `Politica`: `nombre`, `necesita`, `proponer`; `faltan`) y `politicas/` cartel, zona y andén
+(retener parado ≤ 10 m o pasado hasta `embarque_ok`); claves `frenado.*` nuevas (capa usuario);
+14 tests, 3 con el árbitro. La zona empieza a frenar hacia 1,4 m/s sobre el límite (deuda).
+Siguiente: paso 4 (mando de curva con muescas).
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.

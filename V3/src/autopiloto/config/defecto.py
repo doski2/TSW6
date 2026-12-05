@@ -8,6 +8,14 @@ from collections.abc import Mapping
 
 DEFECTO: Mapping[str, object] = {
     "fisica": {"factor_freno": 1.0},
-    "frenado": {"estilo": "normal", "margen_parada_m": 1.0},
+    "frenado": {
+        "estilo": "normal",
+        "margen_parada_m": 1.0,
+        "margen_cartel_ms": 0.447,  # 1 mph (V2: llegar al cartel siguiente a su límite − 1 mph)
+        "margen_cartel_m": 10.0,
+        "margen_zona_ms": 0.22,  # 0,5 mph (V2); el juego penaliza a partir de +1 mph
+        "horizonte_zona_s": 4.0,
+        "retener_m": 10.0,  # la tolerancia de parada del juego es ±10 m (R-14)
+    },
     "panel": {"puerto": 8765},
 }
