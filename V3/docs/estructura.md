@@ -99,7 +99,7 @@ UE con el id (ya existe y lo usa el lab).
 | `NOTAS.md` | Qué se sabe del tren y problemas conocidos | Claude y el usuario | sí | ✅ |
 | `lab/` | Qué captura el lab en este tren (`captura.txt`, `candidatos.txt`) | A mano | sí | ✅ |
 | `catalogo/` | Resumen del catálogo por versión del juego (0004) | Herramienta | sí | falta |
-| `tests/` | Replay de sus logs y casos propios | Claude | sí | falta |
+| `tests/` | Episodios de sus logs y casos propios | Claude | sí | falta |
 | `tests/fixtures/` | Recortes de logs para los tests | Herramienta | sí | falta |
 | `investigacion/` | Sesiones del lab (catálogo completo y capturas) | El lab | *no* | ✅ |
 | `logs/` | Sesiones reales del agente | El agente | *no* | falta |
@@ -250,7 +250,7 @@ adaptadores ────────────┘        config ─► (lo usa
 | Dónde | Qué | Con qué |
 | --- | --- | --- |
 | `tests/` | Núcleo, políticas, familias y resolución de capas | pytest |
-| `trenes/<id>/tests/` | Replay de los logs del tren y casos propios (paridad con V2, 0001) | pytest |
+| `trenes/<id>/tests/` | Episodios de los logs del tren y casos propios (línea base de V2, 0008) | pytest |
 | `mods/tests/` | Mods Lua con objetos UE simulados | busted (ya existe: 70 tests) |
 
 `pytest` recoge `tests/` y `trenes/*/tests/` en una sola pasada, así un cambio que rompe otro tren

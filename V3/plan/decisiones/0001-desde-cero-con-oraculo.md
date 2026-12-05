@@ -1,6 +1,7 @@
 # 0001 — Base nueva desde cero usando V2 como oráculo
 
-- **Estado:** Aceptada (2026-12-05, PREGUNTAS § J)
+- **Estado:** Aceptada (2026-12-05, PREGUNTAS § J). Cómo se usa el oráculo: revisado por
+  [0008](0008-oraculo-por-resultados-y-episodios.md) (resultados y episodios, no paridad tick a tick)
 - **Fecha:** 2026-11-12
 - **Pregunta de origen:** PREGUNTAS.md § A.1
 

@@ -34,7 +34,7 @@ Solo después de esos dos pasos se decide si un campo se usa y en qué trenes.
 | ID   | Pregunta                                                                                           | Desbloquea   | Necesita juego | Estado     |
 | ---- | -------------------------------------------------------------------------------------------------- | ------------ | -------------- | ---------- |
 | R-01 | Inventario de reglas P1 de V2: qué hace cada regla, de qué sesión salió y qué test la cubre        | A.1, D.2     | No             | Pendiente  |
-| R-02 | Calidad del oráculo: ¿cuántos logs JSONL reales hay, de qué trenes/rutas, y reproducen al 100 %?   | A.1, F.3     | No             | Pendiente  |
+| R-02 | [Calidad del oráculo](R-02-calidad-del-oraculo.md): ¿cuántos logs JSONL reales hay, de qué trenes/rutas, y reproducen al 100 %? | A.1, F.3, arnés F2 | No | ✅ Hecha 2026-12-05 (propuestas K.1–K.3) |
 | R-03 | Latencia real del bucle: lectura IPC → decisión → mando aplicado en el juego (p50/p95)             | C.1, C.4     | Sí             | Pendiente  |
 | R-04 | Qué datos físicos da el juego (pendiente, masa, presión de cilindro, adherencia) y con qué fiabilidad | E.2       | Sí             | Pendiente  |
 | R-05 | [Catálogo de tipos de mando](R-05-catalogo-de-mandos.md) en los DLC que te interesan (ejes, escalones, rangos) | B.1, B.2, H.8 | Sí (lab)  | En curso (fuente: tsw-controller-app) |

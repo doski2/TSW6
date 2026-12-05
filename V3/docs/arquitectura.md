@@ -117,8 +117,8 @@ class Politica(Protocol):
 
 Las tablas de V2 para elegir entre cartel y andén (`pick_p1_brake_target`, una decena de casos)
 **no se copian**. En V3 las dos políticas proponen y el árbitro elige con una sola regla (§ 3.4).
-Los casos de V2 pasan a ser **tests de replay**: si V3 decide otra cosa, la diferencia se clasifica
-(0001).
+Los casos de V2 pasan a ser **episodios**: tramos de sus logs con criterios de resultado (empezar a
+frenar a tiempo, no pasar del límite), no de «decidir lo mismo que V2» ([0008](../plan/decisiones/0008-oraculo-por-resultados-y-episodios.md)).
 
 ### 3.4 Árbitro
 
@@ -147,7 +147,7 @@ a_nec = (v² − v_obj²) / (2 · (d − margen))      (0 si ya va por debajo)
   `emergencia` y la traza lo marca como fallo de planificación.
 - **Histéresis**: para entrar en `frenar` y para soltar hay umbrales distintos, para no abrir y
   cerrar el freno en cada ciclo. V2 dedica a cuándo soltar toda la § 8 de `REGLAS_FRENOS_P1`
-  (RELEASE): los casos de allí pasan a tests de replay.
+  (RELEASE): los casos de allí pasan a episodios ([0008](../plan/decisiones/0008-oraculo-por-resultados-y-episodios.md)).
 
 ### 3.5 Mando
 
@@ -236,7 +236,7 @@ juego para el PZB (R-09).
 | --- | --- | --- |
 | Unidad | Cada etapa con entradas a mano: normalizar, árbitro, curva, cada política | pytest, sin ficheros |
 | Configuración | Resolución de capas, validación, origen de cada valor | pytest con carpetas de prueba |
-| **Replay de V2** | Mismas decisiones que V2 sobre sus logs; diferencias clasificadas (0001) | `trenes/<id>/tests/`, logs recortados |
+| **Episodios de V2** | Tramos de sus logs con criterios de resultado; métricas de A.5 frente a la línea base de V2 ([0008](../plan/decisiones/0008-oraculo-por-resultados-y-episodios.md)) | `trenes/<id>/tests/`, logs recortados |
 | **Simulador** | Bucle cerrado: `paso()` + un tren simulado con `fisica.json` y una ruta sintética | pytest; mide las métricas de A.5 sin juego |
 | Contrato | Los mismos JSON los escribe Lua (busted) y los lee Python | fixtures compartidos |
 | Juego | Humo del mod (M2) y sesiones reales (Fase 5) | manual |
@@ -258,16 +258,16 @@ Contestadas por el usuario el 2026-12-05, todas con la recomendación.
 
 - **A1. Árbitro por deceleración necesaria.** Gana el objetivo que más deceleración pide, en lugar de
   las reglas de prioridad de V2 (cartel o andén, ~10 casos). *Recomendación:* sí. Es una regla en vez
-  de diez y vale para cualquier política nueva. Habrá diferencias con V2: se clasifican en el replay
-  (0001), y las que sean a peor se corrigen con datos (márgenes) o con ADR.
+  de diez y vale para cualquier política nueva. V3 decidirá distinto que V2: se juzga por resultados
+  y episodios ([0008](../plan/decisiones/0008-oraculo-por-resultados-y-episodios.md)), y lo que salga peor se corrige con datos (márgenes) o con ADR.
 - **A2. El árbitro pide deceleración, no posiciones del mando.** *Recomendación:* sí. Es lo que hace
   que la 323, la M3A y un tren con freno independiente compartan núcleo (§ 6).
 - **A3. `Orden.acciones` desde el principio.** La v1 no pulsa nada, pero el tipo existe vacío para que
   el PZB, AWS o las puertas no cambien el núcleo. *Recomendación:* sí, solo el tipo, sin código que
   lo use.
 - **A4. Replay de V2 por su propio normalizador.** Los logs de V2 tienen otras claves; se traducen a
-  `Medidas` y el resto del núcleo no sabe de dónde vienen. *Recomendación:* sí. Lo primero es
-  comprobar qué logs de la M3A tiene V2 y si bastan (R-02).
+  `Medidas` y el resto del núcleo no sabe de dónde vienen. *Recomendación:* sí. R-02 (2026-12-05):
+  hay 4,4 h de la M3A; sirven como entradas de episodios y para la línea base.
 - **A5. Un solo proceso**, con el panel en un hilo que solo lee. *Recomendación:* sí. Si el panel
   algún día carga el bucle, pasa a un proceso aparte que lee las trazas del disco.
 - **A6. Simulador en la Fase 3** (no más adelante), junto al núcleo. *Recomendación:* sí. Sin él, las

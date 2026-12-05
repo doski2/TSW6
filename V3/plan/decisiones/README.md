@@ -15,3 +15,4 @@ Estados: `Propuesta` → `Aceptada` | `Rechazada` → (`Sustituida por NNNN`).
 | 0005 | [Organización de V3 tras la Fase L](0005-organizacion-tras-fase-l.md) | Aceptada  |
 | 0006 | [Freno de la M3A corregido con el lab 20261120a](0006-freno-m3a-tras-lab-20261120a.md) | Aceptada  |
 | 0007 | [Pensar en grande: muchos trenes, rutas y configuración por capas](0007-pensar-en-grande-trenes-rutas-configuracion.md) | Aceptada  |
+| 0008 | [V2 como oráculo: resultados y episodios, no paridad tick a tick](0008-oraculo-por-resultados-y-episodios.md) | Aceptada  |

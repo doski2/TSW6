@@ -41,11 +41,18 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
   m/s²; A3 `Orden.acciones` vacío; A4 normalizador propio para logs de V2; A5 un proceso + panel en
   hilo; A6 simulador en la Fase 3.
 
+**Fase 2 empezada (misma sesión): R-02 hecha** → [R-02](investigaciones/R-02-calidad-del-oraculo.md):
+4,4 h de logs de la M3A (20 sesiones, `gct-mnr`) y 1 h de la 323. El replay de V2 no es lo que V2
+hizo en el juego: fallo de clave (`fsm` en lugar de `stn_fsm`) y falta el contexto del bucle; en las
+paradas no coincide con lo grabado en vivo. Decisión del usuario (§ K) →
+[0008](decisiones/0008-oraculo-por-resultados-y-episodios.md): V3 se compara con V2 por
+**resultados (A.5) y episodios**, no tick a tick. Fallo arreglado en `V2/scripts/parity_jsonl.py` y
+referencias de V2 actualizadas (los dos trenes). PLAN: salidas de las Fases 2–4 cambiadas.
+
 **Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
 
-1. **R-02 primero** (sin juego): qué logs JSONL de la **M3A** tiene V2, de qué rutas y si V2 los
-   reproduce al 100 % (`V2/scripts/replay_jsonl.py`, `regression_check.py`). Decide de qué sale el
-   arnés de replay.
+1. Paquete (punto 2) y, con él, el **arnés de V2** (0008): normalizador de sus logs, línea base de
+   A.5 de la M3A y extractor de episodios.
 2. Paquete: `V3/pyproject.toml`, `src/tsw6/` vacío con la separación de capas, ruff + pyright estricto
    + pytest + `import-linter`; CI en GitHub Actions (Linux y Windows) con busted.
 3. `esquemas/` (JSON Schema de `tren.json`, `fisica.json`, `campos.json`, `formaciones.json`,

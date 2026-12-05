@@ -16,7 +16,7 @@ Fase L  Laboratorio primero (lab Lua + panel de datos)   ✅ 2026-12-05
 Fase 0  Debate y decisiones                              ✅ 2026-12-05 (PREGUNTAS § J)
 Fase 1  Arquitectura escrita (estructura, contrato, config) ✅ 2026-12-05
 Fase 2  Cimientos (repo, CI, arnés de replay, mod mínimo)  ← estamos aquí
-Fase 3  Núcleo + M3A en paridad con V2
+Fase 3  Núcleo + M3A (iguala o mejora a V2 en A.5)
 Fase 4  Segundo tren (Class 323) sin tocar el núcleo
 Fase 5  Juego real: bucle cerrado y panel
 Fase 6  Retirada de V2 y legacy
@@ -84,12 +84,12 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
 ## Fase 2 — Cimientos
 
 - **Entregables:** paquete instalable (`V3/pyproject.toml`, `V3/src/`), ruff + pyright + pytest en
-  CI (Linux y Windows), **arnés de replay** que lee logs JSONL de V2 y compara decisiones de
-  cualquier motor, conjunto de fixtures recortados.
+  CI (Linux y Windows), **arnés de V2** ([0008](decisiones/0008-oraculo-por-resultados-y-episodios.md)): normalizador de sus logs, cálculo de la **línea
+  base** (métricas de A.5 de V2 en el juego) y extractor de **episodios** recortados como fixtures.
 - **Mod (pasos M1–M2):** `V3/mods/shared/` y tests Lua en CI; mod mínimo `TSW6Bridge` con la M3A en
   puente propio (`%TEMP%\TSW6BridgeV3\`), sin tocar el probe de V2.
-- **Salida:** CI verde; el arnés reproduce V2 contra sí mismo al 100 %; el mod mínimo pasa el humo
-  en el juego (`hello` + 30 s de `tick` + un mando con ACK).
+- **Salida:** CI verde; línea base de V2 calculada para la M3A y episodios extraídos (R-02: 4,4 h de
+  logs); el mod mínimo pasa el humo en el juego (`saludo` + 30 s de `ciclo` + una orden confirmada).
 
 ## Fase 3 — Núcleo + M3A
 
@@ -99,14 +99,14 @@ es de ella.
 - **Entregables:** bucle de etapas, políticas cartel / andén / semáforo / emergencia, árbitro,
   modelo de vehículo genérico, resolución de configuración por capas (0007), paquete M3A y
   **simulador** de bucle cerrado con `fisica.json` (arquitectura.md A6: mide A.5 sin juego).
-- **Salida:** paridad con V2 en los logs de la M3A (diferencias clasificadas y justificadas con ADR);
-  cobertura del núcleo ≥ 90 %.
+- **Salida:** V3 pasa los episodios de la M3A e **iguala o mejora la línea base de V2** en el
+  simulador ([0008](decisiones/0008-oraculo-por-resultados-y-episodios.md)); cobertura del núcleo ≥ 90 %.
 
 ## Fase 4 — Segundo tren sin tocar el núcleo
 
 - **Entregables:** paquete Class 323 (con su lab: catálogo, `campos.json`, `fisica.json`) + adaptador
   si hace falta.
-- **Salida:** paridad en logs de la 323 con **cero cambios** en `core/`. Si hay que cambiar el núcleo, se
+- **Salida:** episodios y línea base de la 323 con **cero cambios** en `core/`. Si hay que cambiar el núcleo, se
   vuelve a la Fase 1 para corregir la abstracción.
 
 ## Fase 5 — Juego real
@@ -141,7 +141,7 @@ esta tabla queda fuera de la v1. Cada punto tendrá su ADR antes de empezar.
 
 ## Mantenimiento a largo plazo (reglas permanentes, a aprobar)
 
-1. Todo PR pasa CI (lint, tipos, tests, replay).
+1. Todo PR pasa CI (lint, tipos, tests, episodios).
 2. Toda regla de conducción tiene test y, si cambia comportamiento, ADR.
 3. Un tren nuevo no puede cambiar `core/`; si lo necesita, se discute la abstracción.
 4. El contrato con el mod Lua tiene versión; Python rechaza versiones incompatibles con mensaje claro.

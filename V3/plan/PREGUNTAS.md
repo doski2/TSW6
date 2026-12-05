@@ -438,3 +438,24 @@ todas las preguntas de A–I tienen respuesta salvo **G.1** (tiempo disponible),
   velocidad (+15 % por debajo de 4 m/s) y nota de masa.
 - ✅ **Respondida (2026-12-05):** «ok» → [0006](decisiones/0006-freno-m3a-tras-lab-20261120a.md)
   `Aceptada`. `campos.json` y `analisis_parada.py` ya usan los nombres nuevos.
+
+---
+
+## K. El oráculo tras R-02
+
+Sale de [R-02](investigaciones/R-02-calidad-del-oraculo.md) (2026-12-05): el replay de V2 no es lo
+que V2 hizo en el juego (fallo de clave `fsm`/`stn_fsm` y falta el contexto del bucle), y el árbitro
+de V3 decide distinto a propósito (A1).
+
+### K.1 ¿Cómo se compara V3 con V2?
+- Opciones: paridad tick a tick con el replay · resultados (métricas de A.5) + episodios.
+- *Recomendación:* resultados + episodios.
+- ✅ **Respondida (2026-12-05):** «ok» a la recomendación → [0008](decisiones/0008-oraculo-por-resultados-y-episodios.md) `Aceptada`.
+
+### K.2 ¿Se arregla el fallo de `parity_jsonl.py` en V2?
+- Es una línea en una herramienta (no en la conducción), con V2 congelada.
+- ✅ **Respondida (2026-12-05):** sí. Lee `stn_fsm` (y `fsm` si existiera).
+
+### K.3 ¿Se actualizan las referencias aceptadas de V2?
+- Las de la 323 estaban desfasadas desde el 2026-10-24.
+- ✅ **Respondida (2026-12-05):** sí; `regression_check.py --update` para los dos trenes.
