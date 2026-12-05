@@ -1,0 +1,121 @@
+"""Simulador de bucle cerrado (arquitectura.md § 7, A6) con la física de la M3A."""
+
+import pytest
+
+from autopiloto.config.carga import cargar
+from autopiloto.config.muescas import cargar_muescas
+from autopiloto.herramientas.simulador import main
+from autopiloto.montaje import montar
+from autopiloto.nucleo.medidas import Medidas
+from autopiloto.nucleo.normalizar import normalizar
+from autopiloto.simulador.bateria import PRECISION_PARADA_M, andenes, correr
+from autopiloto.simulador.bucle import a_canonicos, simular
+from autopiloto.simulador.escenario import Escenario, Parada, desde_episodio, genericos
+from autopiloto.simulador.tren import FisicaSim, TrenSim, traccion
+
+CONFIG = cargar("m3a_mnr")
+PIEZAS = montar(CONFIG, cargar_muescas("m3a_mnr"))
+FISICA = FisicaSim.de_config(CONFIG)
+
+
+# ------------------------------------------------------------------ física
+
+
+@pytest.mark.parametrize(
+    ("x", "a"), [(0.27, 0.91), (0.45, 0.66), (0.64, 0.33), (0.72, 0.0), (0.85, 0.0)]
+)
+def test_la_curva_hacia_delante_da_los_puntos_medidos(x: float, a: float) -> None:
+    assert FISICA.freno(x, 20.0) == pytest.approx(a)
+
+
+def test_refuerzo_a_baja_velocidad_y_deriva() -> None:
+    assert FISICA.freno(0.27, 3.0) == pytest.approx(0.91 * 1.15)
+    assert FISICA.deriva(0.0, 0.0) == 0.0
+    assert FISICA.deriva(20.0, 1.0) == pytest.approx(0.0148 + 0.000029 * 400 + 0.077)
+
+
+def test_el_freno_no_actua_antes_del_tiempo_muerto() -> None:
+    tren = TrenSim(FISICA, 0.0, 20.0, 0.72)
+    tren.mover_palanca(0.0, 0.27)
+    t = 0.0
+    while t < FISICA.tiempo_muerto_s - 0.05:
+        tren.avanzar(t, 0.1, 30.0, False, 0.0)
+        t += 0.1
+    assert tren.a_freno_ms2 == 0.0
+    for _ in range(40):
+        tren.avanzar(t, 0.1, 30.0, False, 0.0)
+        t += 0.1
+    assert tren.a_freno_ms2 == pytest.approx(0.91, abs=0.02)
+
+
+def test_el_conductor_acelera_hasta_el_limite_y_mantiene() -> None:
+    tren = TrenSim(FISICA, 0.0, 10.0, 0.72)
+    for i in range(1200):
+        tren.avanzar(i * 0.1, 0.1, 15.0, True, 0.0)
+    assert 14.5 < tren.v_ms < 15.0
+    assert traccion(1.0) == 0.8 and traccion(20.0) == pytest.approx(0.6)
+
+
+# ------------------------------------------------------------------ escenario y lecturas
+
+
+def test_escenario_limites_y_cartel() -> None:
+    esc = Escenario("e", 20.0, ((0.0, 22.0), (500.0, 15.0), (900.0, 25.0)), 1300.0)
+    assert esc.limite(499) == 22.0 and esc.limite(500) == 15.0
+    assert esc.siguiente(100) == (400.0, 15.0) and esc.siguiente(600) == (300.0, 25.0)
+    assert esc.cartel_que_baja() == (500.0, 15.0)
+
+
+def test_lo_que_lee_el_nucleo_es_lo_que_da_el_simulador() -> None:
+    esc = Escenario("e", 20.0, ((0.0, 22.0), (500.0, 15.0)), 900.0, Parada(800.0, "X"))
+    gen = genericos(esc, 100.0, 19.0, -0.3, 0.6, False)
+    m = normalizar(1.0, a_canonicos(gen, PIEZAS.campos), PIEZAS.campos)
+    assert (m.velocidad_ms, m.aceleracion_ms2, m.mando_freno) == (19.0, -0.3, 0.6)
+    assert m.dist_limite_m == pytest.approx(400.0) and m.limite_siguiente_ms == 15.0
+    assert (m.dist_parada_m, m.parar_aqui, m.embarque_ok) == (700.0, True, False)
+
+
+def test_escenario_desde_un_episodio() -> None:
+    m = Medidas(
+        t_s=0.0, velocidad_ms=15.0, limite_ms=22.35, limite_siguiente_ms=15.65, dist_limite_m=678.0
+    )
+    esc = desde_episodio("ep", m)
+    assert esc is not None and esc.limites == ((0.0, 22.35), (678.0, 15.65))
+    assert desde_episodio("ep", Medidas(t_s=0.0, velocidad_ms=15.0)) is None
+
+
+# ------------------------------------------------------------------ bucle cerrado
+
+
+def test_llegada_al_anden_a_2_m_sin_emergencia() -> None:
+    esc = Escenario("andén", 20.0, ((0.0, 22.35),), 3000.0, Parada(2000.0))
+    r = simular(esc, PIEZAS, FISICA)
+    assert r.error_parada_m is not None and abs(r.error_parada_m) <= PRECISION_PARADA_M
+    assert "emergencia" not in r.modos and r.modos.get("parado", 0) > 0
+    assert r.decel_max_ms2 < FISICA.puntos[0][1]
+
+
+def test_cartel_con_el_conductor_acelerando() -> None:
+    esc = Escenario("cartel", 15.0, ((0.0, 22.35), (700.0, 15.65)), 1100.0)
+    r = simular(esc, PIEZAS, FISICA)
+    assert r.v_cartel_ms is not None and not r.pasa_cartel and not r.excede
+    assert max(m.v_ms for m in r.muestras) > 20.0  # el conductor sí ha acelerado antes
+
+
+def test_mismo_escenario_y_semilla_dan_lo_mismo() -> None:
+    esc = Escenario("andén", 15.0, ((0.0, 22.35),), 1500.0, Parada(1000.0))
+    a = simular(esc, PIEZAS, FISICA, ruido_ms2=0.05, semilla=3)
+    b = simular(esc, PIEZAS, FISICA, ruido_ms2=0.05, semilla=3)
+    assert a.muestras == b.muestras
+
+
+def test_bateria_reducida_cumple_a5() -> None:
+    resumen = correr(PIEZAS, FISICA, list(andenes(completa=False)))
+    assert len(resumen.paradas) == 18
+    assert resumen.cumple(), resumen.a_json()
+
+
+def test_la_herramienta_sale_con_0_si_cumple(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--tren", "m3a_mnr", "--rapida"]) == 0
+    salida = capsys.readouterr().out
+    assert "Cumple A.5 en el simulador." in salida and "Línea base de V2" in salida

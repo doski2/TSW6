@@ -17,3 +17,4 @@ Estados: `Propuesta` → `Aceptada` | `Rechazada` → (`Sustituida por NNNN`).
 | 0007 | [Pensar en grande: muchos trenes, rutas y configuración por capas](0007-pensar-en-grande-trenes-rutas-configuracion.md) | Aceptada  |
 | 0008 | [V2 como oráculo: resultados y episodios, no paridad tick a tick](0008-oraculo-por-resultados-y-episodios.md) | Aceptada  |
 | 0009 | [El mod cruza las muescas reaplicando la orden](0009-el-mod-cruza-las-muescas.md) | Aceptada  |
+| 0010 | [Árbitro, zona y mando corregidos con el simulador](0010-arbitro-y-mando-tras-el-simulador.md) | Aceptada  |

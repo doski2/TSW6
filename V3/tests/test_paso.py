@@ -49,13 +49,21 @@ def test_montar_la_m3a() -> None:
     assert type(PIEZAS.mando).__name__ == "MandoCurva"
 
 
-def test_sin_nada_que_frenar_suelta_y_confirma() -> None:
-    memoria, orden, traza = _vuelta(MemoriaNucleo(), 1, EN_MARCHA)
+def test_sin_nada_que_frenar_no_toca_la_palanca() -> None:
+    _, orden, traza = _vuelta(MemoriaNucleo(), 1, EN_MARCHA)
     assert traza.decision.modo is Modo.LIBRE
-    assert orden.ejes == {"freno": 0.72} and orden.id == 1 and traza.envio is EstadoEnvio.NUEVA
-    ok = RespuestaOrden(1, "aplicada", {"freno": 0.7201})
-    memoria, orden, traza = _vuelta(memoria, 2, EN_MARCHA, ok)
-    assert traza.envio is EstadoEnvio.CONFIRMADA and orden.id == 1
+    assert dict(orden.ejes) == {} and traza.envio is EstadoEnvio.NADA
+
+
+def test_la_orden_se_confirma_cuando_lo_leido_coincide() -> None:
+    cartel = {**EN_MARCHA, "limite_siguiente_ms": 10.0, "dist_limite_cm": 30000}
+    memoria, orden, traza = _vuelta(MemoriaNucleo(), 1, EN_MARCHA)
+    estados: list[EstadoEnvio] = []
+    for seq in range(2, 8):
+        ok = RespuestaOrden(orden.id, "aplicada", {"freno": orden.ejes.get("freno", 0.72)})
+        memoria, orden, traza = _vuelta(memoria, seq, cartel, ok)
+        estados.append(traza.envio)
+    assert estados[0] is EstadoEnvio.NUEVA and estados[-1] is EstadoEnvio.CONFIRMADA
 
 
 def test_cartel_cerca_frena_y_la_palanca_baja_con_ritmo() -> None:
@@ -68,7 +76,7 @@ def test_cartel_cerca_frena_y_la_palanca_baja_con_ritmo() -> None:
         assert traza.decision.modo is Modo.FRENAR
         posiciones.append(orden.ejes["freno"])
     assert posiciones[:2] == pytest.approx([0.62, 0.52])  # 1,0/s × 0,1 s por ciclo
-    assert 0.45 < posiciones[-1] < 0.52 and orden.id == 1 + len(set(posiciones))
+    assert 0.45 < posiciones[-1] < 0.52 and orden.id == len(set(posiciones))
 
 
 def test_sin_velocidad_no_manda_nada() -> None:

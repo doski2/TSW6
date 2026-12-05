@@ -125,23 +125,28 @@ frenar a tiempo, no pasar del límite), no de «decidir lo mismo que V2» ([0008
 Para cada objetivo calcula la **deceleración que hace falta**:
 
 ```text
-a_nec = (v² − v_obj²) / (2 · (d − margen))      (0 si ya va por debajo)
+a_nec = (v'² − v_obj²) / (2 · (d − margen − recorrido))      (0 si ya va por debajo)
 ```
 
-- `v` y `d` con el **tiempo muerto** del tren descontado: el freno tarda `tiempo_muerto_s` + `tau_s`
-  en llegar (0,55 + 0,9 s en la M3A).
+- `v'` y `recorrido` con el **retardo** del freno descontado: `tiempo_muerto_s + tau_s` (0,55 + 0,9 s
+  en la M3A) si está suelto, `tau_s` si ya frena. Durante el retardo el tren sigue con la
+  deceleración medida ([0010](../plan/decisiones/0010-arbitro-y-mando-tras-el-simulador.md)).
+- **Plan y límite real** (0010): la fórmula de arriba es el **plan**. Con `margen = 0` y
+  `v_obj + holgura` (el cartel pone su margen bajo el límite) da el **límite real**, que es el que
+  decide la `emergencia`. La distancia útil no baja de 1 m mientras no se ha llegado.
 - **Gana el objetivo más exigente** (el de mayor `a_nec`). Como se recalcula en cada ciclo, cuando
   otro objetivo pasa a ser el más exigente, toma el relevo.
 - Con el objetivo ganador decide el **modo**:
 
 | Modo | Cuándo | Deceleración pedida |
 | --- | --- | --- |
-| `libre` | Ningún objetivo pide nada | 0 (soltar freno; la tracción es Fase 7+) |
+| `libre` | Ningún objetivo pide nada | 0: la palanca es del jugador (0010) |
 | `vigilar` | `a_nec` < umbral de inicio | 0, pero se traza |
-| `frenar` | `a_nec` ≥ umbral de inicio (≈ confort, 0,447 m/s²) | `a_nec`, con techo |
+| `frenar` | `a_nec` ≥ umbral de inicio (≈ confort, 0,447 m/s²); o solo se rompe el plan; o a menos de 2 m/s | `a_nec`, con techo |
 | `parado` | En el andén, hasta que la regla de salida lo permita | freno de parada |
 | `ceder` | `seguridad.activa` (ACSES) | ninguna: no se manda nada (0005 I.5) |
-| `emergencia` | `a_nec` > máximo de servicio | máximo de servicio (0,91 en la M3A, 0006) |
+| `emergencia` | el **límite real** pide más que el máximo de servicio | máximo de servicio (0,91 en la M3A, 0006) |
+| `sin_datos` | Falta la velocidad | ninguna: no se manda nada |
 
 - **Techo**: el máximo de servicio del tren, para no provocar el ACSES (0006). Por encima, el modo es
   `emergencia` y la traza lo marca como fallo de planificación.
@@ -157,9 +162,11 @@ Convierte «quiero `a` m/s²» en posición del mando, con la familia del tren (
    velocidad (0006) y el factor de la formación.
 2. **Corrección**: compara la deceleración medida con la pedida (como el *feedback* de V2,
    `REGLAS_FRENOS_P1` § 7) y ajusta poco a poco. Solo cuando ya ha pasado el tiempo muerto.
-3. **Ritmo**: no mueve la palanca más deprisa de lo que diga el tren (V2:
+3. **Palanca del jugador** (0010): en `libre` y `vigilar` no se manda nada; si V3 frenaba, suelta
+   hasta el neutro con ritmo y deja de mandar. En la M3A la palanca es también la tracción.
+4. **Ritmo**: no mueve la palanca más deprisa de lo que diga el tren (V2:
    `MC_IPC_FRACTION_STEP`). El mod lo aplica tal cual (contrato § 7.2).
-4. **Confirmación**: sigue el `ciclo.orden` del mod y reenvía si no se confirma (contrato C4). Va en
+5. **Confirmación**: sigue el `ciclo.orden` del mod y reenvía si no se confirma (contrato C4). Va en
    `nucleo.paso()`, no en la familia: el mando no ve lo que contesta el mod.
 
 La 323 (muescas) usa el **mismo** código: su curva tiene puntos sueltos y la posición se redondea a la

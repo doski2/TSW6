@@ -1,0 +1,130 @@
+"""El tren simulado: la física de ``fisica.json`` hacia delante (arquitectura.md § 7, A6).
+
+Usa la misma curva que el mando, pero no su código: así un fallo en la curva al revés no se tapa
+con el mismo fallo aquí. Lo que el simulador añade:
+
+- **Retardo**: lo pedido a la palanca llega al freno tras ``tiempo_muerto_s`` y después con un
+  primer orden de ``tau_s`` (0006).
+- **Tren real distinto del modelo**: ``factor_real`` (masa, lluvia) multiplica la deceleración
+  del freno; la corrección del mando tiene que encontrarlo.
+- **Deriva**: ``c0 + c2·v² + k_pendiente·pendiente`` (``fisica.deriva``).
+- **Conductor**: el jugador tiene la tracción (A.3). Mientras V3 no tiene la palanca, acelera
+  hasta el límite vigente y ahí mantiene; no mira el cartel siguiente (lo peor para V3).
+"""
+
+import math
+from collections import deque
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+
+from autopiloto.config.capas import ConfigResuelta
+
+A_TRACCION_MAX_MS2 = 0.8
+"""INFERENCE: tracción de la M3A a baja velocidad; con potencia fija baja con 1/v."""
+POTENCIA_POR_MASA_W_KG = 12.0
+"""INFERENCE: a 20 m/s da 0,6 m/s²."""
+MARGEN_CONDUCTOR_MS = 0.3
+"""El conductor deja de acelerar un poco por debajo del límite."""
+PALANCA_TRACCION = 0.85
+
+
+@dataclass(frozen=True, slots=True)
+class FisicaSim:
+    neutro: float
+    puntos: tuple[tuple[float, float], ...]
+    """(posición, deceleración) de más freno a menos, con el neutro a 0."""
+    refuerzo_v_ms: float
+    refuerzo_factor: float
+    tiempo_muerto_s: float
+    tau_s: float
+    c0_ms2: float
+    c2_s2_m: float
+    k_pendiente_ms2: float
+
+    @staticmethod
+    def de_config(config: ConfigResuelta) -> "FisicaSim":
+        crudos = config.valor("fisica.curva_freno.puntos")
+        assert isinstance(crudos, Sequence)
+        puntos = sorted(((float(p[0]), float(p[1])) for p in crudos), key=lambda p: p[0])  # type: ignore[index]
+        neutro = config.numero("fisica.curva_freno.neutro")
+        refuerzo = "fisica.curva_freno.refuerzo_baja_v"
+        return FisicaSim(
+            neutro=neutro,
+            puntos=(*puntos, (neutro, 0.0)),
+            refuerzo_v_ms=config.numero(f"{refuerzo}.v_ms"),
+            refuerzo_factor=config.numero(f"{refuerzo}.factor"),
+            tiempo_muerto_s=config.numero("fisica.tiempo_muerto_s"),
+            tau_s=config.numero("fisica.tau_s"),
+            c0_ms2=config.numero("fisica.deriva.c0_ms2"),
+            c2_s2_m=config.numero("fisica.deriva.c2_s2_m"),
+            k_pendiente_ms2=config.numero("fisica.deriva.k_pendiente_ms2"),
+        )
+
+    def freno(self, palanca: float, v_ms: float) -> float:
+        """Deceleración del freno en régimen con la palanca en ``palanca`` (0 en tracción)."""
+        if palanca >= self.neutro:
+            return 0.0
+        a = self.puntos[0][1]
+        for (x0, a0), (x1, a1) in zip(self.puntos, self.puntos[1:], strict=False):
+            if x0 <= palanca <= x1:
+                a = a0 + (a1 - a0) * (palanca - x0) / (x1 - x0)
+                break
+        return a * (self.refuerzo_factor if v_ms < self.refuerzo_v_ms else 1.0)
+
+    def deriva(self, v_ms: float, pendiente_pct: float) -> float:
+        """Deceleración sin freno ni tracción (positiva frena); la pendiente en % (+ sube)."""
+        resistencia = (self.c0_ms2 + self.c2_s2_m * v_ms * v_ms) if v_ms > 0 else 0.0
+        return resistencia + self.k_pendiente_ms2 * pendiente_pct / 100
+
+
+def traccion(v_ms: float) -> float:
+    return min(A_TRACCION_MAX_MS2, POTENCIA_POR_MASA_W_KG / max(v_ms, 0.1))
+
+
+@dataclass(slots=True)
+class TrenSim:
+    """Estado mutable del tren simulado (solo vive dentro de ``simular``)."""
+
+    fisica: FisicaSim
+    x_m: float
+    v_ms: float
+    palanca: float
+    factor_real: float = 1.0
+    a_freno_ms2: float = 0.0
+    a_ms2: float = 0.0
+    """Aceleración total del último paso (negativa al frenar), lo que mide el HUD."""
+    pendientes: deque[tuple[float, float]] = field(default_factory=deque[tuple[float, float]])
+    """(t en que llega al freno, deceleración pedida): el tiempo muerto."""
+    objetivo_freno: float = 0.0
+
+    def mover_palanca(self, t_s: float, palanca: float) -> None:
+        self.palanca = palanca
+        a = self.fisica.freno(palanca, self.v_ms) * self.factor_real
+        self.pendientes.append((t_s + self.fisica.tiempo_muerto_s, a))
+
+    def avanzar(
+        self, t_s: float, dt: float, limite_ms: float, conductor: bool, pendiente_pct: float
+    ) -> None:
+        """Un paso de ``dt``. ``conductor``: el jugador tiene la palanca (V3 no manda)."""
+        if conductor:
+            quiere = self.v_ms < limite_ms - MARGEN_CONDUCTOR_MS
+            nueva = PALANCA_TRACCION if quiere else self.fisica.neutro
+            if nueva != self.palanca:
+                self.mover_palanca(t_s, nueva)
+        elif self.palanca > self.fisica.neutro:
+            self.mover_palanca(t_s, self.fisica.neutro)  # el conductor suelta la tracción
+        while self.pendientes and self.pendientes[0][0] <= t_s:
+            self.objetivo_freno = self.pendientes.popleft()[1]
+        # El refuerzo a baja velocidad cambia el objetivo con la velocidad, sin mover la palanca.
+        if self.palanca < self.fisica.neutro and not self.pendientes:
+            self.objetivo_freno = self.fisica.freno(self.palanca, self.v_ms) * self.factor_real
+        self.a_freno_ms2 += (self.objetivo_freno - self.a_freno_ms2) * (
+            1 - math.exp(-dt / self.fisica.tau_s)
+        )
+        empuje = traccion(self.v_ms) if self.palanca > self.fisica.neutro else 0.0
+        a = empuje - self.a_freno_ms2 - self.fisica.deriva(self.v_ms, pendiente_pct)
+        v = self.v_ms + a * dt
+        if v <= 0 and self.v_ms >= 0 and empuje <= 0:
+            v, a = 0.0, -self.v_ms / dt if dt > 0 else 0.0
+        self.x_m += (self.v_ms + v) / 2 * dt
+        self.v_ms, self.a_ms2 = v, a

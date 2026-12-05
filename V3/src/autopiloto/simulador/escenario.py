@@ -1,0 +1,104 @@
+"""Escenarios: una ruta sintética y de dónde sale el tren (arquitectura.md § 7).
+
+Un escenario son tramos de límite, una parada opcional y la pendiente. ``desde_episodio`` lo saca de
+un episodio de V2 (0008): la velocidad, el límite vigente, el cartel siguiente y su distancia de la
+primera muestra.
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from autopiloto.nucleo.medidas import Medidas
+
+DESPUES_DEL_CARTEL_M = 400.0
+"""Hasta dónde sigue la ruta tras el último cartel: lo bastante para ver si se pasa."""
+
+
+@dataclass(frozen=True, slots=True)
+class Parada:
+    x_m: float
+    estacion: str = "Andén"
+    embarque_s: float = 20.0
+    """Lo que tarda el embarque una vez parado cerca del punto."""
+
+
+@dataclass(frozen=True, slots=True)
+class Escenario:
+    nombre: str
+    v0_ms: float
+    limites: tuple[tuple[float, float], ...]
+    """(desde x en m, límite en m/s), ordenados; el primero desde 0."""
+    fin_m: float
+    parada: Parada | None = None
+    pendiente_pct: float = 0.0
+    factor_real: float = 1.0
+    palanca0: float = 0.72
+    duracion_max_s: float = 600.0
+
+    def limite(self, x_m: float) -> float:
+        actual = self.limites[0][1]
+        for desde, lim in self.limites:
+            if x_m >= desde:
+                actual = lim
+        return actual
+
+    def siguiente(self, x_m: float) -> tuple[float, float] | None:
+        """(distancia, límite) del próximo cambio de límite por delante."""
+        actual = self.limite(x_m)
+        for desde, lim in self.limites:
+            if desde > x_m and lim != actual:
+                return desde - x_m, lim
+        return None
+
+    def cartel_que_baja(self) -> tuple[float, float] | None:
+        """(x, límite) del primer cambio que baja: donde se mide si se pasa."""
+        for (_, a), (x, b) in zip(self.limites, self.limites[1:], strict=False):
+            if b < a:
+                return x, b
+        return None
+
+
+def desde_episodio(nombre: str, primera: Medidas) -> Escenario | None:
+    """El escenario de un episodio de V2; ``None`` si la primera muestra no trae lo necesario."""
+    v, lim, sig, dist = (
+        primera.velocidad_ms,
+        primera.limite_ms,
+        primera.limite_siguiente_ms,
+        primera.dist_limite_m,
+    )
+    if v is None or lim is None or sig is None or dist is None:
+        return None
+    return Escenario(
+        nombre=nombre,
+        v0_ms=v,
+        limites=((0.0, lim), (dist, sig)),
+        fin_m=dist + DESPUES_DEL_CARTEL_M,
+        pendiente_pct=primera.pendiente_pct or 0.0,
+        palanca0=primera.mando_freno if primera.mando_freno is not None else 0.72,
+    )
+
+
+def genericos(
+    esc: Escenario, x_m: float, v_ms: float, a_ms2: float, palanca: float, embarque_ok: bool
+) -> Mapping[str, object]:
+    """Lo que el HUD daría en ``x_m``, por nombre genérico en SI."""
+    d: dict[str, object] = {
+        "velocidad_ms": v_ms,
+        "aceleracion_ms2": a_ms2,
+        "mando_freno": palanca,
+        "limite_ms": esc.limite(x_m),
+        "pendiente_pct": esc.pendiente_pct,
+    }
+    sig = esc.siguiente(x_m)
+    if sig is not None:
+        d["dist_limite_m"], d["limite_siguiente_ms"] = sig
+    if esc.parada is not None:
+        dist = esc.parada.x_m - x_m
+        d |= {
+            "dist_parada_m": dist,
+            "dist_parada_cabeza_m": dist,
+            "parar_aqui": True,
+            "embarque_ok": embarque_ok,
+            "estacion": esc.parada.estacion,
+        }
+    return d

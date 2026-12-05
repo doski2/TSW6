@@ -13,6 +13,10 @@ Cuatro pasos, en este orden:
    ``MC_IPC_FRACTION_STEP`` 0,05 por ciclo a 20 Hz = 1,0/s). Si el paso cae entre muescas, salta a
    la siguiente válida camino del objetivo.
 
+Sin nada que frenar (``libre``, ``vigilar``) la palanca es del jugador: en la M3A es la misma para
+la tracción (por encima del neutro). Si veníamos frenando, se suelta hasta el neutro con ritmo y
+después no se manda nada (A.3: la v1 solo frena).
+
 La confirmación de la orden con ``ciclo.orden`` (§ 3.5.4) va en ``nucleo.paso()``: el mando no ve
 lo que contesta el mod.
 """
@@ -27,6 +31,7 @@ from autopiloto.nucleo.mundo import EstadoMundo
 from autopiloto.nucleo.tipos import Decision, Modo, Orden
 
 EJE = "freno"
+TOLERANCIA_NEUTRO = 0.001
 RITMO_POR_DEFECTO_S = 1.0
 """Recorrido de la palanca por segundo si ``tren.json`` no dice otro (V2: 0,05 × 20 Hz)."""
 
@@ -154,6 +159,9 @@ def mandar(
         else None
     )
     dt = t - memoria.t_s if memoria.t_s is not None else 0.0
+    if not frenando and memoria.posicion is None:
+        # Nada que frenar y la palanca no es nuestra: no se toca (tracción del jugador, A.3).
+        return Orden(acciones=decision.acciones), MemoriaCurva(t)
     correccion = _corregir(decision, mundo, perfil, memoria, dt) if frenando else 1.0
 
     if decision.modo is Modo.EMERGENCIA:
@@ -168,7 +176,9 @@ def mandar(
         if perfil.muescas is not None and not perfil.muescas.valida(posicion):
             posicion = siguiente_valida(perfil.muescas, posicion, objetivo)
     posicion = round(posicion, 4)
-    nueva = MemoriaCurva(t, posicion, correccion, desde)
+    # Ya suelto en el neutro: la palanca vuelve a ser del jugador desde el ciclo siguiente.
+    suelta = not frenando and abs(posicion - perfil.neutro) <= TOLERANCIA_NEUTRO
+    nueva = MemoriaCurva(t, None if suelta else posicion, correccion, desde)
     return Orden(ejes={EJE: posicion}, acciones=decision.acciones), nueva
 
 

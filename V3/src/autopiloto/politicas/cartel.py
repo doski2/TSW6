@@ -40,5 +40,6 @@ class Cartel:
             distancia_m=dist,
             margen_m=self.margen_m,
             motivo=f"a {siguiente:.1f} m/s en {dist:.0f} m",
+            holgura_ms=siguiente - max(0.0, siguiente - self.margen_ms),
         )
         return Propuesta(self.nombre, (objetivo,))

@@ -16,7 +16,6 @@
         "margen_cartel_ms": { "type": "number", "minimum": 0, "maximum": 3 },
         "margen_cartel_m": { "type": "number", "minimum": 0, "maximum": 200 },
         "margen_zona_ms": { "type": "number", "minimum": 0, "maximum": 2 },
-        "horizonte_zona_s": { "type": "number", "minimum": 1, "maximum": 30 },
         "retener_m": { "type": "number", "minimum": 1, "maximum": 50 }
       }
     },

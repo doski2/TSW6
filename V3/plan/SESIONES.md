@@ -87,7 +87,17 @@ Protocol; `sin_datos` si falta la velocidad), `nucleo/envio.py` (confirmación c
 si cambia lo pedido, reenvío a los 8 ciclos o si se rechaza, 3 reintentos y luego `perdida`: no
 conduce), `nucleo/traza.py` (`linea()` a JSON), `autopiloto/montaje.py` (único que conoce núcleo,
 políticas y familias) y `adaptadores/mod/lectura.py` (`Ciclo` → `Lectura`); 11 tests.
-Siguiente: paso 6 (simulador con `fisica.json` y los episodios de V2).
+**Paso 6 hecho:** `simulador/` (tren con retardo, deriva, `factor_real` y un conductor que acelera
+hasta el límite vigente; ruta sintética; bucle cerrado con `paso()`; baterías) y
+`herramientas.simulador` (sale con 1 si no cumple A.5). El simulador destapó cinco fallos,
+corregidos en **0010**: el mando le quitaba la tracción al jugador en `libre`; el árbitro no contaba
+lo que el tren frena durante el retardo (paradas cortas: 74 % a ±2 m); vaivén frenar/soltar;
+`emergencia` sueltas al apurar márgenes; la zona dejaba 1,5 m/s de más cuesta abajo (ahora vuelve
+al límite con la de confort; fuera `horizonte_zona_s`). Resultado: 144/144 paradas a ±2 m, 0
+carteles pasados en 46 episodios, +0,33 m/s como mucho, 0,78 m/s² de máximo, 0 emergencias, mejor
+que la línea base de V2 en todo; 364 tests, cobertura del núcleo 99 %.
+Siguiente: decidir con el usuario si se cierra la Fase 3 (salida cumplida en el simulador; falta
+la política `senal`) y subir la rama.
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.

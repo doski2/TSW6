@@ -26,6 +26,9 @@ class Objetivo:
     motivo: str = ""
     retener: bool = False
     """Parado aquí, no salir (andén hasta la regla de salida; señal en rojo)."""
+    holgura_ms: float = 0.0
+    """Lo que se puede llegar por encima de ``v_obj_ms`` sin fallo (el cartel ya pide un margen bajo
+    el límite). Con el margen, decide si hay ``emergencia`` (``arbitro.a_necesaria``)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,7 +94,9 @@ class Evaluado:
 
     objetivo: Objetivo
     a_nec_ms2: float
-    """``inf`` si ya no queda distancia."""
+    a_limite_ms2: float = 0.0
+    """La del límite real (``v_obj + holgura`` en el punto, sin margen): decide la emergencia."""
+    """``inf`` si ya se ha llegado al objetivo (el margen es blando: ``arbitro.a_necesaria``)."""
 
 
 @dataclass(frozen=True, slots=True)

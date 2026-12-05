@@ -65,9 +65,9 @@ def test_entre_muescas_elige_la_valida_con_mas_freno(a: float, x: float) -> None
 # ------------------------------------------------------------------ orden y modos
 
 
-def test_libre_suelta_y_emergencia_va_al_fondo() -> None:
-    orden, _ = mandar(_frenar(0.0, Modo.LIBRE), _mundo(), PERFIL, MemoriaCurva())
-    assert orden.ejes == {EJE: 0.72}
+def test_libre_no_toca_la_palanca_del_jugador_y_emergencia_va_al_fondo() -> None:
+    orden, memoria = mandar(_frenar(0.0, Modo.LIBRE), _mundo(), PERFIL, MemoriaCurva())
+    assert dict(orden.ejes) == {} and memoria.posicion is None
     orden, _ = mandar(_frenar(0.91, Modo.EMERGENCIA), _mundo(v=2.0), PERFIL, MemoriaCurva())
     assert orden.ejes == {EJE: 0.27}
 
@@ -95,10 +95,23 @@ def test_ritmo_salta_el_hueco_de_las_muescas_y_luego_baja_poco_a_poco() -> None:
     assert vistas[-1] == 0.27
 
 
-def test_soltar_tambien_lleva_ritmo() -> None:
+def test_soltar_lleva_ritmo_y_en_el_neutro_devuelve_la_palanca() -> None:
     memoria = MemoriaCurva(t_s=0.0, posicion=0.27)
-    orden, _ = mandar(_frenar(0.0, Modo.LIBRE), _mundo(t=0.05), PERFIL, memoria)
-    assert orden.ejes[EJE] == pytest.approx(0.32)
+    orden, memoria = mandar(_frenar(0.0, Modo.LIBRE), _mundo(t=0.05), PERFIL, memoria)
+    assert orden.ejes[EJE] == pytest.approx(0.32) and memoria.posicion == pytest.approx(0.32)
+    memoria = MemoriaCurva(t_s=0.0, posicion=0.64)
+    orden, memoria = mandar(_frenar(0.0, Modo.VIGILAR), _mundo(t=0.1), PERFIL, memoria)
+    assert orden.ejes[EJE] == 0.72 and memoria.posicion is None  # 0,64 → 0,72: suelta del todo
+    orden, _ = mandar(_frenar(0.0, Modo.LIBRE), _mundo(t=0.2), PERFIL, memoria)
+    assert dict(orden.ejes) == {}
+
+
+def test_frenar_desde_traccion_pasa_por_el_neutro() -> None:
+    memoria = MemoriaCurva(t_s=0.0)  # el jugador tiene la palanca en 0,85 (tracción)
+    m = Medidas(t_s=0.1, velocidad_ms=20.0, mando_freno=0.85)
+    mundo = actualizar(m, MemoriaMundo(), PerfilMundo())[0]
+    orden, _ = mandar(_frenar(0.66), mundo, PERFIL, memoria)
+    assert orden.ejes[EJE] == 0.72  # 0,85 − 0,1 = 0,75 no es válida
 
 
 def test_sin_memoria_va_directo_al_objetivo() -> None:

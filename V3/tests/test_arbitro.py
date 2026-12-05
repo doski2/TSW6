@@ -6,6 +6,7 @@ import pytest
 
 from autopiloto.config.carga import cargar
 from autopiloto.nucleo.arbitro import (
+    D_MIN_M,
     MemoriaArbitro,
     PerfilArbitro,
     a_necesaria,
@@ -39,9 +40,34 @@ def test_a_necesaria_con_el_retardo_descontado() -> None:
     assert a_necesaria(20, o, 0) == pytest.approx(300 / 960)
 
 
-def test_a_necesaria_cero_si_ya_va_por_debajo_e_inf_si_no_queda_distancia() -> None:
+def test_a_necesaria_cero_si_ya_va_por_debajo_e_inf_si_ya_ha_llegado() -> None:
     assert a_necesaria(9, Objetivo("c", 10, 100), 1.45) == 0
-    assert a_necesaria(20, Objetivo("c", 0, 25), 1.45) == math.inf
+    assert a_necesaria(20, Objetivo("c", 0, 0), 1.45) == math.inf
+    assert a_necesaria(20, Objetivo("c", 0, 25), 1.45) == pytest.approx(400 / (2 * D_MIN_M))
+    con_margen = Objetivo("anden", 0, 0.3, margen_m=1)  # margen consumido, punto a 0,3 m
+    assert a_necesaria(1.0, con_margen, 0) == pytest.approx(1 / (2 * D_MIN_M))
+    casi = Objetivo("cartel", 15.20, 5, margen_m=10)  # margen consumido, 0,01 m/s de más
+    assert a_necesaria(15.21, casi, 0.9) < 0.2
+    con_holgura = Objetivo("cartel", 17.43, 25, margen_m=10, holgura_ms=0.447)
+    assert a_necesaria(17.8, con_holgura, 1.45) > 0.91  # el plan ya no llega…
+    assert a_necesaria(17.8, con_holgura, 1.45, al_limite=True) == 0  # …pero el límite sí
+    assert a_necesaria(18.2, con_holgura, 1.45, al_limite=True) > 0.91  # pasaría del límite
+
+
+def test_con_el_freno_aplicado_cuenta_lo_que_frena_durante_el_retardo() -> None:
+    o = Objetivo("anden", 0, 100, margen_m=1)
+    sin, con = a_necesaria(10, o, 0.9), a_necesaria(10, o, 0.9, a_actual_ms2=0.5)
+    assert con < sin
+    v = 10 - 0.5 * 0.9
+    assert con == pytest.approx(v**2 / (2 * (99 - (10 + v) / 2 * 0.9)))
+
+
+def test_margen_consumido_frena_sin_emergencia_y_pasar_del_limite_si_la_da() -> None:
+    o = Objetivo("cartel", 17.43, 15, margen_m=10, holgura_ms=0.447)
+    d, _ = decidir(17.8, [_p(o)], Seguridad(), M3A, NADA)
+    assert d.modo is Modo.FRENAR and d.a_pedida_ms2 == pytest.approx(M3A.a_inicio_ms2)
+    d, _ = decidir(18.5, [_p(o)], Seguridad(), M3A, NADA)
+    assert d.modo is Modo.EMERGENCIA
 
 
 # ------------------------------------------------------------------ decidir

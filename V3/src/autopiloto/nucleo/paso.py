@@ -70,7 +70,12 @@ def paso(
         m_arbitro = memoria.arbitro
     else:
         decision, m_arbitro = decidir(
-            mundo.tren.v_ms, propuestas, mundo.seguridad, piezas.perfil_arbitro, memoria.arbitro
+            mundo.tren.v_ms,
+            propuestas,
+            mundo.seguridad,
+            piezas.perfil_arbitro,
+            memoria.arbitro,
+            mundo.tren.decel_ms2,
         )
 
     orden, m_mando = piezas.mando.mandar(decision, mundo, memoria.mando)

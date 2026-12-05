@@ -22,6 +22,13 @@ FACTOR_SOLTAR = 0.5
 """Se deja de frenar cuando lo necesario baja de ``FACTOR_SOLTAR · a_inicio`` (histéresis)."""
 V_PARADO_MS = 0.1
 """Por debajo, el tren está parado."""
+D_MIN_M = 1.0
+"""Suelo de la distancia útil mientras no se ha llegado (simulador, Fase 3 paso 6): ir 0,01 m/s
+sobre lo pedido junto al cartel no es un infinito. Una diferencia grande sigue dando
+``emergencia``."""
+V_ARRASTRE_MS = 2.0
+"""INFERENCE (simulador, Fase 3 paso 6): por debajo, no llegar es comerse el margen de la parada
+por centímetros, no un fallo de planificación: ``frenar`` al máximo, no ``emergencia``."""
 TOLERANCIA_TECHO = 0.02
 """Pasarse del máximo de servicio menos de esto todavía es ``frenar`` (ruido de la medida)."""
 
@@ -60,14 +67,37 @@ class MemoriaArbitro:
     frenando: bool = False
 
 
-def a_necesaria(v_ms: float, o: Objetivo, retardo_s: float) -> float:
-    """Deceleración para ir de ``v_ms`` a ``o.v_obj_ms`` en lo que queda; ``inf`` si no queda."""
-    if v_ms <= o.v_obj_ms:
+def a_necesaria(
+    v_ms: float,
+    o: Objetivo,
+    retardo_s: float,
+    a_actual_ms2: float = 0.0,
+    al_limite: bool = False,
+) -> float:
+    """Deceleración para ir de ``v_ms`` a ``o.v_obj_ms`` en lo que queda; ``inf`` si ya se llegó.
+
+    ``al_limite``: la del límite real (``v_obj + holgura`` en el punto, sin margen), que decide si
+    hay ``emergencia``; sin él, la del plan (``v_obj`` antes del margen), que decide cuánto frenar.
+
+    Durante ``retardo_s`` el tren sigue con ``a_actual_ms2`` (lo que frena ahora): un cambio en el
+    mando no se nota antes. Si con eso ya llega a ``v_obj``, se calcula sin el retardo. La distancia
+    útil nunca baja de ``D_MIN_M`` mientras no se haya llegado.
+    """
+    v_obj = o.v_obj_ms + (o.holgura_ms if al_limite else 0.0)
+    margen = 0.0 if al_limite else o.margen_m
+    if v_ms <= v_obj:
         return 0.0
-    d = o.distancia_m - o.margen_m - v_ms * retardo_s
-    if d <= 0:
-        return math.inf
-    return (v_ms**2 - o.v_obj_ms**2) / (2 * d)
+    v_tras = max(0.0, v_ms - a_actual_ms2 * retardo_s)
+    if v_tras <= v_obj:
+        v_tras, recorrido = v_ms, 0.0
+    else:
+        recorrido = (v_ms + v_tras) / 2 * retardo_s
+    d = o.distancia_m - margen - recorrido
+    if d < D_MIN_M:
+        if o.distancia_m <= 0:
+            return math.inf
+        d = D_MIN_M  # margen consumido o el freno no llega a tiempo, pero aún no se ha llegado
+    return (v_tras**2 - v_obj**2) / (2 * d)
 
 
 def decidir(
@@ -76,8 +106,14 @@ def decidir(
     seguridad: Seguridad,
     perfil: PerfilArbitro,
     memoria: MemoriaArbitro,
+    a_actual_ms2: float | None = None,
 ) -> tuple[Decision, MemoriaArbitro]:
-    """La decisión de este ciclo y la memoria para el siguiente."""
+    """La decisión de este ciclo y la memoria para el siguiente.
+
+    ``a_actual_ms2``: la deceleración medida (filtrada). Cuenta siempre, frene o no V3: lo que el
+    tren decelera ahora sigue durante el retardo (si no, al soltar cambia el cálculo y se alterna
+    entre frenar y soltar en cada ciclo). Si acelera, cuenta 0.
+    """
     acciones = tuple(a for p in propuestas for a in p.acciones)
     objetivos = [o for p in propuestas for o in p.objetivos]
     if seguridad.frenando:
@@ -85,9 +121,17 @@ def decidir(
         return Decision(Modo.CEDER, None, f"frena {quien}", acciones=acciones), MemoriaArbitro()
 
     retardo = perfil.tau_s if memoria.frenando else perfil.tiempo_muerto_s + perfil.tau_s
+    a_ahora = max(0.0, a_actual_ms2 or 0.0)
     evaluados = tuple(
         sorted(
-            (Evaluado(o, a_necesaria(v_ms, o, retardo)) for o in objetivos),
+            (
+                Evaluado(
+                    o,
+                    a_necesaria(v_ms, o, retardo, a_ahora),
+                    a_necesaria(v_ms, o, retardo, a_ahora, al_limite=True),
+                )
+                for o in objetivos
+            ),
             key=lambda e: e.a_nec_ms2,
             reverse=True,
         )
@@ -106,9 +150,20 @@ def decidir(
 
     a = ganador.a_nec_ms2
     quien = f"{ganador.objetivo.politica} {ganador.objetivo.motivo}".rstrip()
-    if a > perfil.a_max_ms2 * (1 + TOLERANCIA_TECHO):
-        motivo = f"no llega con el máximo de servicio: {quien} pide {a:.2f} m/s²"
+    techo = perfil.a_max_ms2 * (1 + TOLERANCIA_TECHO)
+    if a > techo and v_ms < V_ARRASTRE_MS:
+        motivo = f"{quien}: al máximo a paso de hombre (pide {a:.2f} m/s²)"
+        return decision(Modo.FRENAR, perfil.a_max_ms2, motivo), MemoriaArbitro(frenando=True)
+    peor = max(evaluados, key=lambda e: e.a_limite_ms2)
+    if peor.a_limite_ms2 > techo:
+        otro = f"{peor.objetivo.politica} {peor.objetivo.motivo}".rstrip()
+        motivo = f"no llega con el máximo de servicio: {otro} pide {peor.a_limite_ms2:.2f} m/s²"
         return decision(Modo.EMERGENCIA, perfil.a_max_ms2, motivo), MemoriaArbitro(frenando=True)
+    if a > techo:
+        # Solo se ha comido el margen del plan: frenar lo que pida el límite real, sin emergencia.
+        pedida = min(max(ganador.a_limite_ms2, perfil.a_inicio_ms2), perfil.a_max_ms2)
+        motivo = f"{quien}: margen consumido (el plan pide {a:.2f} m/s²)"
+        return decision(Modo.FRENAR, pedida, motivo), MemoriaArbitro(frenando=True)
     umbral = perfil.a_soltar_ms2 if memoria.frenando else perfil.a_inicio_ms2
     if a >= umbral:
         pedida = min(a, perfil.a_max_ms2)
