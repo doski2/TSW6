@@ -1,0 +1,1087 @@
+{
+ "tren": "m3a_mnr",
+ "curva": {
+  "neutro": 0.72,
+  "puntos": [
+   [
+    0.66,
+    0.3
+   ],
+   [
+    0.59,
+    0.4
+   ],
+   [
+    0.45,
+    0.66
+   ],
+   [
+    0.32,
+    0.87
+   ],
+   [
+    0.27,
+    0.91
+   ]
+  ]
+ },
+ "techo": {
+  "ms2": 0.91,
+  "v_refuerzo_ms": 4.0,
+  "factor_refuerzo": 1.15
+ },
+ "fuente": "0008, R-02",
+ "sesiones": [
+  {
+   "log": "20261017T122241Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "f7d548e",
+   "duracion_s": 426.6,
+   "muestras": 8337,
+   "excesos": [],
+   "margen_max_ms": -0.5945631999999996,
+   "deceleracion": {
+    "max_ms2": 0.6882380952380952,
+    "p95_ms2": 0.5953499999999998,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 150.281,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 71.9,
+     "dist_anden_bruta_m": 100.9
+    },
+    {
+     "t_s": 313.734,
+     "estacion": "Mount Vernon West, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 71.1,
+     "dist_anden_bruta_m": 101.1
+    },
+    {
+     "t_s": 422.266,
+     "estacion": "Wakefield, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 78.3,
+     "dist_anden_bruta_m": 104.7
+    }
+   ]
+  },
+  {
+   "log": "20261017T175800Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "f7d548e",
+   "duracion_s": 316.7,
+   "muestras": 6262,
+   "excesos": [],
+   "margen_max_ms": -0.8940799999999989,
+   "deceleracion": {
+    "max_ms2": 0.40606666666666613,
+    "p95_ms2": 0.38395000000000046,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 144.203,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 30.3,
+     "dist_anden_bruta_m": 134.1
+    },
+    {
+     "t_s": 305.422,
+     "estacion": "Mount Vernon West, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 29.4,
+     "dist_anden_bruta_m": 174.9
+    }
+   ]
+  },
+  {
+   "log": "20261018T084006Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "8d69a18",
+   "duracion_s": 170.9,
+   "muestras": 3361,
+   "excesos": [],
+   "margen_max_ms": -2.3067263999999987,
+   "deceleracion": {
+    "max_ms2": 0.3813500000000004,
+    "p95_ms2": 0.35575000000000073,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 158.485,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 55.9,
+     "dist_anden_bruta_m": 107.6
+    }
+   ]
+  },
+  {
+   "log": "20261018T084938Z_cross-city_station.jsonl",
+   "servicio": null,
+   "commit": "8d69a18",
+   "duracion_s": 153.6,
+   "muestras": 3047,
+   "excesos": [],
+   "margen_max_ms": -1.7568671999999985,
+   "deceleracion": {
+    "max_ms2": 0.39859999999999857,
+    "p95_ms2": 0.38123809523809415,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 145.625,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 38.1,
+     "dist_anden_bruta_m": 118.4
+    }
+   ]
+  },
+  {
+   "log": "20261018T090032Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "8d69a18",
+   "duracion_s": 151.2,
+   "muestras": 3001,
+   "excesos": [],
+   "margen_max_ms": -1.7836895999999989,
+   "deceleracion": {
+    "max_ms2": 0.39925000000000027,
+    "p95_ms2": 0.382761904761905,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 142.625,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 41.9,
+     "dist_anden_bruta_m": 129.9
+    }
+   ]
+  },
+  {
+   "log": "20261018T092324Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "8d69a18",
+   "duracion_s": 159.9,
+   "muestras": 3120,
+   "excesos": [],
+   "margen_max_ms": -1.814982399999998,
+   "deceleracion": {
+    "max_ms2": 0.38742105263157806,
+    "p95_ms2": 0.3673888888888878,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 151.172,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 20.2,
+     "dist_anden_bruta_m": 102.5
+    }
+   ]
+  },
+  {
+   "log": "20261018T102047Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "f825391",
+   "duracion_s": 169.4,
+   "muestras": 3321,
+   "excesos": [],
+   "margen_max_ms": -3.1024575999999975,
+   "deceleracion": {
+    "max_ms2": 0.38133333333333375,
+    "p95_ms2": 0.3565714285714288,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 163.391,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 59.6,
+     "dist_anden_bruta_m": 117.4
+    }
+   ]
+  },
+  {
+   "log": "20261018T103432Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "f825391",
+   "duracion_s": 173.8,
+   "muestras": 3443,
+   "excesos": [],
+   "margen_max_ms": -5.1811936,
+   "deceleracion": {
+    "max_ms2": 0.38395000000000035,
+    "p95_ms2": 0.37035000000000046,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 165.407,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 62.1,
+     "dist_anden_bruta_m": 127.7
+    }
+   ]
+  },
+  {
+   "log": "20261018T104709Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "33cecdd",
+   "duracion_s": 168.0,
+   "muestras": 3337,
+   "excesos": [],
+   "margen_max_ms": -5.136489600000001,
+   "deceleracion": {
+    "max_ms2": 0.37333333333333407,
+    "p95_ms2": 0.35876190476190556,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 159.875,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 45.4,
+     "dist_anden_bruta_m": 109.4
+    }
+   ]
+  },
+  {
+   "log": "20261018T181008Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "33cecdd",
+   "duracion_s": 1821.8,
+   "muestras": 36039,
+   "excesos": [],
+   "margen_max_ms": 0.20563839999999978,
+   "deceleracion": {
+    "max_ms2": 0.7434705882352886,
+    "p95_ms2": 0.41566666666666263,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 158.828,
+     "estacion": "North White Plains, vía 3",
+     "en_anden": true,
+     "dist_anden_v2_m": 6.3,
+     "dist_anden_bruta_m": 81.5
+    },
+    {
+     "t_s": 507.625,
+     "estacion": "White Plains, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.2,
+     "dist_anden_bruta_m": 214.0
+    },
+    {
+     "t_s": 765.453,
+     "estacion": "Hartsdale, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.7,
+     "dist_anden_bruta_m": 153.9
+    },
+    {
+     "t_s": 1031.625,
+     "estacion": "Scarsdale, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 2.8,
+     "dist_anden_bruta_m": 112.7
+    },
+    {
+     "t_s": 1314.532,
+     "estacion": "Crestwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 42.5,
+     "dist_anden_bruta_m": 115.7
+    },
+    {
+     "t_s": 1465.547,
+     "estacion": "Tuckahoe, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 43.4,
+     "dist_anden_bruta_m": 144.4
+    },
+    {
+     "t_s": 1632.11,
+     "estacion": "Bronxville, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 58.5,
+     "dist_anden_bruta_m": 165.7
+    },
+    {
+     "t_s": 1788.094,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.6,
+     "dist_anden_bruta_m": 115.1
+    }
+   ]
+  },
+  {
+   "log": "20261018T203040Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "63cc0e4",
+   "duracion_s": 2855.5,
+   "muestras": 56336,
+   "excesos": [],
+   "margen_max_ms": 0.044704000000002964,
+   "deceleracion": {
+    "max_ms2": 0.9997000000000009,
+    "p95_ms2": 0.4017619047619037,
+    "s_sobre_techo": 2.1100000000001273,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [
+    {
+     "t_s": 2156.984,
+     "duracion_s": 2.063000000000102,
+     "v_max_ms": 18.2973472,
+     "decel_max_ms2": 0.9997000000000009,
+     "mando_min": 0.72,
+     "mando_max": 0.77
+    }
+   ],
+   "emergencias_v2": [
+    {
+     "t_s": 180.625,
+     "duracion_s": 0.23400000000000887,
+     "v_max_ms": 2.1368512,
+     "decel_max_ms2": 0.17418750000000038,
+     "mando_min": 0.47,
+     "mando_max": 0.62
+    }
+   ],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 186.859,
+     "estacion": "North White Plains, vía 3",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.0,
+     "dist_anden_bruta_m": 59.0
+    },
+    {
+     "t_s": 491.219,
+     "estacion": "White Plains, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 8.3,
+     "dist_anden_bruta_m": 158.2
+    },
+    {
+     "t_s": 774.5,
+     "estacion": "Hartsdale, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 7.2,
+     "dist_anden_bruta_m": 132.4
+    },
+    {
+     "t_s": 1017.75,
+     "estacion": "Scarsdale, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 3.1,
+     "dist_anden_bruta_m": 157.9
+    },
+    {
+     "t_s": 1287.781,
+     "estacion": "Crestwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.8,
+     "dist_anden_bruta_m": 129.4
+    },
+    {
+     "t_s": 1458.156,
+     "estacion": "Tuckahoe, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 9.3,
+     "dist_anden_bruta_m": 109.3
+    },
+    {
+     "t_s": 1630.562,
+     "estacion": "Bronxville, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 6.9,
+     "dist_anden_bruta_m": 108.9
+    },
+    {
+     "t_s": 1786.578,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.8,
+     "dist_anden_bruta_m": 110.6
+    },
+    {
+     "t_s": 1952.828,
+     "estacion": "Mount Vernon West, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 6.9,
+     "dist_anden_bruta_m": 111.9
+    },
+    {
+     "t_s": 2076.812,
+     "estacion": "Wakefield, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 6.5,
+     "dist_anden_bruta_m": 126.1
+    },
+    {
+     "t_s": 2237.406,
+     "estacion": "Woodlawn, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 9.3,
+     "dist_anden_bruta_m": 148.6
+    },
+    {
+     "t_s": 2426.875,
+     "estacion": "Williams Bridge, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 8.2,
+     "dist_anden_bruta_m": 129.2
+    },
+    {
+     "t_s": 2579.594,
+     "estacion": "Botanical Garden, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 7.3,
+     "dist_anden_bruta_m": 126.9
+    },
+    {
+     "t_s": 2717.859,
+     "estacion": "Fordham, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.0,
+     "dist_anden_bruta_m": 12.2
+    }
+   ]
+  },
+  {
+   "log": "20261019T200703Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "f8aae8f",
+   "duracion_s": 1254.2,
+   "muestras": 24827,
+   "excesos": [],
+   "margen_max_ms": 0.30845759999999967,
+   "deceleracion": {
+    "max_ms2": 1.3672000000000009,
+    "p95_ms2": 0.42447619047619256,
+    "s_sobre_techo": 2.0779999999999745,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [
+    {
+     "t_s": 162.907,
+     "duracion_s": 0.0,
+     "v_max_ms": 3.486912,
+     "decel_max_ms2": 0.016000000000000333,
+     "mando_min": 0.72,
+     "mando_max": 0.72
+    }
+   ],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 175.766,
+     "estacion": "North White Plains, vía 3",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.0,
+     "dist_anden_bruta_m": 61.4
+    },
+    {
+     "t_s": 487.438,
+     "estacion": "White Plains, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 2.5,
+     "dist_anden_bruta_m": 224.1
+    },
+    {
+     "t_s": 748.829,
+     "estacion": "Hartsdale, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.9,
+     "dist_anden_bruta_m": 143.8
+    },
+    {
+     "t_s": 1020.86,
+     "estacion": "Scarsdale, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.0,
+     "dist_anden_bruta_m": 157.7
+    },
+    {
+     "t_s": 1241.719,
+     "estacion": "Crestwood, vía 4",
+     "en_anden": false,
+     "dist_anden_v2_m": 473.6,
+     "dist_anden_bruta_m": 666.4
+    }
+   ]
+  },
+  {
+   "log": "20261020T211925Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "e24469f",
+   "duracion_s": 2813.9,
+   "muestras": 55231,
+   "excesos": [],
+   "margen_max_ms": 0.25034240000000096,
+   "deceleracion": {
+    "max_ms2": 1.3421428571428575,
+    "p95_ms2": 0.4749000000000002,
+    "s_sobre_techo": 6.250000000000227,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [
+    {
+     "t_s": 2756.032,
+     "duracion_s": 5.5470000000000255,
+     "v_max_ms": 28.731260799999998,
+     "decel_max_ms2": 1.2961000000000005,
+     "mando_min": 0.27,
+     "mando_max": 0.85
+    },
+    {
+     "t_s": 2792.875,
+     "duracion_s": 5.2970000000000255,
+     "v_max_ms": 14.251635199999999,
+     "decel_max_ms2": 1.2502222222222221,
+     "mando_min": 0.27,
+     "mando_max": 0.8
+    }
+   ],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 164.875,
+     "estacion": "North White Plains, vía 3",
+     "en_anden": true,
+     "dist_anden_v2_m": 6.8,
+     "dist_anden_bruta_m": 60.2
+    },
+    {
+     "t_s": 478.422,
+     "estacion": "White Plains, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.1,
+     "dist_anden_bruta_m": 200.0
+    },
+    {
+     "t_s": 747.329,
+     "estacion": "Hartsdale, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.9,
+     "dist_anden_bruta_m": 120.1
+    },
+    {
+     "t_s": 1011.625,
+     "estacion": "Scarsdale, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.0,
+     "dist_anden_bruta_m": 117.1
+    },
+    {
+     "t_s": 1272.172,
+     "estacion": "Crestwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.3,
+     "dist_anden_bruta_m": 152.1
+    },
+    {
+     "t_s": 1436.407,
+     "estacion": "Tuckahoe, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.1,
+     "dist_anden_bruta_m": 113.2
+    },
+    {
+     "t_s": 1610.297,
+     "estacion": "Bronxville, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.8,
+     "dist_anden_bruta_m": 106.7
+    },
+    {
+     "t_s": 1762.0,
+     "estacion": "Fleetwood, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.7,
+     "dist_anden_bruta_m": 104.9
+    },
+    {
+     "t_s": 1940.719,
+     "estacion": "Mount Vernon West, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.3,
+     "dist_anden_bruta_m": 112.6
+    },
+    {
+     "t_s": 2045.407,
+     "estacion": "Wakefield, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.7,
+     "dist_anden_bruta_m": 161.6
+    },
+    {
+     "t_s": 2198.516,
+     "estacion": "Woodlawn, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.7,
+     "dist_anden_bruta_m": 140.5
+    },
+    {
+     "t_s": 2371.125,
+     "estacion": "Williams Bridge, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.7,
+     "dist_anden_bruta_m": 146.6
+    },
+    {
+     "t_s": 2535.969,
+     "estacion": "Botanical Garden, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.0,
+     "dist_anden_bruta_m": 109.3
+    },
+    {
+     "t_s": 2658.75,
+     "estacion": "Fordham, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.5,
+     "dist_anden_bruta_m": 14.7
+    },
+    {
+     "t_s": 2762.094,
+     "estacion": "Fordham, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 35.5,
+     "dist_anden_bruta_m": 5.7
+    },
+    {
+     "t_s": 2799.782,
+     "estacion": "Fordham, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 35.5,
+     "dist_anden_bruta_m": 5.7
+    }
+   ]
+  },
+  {
+   "log": "20261022T203644Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "e36daa6",
+   "duracion_s": 495.9,
+   "muestras": 9810,
+   "excesos": [],
+   "margen_max_ms": 0.2816352000000002,
+   "deceleracion": {
+    "max_ms2": 0.5107999999999998,
+    "p95_ms2": 0.4477500000000002,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 170.985,
+     "estacion": "North White Plains, vía 3",
+     "en_anden": true,
+     "dist_anden_v2_m": 8.7,
+     "dist_anden_bruta_m": 61.9
+    },
+    {
+     "t_s": 487.485,
+     "estacion": "White Plains, vía 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.9,
+     "dist_anden_bruta_m": 164.9
+    }
+   ]
+  },
+  {
+   "log": "20261022T205735Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "e36daa6",
+   "duracion_s": 1066.5,
+   "muestras": 20869,
+   "excesos": [],
+   "margen_max_ms": -0.2458720000000021,
+   "deceleracion": {
+    "max_ms2": 1.6181818181818217,
+    "p95_ms2": 0.4833499999999999,
+    "s_sobre_techo": 24.71900000000005,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [
+    {
+     "t_s": 997.328,
+     "duracion_s": 26.297000000000025,
+     "v_max_ms": 31.8784224,
+     "decel_max_ms2": 1.029047619047621,
+     "mando_min": 0.27,
+     "mando_max": 0.67
+    }
+   ],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 138.156,
+     "estacion": "Mount Vernon West, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.5,
+     "dist_anden_bruta_m": 121.5
+    },
+    {
+     "t_s": 247.922,
+     "estacion": "Wakefield, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.8,
+     "dist_anden_bruta_m": 121.5
+    },
+    {
+     "t_s": 391.765,
+     "estacion": "Woodlawn, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.7,
+     "dist_anden_bruta_m": 127.1
+    },
+    {
+     "t_s": 563.343,
+     "estacion": "Williams Bridge, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.6,
+     "dist_anden_bruta_m": 130.6
+    },
+    {
+     "t_s": 730.062,
+     "estacion": "Botanical Garden, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.9,
+     "dist_anden_bruta_m": 159.1
+    },
+    {
+     "t_s": 857.609,
+     "estacion": "Fordham, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 7.1,
+     "dist_anden_bruta_m": 11.9
+    },
+    {
+     "t_s": 1028.047,
+     "estacion": "Fordham, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 25.4,
+     "dist_anden_bruta_m": 5.7
+    }
+   ]
+  },
+  {
+   "log": "20261022T212139Z_cross-city_station.jsonl",
+   "servicio": "500",
+   "commit": "40c3ec6",
+   "duracion_s": 1328.0,
+   "muestras": 26118,
+   "excesos": [],
+   "margen_max_ms": 0.29951680000000014,
+   "deceleracion": {
+    "max_ms2": 1.0485714285714305,
+    "p95_ms2": 0.422666666666666,
+    "s_sobre_techo": 20.51700000000008,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [
+    {
+     "t_s": 298.422,
+     "duracion_s": 7.687999999999988,
+     "v_max_ms": 22.262591999999998,
+     "decel_max_ms2": 1.0323499999999994,
+     "mando_min": 0.72,
+     "mando_max": 0.78
+    },
+    {
+     "t_s": 344.141,
+     "duracion_s": 3.9219999999999686,
+     "v_max_ms": 15.959328000000001,
+     "decel_max_ms2": 0.9806666666666667,
+     "mando_min": 0.72,
+     "mando_max": 0.825
+    },
+    {
+     "t_s": 809.953,
+     "duracion_s": 2.657000000000039,
+     "v_max_ms": 14.716556800000001,
+     "decel_max_ms2": 0.9311904761904772,
+     "mando_min": 0.64,
+     "mando_max": 0.64
+    },
+    {
+     "t_s": 849.125,
+     "duracion_s": 2.219000000000051,
+     "v_max_ms": 7.59968,
+     "decel_max_ms2": 1.0485714285714305,
+     "mando_min": 0.64,
+     "mando_max": 0.72
+    }
+   ],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 79.235,
+     "estacion": "Fordham, vía 4",
+     "en_anden": true,
+     "dist_anden_v2_m": 1.2,
+     "dist_anden_bruta_m": 15.2
+    },
+    {
+     "t_s": 533.688,
+     "estacion": "Harlem 125th Street, vía 1",
+     "en_anden": true,
+     "dist_anden_v2_m": 0.0,
+     "dist_anden_bruta_m": 129.8
+    },
+    {
+     "t_s": 1260.688,
+     "estacion": "Grand Central, vía 28",
+     "en_anden": true,
+     "dist_anden_v2_m": 7.8,
+     "dist_anden_bruta_m": 30.9
+    }
+   ]
+  },
+  {
+   "log": "20261023T201351Z_cross-city_station.jsonl",
+   "servicio": "2307",
+   "commit": "60c6019",
+   "duracion_s": 581.0,
+   "muestras": 11425,
+   "excesos": [],
+   "margen_max_ms": 0.2369311999999999,
+   "deceleracion": {
+    "max_ms2": 0.7051764705882348,
+    "p95_ms2": 0.2895714285714283,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": []
+  },
+  {
+   "log": "20261023T203255Z_cross-city_station.jsonl",
+   "servicio": "2307",
+   "commit": "60c6019",
+   "duracion_s": 133.2,
+   "muestras": 2645,
+   "excesos": [],
+   "margen_max_ms": 0.15199359999999995,
+   "deceleracion": {
+    "max_ms2": 0.2742,
+    "p95_ms2": 0.25955000000000006,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": []
+  },
+  {
+   "log": "20261023T204241Z_cross-city_station.jsonl",
+   "servicio": "2307",
+   "commit": "7d0a732",
+   "duracion_s": 232.9,
+   "muestras": 4516,
+   "excesos": [],
+   "margen_max_ms": 0.2458720000000003,
+   "deceleracion": {
+    "max_ms2": 0.1515624999999996,
+    "p95_ms2": 0.11099999999999977,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": []
+  },
+  {
+   "log": "20261023T204855Z_cross-city_station.jsonl",
+   "servicio": "2307",
+   "commit": "7d0a732",
+   "duracion_s": 1411.9,
+   "muestras": 27841,
+   "excesos": [],
+   "margen_max_ms": 0.4068063999999971,
+   "deceleracion": {
+    "max_ms2": 0.6936470588235313,
+    "p95_ms2": 0.26004761904761914,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 0.91,
+     "v_refuerzo_ms": 4.0,
+     "factor_refuerzo": 1.15
+    },
+    "fuera_de_rango": 364
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": []
+  }
+ ]
+}

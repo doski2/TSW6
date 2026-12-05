@@ -58,10 +58,19 @@ probar en GitHub** (no hay push). Entorno: `V3\.venv` creado con el CPython 3.13
 el **Python 3.13 del sistema tiene `Lib\json\__init__.py` recortado** (17 líneas, 2026-03-10) y pip
 no puede leer PyPI. Avisado al usuario; no se ha tocado.
 
+**Arnés de V2, primera parte (misma sesión):** `nucleo/medidas.py` (`Medidas`, SI),
+`adaptadores/ficheros/log_v2.py` (ticks de V2 → `Medidas` + `DatosV2`; la distancia al andén de V2 no
+pasa a `dist_parada_m`) y `herramientas/linea_base.py` (24 tests en verde). Línea base de la M3A en
+`trenes/m3a_mnr/linea_base_v2.json` y en [R-02 § Línea base](investigaciones/R-02-calidad-del-oraculo.md#línea-base-de-v2-en-la-m3a-2026-12-05):
+**0 excesos** (margen máx. +0,91 mph), **5 frenadas del tren solo** (palanca suelta y ~1 m/s²:
+INFERENCE ACSES; se ve aunque no haya `BrakePos`), **5 emergencias de V2**, 0 huecos, 66 paradas
+(precisión no medible: la distancia es de V2).
+
 **Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
 
-1. **Arnés de V2** (0008): normalizador de sus logs (`adaptadores/ficheros/`), línea base de A.5 de
-   la M3A y extractor de episodios.
+1. **Arnés de V2, segunda parte**: extractor de **episodios** (llegadas al andén, carteles que bajan,
+   emergencias y frenadas del tren solo) recortados a 10 Hz en `trenes/m3a_mnr/tests/`. Decidir qué
+   distancia al andén usan los episodios (la de V2 no es la del juego).
 2. Cuando haya push: comprobar que la CI pasa en GitHub (sobre todo busted en Linux).
 3. `esquemas/` (JSON Schema de `tren.json`, `fisica.json`, `campos.json`, `formaciones.json`,
    `ruta.json`, mensajes del contrato) y `src/tsw6/config/` (resolución de capas) con tests.

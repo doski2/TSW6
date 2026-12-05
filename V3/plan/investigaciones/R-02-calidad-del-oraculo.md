@@ -103,6 +103,45 @@ INFERENCE: las 4 sesiones del 23 oct casi coinciden porque apenas hay paradas en
    - **Episodios**: tramos concretos (una llegada al andén, un cartel) para tests de V3 del tipo «con
      estas entradas, empieza a frenar en estos metros y no pasa de esta deceleración».
 
+## Línea base de V2 en la M3A (2026-12-05)
+
+Calculada con `autopiloto.herramientas.linea_base` (0008) sobre las 20 sesiones (4,4 h). Resultado
+completo en `trenes/m3a_mnr/linea_base_v2.json`. Uso, desde `V3\`:
+`.venv\Scripts\python -m autopiloto.herramientas.linea_base --tren m3a_mnr ..\logs\v2\*.jsonl`.
+
+| Métrica (A.5) | V2 en la M3A | Notas |
+| --- | --- | --- |
+| Excesos (> límite vigente + 1 mph) | **0** | Margen máximo sobre el límite: +0,10 a +0,91 mph (V2 apunta a +0,9) |
+| Frenadas del tren solo (INFERENCE: ACSES o penalización) | **5 tramos en 2 sesiones** | Ver abajo |
+| Emergencias de V2 (motivo `emergency`) | **5 tramos en 4 sesiones** | Hasta 26 s seguidos a 32 m/s (`205735Z`) |
+| Tiempo por encima del techo (0,91; 1,05 bajo 4 m/s) | 0–24,7 s por sesión | Casi todo en las emergencias |
+| Huecos de más de 1 s entre muestras | **0** | 20 Hz sin cortes en 4,4 h |
+| Paradas en andén | 66 | 1 parada más fuera del andén (Crestwood, a 474 m) |
+| Parada a ±2 m **según V2** | 31 de 66 (47 %); mediana 3,0 m; p95 60 m | Distancia **de V2**, no del juego (R-02 § Inventario): no sirve como medida de precisión |
+
+**Frenadas del tren solo** (FACT: deceleración por encima del techo con una palanca que, en los 2 s
+anteriores, pedía menos de la mitad):
+
+| Sesión | t | Duración | v máx | Decel. máx | Palanca |
+| --- | --- | --- | --- | --- | --- |
+| `20261018T203040Z` | 2157 s | 2,1 s | 18,3 m/s | 1,00 | 0,72–0,77 (neutro/tracción) |
+| `20261022T212139Z` | 298 s | 7,7 s | 22,3 m/s | 1,03 | 0,72–0,78 |
+| `20261022T212139Z` | 344 s | 3,9 s | 16,0 m/s | 0,98 | 0,72–0,83 |
+| `20261022T212139Z` | 810 s | 2,7 s | 14,7 m/s | 0,93 | 0,64 (≈ 0,33 m/s²) |
+| `20261022T212139Z` | 849 s | 2,2 s | 7,6 m/s | 1,05 | 0,64–0,72 |
+
+INFERENCE: así se ve el ACSES en logs que no tienen `BrakePos`: el tren frena a ~1 m/s² sin que V2 lo
+pida. Corrige lo que decía el inventario («el ACSES no se puede detectar»): se detecta **en parte**,
+cuando frena fuerte con la palanca suelta.
+
+**Cuidado con los datos:**
+
+- Un tramo de la sesión `20261023T204855Z` trae aceleraciones de hasta −74 m/s² con caídas bruscas de
+  velocidad (INFERENCE: choque o reinicio del juego). Los valores por encima de 5 m/s² no se cuentan
+  (364 muestras).
+- La detección del tren frenando solo tiene en cuenta que el aire tarda en vaciarse (2 s): sin eso,
+  soltar el freno después de una emergencia salía como falso positivo.
+
 ## Propuesta y decisión
 
 ✅ **Decidido (2026-12-05):** K.1 resultados + episodios, K.2 y K.3 arreglar y actualizar →
