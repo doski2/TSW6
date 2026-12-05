@@ -133,7 +133,8 @@ es de ella.
 ## Fase 4 — Segundo tren sin tocar el núcleo
 
 - **Entregables:** paquete Class 323 (con su lab: catálogo, `campos.json`, `fisica.json`) + adaptador
-  si hace falta.
+  si hace falta. Se sigue [tren-nuevo.md](../docs/tren-nuevo.md) fase a fase (T0–T9; usuario,
+  2026-12-06: «recopilar todo para no tener que improvisar»).
 - **Salida:** episodios y línea base de la 323 con **cero cambios** en `nucleo/`. Si hay que cambiar el núcleo, se
   vuelve a la Fase 1 para corregir la abstracción.
 

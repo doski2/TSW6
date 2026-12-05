@@ -97,21 +97,28 @@ al límite con la de confort; fuera `horizonte_zona_s`). Resultado: 144/144 para
 carteles pasados en 46 episodios, +0,33 m/s como mucho, 0,78 m/s² de máximo, 0 emergencias, mejor
 que la línea base de V2 en todo; 364 tests, cobertura del núcleo 99 %.
 **Fase 3 cerrada** (usuario, 2026-12-06): salida cumplida en el simulador; la política `senal`
-espera a los datos del juego.
+espera a los datos del juego. CI en verde (run 47583633005).
+
+**Después del cierre** (usuario: «la 323 más adelante; un plan para meter un tren nuevo por fases»;
+«suelto, hazlo»; «ACSES: me informo y te paso cómo funciona»):
+- **Contrato 3.1, orden «suelto»** (build `20261206m2d`): ejes vacíos con `id` nuevo; el mod deja de
+  reaplicar; Python la manda al quedarse sin ejes. Busted 123, pytest 366. Sin probar en el juego.
+- **[tren-nuevo.md](../docs/tren-nuevo.md):** procedimiento T0–T9 para un tren nuevo (qué traer,
+  cómo medir, herramienta, dónde se guarda, cuándo está hecho) y la lista de lo que hay que saber.
+- **ACSES:** el usuario busca cómo funciona; con eso se decide si y cómo simularlo (deuda).
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
 
 **Siguiente — empezar por aquí:**
 
-0. **Fase 4** (la 323 sin tocar `nucleo/`): lab de la 323 (catálogo, `campos.json`, `fisica.json`,
-   muescas), familia de mando `peldaño` si hace falta, episodios y línea base. O antes, sin juego:
-   la orden «suelto» del contrato (deuda 2026-12-06), que hace falta para la Fase 5.
+0. **Fase 4** (la 323, más adelante): seguir [tren-nuevo.md](../docs/tren-nuevo.md) desde T0.
+   Con juego antes: probar la orden «suelto» (`humo_puente`, build `20261206m2d`).
 1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
    el aire (para que el agente la detecte y no arranque sin aire).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
    dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
-3. Con juego: provocar el ACSES y medir cuándo salta (para simularlo; deuda 2026-12-06).
+3. ACSES: esperar la información del usuario; luego provocarlo y medir (tren-nuevo T4).
 
 ---
 

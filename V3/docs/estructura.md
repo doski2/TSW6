@@ -87,6 +87,8 @@ lectura). El código de V3 no importa nada de `V2/` ni de `tsw6/`.
 
 ## 3. Carpeta de un tren: `trenes/<id>/`
 
+Cómo se llena, fase a fase: [tren-nuevo.md](tren-nuevo.md).
+
 El id es `snake_case` ASCII: `m3a_mnr`, `class_323`. `trenes/indice.txt` une el prefijo de la clase
 UE con el id (ya existe y lo usa el lab).
 
