@@ -6,6 +6,37 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-05 (3) — Prueba de humo de M2 en el juego (M3A)
+
+**Hecho:** puente `20261205m2` instalado con `-Modo puente`; `humo_puente` contra la M3A parada.
+
+| | Sin mover | `--freno 0.45` |
+| --- | --- | --- |
+| Frecuencia | 9,1 Hz | 9,0 Hz |
+| `os.clock` frente a la pared | ×1,00 | ×1,01 |
+| Coste por ciclo | mediana 4 ms, máx. 6 | mediana 3 ms, máx. 4 |
+| Edad del latido | — | máx. 0,10 s |
+| Orden | confirmada | confirmada al 4.º intento; devuelta |
+
+- **Pasa.** El teclado del juego no se bloquea. `os.clock` sirve (deuda pagada). Solo falla
+  `HUD.Objetivo.Carga.Property.bIsConditionMet` (`ausente`): ya se sabía que solo existe en la estación.
+- **La palanca va poco a poco** (se ve en el juego): ~1,5–2 s de 0,72 a 0,45, y vuelve. El núcleo no
+  puede contar con freno pedido = freno aplicado al instante → medirlo (deuda).
+- **Float32:** en reposo la palanca se lee `0.7200000286` y el mod rechazaba ese mismo valor por
+  pasarse de 0,72 («rechaza, no recorta»). No se toca el mod: Python redondea antes de pedir (deuda).
+- Arreglado en `humo_puente`: el redondeo; la lista de fallos (`Counter.update` con un dict de
+  textos los concatenaba); el informe dice ahora reloj del mod, `ms` y edad del latido (contada desde
+  el primer latido de esta prueba: el mod guarda el de la anterior, misma generación de config).
+
+**Siguiente — empezar por aquí:**
+
+1. Con juego: medir la velocidad de la palanca del freno con el puente (varios saltos, subir y bajar).
+2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
+   dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
+3. Sin juego: seguir la Fase 2 (arnés de V2, comparación por resultados y episodios, 0008).
+
+---
+
 ## 2026-12-05 (2) — Cierre de la Fase 0
 
 **Hecho:**

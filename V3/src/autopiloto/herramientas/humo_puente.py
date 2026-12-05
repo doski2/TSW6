@@ -16,6 +16,7 @@ Sin juego, ``tests/test_humo_puente.py`` lo pasa contra el puente Lua con el UE 
 """
 
 import argparse
+import statistics
 import time
 from collections import Counter
 from collections.abc import Callable
@@ -44,6 +45,11 @@ class Informe:
     motivos_rechazo: list[str] = field(default_factory=list[str])
     eventos: list[str] = field(default_factory=list[str])
     fallos_campos: Counter[str] = field(default_factory=Counter[str])
+    motivos_fallo: dict[str, str] = field(default_factory=dict[str, str])
+    ms: list[float] = field(default_factory=list[float])
+    edad_latido_max_s: float | None = None
+    t_mod_primero: float | None = None
+    t_mod_ultimo: float | None = None
     intentos_orden: int = 0
     orden_confirmada: bool = False
     pedido: float | None = None
@@ -138,14 +144,30 @@ class Humo:
         inf.ciclos += 1
         inf.primer_ciclo_s = inf.primer_ciclo_s if inf.primer_ciclo_s is not None else ahora
         inf.ultimo_ciclo_s = ahora
-        inf.fallos_campos.update(c.fallos)
+        inf.fallos_campos.update(c.fallos.keys())
+        inf.motivos_fallo.update(c.fallos)
+        if c.ms is not None:
+            inf.ms.append(c.ms)
+        inf.t_mod_primero = inf.t_mod_primero if inf.t_mod_primero is not None else c.t
+        inf.t_mod_ultimo = c.t
+        # El mod guarda el latido de la prueba anterior (misma generación de config): se cuenta
+        # desde que ve uno de esta prueba, con edad casi nula.
+        if c.latido_edad_s is not None and c.config == GENERACION:
+            if inf.edad_latido_max_s is None and c.latido_edad_s < 1.0:
+                inf.edad_latido_max_s = 0.0
+            if inf.edad_latido_max_s is not None:
+                inf.edad_latido_max_s = max(inf.edad_latido_max_s, c.latido_edad_s)
         if c.config != GENERACION:
             return
         if self.t_config is None:
             self.t_config = ahora
         actual = c.v.get(self.mando or "")
         if self.id == 0 and ahora - self.t_config >= self.espera_orden_s:
-            self.previo = float(actual) if isinstance(actual, int | float) else self.neutro
+            # La palanca es float32 (0.72 se lee 0.7200000286): más de 4 decimales es ruido y el
+            # mod rechazaría el valor por pasarse del rango por 3e-8.
+            self.previo = (
+                round(float(actual), 4) if isinstance(actual, int | float) else self.neutro
+            )
             if self.previo is None:
                 inf.errores.append("no sé dónde está la palanca del freno")
                 return
@@ -217,6 +239,29 @@ class Humo:
         return self.informe
 
 
+def _s(x: float | None) -> str:
+    return "—" if x is None else f"{x:.2f} s"
+
+
+def texto_reloj(inf: Informe) -> str:
+    """Cuánto avanza ``t`` del mod (``os.clock``) frente al reloj de pared."""
+    a, b = inf.t_mod_primero, inf.t_mod_ultimo
+    c, d = inf.primer_ciclo_s, inf.ultimo_ciclo_s
+    if a is None or b is None or c is None or d is None:
+        return "—"
+    mod, pared = b - a, d - c
+    razon = f" (×{mod / pared:.2f})" if pared > 0 else ""
+    return f"{mod:.1f} s en {pared:.1f} s de pared{razon}"
+
+
+def texto_ms(ms: list[float]) -> str:
+    if not ms:
+        return "—"
+    o = sorted(ms)
+    p95 = o[min(len(o) - 1, int(0.95 * len(o)))]
+    return f"mediana {statistics.median(o):.1f} ms, p95 {p95:.1f} ms, máx {o[-1]:.1f} ms"
+
+
 def texto_informe(inf: Informe) -> str:
     s = inf.saludo
     hz = f"{inf.hz:.1f} Hz" if inf.hz else "—"
@@ -226,13 +271,16 @@ def texto_informe(inf: Informe) -> str:
         f"config: {'aplicada' if inf.config_aplicada else 'NO aplicada'} "
         f"{inf.motivos_rechazo or ''}",
         f"ciclos: {inf.ciclos} ({hz})",
+        f"reloj del mod: {texto_reloj(inf)}",
+        f"coste por ciclo: {texto_ms(inf.ms)}",
+        f"edad máx. del latido: {_s(inf.edad_latido_max_s)}",
         f"orden: pedido {inf.pedido}, leído {inf.leido}, intentos {inf.intentos_orden}, "
         f"{'CONFIRMADA' if inf.orden_confirmada else 'sin confirmar'} {inf.motivo_orden or ''}",
         f"palanca devuelta: {inf.restaurado}",
         f"eventos: {', '.join(inf.eventos) or '—'}",
     ]
     for nombre, n in inf.fallos_campos.most_common(10):
-        lineas.append(f"  falla {n}×: {nombre}")
+        lineas.append(f"  falla {n}×: {nombre} ({inf.motivos_fallo.get(nombre, '?')})")
     lineas += [f"ERROR: {e}" for e in inf.errores]
     lineas.append("HUMO OK" if inf.ok else "HUMO FALLA")
     return "\n".join(lineas)

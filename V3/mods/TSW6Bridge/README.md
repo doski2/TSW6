@@ -28,5 +28,6 @@ powershell -ExecutionPolicy Bypass -File V3\herramientas\lab_instalar.ps1 -Modo 
 Sin juego, `tests/test_humo_puente.py` hace lo mismo contra este puente con el UE falso
 (`mods/tests/simular_puente.lua`).
 
-**Sin probar en el juego (build `20261205m2`).** Lo que hay que mirar en la primera prueba está en
-`plan/deuda.md` y en SESIONES.
+**Probado en el juego (build `20261205m2`, 2026-12-05, M3A):** humo OK sin mover nada y con
+`--freno 0.45`; 9 Hz, 3–4 ms por ciclo, `os.clock` 1:1 con el reloj de pared, el teclado no se
+bloquea. La palanca va poco a poco (~1,5–2 s de 0,72 a 0,45). Detalle en SESIONES.
