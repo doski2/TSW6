@@ -1,0 +1,272 @@
+# Arquitectura de V3
+
+- **Estado:** borrador para aprobar (Fase 1, tercer documento). Las dudas están al final, en
+  [§ 9](#9-dudas-abiertas), numeradas **A1, A2…**
+- **Fecha:** 2026-12-05
+- **Sale de:** D.1, D.2, E.1, F.1 ([PREGUNTAS](../plan/PREGUNTAS.md)), [0001](../plan/decisiones/0001-desde-cero-con-oraculo.md)
+  (V2 como oráculo), [0005](../plan/decisiones/0005-organizacion-tras-fase-l.md) (curva de mando,
+  seguridad como datos), [0006](../plan/decisiones/0006-freno-m3a-tras-lab-20261120a.md),
+  [0007](../plan/decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md),
+  [estructura.md](estructura.md) y [contrato-mod.md](contrato-mod.md).
+- **Datos:** reglas P1 de V2 (`docs/v2/REGLAS_FRENOS_P1.md`), física medida de la M3A
+  (`trenes/m3a_mnr/fisica.json`, R-14).
+
+Cómo está hecho el núcleo de Python por dentro: las capas, qué pasa en una vuelta del bucle, los
+tipos principales y cómo entra un tren nuevo. Las carpetas están en [estructura.md](estructura.md) y
+lo que se habla con el mod en [contrato-mod.md](contrato-mod.md).
+
+---
+
+## 1. Idea general
+
+```text
+            ┌──────────────── núcleo puro (sin I/O) ─────────────────┐
+ ciclo.json │                                                        │ orden.json
+ ─────────► │ normalizar → mundo → políticas → árbitro → mando → orden│ ─────────►
+ (o log V2) │                         ▲                               │
+            │                 configuración resuelta                  │──► traza (log, panel)
+            └────────────────────────────────────────────────────────┘
+```
+
+- **El núcleo es una función pura** (D.2): `paso(memoria, lectura, config) → (memoria', orden,
+  traza)`. No lee ficheros, no mira el reloj y no guarda nada global. Con la misma entrada da
+  siempre la misma salida, y por eso se puede probar con logs (replay) y con un simulador.
+- **Todo lo que es I/O** (el mod, los logs, el disco, el panel) vive en `adaptadores/` y `panel/`.
+- **Todo lo que cambia entre trenes y rutas son datos**: llega en la configuración resuelta
+  ([estructura.md § 5](estructura.md#5-configuración-por-capas)).
+
+## 2. Capas y dependencias
+
+```text
+ panel ──► trazas (solo lee)
+ adaptadores (mod, ficheros, replay V2) ──► nucleo.paso()
+ nucleo ──► politicas, arbitro, mando, servicio   (los recibe ya construidos)
+ config (carga, valida, resuelve capas) ──► lo usan todos; no depende de nadie
+```
+
+| Paquete | Qué hace | No puede |
+| --- | --- | --- |
+| `core/` | Tipos, bucle de etapas, árbitro | Importar trenes, políticas concretas o adaptadores |
+| `politicas/` | Cada una propone objetivos (cartel, andén, señal, emergencia) | Leer ficheros; mandar mandos |
+| `mando/curva/` | Deceleración pedida → posición del mando, con corrección | Saber de carteles o andenes |
+| `servicio/cercanias/` | Márgenes, precisión, regla de salida del andén | Saber de mandos |
+| `config/` | Leer, validar y resolver las capas | Importar nada del núcleo |
+| `adaptadores/` | Mod (ficheros del contrato), logs, replay de V2 | Decidir nada |
+| `panel/` | Servir el panel web local (D.4) | Escribir órdenes |
+| `herramientas/` | Análisis (freno, paradas, métricas de A.5) | Ser usadas por el núcleo |
+
+Las importaciones se comprueban en CI (p. ej. `import-linter`): si `core/` importa de `politicas/`,
+el PR falla.
+
+## 3. Una vuelta del bucle
+
+Cada ciclo nuevo del mod (10 Hz, contrato C1):
+
+| # | Etapa | Entra | Sale | Dónde |
+| --- | --- | --- | --- | --- |
+| 1 | **Leer** | `ciclo.json` | `Lectura` (valores crudos por nombre canónico) | `adaptadores/mod/` |
+| 2 | **Normalizar** | `Lectura` + `campos.json` | `Medidas` (nombres genéricos, unidades SI) | `core/normalizar` |
+| 3 | **Mundo** | `Medidas` + memoria | `EstadoMundo` (tren, vía, parada, seguridad, calidad) | `core/mundo` |
+| 4 | **Políticas** | `EstadoMundo` + config | lista de `Objetivo` | `politicas/*` |
+| 5 | **Árbitro** | objetivos + `EstadoMundo` | `Decision` (deceleración pedida, modo, motivo) | `core/arbitro` |
+| 6 | **Mando** | `Decision` + `PerfilTren` + memoria | `Orden` (ejes y valores) | `mando/curva/` |
+| 7 | **Actuar** | `Orden` | `orden.json` | `adaptadores/mod/` |
+| 8 | **Trazar** | todo lo anterior | `Traza` → log JSONL y panel | `adaptadores/ficheros/` |
+
+Las etapas 2–6 son el núcleo puro. Las 1, 7 y 8 son adaptadores.
+
+### 3.1 Normalizar
+
+- Traduce el nombre canónico al genérico con `campos.json` y pasa a **unidades SI**: m, m/s, m/s², s,
+  kg, Pa. `dist_senal_cm` → `dist_senal_m`; `limite_ms` queda igual.
+- Es **la única etapa que sabe de unidades del juego**. A partir de aquí todo va en SI.
+- Hay dos normalizadores: el del mod (nombres canónicos) y el de los **logs de V2** (claves de V2:
+  `speed_ms`, `lever_notch`…), para el replay (0001). Las dos dan las mismas `Medidas`, así que
+  después no hay ninguna diferencia.
+
+### 3.2 Mundo
+
+Junta las medidas en un `EstadoMundo` y añade lo que necesita memoria:
+
+- **Deceleración filtrada** (la del HUD tiene ruido) y velocidad con signo.
+- **Distancia a la parada** según 0006: `dist_parada_m` desde lejos y `dist_parada_cabeza_m`
+  cerca. El punto de cambio es un dato (por medir).
+- **Seguridad**: si un sistema del tren está frenando (regla de `tren.json` → `seguridad`, 0005 I.5),
+  `seguridad.activa = "ACSES"`.
+- **Calidad**: campos ausentes o con error y antigüedad del ciclo. Si falta lo que necesita una
+  política, esa política no propone nada y la traza lo dice.
+
+### 3.3 Políticas
+
+Cada política mira el mundo y propone **cero o más objetivos**. No saben que existen las demás.
+
+```python
+class Politica(Protocol):
+    nombre: str
+    necesita: frozenset[str]          # nombres genéricos; si el tren no los tiene, no se activa
+    def proponer(self, mundo: EstadoMundo, config: ConfigResuelta) -> list[Objetivo]: ...
+```
+
+| Política | Objetivo que propone | Datos |
+| --- | --- | --- |
+| `cartel` | Llegar al cartel siguiente a su límite (menos margen) | `limite_siguiente_ms`, `dist_limite_m` |
+| `zona` | No pasar del límite vigente (también en bajada) | `limite_ms`, `pendiente_pct` |
+| `anden` | Parar en el punto (v = 0 en `dist_parada`) y no salir hasta la regla de salida | `dist_parada_m`, `parar_aqui`, `embarque_ok` |
+| `senal` | Parar antes de una señal en rojo; o llegar a la velocidad del aspecto | `aspecto_senal`, `dist_senal_m` |
+| `emergencia` | Frenar al máximo si el árbitro ya no llega con el máximo de servicio | (calculado) |
+
+Las tablas de V2 para elegir entre cartel y andén (`pick_p1_brake_target`, una decena de casos)
+**no se copian**. En V3 las dos políticas proponen y el árbitro elige con una sola regla (§ 3.4).
+Los casos de V2 pasan a ser **tests de replay**: si V3 decide otra cosa, la diferencia se clasifica
+(0001).
+
+### 3.4 Árbitro
+
+Para cada objetivo calcula la **deceleración que hace falta**:
+
+```text
+a_nec = (v² − v_obj²) / (2 · (d − margen))      (0 si ya va por debajo)
+```
+
+- `v` y `d` con el **tiempo muerto** del tren descontado: el freno tarda `tiempo_muerto_s` + `tau_s`
+  en llegar (0,55 + 0,9 s en la M3A).
+- **Gana el objetivo más exigente** (el de mayor `a_nec`). Como se recalcula en cada ciclo, cuando
+  otro objetivo pasa a ser el más exigente, toma el relevo.
+- Con el objetivo ganador decide el **modo**:
+
+| Modo | Cuándo | Deceleración pedida |
+| --- | --- | --- |
+| `libre` | Ningún objetivo pide nada | 0 (soltar freno; la tracción es Fase 7+) |
+| `vigilar` | `a_nec` < umbral de inicio | 0, pero se traza |
+| `frenar` | `a_nec` ≥ umbral de inicio (≈ confort, 0,447 m/s²) | `a_nec`, con techo |
+| `parado` | En el andén, hasta que la regla de salida lo permita | freno de parada |
+| `ceder` | `seguridad.activa` (ACSES) | ninguna: no se manda nada (0005 I.5) |
+| `emergencia` | `a_nec` > máximo de servicio | máximo de servicio (0,91 en la M3A, 0006) |
+
+- **Techo**: el máximo de servicio del tren, para no provocar el ACSES (0006). Por encima, el modo es
+  `emergencia` y la traza lo marca como fallo de planificación.
+- **Histéresis**: para entrar en `frenar` y para soltar hay umbrales distintos, para no abrir y
+  cerrar el freno en cada ciclo. V2 dedica a cuándo soltar toda la § 8 de `REGLAS_FRENOS_P1`
+  (RELEASE): los casos de allí pasan a tests de replay.
+
+### 3.5 Mando
+
+Convierte «quiero `a` m/s²» en posición del mando, con la familia del tren (`familias.mando`):
+
+1. **Directo**: la curva de `fisica.json` al revés (deceleración → posición), con el refuerzo a baja
+   velocidad (0006) y el factor de la formación.
+2. **Corrección**: compara la deceleración medida con la pedida (como el *feedback* de V2,
+   `REGLAS_FRENOS_P1` § 7) y ajusta poco a poco. Solo cuando ya ha pasado el tiempo muerto.
+3. **Ritmo**: no mueve la palanca más deprisa de lo que diga el tren (V2:
+   `MC_IPC_FRACTION_STEP`). El mod lo aplica tal cual (contrato § 7.2).
+4. **Confirmación**: sigue el `ciclo.orden` del mod y reenvía si no se confirma (contrato C4).
+
+La 323 (muescas) usa el **mismo** código: su curva tiene puntos sueltos y la posición se redondea a la
+muesca más cercana que cumpla.
+
+## 4. Tipos principales
+
+Todos inmutables (`@dataclass(frozen=True, slots=True)`), con tipos estrictos (pyright en modo
+`strict`). Nombres en español (E1).
+
+| Tipo | Qué lleva |
+| --- | --- |
+| `Lectura` | `seq`, `t`, valores crudos por nombre canónico, fallos (`ausente`/`error`), estado de la orden |
+| `Medidas` | Lo mismo con nombres genéricos y en SI; `None` si no hay dato |
+| `EstadoMundo` | `t`; `tren` (velocidad, deceleración filtrada, mando, masa, longitud); `via` (límite, cartel siguiente, pendiente, señal); `parada` (distancias, parar aquí, embarque); `seguridad`; `calidad` |
+| `ConfigResuelta` | Todos los valores de la configuración, cada uno con su capa de origen |
+| `PerfilTren` | La parte del tren: curva, tiempos, máximos, mandos, tolerancias, seguridad |
+| `Objetivo` | `politica`, `v_obj_ms`, `distancia_m`, `margen_m`, `motivo`; y `a_nec` cuando el árbitro lo calcula |
+| `Decision` | `modo`, objetivo ganador, `a_pedida_ms2`, motivo; los demás objetivos y su `a_nec` |
+| `Orden` | `id`, ejes y valores (`{"freno": 0.45}`), acciones (§ 6) |
+| `Memoria` | Lo que pasa de un ciclo al siguiente: filtros, histéresis, orden pendiente, estado del andén |
+| `Traza` | Una línea por ciclo: lectura resumida, mundo, objetivos, decisión, orden, tiempos |
+
+Esquema del paquete del tren: [estructura.md § 3](estructura.md#3-carpeta-de-un-tren-trenesid)
+(`tren.json`, `fisica.json`, `campos.json`, `formaciones.json`). `PerfilTren` se construye a partir de
+ellos cuando se resuelve la configuración.
+
+## 5. Un solo proceso
+
+```text
+proceso tsw6
+  ├─ hilo principal: bucle (espera ciclo nuevo → paso() → orden → traza)
+  └─ hilo del panel: servidor web local; lee la última traza y la configuración (nunca escribe órdenes)
+```
+
+- El bucle espera a que `ciclo.json` traiga un `seq` nuevo. No tiene reloj propio: va al ritmo del
+  mod.
+- La traza se escribe en `trenes/<id>/logs/<sesión>.jsonl` (fuera de git). Es la misma información
+  que ve el panel y la que usan el replay y las herramientas (métricas de A.5).
+- Cambiar un valor desde el panel escribe el fichero de su capa ([estructura.md § 5](estructura.md#5-configuración-por-capas))
+  y vuelve a resolver la configuración **entre ciclos**; la traza anota el cambio.
+
+## 6. Más allá del freno sin tocar el núcleo
+
+Salida de la Fase 1: explicar en papel cómo entrarían un tren con freno independiente y una regla
+PZB sin cambiar `core/`.
+
+**Un tren con freno independiente** (p. ej. una locomotora de mercancías):
+
+1. `tren.json` → `familias.mando: "independiente"` y dos ejes en `mandos`: `freno` (automático,
+   lento) y `freno_independiente`.
+2. Nueva familia `mando/independiente/`: recibe la misma `Decision` (`a_pedida`) y reparte entre los
+   dos ejes según `fisica.json` (el automático tarda más; el independiente para afinar a baja
+   velocidad).
+3. Contrato: los dos ejes van en `config.mandos` en modo `entrada`; no cambia nada.
+4. `core/` no cambia: el árbitro sigue pidiendo deceleración, no posiciones.
+
+**Una regla PZB** (sistema de seguridad alemán):
+
+1. Nueva política `politicas/pzb/` que lee sus campos (`necesita`): propone objetivos (p. ej. bajar
+   a la velocidad de vigilancia antes de una distancia) como cualquier otra política.
+2. Si hace falta **pulsar** (reconocer un aviso), la política devuelve una **acción** (`pulsar:
+   reconocer_pzb`) además del objetivo. `Orden.acciones` existe en el núcleo desde el principio
+   (A3); el eje está en `config.mandos` del tren.
+3. Si el sistema frena solo, es `seguridad` en `ruta.json` o `tren.json`, igual que el ACSES, y el
+   árbitro pasa a `ceder`.
+4. `core/` no cambia: el árbitro elige entre objetivos y deja pasar las acciones.
+
+INFERENCE: los dos casos encajan sin tocar `core/`. Lo que no se sabe (UNKNOWN) es qué campos da el
+juego para el PZB (R-09).
+
+## 7. Pruebas (F.1)
+
+| Nivel | Qué prueba | Cómo |
+| --- | --- | --- |
+| Unidad | Cada etapa con entradas a mano: normalizar, árbitro, curva, cada política | pytest, sin ficheros |
+| Configuración | Resolución de capas, validación, origen de cada valor | pytest con carpetas de prueba |
+| **Replay de V2** | Mismas decisiones que V2 sobre sus logs; diferencias clasificadas (0001) | `trenes/<id>/tests/`, logs recortados |
+| **Simulador** | Bucle cerrado: `paso()` + un tren simulado con `fisica.json` y una ruta sintética | pytest; mide las métricas de A.5 sin juego |
+| Contrato | Los mismos JSON los escribe Lua (busted) y los lee Python | fixtures compartidos |
+| Juego | Humo del mod (M2) y sesiones reales (Fase 5) | manual |
+
+El simulador usa la misma física que el mando (curva, tiempo muerto, deriva) más ruido. INFERENCE:
+como el modelo sale de lo medido, si el agente para a ±2 m en el simulador, lo esperable es que en
+el juego la diferencia sea de datos (curva, masa, lluvia), no de lógica.
+
+## 8. El learner (E.1)
+
+Fuera del bucle en la v1. Una herramienta lee las trazas, ajusta `fisica.json` (curva, tiempos,
+factor de formación) y **propone** el cambio como diff para revisar. Nunca cambia un valor en
+marcha ni decide nada (E.1). La corrección del § 3.5 sí va en el bucle, pero solo corrige la orden de
+ese momento y no aprende.
+
+## 9. Dudas abiertas
+
+- **A1. Árbitro por deceleración necesaria.** Gana el objetivo que más deceleración pide, en lugar de
+  las reglas de prioridad de V2 (cartel o andén, ~10 casos). *Recomendación:* sí. Es una regla en vez
+  de diez y vale para cualquier política nueva. Habrá diferencias con V2: se clasifican en el replay
+  (0001), y las que sean a peor se corrigen con datos (márgenes) o con ADR.
+- **A2. El árbitro pide deceleración, no posiciones del mando.** *Recomendación:* sí. Es lo que hace
+  que la 323, la M3A y un tren con freno independiente compartan núcleo (§ 6).
+- **A3. `Orden.acciones` desde el principio.** La v1 no pulsa nada, pero el tipo existe vacío para que
+  el PZB, AWS o las puertas no cambien el núcleo. *Recomendación:* sí, solo el tipo, sin código que
+  lo use.
+- **A4. Replay de V2 por su propio normalizador.** Los logs de V2 tienen otras claves; se traducen a
+  `Medidas` y el resto del núcleo no sabe de dónde vienen. *Recomendación:* sí. Lo primero es
+  comprobar qué logs de la M3A tiene V2 y si bastan (R-02).
+- **A5. Un solo proceso**, con el panel en un hilo que solo lee. *Recomendación:* sí. Si el panel
+  algún día carga el bucle, pasa a un proceso aparte que lee las trazas del disco.
+- **A6. Simulador en la Fase 3** (no más adelante), junto al núcleo. *Recomendación:* sí. Sin él, las
+  métricas de A.5 solo se pueden medir jugando.

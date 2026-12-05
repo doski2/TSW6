@@ -32,8 +32,9 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 1. **Fase 1:** [docs/estructura.md](../docs/estructura.md) **aprobado** (2026-12-05; E1–E5:
    **identificadores en español**, corrige F.5; ruta por investigar en el lab, R-15; herramientas al
    paquete en F2; `usuario.toml` en git; ids de ruta `snake_case`). Borrador
-   [docs/contrato-mod.md](../docs/contrato-mod.md) escrito (contrato 3.0, paso M0): falta el ok del
-   usuario y las dudas **C1–C5**. Después, `arquitectura.md`.
+   [docs/contrato-mod.md](../docs/contrato-mod.md) **aprobado** con C1–C5 (paso M0 cerrado).
+   Borrador [docs/arquitectura.md](../docs/arquitectura.md) escrito: falta el ok y las dudas
+   **A1–A6**. Con eso se cierra la Fase 1 (actualizar PLAN: simulador en la Fase 3 si A6).
 2. En el próximo build del lab, probar a leer el nombre de la ruta o del mapa (R-15).
 3. Con juego: build del lab con `LoopInGameThreadWithDelay` (v4) y medir el periodo; captura con
    lluvia; más frenadas iguales con 6 y 8 coches; medir dónde se separan `DistanciaParada` y

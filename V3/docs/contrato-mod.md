@@ -1,7 +1,7 @@
 # Contrato con el mod (versión 3.0)
 
-- **Estado:** borrador para aprobar (Fase 1, segundo documento; paso **M0** de la hoja de ruta del
-  mod). Las dudas están al final, en [§ 10](#10-dudas-abiertas), numeradas **C1, C2…**
+- **Estado:** **aprobado** por el usuario (2026-12-05), con C1–C5 como se recomendaban (§ 10). Fase 1,
+  segundo documento; cierra el paso **M0** de la hoja de ruta del mod.
 - **Fecha:** 2026-12-05
 - **Sale de:** [PREGUNTAS § H](../plan/PREGUNTAS.md#h-mod-lua) (H.1–H.12), [0002](../plan/decisiones/0002-empezar-por-el-mod-lua.md),
   [0004](../plan/decisiones/0004-el-mod-lee-todo-python-elige.md), [0005](../plan/decisiones/0005-organizacion-tras-fase-l.md)
@@ -274,7 +274,9 @@ Una línea por evento, con `tipo: "evento"`, `evento`, `t` y lo propio de cada u
 
 Pocos por sesión: no van en el ciclo, para que `ciclo.json` siga siendo pequeño.
 
-## 10. Dudas abiertas
+## 10. Dudas contestadas
+
+Contestadas por el usuario el 2026-12-05, todas con la recomendación.
 
 - **C1. Frecuencia: 10 Hz.** V2 iba a ~20 Hz enganchado a `ReceiveTick`. El lab va a 10 Hz con
   `LoopAsync` (medido: 4 ms de mediana por lectura de 109 campos, 10 ms en el p95). *Recomendación:* 10 Hz por defecto (`periodo_ms` es un dato
