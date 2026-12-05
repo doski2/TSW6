@@ -65,6 +65,11 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   reaplicar; la palanca no se movió. Humo OK. El usuario: tras una emergencia hay que volver a
   llenar el depósito de aire (¿`BrakeCharging`?).
 
+**Fase 3 empezada** (usuario: «más adelante tendremos frenos dinámicos y otro tipo de seguridades,
+hay que contar con eso»): pasos en PLAN_DE_TRABAJO § Fase 3; arquitectura.md § 6 dice cómo entran un
+freno dinámico propio y los tres tipos de sistema de seguridad (frena solo → `ceder`; límite →
+política; reconocer → acción).
+
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
 

@@ -109,6 +109,21 @@ es de ella.
   **simulador** de bucle cerrado con `fisica.json` (arquitectura.md A6: mide A.5 sin juego).
 - **Salida:** V3 pasa los episodios de la M3A e **iguala o mejora la línea base de V2** en el
   simulador ([0008](decisiones/0008-oraculo-por-resultados-y-episodios.md)); cobertura del núcleo ≥ 90 %.
+- **Pasos** (2026-12-05; cada uno con sus tests y su commit):
+  1. Tipos del núcleo (`Objetivo`, `Propuesta`, `Decision`, `Orden` con varios ejes y `acciones`,
+     `Seguridad` con varios sistemas) y **árbitro** por deceleración necesaria (A1), con histéresis,
+     techo y modos.
+  2. **Mundo**: `Medidas` → `EstadoMundo` (deceleración filtrada, distancia a la parada según 0006,
+     seguridad por reglas de `tren.json`, calidad). Normalizador del mod (`Lectura` → `Medidas`).
+  3. **Políticas** `cartel`, `zona` y `anden` (la `senal`, cuando se sepa qué da el juego).
+  4. **Mando** `curva`: deceleración → posición (curva al revés, refuerzo a baja velocidad, factor
+     de formación), posiciones válidas por `muescas.json` (0009), corrección y ritmo.
+  5. `nucleo.paso()` y la `Traza`.
+  6. **Simulador** con `fisica.json` y los episodios de V2 como tests: métricas de A.5 frente a la
+     línea base.
+- **Más adelante (usuario, 2026-12-05):** trenes con **frenos dinámicos** propios y **otros sistemas
+  de seguridad**. Desde el paso 1 los tipos no suponen un solo freno ni un solo sistema
+  ([arquitectura.md § 6](../docs/arquitectura.md#6-más-allá-del-freno-sin-tocar-el-núcleo)).
 
 ## Fase 4 — Segundo tren sin tocar el núcleo
 

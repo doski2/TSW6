@@ -227,7 +227,28 @@ PZB sin cambiar `nucleo/`.
    árbitro pasa a `ceder`.
 4. `nucleo/` no cambia: el árbitro elige entre objetivos y deja pasar las acciones.
 
-INFERENCE: los dos casos encajan sin tocar `nucleo/`. Lo que no se sabe (UNKNOWN) es qué campos da el
+**Un freno dinámico propio** (usuario, 2026-12-05; p. ej. una locomotora con palanca de freno
+dinámico aparte del aire, a diferencia de la M3A, que los combina sola):
+
+1. `tren.json` → dos ejes en `mandos` (`freno` y `freno_dinamico`) y una familia de mando que sepa
+   repartir (p. ej. `mando/combinado/`): primero el dinámico, que no gasta zapatas, y el aire para
+   lo que falte o por debajo de la velocidad en la que el dinámico deja de frenar (`fisica.json`).
+2. El árbitro no cambia: pide deceleración (A2). Lo que no puede hacer un freno lo dice la física
+   (techo, velocidad mínima del dinámico) y lo resuelve la familia.
+
+**Otros sistemas de seguridad** (usuario, 2026-12-05: AWS/TPWS, LZB, ATC…). Todo sistema cae en uno o
+varios de estos tres casos, y para cada uno ya hay sitio:
+
+| El sistema… | En V3 | Ejemplo |
+| --- | --- | --- |
+| frena solo | `seguridad` en `tren.json` o `ruta.json` → `Seguridad.activos` → el árbitro **cede** | ACSES (M3A) |
+| impone un límite o una curva | **política** que propone objetivos | LZB, ETCS, el PZB vigilando |
+| pide que el maquinista reconozca algo | la política devuelve una **acción** en su `Propuesta` | AWS, PZB, el hombre muerto |
+
+`Seguridad` lleva **varios** sistemas a la vez (un tren puede tener ACSES y ATC). El modo `ceder`
+dice cuáles están frenando.
+
+INFERENCE: los cuatro casos encajan sin tocar `nucleo/`. Lo que no se sabe (UNKNOWN) es qué campos da el
 juego para el PZB (R-09).
 
 ## 7. Pruebas (F.1)

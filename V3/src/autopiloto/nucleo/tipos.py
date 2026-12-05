@@ -1,0 +1,111 @@
+"""Tipos del núcleo: lo que proponen las políticas, lo que decide el árbitro y lo que sale al mando.
+
+arquitectura.md § 4. Todos inmutables. Unidades SI; una **deceleración es positiva** al frenar.
+
+Nada supone un solo freno ni un solo sistema de seguridad (usuario, 2026-12-05; arquitectura.md
+§ 6): el árbitro pide deceleración y la familia de mando la reparte entre los ejes del tren;
+``Seguridad`` lleva varios sistemas a la vez; una política puede pedir, además de objetivos,
+acciones (reconocer un aviso).
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from enum import StrEnum
+
+
+@dataclass(frozen=True, slots=True)
+class Objetivo:
+    """Lo que una política quiere: ir a ``v_obj_ms`` cuando falten ``distancia_m``."""
+
+    politica: str
+    v_obj_ms: float
+    distancia_m: float
+    """Desde la cabeza del tren hasta el punto donde hay que ir ya a ``v_obj_ms``."""
+    margen_m: float = 0.0
+    """Se queda antes del punto (márgenes del servicio)."""
+    motivo: str = ""
+    retener: bool = False
+    """Parado aquí, no salir (andén hasta la regla de salida; señal en rojo)."""
+
+
+@dataclass(frozen=True, slots=True)
+class Accion:
+    """Algo que no es mover un eje de freno: pulsar un botón, reconocer un aviso (A3).
+
+    La v1 no tiene ninguna; el tipo existe para que AWS, PZB o las puertas no cambien el núcleo.
+    """
+
+    tipo: str
+    """``pulsar`` por ahora."""
+    mando: str
+    """Nombre del eje en ``config.mandos`` del tren."""
+    motivo: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class Propuesta:
+    """Lo que devuelve una política en un ciclo."""
+
+    politica: str
+    objetivos: tuple[Objetivo, ...] = ()
+    acciones: tuple[Accion, ...] = ()
+    nota: str = ""
+    """Por qué no propone nada, si es el caso (falta un dato…): va a la traza."""
+
+
+@dataclass(frozen=True, slots=True)
+class Seguridad:
+    """Sistemas de seguridad del tren o de la ruta que están **frenando solos** ahora.
+
+    Los que limitan o piden reconocer no van aquí: son políticas (arquitectura.md § 6).
+    """
+
+    activos: frozenset[str] = frozenset()
+
+    @property
+    def frenando(self) -> bool:
+        return bool(self.activos)
+
+
+class Modo(StrEnum):
+    """arquitectura.md § 3.4."""
+
+    LIBRE = "libre"
+    """Nadie pide nada: soltar freno."""
+    VIGILAR = "vigilar"
+    """Hay objetivos, pero aún no hace falta frenar."""
+    FRENAR = "frenar"
+    PARADO = "parado"
+    """Retener el tren parado (andén, señal)."""
+    CEDER = "ceder"
+    """Un sistema de seguridad frena: no se manda nada."""
+    EMERGENCIA = "emergencia"
+    """No se llega ni con el máximo de servicio: máximo de servicio y fallo de planificación."""
+
+
+@dataclass(frozen=True, slots=True)
+class Evaluado:
+    """Un objetivo con la deceleración que necesita, calculada por el árbitro."""
+
+    objetivo: Objetivo
+    a_nec_ms2: float
+    """``inf`` si ya no queda distancia."""
+
+
+@dataclass(frozen=True, slots=True)
+class Decision:
+    modo: Modo
+    a_pedida_ms2: float | None
+    """``None`` en ``ceder``: no se manda nada."""
+    motivo: str
+    ganador: Evaluado | None = None
+    evaluados: tuple[Evaluado, ...] = ()
+    acciones: tuple[Accion, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Orden:
+    """Lo que sale hacia el mod: posición de cada eje y acciones (contrato § 7)."""
+
+    ejes: Mapping[str, float] = field(default_factory=dict[str, float])
+    acciones: tuple[Accion, ...] = ()
