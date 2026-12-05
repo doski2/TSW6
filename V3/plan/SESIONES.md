@@ -103,8 +103,8 @@ recomendación y pidió «algún límite de líneas, algo que pueda crecer».
 
 - **CI en GitHub en verde a la primera** (run 47554962390: Lua, Windows 3.13, Linux 3.12 y 3.13);
   los avisos de límites salen como anotaciones. Acciones subidas a versiones con Node 24
-  (`checkout@v7`, `setup-uv@v10`, `gh-actions-lua@v13`, `gh-actions-luarocks@v6`): **sin probar**
-  hasta el próximo push.
+  (`checkout@v7`, `setup-uv@v10.4.2`, `gh-actions-lua@v13`, `gh-actions-luarocks@v6`): en verde
+  (run 47555753705). `setup-uv` no publica la etiqueta `v10`: va con la versión completa.
 - **Mod M1 hecho** (contrato-mod.md § 10): `comun_json.decode` (el mod tiene que leer `config.json`
   y `orden.json`), `mods/shared/contrato.lua` (mensajes del mod, validación de la config entera
   con todos los motivos, qué hacer con cada orden), `adaptadores/mod/contrato.py` (leer `saludo`,
@@ -115,14 +115,13 @@ recomendación y pidió «algún límite de líneas, algo que pueda crecer».
 
 **Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
 
-1. Ver que la CI pasa con las acciones nuevas (Node 24).
-2. **Mod M2** (necesita juego): `TSW6Bridge` mínimo con la M3A. Transporte por ficheros en
+1. **Mod M2** (necesita juego): `TSW6Bridge` mínimo con la M3A. Transporte por ficheros en
    `%TEMP%\TSW6BridgeV3\` a los dos lados (Python escribe atómico), `saludo` + catálogo + `ciclo`
    con la config, la orden del freno en modo `entrada` y su confirmación. Humo: `saludo` + 30 s de
    `ciclo` + una orden confirmada. Sin juego se puede adelantar el transporte de Python y el bucle
    del mod con el UE falso.
-3. Pasar al paquete los `herramientas/*.py` del lab (E3) y partir `linea_base.py` (deuda).
-4. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches
+2. Pasar al paquete los `herramientas/*.py` del lab (E3) y partir `linea_base.py` (deuda).
+3. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches
    (factor de freno de `formaciones.json`), dónde se separan `DistanciaParada` y `Cabeza` (0006),
    nombre de la ruta (R-15).
 
