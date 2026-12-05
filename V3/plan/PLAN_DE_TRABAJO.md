@@ -97,7 +97,7 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
 - **Estado (2026-12-05): cerrada.** Humo de M2 en el juego OK (9 Hz, 3–4 ms por ciclo). De paso:
   el mod cruza las muescas reaplicando la orden ([0009](decisiones/0009-el-mod-cruza-las-muescas.md)),
   el catálogo lee las muescas de cada palanca y Python las usa (`trenes/<id>/muescas.json`).
-  Pendiente de ver la CI con estos commits.
+  CI en verde con estos commits (run 47578144225; avisos de tamaño ya en la deuda).
 
 ## Fase 3 — Núcleo + M3A
 
