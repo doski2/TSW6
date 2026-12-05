@@ -43,7 +43,14 @@ local function disco()
     return d
 end
 
--- opts: sin_tren, falla_escritura, catalogo
+-- Como la M3A en el juego (trenes/m3a_mnr/NOTAS.md § Mando): al cruzar la muesca 0,64, en
+-- cualquier sentido, la palanca se para en ella.
+local function con_muesca(actual, v)
+    if (actual > 0.64 and v < 0.64) or (actual < 0.64 and v > 0.64) then return 0.64 end
+    return v
+end
+
+-- opts: sin_tren, falla_escritura, catalogo, mover(actual, pedido) → dónde queda la palanca
 local function montar(opts)
     opts = opts or {}
     local ue = ue_falso.nuevo()
@@ -60,7 +67,7 @@ local function montar(opts)
         escribir = function(comp, modo, v)
             if opts.falla_escritura then return nil, "SetCurrentInputValue: acceso denegado" end
             escritas[#escritas + 1] = { modo = modo, v = v }
-            comp.CurrentInputValue = v
+            comp.CurrentInputValue = opts.mover and opts.mover(comp.CurrentInputValue, v) or v
             return true
         end,
         fs = d.fs,
@@ -178,6 +185,47 @@ describe("puente: ciclo", function()
         p:ciclo()
         assert.are.equal(0.6, ue.actor.MasterController.CurrentInputValue)
         assert.are.equal(1202, d.json("ciclo.json").latido.ultimo)
+    end)
+
+    it("una muesca para la palanca: la vuelve a escribir en el ciclo siguiente hasta llegar", function()
+        local p, d, ue, _, escritas = montar({ mover = con_muesca })
+        ue.actor.MasterController.CurrentInputValue = 0.72
+        p:empezar("S")
+        con_config_y_orden(d) -- 0,45
+        p:ciclo()
+        assert.are.equal(0.64, ue.actor.MasterController.CurrentInputValue)
+        assert.are.same({ pedido = 0.45, leido = 0.64 }, d.json("ciclo.json").orden.ejes.freno)
+        p:ciclo()
+        assert.are.equal(0.45, ue.actor.MasterController.CurrentInputValue)
+        assert.are.same({ pedido = 0.45, leido = 0.45, reaplicada = 1 }, d.json("ciclo.json").orden.ejes.freno)
+        p:ciclo()
+        assert.are.equal(2, #escritas) -- ya llegó: no se escribe más
+        assert.are.equal("aplicada", d.json("ciclo.json").orden.estado)
+    end)
+
+    it("si nunca llega, se rinde tras REAPLICAR_MAX escrituras y lo deja a Python", function()
+        local p, d, _, _, escritas = montar({ mover = function() return 0.72 end })
+        p:empezar("S")
+        con_config_y_orden(d)
+        for _ = 1, 10 do p:ciclo() end
+        assert.are.equal(1 + 5, #escritas)
+        assert.are.same({ pedido = 0.45, leido = 0.72, reaplicada = 5 }, d.json("ciclo.json").orden.ejes.freno)
+    end)
+
+    it("una orden nueva empieza la cuenta de nuevo", function()
+        local p, d, ue, _, escritas = montar({ mover = con_muesca })
+        ue.actor.MasterController.CurrentInputValue = 0.72
+        p:empezar("S")
+        con_config_y_orden(d)
+        p:ciclo()
+        p:ciclo()
+        con_config_y_orden(d, function(o) o.id, o.latido, o.ejes.freno = 43, 1202, 0.72 end)
+        p:ciclo()
+        assert.are.equal(0.64, ue.actor.MasterController.CurrentInputValue)
+        p:ciclo()
+        assert.are.equal(0.72, ue.actor.MasterController.CurrentInputValue)
+        assert.are.equal(4, #escritas)
+        assert.are.same({ pedido = 0.72, leido = 0.72, reaplicada = 1 }, d.json("ciclo.json").orden.ejes.freno)
     end)
 
     it("fuera de rango: rechaza y no toca el mando", function()

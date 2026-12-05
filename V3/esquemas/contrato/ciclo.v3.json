@@ -23,7 +23,11 @@
           "type": "object",
           "additionalProperties": {
             "type": "object",
-            "properties": { "pedido": { "type": "number" }, "leido": { "type": "number" } }
+            "properties": {
+              "pedido": { "type": "number" },
+              "leido": { "type": "number" },
+              "reaplicada": { "type": "integer", "minimum": 1 }
+            }
           }
         }
       },

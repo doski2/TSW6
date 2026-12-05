@@ -57,6 +57,15 @@ def test_ciclo_con_orden_aplicada() -> None:
     assert c.fallos == {"HUD.Objetivo.DistanciaParada": "ausente"}
     assert c.orden is not None and c.orden.estado == "aplicada"
     assert c.orden.ejes["freno"].leido == pytest.approx(0.45)
+    assert c.orden.ejes["freno"].reaplicada == 0
+
+
+def test_ciclo_con_orden_reaplicada_por_una_muesca() -> None:
+    d = _fx("ciclo.json")
+    d = json.loads(json.dumps(d).replace('"leido"', '"reaplicada": 1, "leido"', 1))
+    c = leer_mensaje(d)
+    assert isinstance(c, Ciclo) and c.orden is not None
+    assert c.orden.ejes["freno"].reaplicada == 1
 
 
 def test_ciclo_sin_config_y_orden_rechazada() -> None:

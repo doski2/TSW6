@@ -54,6 +54,7 @@ class Informe:
     orden_confirmada: bool = False
     pedido: float | None = None
     leido: float | None = None
+    reaplicada: int = 0
     motivo_orden: str | None = None
     restaurado: bool | None = None
     errores: list[str] = field(default_factory=list[str])
@@ -190,6 +191,7 @@ class Humo:
                     self.informe.restaurado = True
                 else:
                     inf.orden_confirmada, inf.leido = True, leido
+                    inf.reaplicada = eje.reaplicada if eje else 0
                 return
         self.ciclos_desde_orden += 1
         if self.ciclos_desde_orden > self.ciclos_confirmar:
@@ -275,6 +277,7 @@ def texto_informe(inf: Informe) -> str:
         f"coste por ciclo: {texto_ms(inf.ms)}",
         f"edad máx. del latido: {_s(inf.edad_latido_max_s)}",
         f"orden: pedido {inf.pedido}, leído {inf.leido}, intentos {inf.intentos_orden}, "
+        f"reaplicada por el mod {inf.reaplicada}, "
         f"{'CONFIRMADA' if inf.orden_confirmada else 'sin confirmar'} {inf.motivo_orden or ''}",
         f"palanca devuelta: {inf.restaurado}",
         f"eventos: {', '.join(inf.eventos) or '—'}",

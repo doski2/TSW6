@@ -83,6 +83,8 @@ class Evento:
 class EjeOrden:
     pedido: float | None
     leido: float | None
+    reaplicada: int = 0
+    """Veces que el mod la ha vuelto a escribir porque una muesca paró la palanca (§ 7.2)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,6 +116,10 @@ type Mensaje = Saludo | Evento | Ciclo
 
 def _f(x: object) -> float | None:
     return None if isinstance(x, bool) or not isinstance(x, int | float) else float(x)
+
+
+def _entero(x: object) -> int:
+    return x if isinstance(x, int) and not isinstance(x, bool) else 0
 
 
 def _textos(x: object) -> tuple[str, ...]:
@@ -150,7 +156,7 @@ def leer_mensaje(datos: object, fichero: Path | str = "?", raiz: Path = RAIZ_V3)
         estado = None
         if o is not None:
             ejes = {
-                k: EjeOrden(_f(e.get("pedido")), _f(e.get("leido")))
+                k: EjeOrden(_f(e.get("pedido")), _f(e.get("leido")), _entero(e.get("reaplicada")))
                 for k, x in (como_dict(o.get("ejes")) or {}).items()
                 if (e := como_dict(x)) is not None
             }

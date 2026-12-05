@@ -223,9 +223,16 @@ Python la reescribe en cada vuelta de su bucle, aunque no cambie nada (así sirv
 
 | Modo | Qué hace el mod | Tren | Estado |
 | --- | --- | --- | --- |
-| `entrada` | `SetCurrentInputValue(valor)` en el componente, de una vez | M3A (`MasterController`) | v1 |
+| `entrada` | `SetCurrentInputValue(valor)` en el componente; si lo leído no llega, lo reescribe (abajo) | M3A (`MasterController`) | v1 |
 | `peldaño` | Un peldaño por ciclo hacia la muesca pedida, confirmando con lo que lee (regla de V2) | 323 | Fase 4 |
 
+- **Reaplicar** (modo `entrada`, build `20261205m2b`): una muesca puede parar la palanca al cruzarla
+  (M3A: 0,64, en los dos sentidos; `trenes/m3a_mnr/NOTAS.md` § Mando). Si lo leído en el ciclo
+  anterior se aleja de lo pedido más de 0,005, el mod **vuelve a escribir lo mismo**, una vez por
+  ciclo y como mucho 5 veces por orden (`puente_config.lua`); `ejes.<eje>.reaplicada` dice cuántas.
+  Una orden nueva empieza la cuenta. No decide nada: no sabe dónde están las muescas ni cambia el
+  valor. Si tras las 5 no llega (una posición que el juego no admite, como 0,68 en la M3A), lo
+  resuelve Python (§ 7.3).
 - El **ritmo** al mover la palanca (p. ej. no saltar de 0,72 a 0,27 de golpe) lo decide Python, no el
   mod. V2 lo hacía en Python (`MC_IPC_FRACTION_STEP`), FACT `CANAL_CONTROL.md`.
 - Nunca `BeginChangingVHID` en el ciclo (bloquea el teclado: regla heredada de V2).
@@ -236,7 +243,7 @@ En `ciclo.orden`:
 
 | `estado` | Significa |
 | --- | --- |
-| `aplicada` | El mod la ha escrito; `ejes.<eje>.leido` es lo que lee el componente después |
+| `aplicada` | El mod la ha escrito; `ejes.<eje>.leido` es lo que lee el componente después; `reaplicada`, las veces que la ha vuelto a escribir (§ 7.2) |
 | `en_curso` | Modo `peldaño`: va camino de la muesca pedida |
 | `rechazada` | No se ha aplicado; `motivo` dice por qué |
 | `fallo` | El juego ha dado error al escribir; `motivo` lleva el error del `pcall` |

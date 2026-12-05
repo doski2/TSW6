@@ -10,7 +10,7 @@
 --   fs          { leer(nombre) → texto|nil, escribir(nombre, texto), anadir(nombre, linea), vaciar(nombre) }
 --   reloj()     segundos (para t, ms y la edad del latido)
 --   hora_utc()  "2026-12-05T09:13:57Z"
---   info        { build, ue4ss, max_campos }
+--   info        { build, ue4ss, max_campos, reaplicar_max, reaplicar_tolerancia }
 --   catalogo    opcional: function(ue, actor, pc) → tabla con .resumen (TSW6Lab/Scripts/catalogo.lua)
 -- }
 local json = require("comun_json")
@@ -31,6 +31,8 @@ end
 function Puente.nuevo(deps)
     local p = setmetatable({ deps = deps, activo = false }, Puente)
     p.capacidades = { familias = familias(), modos_escritura = MODOS, max_campos = deps.info.max_campos or 200 }
+    p.reaplicar_max = deps.info.reaplicar_max or 5
+    p.reaplicar_tolerancia = deps.info.reaplicar_tolerancia or 0.005
     return p
 end
 
@@ -143,6 +145,31 @@ function Puente:aplicar(r)
     self.estado_orden = contrato.estado_orden(r.id, "aplicada", ejes)
 end
 
+-- Modo «entrada» (§ 7.2): la palanca puede pararse en una muesca al cruzarla (M3A: 0,64) y no
+-- llegar a lo pedido. Si lo leído en el ciclo anterior no es lo pedido, se vuelve a escribir, como
+-- mucho `reaplicar_max` veces por orden. No decide nada: escribe lo mismo que pidió Python.
+function Puente:reaplicar()
+    local o = self.estado_orden
+    if not (o and o.estado == "aplicada" and o.ejes and self.config) then return end
+    local claves = {}
+    for eje in pairs(o.ejes) do claves[#claves + 1] = eje end
+    table.sort(claves)
+    for _, eje in ipairs(claves) do
+        local e, m = o.ejes[eje], self.config.mandos[eje]
+        local lejos = type(e.leido) == "number" and math.abs(e.leido - e.pedido) > self.reaplicar_tolerancia
+        if m and m.modo == "entrada" and lejos and (e.reaplicada or 0) < self.reaplicar_max then
+            local comp = self.deps.ue.componente(self.actor, m.componente)
+            local ok, err = false, "el tren no tiene el componente " .. m.componente
+            if comp then ok, err = self.deps.escribir(comp, m.modo, e.pedido) end
+            if not ok then
+                self.estado_orden = contrato.estado_orden(o.id, "fallo", nil, string.format("%s: %s", eje, tostring(err)))
+                return
+            end
+            e.reaplicada = (e.reaplicada or 0) + 1
+        end
+    end
+end
+
 -- Lo que leen ahora los mandos de la última orden aplicada (confirmación, § 7.3).
 function Puente:releer_mandos()
     local o = self.estado_orden
@@ -184,7 +211,9 @@ function Puente:ciclo()
         return false
     end
     local a = d.reloj()
+    local id_antes = self.ultimo_id
     self:atender_orden()
+    if self.ultimo_id == id_antes then self:reaplicar() end
     local valores, _, fallidos = d.lectura.leer(d.ue, self.ctx, self.plan, -1)
     self:releer_mandos()
     local fallos = {}

@@ -31,11 +31,13 @@ local puente = Puente.nuevo({
     actor = function() return ue.actor() end,
     escribir = escribir,
     fs = ficheros.nuevo(carpeta),
-    -- INFERENCE: os.clock es lo que usa el lab para t y ms; comprobar en el juego (M2) que avanza
-    -- como el reloj de pared: la edad del latido depende de ello.
+    -- FACT (humo M2 en el juego, 2026-12-05): os.clock avanza como el reloj de pared (×1,00).
     reloj = os.clock,
     hora_utc = function() return os.date("!%Y-%m-%dT%H:%M:%SZ") end,
-    info = { build = cfg.BUILD, ue4ss = nil, max_campos = cfg.MAX_CAMPOS },
+    info = {
+        build = cfg.BUILD, ue4ss = nil, max_campos = cfg.MAX_CAMPOS,
+        reaplicar_max = cfg.REAPLICAR_MAX, reaplicar_tolerancia = cfg.REAPLICAR_TOLERANCIA,
+    },
     catalogo = cfg.CATALOGO and function(u, actor, pc) return catalogo.construir(u, actor, {}, lab, pc) end or nil,
 })
 
