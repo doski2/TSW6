@@ -68,7 +68,9 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 **Fase 3 empezada** (usuario: «más adelante tendremos frenos dinámicos y otro tipo de seguridades,
 hay que contar con eso»): pasos en PLAN_DE_TRABAJO § Fase 3; arquitectura.md § 6 dice cómo entran un
 freno dinámico propio y los tres tipos de sistema de seguridad (frena solo → `ceder`; límite →
-política; reconocer → acción).
+política; reconocer → acción). **Paso 1 hecho:** `nucleo/tipos.py` y `nucleo/arbitro.py` (a_nec con
+el retardo descontado, histéresis 0,447 → 0,22, techo 0,91 con 2 % de tolerancia, `ceder`,
+`retener`, acciones que pasan siempre); 11 tests. Siguiente: paso 2 (mundo y normalizador del mod).
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
