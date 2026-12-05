@@ -27,7 +27,7 @@ jobs:
           - { os: windows-latest, python: "3.13" }
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2  # no publica la etiqueta v10, solo las completas
         with:
           python-version: ${{ matrix.python }}
       - name: Instalar (versiones de uv.lock, M2)
