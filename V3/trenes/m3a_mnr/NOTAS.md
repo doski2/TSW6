@@ -29,6 +29,26 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   - Con el puente `20261205m2b` (reaplica la orden, contrato § 7.2) cada cruce llega con **una
     orden** en 2 ciclos (~0,2 s); pedir 0,68 o 0,66 hace parpadear la palanca 5 ciclos y queda en
     0,72 / 0,64 (`saltos_3_reaplicar_m2b.jsonl`).
+- **Cómo guarda el juego las muescas** (SDK `cxxheaders-20261113-m3a`, `TS2Prototype.hpp`):
+  `UIrregularLeverComponent` tiene `Notches: TArray<FIrregularLeverNotch>` con
+  `{MinimumInputValue, MaximumInputValue, bBlocker}` y `ValueMap: TArray<{InputValue, OutputValue,
+  LinearOutputValueInterval}>`. Una muesca con mínimo < máximo es una **zona continua**; con
+  mínimo = máximo, un **punto**. Entre muescas no hay posiciones (`NotchSnapSensitivity` lleva al
+  más cercano). `bBlocker` explica, casi seguro, que 0,64 pare la palanca (INFERENCE: falta leerlo).
+  `ULeverBaseComponent` da además `GetNotchCount()`, `GetNotchRange(i)`,
+  `FindSurroundingNotchIndices(valor, bConstrainingOnly)`, `TargetInputValue`, `LeverConstraints`,
+  `BlockedMin/MaxInputValue` y `LockLeverRange` (quizá lo que usa ACSES para limitar la palanca).
+- FACT (explorador de V2, `data/lab_exports/exports/20261007T215119Z/controls.json`, 2026-10-07):
+  `MasterController.Notches` de la M3A (V2 no leyó `bBlocker` ni `ValueMap`):
+
+  | Índice (`CurrentNotchID`) | Entrada | Qué es |
+  | --- | --- | --- |
+  | 0 | 0 | Emergencia |
+  | 1 | 0,27 – 0,63 | Freno continuo |
+  | 2 | 0,64 | Freno mínimo (la muesca que para la palanca) |
+  | 3 | 0,72 | Neutro |
+  | 4 · 5 · 6 | 0,85 · 0,90 · 0,95 | Tracción (lista cortada a 7; la tabla de arriba dice 0,80 · 0,88 · 0,95 · 1,0: comprobar) |
+
 - Los B1/B2/B3 de V2 (0,64 · 0,45 · 0,27, en `data/vehicles/m3a_mnr.json`) eran tres puntos de esa
   zona continua. En V3 el freno de la M3A se trata como **eje analógico**.
 - FACT/INFERENCE (R-12): **freno híbrido** reostático + aire; la palanca pide **deceleración**
