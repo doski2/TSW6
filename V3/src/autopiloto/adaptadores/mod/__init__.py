@@ -1,1 +1,1 @@
-"""Transporte del contrato 3.0 con TSW6Bridge (contrato-mod.md § 3)."""
+"""Transporte del contrato 3.1 con TSW6Bridge (contrato-mod.md § 3)."""

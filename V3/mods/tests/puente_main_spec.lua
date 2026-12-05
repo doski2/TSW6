@@ -48,7 +48,7 @@ describe("main.lua del puente (UE4SS de mentira)", function()
         local g = cargar_main()
         assert.are.equal(1, #g.hooks)
         assert.are.equal(1, #g.bucles) -- esperar_tren al cargar
-        assert.matches("cargado %(build .*, contrato 3%.0%)", g.logs[1])
+        assert.matches("cargado %(build .*, contrato 3%.1%)", g.logs[1])
     end)
 
     it("con tren: saludo, catálogo y bucle del ciclo a 100 ms que escribe ciclo.json", function()

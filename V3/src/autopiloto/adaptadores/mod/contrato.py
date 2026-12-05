@@ -1,4 +1,4 @@
-"""Mensajes del contrato 3.0 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
+"""Mensajes del contrato 3.1 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
 
 - Lo que manda el mod (``saludo``, ``evento``, ``ciclo``) se valida con ``esquemas/contrato/`` y se
   convierte en tipos de Python con :func:`leer_mensaje`.
@@ -16,7 +16,7 @@ from typing import cast
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.esquemas import RAIZ_V3, como_dict, validar_con
 
-VERSION = "3.0"
+VERSION = "3.1"
 MAYOR = 3
 
 BASICOS = ("Function.HUD_GetSpeed.Speed (ms)", "DriverAid.Data.SpeedLimit", "Juego.Hora")

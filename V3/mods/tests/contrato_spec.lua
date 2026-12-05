@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, undefined-global
--- Contrato 3.0 (mod M1): los mismos fixtures que lee Python (tests/test_contrato.py).
+-- Contrato 3.1 (mod M1): los mismos fixtures que lee Python (tests/test_contrato.py).
 local json = require("comun_json")
 local nombres = require("comun_nombres")
 local texto = require("comun_texto")
@@ -154,7 +154,7 @@ describe("contrato: config de Python (config_m3a.json)", function()
         local ok, motivos = contrato.validar_config(c, CAPACIDADES)
         assert.is_nil(ok)
         assert.are.same({
-            "contrato 4.0: este mod habla 3.0",
+            "contrato 4.0: este mod habla 3.1",
             "mando freno: rango no válido",
             "nombre repetido: " .. c.suscripcion[2].nombre,
             "periodo_ms fuera de 20–1000: 5",

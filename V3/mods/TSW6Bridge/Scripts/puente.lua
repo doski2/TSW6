@@ -1,4 +1,4 @@
--- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.0: V3/docs/contrato-mod.md).
+-- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.1: V3/docs/contrato-mod.md).
 -- Lee y aplica: no decide nada. No sabe de UE4SS ni de discos: todo le llega en `deps`, así se
 -- prueba con el UE falso (mods/tests/puente_spec.lua). main.lua lo engancha al juego.
 --
@@ -194,7 +194,13 @@ function Puente:atender_orden()
     end
     if r.accion == "aplicar" then
         self.ultimo_id = r.id
-        if next(r.ejes) then self:aplicar(r) end
+        if next(r.ejes) then
+            self:aplicar(r)
+        elseif r.id ~= 0 then
+            -- Orden «suelto» (§ 7.1, contrato 3.1): no se escribe nada y se deja de reaplicar la
+            -- anterior; la palanca vuelve a ser del jugador. Con id 0 es «todavía nada que pedir».
+            self.estado_orden = contrato.estado_orden(r.id, "aplicada")
+        end
     elseif r.accion == "rechazar" then
         self.ultimo_id = r.id
         self.estado_orden = contrato.estado_orden(r.id, "rechazada", nil, r.motivo)

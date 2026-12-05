@@ -1,4 +1,4 @@
-# Contrato con el mod (versión 3.0)
+# Contrato con el mod (versión 3.1)
 
 - **Estado:** **aprobado** por el usuario (2026-12-05), con C1–C5 como se recomendaban (§ 11). Fase 1,
   segundo documento; cierra el paso **M0** de la hoja de ruta del mod.
@@ -36,7 +36,8 @@ falla. No dice cómo está hecho el mod por dentro: eso irá en `docs/mod-lua.md
 
 ## 2. Versiones
 
-- La versión del contrato es `MAYOR.MENOR`. Esta es la **3.0** (la 1 y la 2 son las de V2).
+- La versión del contrato es `MAYOR.MENOR`. Esta es la **3.1** (la 1 y la 2 son las de V2).
+  **3.1** (2026-12-06, build `20261206m2d`): orden «suelto» (§ 7.1).
 - **MENOR** sube al añadir algo opcional (un campo en un mensaje, un modo de escritura nuevo). Quien
   lee ignora las claves que no conoce.
 - **MAYOR** sube al cambiar o quitar algo. Python **se niega a conducir** si la versión MAYOR del mod
@@ -83,7 +84,7 @@ Cuando el jugador ya tiene tren (después de `InitGameState` y con el actor vál
 ```json
 {
   "tipo": "saludo",
-  "contrato": "3.0",
+  "contrato": "3.1",
   "build": "20261205a",
   "ue4ss": "4.0.0",
   "sesion": "20261205T091138Z",
@@ -141,7 +142,7 @@ Python la escribe al recibir el `saludo`, con los datos del tren y de la configu
 ```json
 {
   "tipo": "config",
-  "contrato": "3.0",
+  "contrato": "3.1",
   "generacion": 1,
   "periodo_ms": 100,
   "lento_cada": 10,
@@ -226,6 +227,12 @@ Python la reescribe en cada vuelta de su bucle, aunque no cambie nada (así sirv
 - Un eje que no está en `config.mandos`, o un valor fuera de `rango`, **rechaza la orden** (estado
   `rechazada`, con el motivo). No se recorta en silencio.
 - El mod lee `orden.json` **una vez por ciclo**, dentro del hilo del juego, con `pcall`.
+- **Orden «suelto»** (3.1): `ejes` vacío (`{}`) con un `id` nuevo distinto de 0. El mod no escribe
+  nada y **deja de reaplicar** la orden anterior (§ 7.2): la palanca vuelve a ser del jugador
+  ([0010](../plan/decisiones/0010-arbitro-y-mando-tras-el-simulador.md)). `ciclo.orden` la contesta
+  con `estado: "aplicada"` y sin `ejes`. Python la manda una vez cuando deja de tener ejes que
+  mandar (al soltar, en `ceder`, sin datos) y la confirma como cualquier otra (`nucleo/envio.py`).
+  Con `id` 0 sigue siendo «todavía nada que pedir».
 
 ### 7.2 Modos de escritura
 

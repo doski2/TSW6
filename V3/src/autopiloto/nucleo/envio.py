@@ -5,6 +5,10 @@ coincide con lo pedido. El ``id`` sube cuando cambia lo pedido o cuando se reenv
 ``CICLOS_CONFIRMAR`` ciclos no se confirma, o el mod la rechaza, se reenvía con un ``id`` nuevo;
 tras ``REINTENTOS`` reenvíos, Python deja de conducir (``perdida``) y la traza lo dice.
 
+Sin ejes que mandar (la palanca vuelve al jugador, ``ceder``, ``sin_datos``) se manda una vez la
+orden «suelto» (``ejes`` vacíos, ``id`` nuevo; contrato 3.1) para que el mod deje de reaplicar la
+anterior; se confirma igual, con ``aplicada`` y sin ejes.
+
 Los ciclos dan tiempo a que el mod reaplique (5 veces como mucho, § 7.2): con menos, se reenviaría
 mientras el mod todavía está cruzando una muesca.
 """
@@ -33,8 +37,10 @@ class RespuestaOrden:
 
 class EstadoEnvio(StrEnum):
     NADA = "nada"
-    """No hay ejes que mandar (``ceder``, ``sin_datos``)."""
+    """Todavía no se ha mandado nada (``orden.id`` 0, contrato § 7.1)."""
     NUEVA = "nueva"
+    SUELTA = "suelta"
+    """Orden «suelto»: ``ejes`` vacíos con ``id`` nuevo; el mod deja de reaplicar (contrato 3.1)."""
     ESPERA = "espera"
     CONFIRMADA = "confirmada"
     REENVIADA = "reenviada"
@@ -72,10 +78,11 @@ def enviar(
     """El envío de este ciclo (su ``id`` es el de la orden), cómo va y por qué."""
     if envio.perdida:
         return envio, EstadoEnvio.PERDIDA, "orden perdida: Python no conduce"
-    if not ejes:
+    if not ejes and envio.id == 0:
         return envio, EstadoEnvio.NADA, ""
     if not iguales(ejes, envio.ejes):
-        return Envio(envio.id + 1, dict(ejes)), EstadoEnvio.NUEVA, ""
+        nueva = EstadoEnvio.NUEVA if ejes else EstadoEnvio.SUELTA
+        return Envio(envio.id + 1, dict(ejes)), nueva, ""
     if envio.confirmada:
         return envio, EstadoEnvio.CONFIRMADA, ""
     if respuesta is not None and respuesta.id == envio.id:

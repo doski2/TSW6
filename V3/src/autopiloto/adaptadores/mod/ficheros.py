@@ -1,4 +1,4 @@
-"""Transporte del contrato 3.0 por ficheros (docs/contrato-mod.md § 3), lado Python.
+"""Transporte del contrato 3.1 por ficheros (docs/contrato-mod.md § 3), lado Python.
 
 Carpeta ``%TEMP%\\TSW6BridgeV3\\``:
 

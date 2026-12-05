@@ -1,7 +1,7 @@
 # TSW6Bridge (V3)
 
 Puente entre el juego y Python V3, por ficheros en `%TEMP%\TSW6BridgeV3\`
-([contrato 3.0](../../docs/contrato-mod.md)). **Lee y aplica; no decide nada.** Paso **M2** de la
+([contrato 3.1](../../docs/contrato-mod.md)). **Lee y aplica; no decide nada.** Paso **M2** de la
 hoja de ruta del mod (`plan/documentacion/mod-lua.md`).
 
 | Fichero | Qué hace | Tests |
@@ -30,4 +30,4 @@ Sin juego, `tests/test_humo_puente.py` hace lo mismo contra este puente con el U
 
 **Probado en el juego (build `20261205m2`, 2026-12-05, M3A):** humo OK sin mover nada y con
 `--freno 0.45`; 9 Hz, 3–4 ms por ciclo, `os.clock` 1:1 con el reloj de pared, el teclado no se
-bloquea. La palanca de la M3A no cruza la muesca 0,64 con una sola escritura: desde `20261205m2b` el mod reaplica la orden (contrato § 7.2) y llega en 2 ciclos, probado en el juego. Desde `20261205m2c` el catálogo trae las muescas (`Notches`, con `bBlocker`) y el mapa de cada palanca, también probado. Detalle en SESIONES.
+bloquea. La palanca de la M3A no cruza la muesca 0,64 con una sola escritura: desde `20261205m2b` el mod reaplica la orden (contrato § 7.2) y llega en 2 ciclos, probado en el juego. Desde `20261205m2c` el catálogo trae las muescas (`Notches`, con `bBlocker`) y el mapa de cada palanca, también probado. `20261206m2d` (contrato 3.1): orden «suelto», sin probar aún en el juego. Detalle en SESIONES.

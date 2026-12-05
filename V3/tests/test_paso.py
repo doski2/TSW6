@@ -125,6 +125,25 @@ def test_leido_lejos_de_lo_pedido_no_confirma() -> None:
     assert enviar({"freno": 0.45}, parada, envio)[1] is EstadoEnvio.ESPERA
 
 
+def test_al_soltar_manda_una_vez_la_orden_suelto_y_se_confirma() -> None:
+    envio, _, _ = enviar({"freno": 0.72}, None, Envio())
+    envio, estado, _ = enviar({}, None, envio)
+    assert (envio.id, estado, dict(envio.ejes)) == (2, EstadoEnvio.SUELTA, {})
+    envio, estado, _ = enviar({}, RespuestaOrden(2, "aplicada"), envio)
+    assert (envio.id, estado) == (2, EstadoEnvio.CONFIRMADA)
+    assert enviar({}, None, Envio())[1] is EstadoEnvio.NADA  # id 0: nada que pedir
+
+
+def test_en_el_paso_tras_frenar_y_soltar_sale_el_suelto() -> None:
+    cartel = {**EN_MARCHA, "limite_siguiente_ms": 10.0, "dist_limite_cm": 30000}
+    memoria, orden, _ = _vuelta(MemoriaNucleo(), 1, cartel)
+    estados: list[EstadoEnvio] = []
+    for seq in range(2, 15):
+        memoria, orden, traza = _vuelta(memoria, seq, EN_MARCHA)  # el cartel ya no está
+        estados.append(traza.envio)
+    assert EstadoEnvio.SUELTA in estados and dict(orden.ejes) == {}
+
+
 def test_orden_perdida_en_el_paso_no_lleva_ejes() -> None:
     perdida = MemoriaNucleo(envio=Envio(3, {"freno": 0.72}, perdida=True))
     _, orden, traza = _vuelta(perdida, 1, EN_MARCHA)

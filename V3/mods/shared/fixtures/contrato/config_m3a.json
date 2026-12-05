@@ -1,6 +1,6 @@
 {
   "tipo": "config",
-  "contrato": "3.0",
+  "contrato": "3.1",
   "generacion": 1,
   "periodo_ms": 100,
   "lento_cada": 10,

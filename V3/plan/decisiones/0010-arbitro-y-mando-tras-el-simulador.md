@@ -64,5 +64,5 @@ simulador; se confirman en el juego (Fase 5).
   cualquier cambio en el núcleo se mide en 15 s.
 - Más difícil: el simulador es tan bueno como `fisica.json` y el modelo de conductor. El ACSES no
   está simulado (solo su aproximación: no pasar del límite + 1 mph).
-- Pendiente (deuda): al soltar, el mod sigue reaplicando la última orden si el jugador mueve la
-  palanca (hasta 5 veces, § 7.2): hace falta una orden «suelto» en el contrato antes de la Fase 5.
+- Al soltar, el mod seguía reaplicando la última orden si el jugador movía la palanca (hasta 5
+  veces, § 7.2). Resuelto con la orden «suelto» del contrato 3.1 (2026-12-06, build `20261206m2d`).

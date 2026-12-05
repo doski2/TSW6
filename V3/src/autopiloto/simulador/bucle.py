@@ -122,6 +122,8 @@ def simular(
             if pedido != tren.palanca:
                 tren.mover_palanca(t, pedido)
             respuesta = RespuestaOrden(orden.id, "aplicada", {"freno": tren.palanca})
+        elif orden.id != 0:
+            respuesta = RespuestaOrden(orden.id, "aplicada", {})  # «suelto»
         x_antes = tren.x_m
         conductor = pedido is None and (
             parada is None or parada.x_m - tren.x_m > CONDUCTOR_PARADA_M

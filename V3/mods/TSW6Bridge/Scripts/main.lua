@@ -1,4 +1,4 @@
--- TSW6Bridge (V3) — puente con Python por ficheros (contrato 3.0, V3/docs/contrato-mod.md).
+-- TSW6Bridge (V3) — puente con Python por ficheros (contrato 3.1, V3/docs/contrato-mod.md).
 -- Lee y aplica: no decide nada. Todo lo que se puede probar sin juego está en puente.lua; aquí solo
 -- se engancha a UE4SS (hooks, bucles, hilo del juego).
 -- Con el juego: solo uno de los dos mods de producción activo en mods.txt (V2 o este, mod-lua.md).
