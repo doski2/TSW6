@@ -1,7 +1,7 @@
 # Arquitectura de V3
 
-- **Estado:** borrador para aprobar (Fase 1, tercer documento). Las dudas están al final, en
-  [§ 9](#9-dudas-abiertas), numeradas **A1, A2…**
+- **Estado:** **aprobado** por el usuario (2026-12-05), con A1–A6 como se recomendaban (§ 9). Fase 1,
+  tercer y último documento.
 - **Fecha:** 2026-12-05
 - **Sale de:** D.1, D.2, E.1, F.1 ([PREGUNTAS](../plan/PREGUNTAS.md)), [0001](../plan/decisiones/0001-desde-cero-con-oraculo.md)
   (V2 como oráculo), [0005](../plan/decisiones/0005-organizacion-tras-fase-l.md) (curva de mando,
@@ -252,7 +252,9 @@ factor de formación) y **propone** el cambio como diff para revisar. Nunca camb
 marcha ni decide nada (E.1). La corrección del § 3.5 sí va en el bucle, pero solo corrige la orden de
 ese momento y no aprende.
 
-## 9. Dudas abiertas
+## 9. Dudas contestadas
+
+Contestadas por el usuario el 2026-12-05, todas con la recomendación.
 
 - **A1. Árbitro por deceleración necesaria.** Gana el objetivo que más deceleración pide, en lugar de
   las reglas de prioridad de V2 (cartel o andén, ~10 casos). *Recomendación:* sí. Es una regla en vez

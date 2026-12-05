@@ -14,8 +14,8 @@ la Fase 1 y el mod mínimo entra en la Fase 2. Pasos M0–M7 en
 ```text
 Fase L  Laboratorio primero (lab Lua + panel de datos)   ✅ 2026-12-05
 Fase 0  Debate y decisiones                              ✅ 2026-12-05 (PREGUNTAS § J)
-Fase 1  Arquitectura escrita (estructura, contrato, config) ← estamos aquí
-Fase 2  Cimientos (repo, CI, arnés de replay, mod mínimo)
+Fase 1  Arquitectura escrita (estructura, contrato, config) ✅ 2026-12-05
+Fase 2  Cimientos (repo, CI, arnés de replay, mod mínimo)  ← estamos aquí
 Fase 3  Núcleo + M3A en paridad con V2
 Fase 4  Segundo tren (Class 323) sin tocar el núcleo
 Fase 5  Juego real: bucle cerrado y panel
@@ -75,6 +75,11 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
   Diagramas.
 - **Salida:** se puede explicar cómo entraría un tren con freno independiente y una regla PZB sin
   modificar el núcleo (ejercicio en papel).
+- **Estado (2026-12-05): cerrada.** Los tres documentos, aprobados por el usuario:
+  [docs/estructura.md](../docs/estructura.md) (E1–E5: identificadores en español, rutas, capas),
+  [docs/contrato-mod.md](../docs/contrato-mod.md) (contrato 3.0, C1–C5; cierra M0) y
+  [docs/arquitectura.md](../docs/arquitectura.md) (A1–A6: árbitro por deceleración necesaria,
+  núcleo puro, simulador en la Fase 3). El ejercicio en papel está en arquitectura.md § 6.
 
 ## Fase 2 — Cimientos
 
@@ -92,7 +97,8 @@ Orden cambiado el 2026-12-05 (PREGUNTAS § J, B.1): primero la M3A, porque todo 
 es de ella.
 
 - **Entregables:** bucle de etapas, políticas cartel / andén / semáforo / emergencia, árbitro,
-  modelo de vehículo genérico, resolución de configuración por capas (0007), paquete M3A.
+  modelo de vehículo genérico, resolución de configuración por capas (0007), paquete M3A y
+  **simulador** de bucle cerrado con `fisica.json` (arquitectura.md A6: mide A.5 sin juego).
 - **Salida:** paridad con V2 en los logs de la M3A (diferencias clasificadas y justificadas con ADR);
   cobertura del núcleo ≥ 90 %.
 

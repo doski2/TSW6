@@ -27,19 +27,33 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
    incluye rutas y capas de configuración; la fila «Publicación» de la Fase 7+ pasa a «Más rutas y
    trenes».
 
-**Siguiente sesión — empezar por aquí:**
+**Fase 1 cerrada (misma sesión):** tres documentos aprobados por el usuario.
 
-1. **Fase 1:** [docs/estructura.md](../docs/estructura.md) **aprobado** (2026-12-05; E1–E5:
-   **identificadores en español**, corrige F.5; ruta por investigar en el lab, R-15; herramientas al
-   paquete en F2; `usuario.toml` en git; ids de ruta `snake_case`). Borrador
-   [docs/contrato-mod.md](../docs/contrato-mod.md) **aprobado** con C1–C5 (paso M0 cerrado).
-   Borrador [docs/arquitectura.md](../docs/arquitectura.md) escrito: falta el ok y las dudas
-   **A1–A6**. Con eso se cierra la Fase 1 (actualizar PLAN: simulador en la Fase 3 si A6).
-2. En el próximo build del lab, probar a leer el nombre de la ruta o del mapa (R-15).
-3. Con juego: build del lab con `LoopInGameThreadWithDelay` (v4) y medir el periodo; captura con
-   lluvia; más frenadas iguales con 6 y 8 coches; medir dónde se separan `DistanciaParada` y
-   `Cabeza` (0006).
-4. Clasificar campos (R-12 paso 3) y el lab en la 323 (para la Fase 4).
+- [docs/estructura.md](../docs/estructura.md): E1 **identificadores en español** (corrige F.5); E2
+  reconocer la ruta → R-15; E3 herramientas al paquete en la Fase 2; E4 `usuario.toml` en git; E5 ids
+  de ruta `snake_case`.
+- [docs/contrato-mod.md](../docs/contrato-mod.md): contrato 3.0 por ficheros en
+  `%TEMP%\TSW6BridgeV3\` (`saludo`, `catalogo`, `config`, `ciclo`, `orden`, eventos); C1 10 Hz; C2
+  campos básicos sin config; C3 genéricos solo en Python; C4 reintentos como V2; C5 hoja del mod con
+  la M3A primero (M2 = M3A `entrada`, M3 = 323 `peldaño`).
+- [docs/arquitectura.md](../docs/arquitectura.md): núcleo puro `paso()`, 8 etapas, políticas →
+  árbitro por **deceleración necesaria** (A1) → mando por curva con corrección; A2 el árbitro pide
+  m/s²; A3 `Orden.acciones` vacío; A4 normalizador propio para logs de V2; A5 un proceso + panel en
+  hilo; A6 simulador en la Fase 3.
+
+**Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
+
+1. **R-02 primero** (sin juego): qué logs JSONL de la **M3A** tiene V2, de qué rutas y si V2 los
+   reproduce al 100 % (`V2/scripts/replay_jsonl.py`, `regression_check.py`). Decide de qué sale el
+   arnés de replay.
+2. Paquete: `V3/pyproject.toml`, `src/tsw6/` vacío con la separación de capas, ruff + pyright estricto
+   + pytest + `import-linter`; CI en GitHub Actions (Linux y Windows) con busted.
+3. `esquemas/` (JSON Schema de `tren.json`, `fisica.json`, `campos.json`, `formaciones.json`,
+   `ruta.json`, mensajes del contrato) y `src/tsw6/config/` (resolución de capas) con tests.
+4. Mod: M1 (`shared/` con el formato del contrato y fixtures compartidos Lua/Python), después M2
+   (`TSW6Bridge` mínimo con la M3A; necesita juego).
+5. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
+   dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
 
 ---
 
