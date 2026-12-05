@@ -66,14 +66,23 @@ pasa a `dist_parada_m`) y `herramientas/linea_base.py` (24 tests en verde). Lín
 INFERENCE ACSES; se ve aunque no haya `BrakePos`), **5 emergencias de V2**, 0 huecos, 66 paradas
 (precisión no medible: la distancia es de V2).
 
+**Arnés de V2, segunda parte (misma sesión):** decisión del usuario: episodios **solo de carteles,
+emergencias de V2 y frenadas del tren solo**; **sin llegadas al andén** (la distancia de V2 no es la
+del juego: esas se medirán con `DistanciaParada` cuando V3 corra). `herramientas/episodios.py`
+recorta 40 s antes y 10 s después (30 s antes en las frenadas) a 10 Hz, con solo los campos que lee
+`log_v2.py`: **46 episodios** de la M3A (36 carteles, 5 emergencias, 5 tren solo; 5,1 MB) en
+`trenes/m3a_mnr/tests/episodios_v2/` con `indice.json`. Cada uno es un log de V2 válido. Tests: el
+extractor (`tests/test_episodios.py`) y los fixtures (`trenes/m3a_mnr/tests/test_episodios_v2.py`:
+legibles, dentro de su ventana y V2 respeta cada cartel: peor caso +0,1 mph). pyright incluye ya
+`trenes/`. `techo_del_tren`, `curva_del_tren` y `tren_de_clase` de `linea_base.py` pasan a públicas.
+111 tests en verde.
+
 **Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
 
-1. **Arnés de V2, segunda parte**: extractor de **episodios** (llegadas al andén, carteles que bajan,
-   emergencias y frenadas del tren solo) recortados a 10 Hz en `trenes/m3a_mnr/tests/`. Decidir qué
-   distancia al andén usan los episodios (la de V2 no es la del juego).
+1. Revisar y aprobar el **plan de mantenimiento** ([docs/mantenimiento.md](../docs/mantenimiento.md)).
 2. Cuando haya push: comprobar que la CI pasa en GitHub (sobre todo busted en Linux).
 3. `esquemas/` (JSON Schema de `tren.json`, `fisica.json`, `campos.json`, `formaciones.json`,
-   `ruta.json`, mensajes del contrato) y `src/tsw6/config/` (resolución de capas) con tests.
+   `ruta.json`, mensajes del contrato) y `src/autopiloto/config/` (resolución de capas) con tests.
 4. Mod: M1 (`shared/` con el formato del contrato y fixtures compartidos Lua/Python), después M2
    (`TSW6Bridge` mínimo con la M3A; necesita juego).
 5. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,

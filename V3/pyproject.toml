@@ -44,7 +44,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 
 # ---------------------------------------------------------------- tipos (D.1: tipado estricto)
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "trenes"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 venvPath = "."

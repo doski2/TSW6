@@ -102,7 +102,8 @@ def muestra_desde_tick(t: dict[str, object]) -> MuestraV2:
     return MuestraV2(medidas, datos)
 
 
-def _filas(ruta: Path) -> Iterator[dict[str, object]]:
+def leer_filas(ruta: Path) -> Iterator[dict[str, object]]:
+    """Las líneas JSON del log tal cual (sesión, ticks…). Se salta las líneas a medias."""
     with ruta.open(encoding="utf-8", errors="replace") as f:
         for linea in f:
             if not linea.strip():
@@ -121,7 +122,7 @@ def leer_cabecera(ruta: Path) -> CabeceraV2:
     sesion: dict[str, object] = {}
     servicio: str | None = None
     vehiculo: str | None = None
-    for fila in _filas(ruta):
+    for fila in leer_filas(ruta):
         tipo = fila.get("type")
         if tipo == "session":
             sesion = fila
@@ -142,6 +143,6 @@ def leer_cabecera(ruta: Path) -> CabeceraV2:
 
 def leer_log_v2(ruta: Path) -> Iterator[MuestraV2]:
     """Las muestras de un log de V2, en orden. Se salta lo que no es tick."""
-    for fila in _filas(ruta):
+    for fila in leer_filas(ruta):
         if fila.get("type") == "tick":
             yield muestra_desde_tick(fila)

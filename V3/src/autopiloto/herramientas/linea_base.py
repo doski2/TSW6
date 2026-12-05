@@ -312,7 +312,7 @@ def huecos(muestras: Sequence[Medidas], minimo_s: float = HUECO_S) -> list[Hueco
 # ------------------------------------------------------------------ línea de comandos
 
 
-def _tren_de_clase(clase: str | None) -> str | None:
+def tren_de_clase(clase: str | None) -> str | None:
     """Id del tren con ``trenes/indice.txt`` (gana el prefijo más largo)."""
     if not clase:
         return None
@@ -334,7 +334,7 @@ def _fisica_tren(tren: str) -> dict[str, object]:
     return como_dict(json.loads(ruta.read_text(encoding="utf-8"))) or {}
 
 
-def _curva(tren: str) -> CurvaFreno | None:
+def curva_del_tren(tren: str) -> CurvaFreno | None:
     """``fisica.json`` → ``curva_freno`` (``neutro`` y ``puntos``)."""
     curva = como_dict(_fisica_tren(tren).get("curva_freno")) or {}
     neutro, puntos = curva.get("neutro"), curva.get("puntos")
@@ -354,7 +354,7 @@ def _curva(tren: str) -> CurvaFreno | None:
     return CurvaFreno(float(neutro), tuple(pares))
 
 
-def _techo(tren: str) -> Techo | None:
+def techo_del_tren(tren: str) -> Techo | None:
     """``fisica.json``: ``decel_max_servicio_ms2`` y ``curva_freno.refuerzo_baja_v`` (0006)."""
     datos = _fisica_tren(tren)
     valor = datos.get("decel_max_servicio_ms2")
@@ -421,11 +421,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("logs", nargs="+", type=Path)
     a = ap.parse_args(argv)
     tren: str = a.tren
-    techo = _techo(tren)
-    curva = _curva(tren)
+    techo = techo_del_tren(tren)
+    curva = curva_del_tren(tren)
     sesiones: list[ResumenSesion] = []
     for ruta in sorted(Path(x) for x in a.logs):
-        if _tren_de_clase(leer_cabecera(ruta).vehiculo) != tren:
+        if tren_de_clase(leer_cabecera(ruta).vehiculo) != tren:
             continue
         s = sesion(ruta, techo, curva)
         if s.duracion_s < 30:
