@@ -121,11 +121,11 @@ es de ella.
   5. `nucleo.paso()` y la `Traza`.
   6. **Simulador** con `fisica.json` y los episodios de V2 como tests: métricas de A.5 frente a la
      línea base.
-- **Estado (2026-12-06):** pasos 1–6 hechos. Simulador (`herramientas.simulador`): 144/144 paradas a
+- **Estado (2026-12-06): cerrada** (usuario). Pasos 1–6 hechos. Simulador (`herramientas.simulador`): 144/144 paradas a
   ±2 m, 0 carteles pasados en los 46 episodios, +0,33 m/s como mucho sobre el límite (V2: +0,41),
   0,78 m/s² de máximo (V2: 1,62) y 0 emergencias (V2: 5); cobertura del núcleo 99 %. Lo corregido
-  por el simulador, en [0010](decisiones/0010-arbitro-y-mando-tras-el-simulador.md). Falta la
-  política `senal` (no se sabe qué da el juego) y la `emergencia` de V2 como política.
+  por el simulador, en [0010](decisiones/0010-arbitro-y-mando-tras-el-simulador.md). Queda
+  fuera la política `senal` (no se sabe qué da el juego): entra cuando haya datos del lab.
 - **Más adelante (usuario, 2026-12-05):** trenes con **frenos dinámicos** propios y **otros sistemas
   de seguridad**. Desde el paso 1 los tipos no suponen un solo freno ni un solo sistema
   ([arquitectura.md § 6](../docs/arquitectura.md#6-más-allá-del-freno-sin-tocar-el-núcleo)).

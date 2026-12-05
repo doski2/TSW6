@@ -96,21 +96,22 @@ lo que el tren frena durante el retardo (paradas cortas: 74 % a ±2 m); vaivén 
 al límite con la de confort; fuera `horizonte_zona_s`). Resultado: 144/144 paradas a ±2 m, 0
 carteles pasados en 46 episodios, +0,33 m/s como mucho, 0,78 m/s² de máximo, 0 emergencias, mejor
 que la línea base de V2 en todo; 364 tests, cobertura del núcleo 99 %.
-Siguiente: decidir con el usuario si se cierra la Fase 3 (salida cumplida en el simulador; falta
-la política `senal`) y subir la rama.
+**Fase 3 cerrada** (usuario, 2026-12-06): salida cumplida en el simulador; la política `senal`
+espera a los datos del juego.
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
 
 **Siguiente — empezar por aquí:**
 
-0. CI en verde con los commits de hoy (subidos). **Fase 3** (núcleo + M3A):
-   bucle de etapas, políticas, árbitro, modelo de vehículo y simulador con `fisica.json`.
+0. **Fase 4** (la 323 sin tocar `nucleo/`): lab de la 323 (catálogo, `campos.json`, `fisica.json`,
+   muescas), familia de mando `peldaño` si hace falta, episodios y línea base. O antes, sin juego:
+   la orden «suelto» del contrato (deuda 2026-12-06), que hace falta para la Fase 5.
 1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
    el aire (para que el agente la detecte y no arranque sin aire).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
    dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
-3. Sin juego: seguir la Fase 2 (arnés de V2, comparación por resultados y episodios, 0008).
+3. Con juego: provocar el ACSES y medir cuándo salta (para simularlo; deuda 2026-12-06).
 
 ---
 
