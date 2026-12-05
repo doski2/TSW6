@@ -6,7 +6,7 @@ desbloquea. Si es pequeño, basta un `# DEUDA:` en el código; la revisión de c
 
 | Desde | Qué | Por qué | Se paga cuando… |
 | --- | --- | --- | --- |
-| 2026-12-05 | `mods/TSW6Lab/Scripts/ue.lua` pasa del aviso (571 de 400) | Es el lab de la Fase L | Lo sustituye `TSW6Bridge` (M2) |
+| 2026-12-05 | `mods/TSW6Lab/Scripts/ue.lua` pasa del aviso (591 de 400; +`lista_structs` para las muescas) | Es el lab de la Fase L | Lo sustituye `TSW6Bridge` (M2) |
 | 2026-12-05 | `PREGUNTAS.md` pasa del aviso (461 de 400) | Las secciones A–K siguen abiertas en parte | Archivar las secciones cerradas como SESIONES |
 | 2026-12-05 | Los nombres genéricos de `campos.json` no tienen un vocabulario cerrado | Solo hay un tren | Al añadir el segundo tren (323): lista común en `esquemas/` |
 | 2026-12-05 | Logs del agente: cuánto se guarda y si se comprime (~165 MB/h con todos los campos) | Aún no hay registro | Al escribir el registro de sesiones (Fase 3), mantenimiento.md § 6 |

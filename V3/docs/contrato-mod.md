@@ -110,6 +110,13 @@ lo escribe en `catalogo.json`. El formato es el del lab (`tsw6-lab/1`, ya probad
 v4), que pasa a llamarse `tsw6-catalogo/1`: mandos con sus propiedades, nodos de Simulation con su
 estado (`ok`, `sin_nodo`, `error`), contexto (DriverAid, objetivo, formación, clima) y errores.
 
+Desde la build `20261205m2c`, cada palanca (`UIrregularLeverComponent`) lleva además, si el juego
+las da, `muescas` (`Notches`: `MinimumInputValue`, `MaximumInputValue`, `bBlocker`) y `mapa`
+(`ValueMap`: `InputValue`, `OutputValue`, `LinearOutputValueInterval`), más `NotchSnapSensitivity`,
+`DefaultInputValue` y `BlockedMin/MaxInputValue` en sus valores. Una muesca con mínimo < máximo es
+una zona continua; con mínimo = máximo, un punto; entre muescas la palanca no se queda
+(`trenes/m3a_mnr/NOTAS.md` § Mando). De ahí sale qué posiciones puede pedir el núcleo.
+
 Al terminar, el mod añade a `mod.jsonl`:
 
 ```json

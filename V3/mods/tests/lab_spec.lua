@@ -25,6 +25,18 @@ describe("catalogo", function()
         assert.is_true(cat.mandos[1].valores["MasterController.Property.bInputEnabled"])
     end)
 
+    it("cada palanca lleva sus muescas y su mapa; un mando sin ellas no", function()
+        local ue = ue_falso.nuevo()
+        local cat = catalogo.construir(ue, ue.actor, candidatos, config)
+        local mc, rev = cat.mandos[1], cat.mandos[2]
+        assert.are.equal(4, #mc.muescas)
+        assert.are.same({ MinimumInputValue = 0.27, MaximumInputValue = 0.63, bBlocker = false }, mc.muescas[2])
+        assert.is_true(mc.muescas[3].bBlocker)
+        assert.are.same({ { InputValue = 0.72, OutputValue = 0, LinearOutputValueInterval = 0 } }, mc.mapa)
+        assert.is_nil(rev.muescas)
+        assert.is_nil(rev.mapa)
+    end)
+
     it("clasifica cada candidato de Simulation", function()
         local ue = ue_falso.nuevo()
         local cat = catalogo.construir(ue, ue.actor, candidatos, config)
@@ -155,5 +167,40 @@ describe("ue.recorrer", function()
 
     it("falla con un mensaje claro si no sabe recorrer", function()
         assert.has_error(function() ue.recorrer(42, function() end) end)
+    end)
+end)
+
+describe("ue.lista_structs", function()
+    local ue = require("ue")
+    local function objeto(props)
+        props.IsValid = function() return true end
+        return props
+    end
+
+    it("lee un TArray de structs con :ForEach (elementos envueltos) y se queda con números y booleanos", function()
+        local muescas = {
+            { MinimumInputValue = 0.27, MaximumInputValue = 0.63, bBlocker = false, Nombre = "x" },
+            { MinimumInputValue = 0.64, MaximumInputValue = 0.64, bBlocker = true },
+        }
+        local arr = setmetatable({}, { __index = {
+            ForEach = function(_, fn)
+                for i, m in ipairs(muescas) do fn(i, { get = function() return m end }) end
+            end,
+        } })
+        local l = ue.lista_structs(objeto({ Notches = arr }), "Notches",
+            { "MinimumInputValue", "MaximumInputValue", "bBlocker", "Nombre" })
+        assert.are.same({
+            { MinimumInputValue = 0.27, MaximumInputValue = 0.63, bBlocker = false },
+            { MinimumInputValue = 0.64, MaximumInputValue = 0.64, bBlocker = true },
+        }, l)
+    end)
+
+    it("sin la propiedad, o si no se puede recorrer: nil y el motivo", function()
+        local l, err = ue.lista_structs(objeto({}), "Notches", { "MinimumInputValue" })
+        assert.is_nil(l)
+        assert.are.equal("sin Notches", err)
+        l, err = ue.lista_structs(objeto({ Notches = 42 }), "Notches", { "MinimumInputValue" })
+        assert.is_nil(l)
+        assert.is_truthy(err:find("no sé recorrer"))
     end)
 end)

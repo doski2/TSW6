@@ -4,7 +4,16 @@ local M = {}
 
 function M.nuevo(opts)
     opts = opts or {}
-    local mando_mc = { CurrentInputValue = 0.27, CurrentNotchID = 2, bInputEnabled = true }
+    local mando_mc = {
+        CurrentInputValue = 0.27, CurrentNotchID = 2, bInputEnabled = true,
+        Notches = { -- como la M3A (export de V2, 2026-10-07); bBlocker inventado
+            { MinimumInputValue = 0, MaximumInputValue = 0, bBlocker = false },
+            { MinimumInputValue = 0.27, MaximumInputValue = 0.63, bBlocker = false },
+            { MinimumInputValue = 0.64, MaximumInputValue = 0.64, bBlocker = true },
+            { MinimumInputValue = 0.72, MaximumInputValue = 0.72, bBlocker = false },
+        },
+        ValueMap = { { InputValue = 0.72, OutputValue = 0, LinearOutputValueInterval = 0 } },
+    }
     local mando_rev = { CurrentInputValue = 0.666 }
     local sim = {
         ["BrakeCylinder_1"] = { Pressure = 101305.8, PistonForce = 0 },
@@ -32,6 +41,16 @@ function M.nuevo(opts)
         local v = obj and obj[prop]
         if type(v) == "number" or type(v) == "boolean" then return v end
         return nil
+    end
+    function ue.lista_structs(obj, prop, campos)
+        local arr = obj and obj[prop]
+        if type(arr) ~= "table" then return nil, "sin " .. prop end
+        local out = {}
+        for i, e in ipairs(arr) do
+            out[i] = {}
+            for _, c in ipairs(campos) do out[i][c] = e[c] end
+        end
+        return out
     end
     function ue.runtime(_)
         if opts.sin_runtime then return nil, "GetSimulation no devolvió un runtime válido" end

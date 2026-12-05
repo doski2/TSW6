@@ -28,6 +28,16 @@ M.PIN_SIM = -1
 M.PROPS_MANDO = {
     "CurrentInputValue", "CurrentOutputValue", "TargetInputValue", "CurrentNotchID",
     "bInputEnabled", "bIsChanging",
+    -- Muescas (SDK, ULeverBaseComponent; trenes/m3a_mnr/NOTAS.md § Mando)
+    "NotchSnapSensitivity", "DefaultInputValue", "BlockedMinInputValue", "BlockedMaxInputValue",
+}
+
+-- Listas de cada mando que van al catálogo (UIrregularLeverComponent). Un mando sin ellas no las lleva.
+--   muescas: zonas (mínimo < máximo) o puntos donde puede quedar la palanca; bBlocker = la para al cruzar
+--   mapa:    entrada → salida (CurrentOutputValue)
+M.LISTAS_MANDO = {
+    muescas = { prop = "Notches", campos = { "MinimumInputValue", "MaximumInputValue", "bBlocker" } },
+    mapa = { prop = "ValueMap", campos = { "InputValue", "OutputValue", "LinearOutputValueInterval" } },
 }
 
 -- Propiedades del objetivo actual del HUD que se guardan en el catálogo (R-14).

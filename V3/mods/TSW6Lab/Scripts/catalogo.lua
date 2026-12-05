@@ -13,14 +13,21 @@ local function conjunto(lista)
     return s
 end
 
-function M.mandos(ue, actor, props)
+function M.mandos(ue, actor, props, listas)
     local out = {}
     local comps, err = ue.componentes_mando(actor)
+    local claves = {}
+    for k in pairs(listas or {}) do claves[#claves + 1] = k end
+    table.sort(claves)
     for _, c in ipairs(comps) do
         local fila = { nombre = c.nombre, clase = c.clase, valores = {} }
         for _, p in ipairs(props) do
             local v = ue.leer_prop(c.obj, p)
             if v ~= nil then fila.valores[nombres.mando(c.nombre or "?", p)] = v end
+        end
+        for _, k in ipairs(claves) do
+            local l = ue.lista_structs and ue.lista_structs(c.obj, listas[k].prop, listas[k].campos)
+            if l and #l > 0 then fila[k] = l end
         end
         out[#out + 1] = fila
     end
@@ -123,7 +130,7 @@ function M.construir(ue, actor, candidatos, cfg, pc)
         errores = {},
     }
     local err
-    cat.mandos, err = M.mandos(ue, actor, cfg.PROPS_MANDO)
+    cat.mandos, err = M.mandos(ue, actor, cfg.PROPS_MANDO, cfg.LISTAS_MANDO)
     if err then cat.errores[#cat.errores + 1] = "mandos: " .. err end
 
     local rt, err_rt = ue.runtime(actor)

@@ -38,13 +38,13 @@ local function desenvolver(elem)
 end
 
 local function recorrer(arr, fn)
-    if type(arr) == "table" then
-        for i, e in ipairs(arr) do fn(i, desenvolver(e)) end
+    local ok, tiene = pcall(function() return arr.ForEach ~= nil end)
+    if ok and tiene then
+        arr:ForEach(function(i, e) fn(i, desenvolver(e)) end)
         return
     end
-    local ok = pcall(function() return arr.ForEach end)
-    if ok and arr.ForEach then
-        arr:ForEach(function(i, e) fn(i, desenvolver(e)) end)
+    if type(arr) == "table" then
+        for i, e in ipairs(arr) do fn(i, desenvolver(e)) end
         return
     end
     error("no sé recorrer un " .. type(arr))
@@ -503,6 +503,26 @@ function M.leer_prop(obj, prop)
     local ok, v = pcall(function() return obj[prop] end)
     if not ok then return nil end
     return numero_o_bool(v)
+end
+
+-- Un TArray de structs (p. ej. IrregularLeverComponent.Notches): por elemento, los campos pedidos
+-- que sean número o booleano. nil y el motivo si la propiedad no existe o no se puede recorrer.
+function M.lista_structs(obj, prop, campos, max)
+    if not valido(obj) then return nil, "objeto no válido" end
+    local ok, arr = pcall(function() return obj[prop] end)
+    if not ok or arr == nil then return nil, "sin " .. prop end
+    local out = {}
+    local ok_r, err = pcall(recorrer, arr, function(_, e)
+        if #out >= (max or 32) then return end
+        local fila = {}
+        for _, c in ipairs(campos) do
+            local ok_c, v = pcall(function() return e[c] end)
+            if ok_c then fila[c] = numero_o_bool(v) end
+        end
+        out[#out + 1] = fila
+    end)
+    if not ok_r then return nil, tostring(err) end
+    return out
 end
 
 -- Valor sin filtrar (para aplanarlo en el catálogo: structs, FName, FTimespan…).
