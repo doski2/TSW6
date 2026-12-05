@@ -61,10 +61,14 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   1.er intento; humo OK. El usuario: **la emergencia no se usa**, una vez aplicada el tren frena del
   todo aunque se suelte (el cilindro siguió en 6,2 bar con la palanca en 0,27). NOTAS § Mando.
 
+- **Probado** `humo_puente --freno 0.68`: aviso y pide 0,72, confirmada al 1.er intento sin
+  reaplicar; la palanca no se movió. Humo OK. El usuario: tras una emergencia hay que volver a
+  llenar el depósito de aire (¿`BrakeCharging`?).
+
 **Siguiente — empezar por aquí:**
 
-1. Con juego, cuando toque: `humo_puente --freno 0.68` (debe pedir 0,72); averiguar cómo se rearma
-   la emergencia y qué campo dice que está activa (para detectarla).
+1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
+   el aire (para que el agente la detecte y no arranque sin aire).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
    dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
 3. Sin juego: seguir la Fase 2 (arnés de V2, comparación por resultados y episodios, 0008).

@@ -56,7 +56,9 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   aunque se suelte la palanca. Lo confirma la prueba: de 0 a 0,27 con el puente, el cilindro siguió
   en **6,2 bar**, por encima de los ~5,7 del máximo de servicio, con `BrakePos` −4. Nunca se pide
   (está fuera del rango del freno) y `humo_puente`, si la encuentra, pide el fondo y no suelta.
-  UNKNOWN: cómo se rearma (¿parado y a neutro?) y qué campo dice que está activa.
+  **Rearme** (usuario): hay que volver a llenar el depósito de aire (INFERENCE: el botón
+  `BrakeCharging`, «cargar frenos»). Rearmada, palanca en 0,72 y cilindro a 1,01 bar.
+  UNKNOWN: qué campo dice que la emergencia está activa y cuánto tarda en cargar el aire.
 
 - Los B1/B2/B3 de V2 (0,64 · 0,45 · 0,27, en `data/vehicles/m3a_mnr.json`) eran tres puntos de esa
   zona continua. En V3 el freno de la M3A se trata como **eje analógico**.
