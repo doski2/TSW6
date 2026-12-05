@@ -52,6 +52,11 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   | 5 · 6 · 7 | 0,90 · 0,95 · 1,0 | no | +2 · +3 · +4 | Tracción 2–4 |
 
   Al cargar el tren la palanca está en 0 (emergencia), fuera del rango del freno de la v1.
+- **La emergencia (0) no se usa** (usuario, 2026-12-05): una vez aplicada, el tren frena del todo
+  aunque se suelte la palanca. Lo confirma la prueba: de 0 a 0,27 con el puente, el cilindro siguió
+  en **6,2 bar**, por encima de los ~5,7 del máximo de servicio, con `BrakePos` −4. Nunca se pide
+  (está fuera del rango del freno) y `humo_puente`, si la encuentra, pide el fondo y no suelta.
+  UNKNOWN: cómo se rearma (¿parado y a neutro?) y qué campo dice que está activa.
 
 - Los B1/B2/B3 de V2 (0,64 · 0,45 · 0,27, en `data/vehicles/m3a_mnr.json`) eran tres puntos de esa
   zona continua. En V3 el freno de la M3A se trata como **eje analógico**.

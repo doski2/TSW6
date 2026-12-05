@@ -57,10 +57,14 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   (con 0,005 desaparecía el hueco 0,63–0,64). Fixture `trenes/m3a_mnr/tests/fixtures/
   catalogo_muescas.json` (`investigacion/` no va a git). 222 tests de Python.
 
+- **Probado en el juego** con la palanca en emergencia: aviso, pide el fondo 0,27, confirmada al
+  1.er intento; humo OK. El usuario: **la emergencia no se usa**, una vez aplicada el tren frena del
+  todo aunque se suelte (el cilindro siguió en 6,2 bar con la palanca en 0,27). NOTAS § Mando.
+
 **Siguiente — empezar por aquí:**
 
-1. Con juego, cuando toque: `humo_puente` con la palanca en emergencia (debe pedir el fondo) y
-   `--freno 0.68` (debe pedir 0,72).
+1. Con juego, cuando toque: `humo_puente --freno 0.68` (debe pedir 0,72); averiguar cómo se rearma
+   la emergencia y qué campo dice que está activa (para detectarla).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
    dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
 3. Sin juego: seguir la Fase 2 (arnés de V2, comparación por resultados y episodios, 0008).
