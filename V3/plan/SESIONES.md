@@ -20,8 +20,12 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 - **Pasa.** El teclado del juego no se bloquea. `os.clock` sirve (deuda pagada). Solo falla
   `HUD.Objetivo.Carga.Property.bIsConditionMet` (`ausente`): ya se sabía que solo existe en la estación.
-- **La palanca va poco a poco** (se ve en el juego): ~1,5–2 s de 0,72 a 0,45, y vuelve. El núcleo no
-  puede contar con freno pedido = freno aplicado al instante → medirlo (deuda).
+- **La palanca de la M3A tiene muesca en 0,64** (medido después con el puente, capturas en
+  `trenes/m3a_mnr/investigacion/20261205T220257Z_palanca/`, detalle en `NOTAS.md` § Mando): cada
+  orden mueve la palanca de un salto (~0,1 s), pero **no cruza 0,64** en ningún sentido: hace falta
+  una segunda orden. Entre 0,64 y 0,72 no hay posiciones (0,68 → 0,72; 0,66 → 0,64). Lo que el usuario
+  vio «bajar poco a poco» y los 4 intentos de la orden eran esto más los reintentos (C4). Lo lento es
+  el cilindro (63 % en ~1,4 s desde neutro).
 - **Float32:** en reposo la palanca se lee `0.7200000286` y el mod rechazaba ese mismo valor por
   pasarse de 0,72 («rechaza, no recorta»). No se toca el mod: Python redondea antes de pedir (deuda).
 - Arreglado en `humo_puente`: el redondeo; la lista de fallos (`Counter.update` con un dict de
@@ -30,7 +34,8 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 **Siguiente — empezar por aquí:**
 
-1. Con juego: medir la velocidad de la palanca del freno con el puente (varios saltos, subir y bajar).
+1. **Decidir** quién cruza la muesca 0,64 (el mod reaplicando la orden hasta leer el valor, o el
+   adaptador con dos órdenes) y cómo dice `fisica.json` que entre 0,64 y 0,72 hay un hueco (ADR).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
    dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
 3. Sin juego: seguir la Fase 2 (arnés de V2, comparación por resultados y episodios, 0008).

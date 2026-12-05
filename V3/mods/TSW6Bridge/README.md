@@ -30,4 +30,4 @@ Sin juego, `tests/test_humo_puente.py` hace lo mismo contra este puente con el U
 
 **Probado en el juego (build `20261205m2`, 2026-12-05, M3A):** humo OK sin mover nada y con
 `--freno 0.45`; 9 Hz, 3–4 ms por ciclo, `os.clock` 1:1 con el reloj de pared, el teclado no se
-bloquea. La palanca va poco a poco (~1,5–2 s de 0,72 a 0,45). Detalle en SESIONES.
+bloquea. La palanca de la M3A no cruza la muesca 0,64 con una sola orden (`trenes/m3a_mnr/NOTAS.md`). Detalle en SESIONES.
