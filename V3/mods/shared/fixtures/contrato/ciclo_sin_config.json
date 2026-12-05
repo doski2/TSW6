@@ -1,0 +1,12 @@
+{
+  "tipo": "ciclo",
+  "seq": 1,
+  "t": 0.1,
+  "ms": 0.6,
+  "config": 0,
+  "v": {
+    "Function.HUD_GetSpeed.Speed (ms)": 0,
+    "DriverAid.Data.SpeedLimit": 26.82,
+    "Juego.Hora": "06:30:00"
+  }
+}

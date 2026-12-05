@@ -28,11 +28,12 @@
       "properties": {
         "freno": {
           "type": "object",
-          "required": ["control", "neutro", "fondo"],
+          "required": ["control", "modo", "neutro", "fondo"],
           "additionalProperties": false,
           "patternProperties": { "^_": {} },
           "properties": {
             "control": { "type": "string", "minLength": 1 },
+            "modo": { "enum": ["entrada", "peldaño"], "description": "cómo lo escribe el mod (contrato-mod.md § 7.2)" },
             "neutro": { "type": "number", "minimum": 0, "maximum": 1 },
             "fondo": { "type": "number", "minimum": 0, "maximum": 1 }
           }

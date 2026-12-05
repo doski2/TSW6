@@ -1,0 +1,7 @@
+{
+  "tipo": "evento",
+  "evento": "config_rechazada",
+  "t": 2.5,
+  "generacion": 2,
+  "motivos": ["mando freno: modo peldaño no soportado por esta build", "nombre no reconocido: Nada.X"]
+}

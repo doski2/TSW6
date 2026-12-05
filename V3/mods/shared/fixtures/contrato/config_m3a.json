@@ -1,0 +1,110 @@
+{
+  "tipo": "config",
+  "contrato": "3.0",
+  "generacion": 1,
+  "periodo_ms": 100,
+  "lento_cada": 10,
+  "suscripcion": [
+    {
+      "nombre": "DriverAid.Data.DistanceToNextSpeedLimit"
+    },
+    {
+      "nombre": "DriverAid.Data.DistanceToSignal"
+    },
+    {
+      "nombre": "DriverAid.Data.Gradient"
+    },
+    {
+      "nombre": "DriverAid.Data.NextSpeedLimit"
+    },
+    {
+      "nombre": "DriverAid.Data.SignalAspectClass"
+    },
+    {
+      "nombre": "DriverAid.Data.SpeedLimit"
+    },
+    {
+      "nombre": "Function.HUD_GetAcceleration.Acceleration (ms2)"
+    },
+    {
+      "nombre": "Function.HUD_GetAmmeter.Amps"
+    },
+    {
+      "nombre": "Function.HUD_GetSpeed.Speed (ms)"
+    },
+    {
+      "nombre": "HUD.Objetivo.Cabeza",
+      "lento": true
+    },
+    {
+      "nombre": "HUD.Objetivo.Carga.Property.bIsConditionMet",
+      "lento": true
+    },
+    {
+      "nombre": "HUD.Objetivo.DistanciaParada",
+      "lento": true
+    },
+    {
+      "nombre": "HUD.Objetivo.Property.HasReachedLocation",
+      "lento": true
+    },
+    {
+      "nombre": "HUD.Objetivo.Property.bCheckForStoppingOnTrackMarker",
+      "lento": true
+    },
+    {
+      "nombre": "Juego.Hora",
+      "lento": true
+    },
+    {
+      "nombre": "MasterController.Property.CurrentInputValue"
+    },
+    {
+      "nombre": "Simulation/A-23 Braking Computer.BrakePos"
+    },
+    {
+      "nombre": "Simulation/A-23 Braking Computer.FrontDynamicBrakeForce"
+    },
+    {
+      "nombre": "Simulation/Axle_1_1.FrictionForceAtWheel"
+    },
+    {
+      "nombre": "Simulation/Axle_1_1.PowertrainForceAtWheel"
+    },
+    {
+      "nombre": "Simulation/Axle_1_1.TrackGradient_YOVERX"
+    },
+    {
+      "nombre": "Simulation/BrakeCylinder_1.Pressure"
+    },
+    {
+      "nombre": "Tren.Coches",
+      "lento": true
+    },
+    {
+      "nombre": "Tren.LadoDesbloqueado",
+      "lento": true
+    },
+    {
+      "nombre": "Tren.LongitudFormacion",
+      "lento": true
+    },
+    {
+      "nombre": "Tren.MasaFormacion",
+      "lento": true
+    }
+  ],
+  "mandos": {
+    "freno": {
+      "componente": "MasterController",
+      "modo": "entrada",
+      "rango": [
+        0.27,
+        0.72
+      ]
+    }
+  },
+  "ancho": {
+    "activo": false
+  }
+}

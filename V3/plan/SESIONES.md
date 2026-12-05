@@ -99,11 +99,28 @@ recomendación y pidió «algún límite de líneas, algo que pueda crecer».
   ficheros del tren cuadran entre sí, elige la formación y resuelve las capas con el origen de cada
   valor (estructura.md § 5). `tren_de_clase` pasa aquí desde `linea_base`. 138 tests en verde.
 
+**Push, CI y mod M1 (misma sesión):** el usuario pidió push y seguir con M1.
+
+- **CI en GitHub en verde a la primera** (run 47554962390: Lua, Windows 3.13, Linux 3.12 y 3.13);
+  los avisos de límites salen como anotaciones. Acciones subidas a versiones con Node 24
+  (`checkout@v7`, `setup-uv@v10`, `gh-actions-lua@v13`, `gh-actions-luarocks@v6`): **sin probar**
+  hasta el próximo push.
+- **Mod M1 hecho** (contrato-mod.md § 10): `comun_json.decode` (el mod tiene que leer `config.json`
+  y `orden.json`), `mods/shared/contrato.lua` (mensajes del mod, validación de la config entera
+  con todos los motivos, qué hacer con cada orden), `adaptadores/mod/contrato.py` (leer `saludo`,
+  `ciclo` y `evento`; construir `config` y `orden`), esquemas en `esquemas/contrato/` y fixtures
+  compartidos en `mods/shared/fixtures/contrato/`. **La build acepta la config real de la M3A**
+  (entiende sus 26 campos). `tren.json` lleva el modo de escritura (`entrada`). 156 tests de Python
+  y 95 de Lua.
+
 **Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
 
-1. Cuando haya push: comprobar que la CI pasa en GitHub (uv, busted en Linux, límites).
-2. Mod: M1 (`shared/` con el formato del contrato, sus esquemas y fixtures compartidos
-   Lua/Python), después M2 (`TSW6Bridge` mínimo con la M3A; necesita juego).
+1. Ver que la CI pasa con las acciones nuevas (Node 24).
+2. **Mod M2** (necesita juego): `TSW6Bridge` mínimo con la M3A. Transporte por ficheros en
+   `%TEMP%\TSW6BridgeV3\` a los dos lados (Python escribe atómico), `saludo` + catálogo + `ciclo`
+   con la config, la orden del freno en modo `entrada` y su confirmación. Humo: `saludo` + 30 s de
+   `ciclo` + una orden confirmada. Sin juego se puede adelantar el transporte de Python y el bucle
+   del mod con el UE falso.
 3. Pasar al paquete los `herramientas/*.py` del lab (E3) y partir `linea_base.py` (deuda).
 4. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches
    (factor de freno de `formaciones.json`), dónde se separan `DistanciaParada` y `Cabeza` (0006),

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-contrato-evento/3",
+  "title": "evento (mod → mod.jsonl), contrato-mod.md § 9",
+  "type": "object",
+  "required": ["tipo", "evento", "t"],
+  "properties": {
+    "tipo": { "const": "evento" },
+    "evento": { "enum": ["catalogo", "config_aplicada", "config_rechazada", "actor_invalido", "fin_partida", "error"] },
+    "t": { "type": "number", "minimum": 0 },
+    "generacion": { "type": "integer", "minimum": 0 },
+    "motivos": { "type": "array", "items": { "type": "string" } },
+    "texto": { "type": "string" },
+    "ms": { "type": "number", "minimum": 0 }
+  },
+  "allOf": [
+    { "if": { "properties": { "evento": { "const": "config_rechazada" } } }, "then": { "required": ["generacion", "motivos"] } },
+    { "if": { "properties": { "evento": { "const": "config_aplicada" } } }, "then": { "required": ["generacion"] } }
+  ]
+}

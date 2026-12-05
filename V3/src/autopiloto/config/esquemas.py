@@ -56,7 +56,15 @@ def validar(datos: object, fichero: Path | str, raiz: Path = RAIZ_V3) -> dict[st
     id_esquema = d.get("esquema")
     if not isinstance(id_esquema, str):
         raise ErrorDeConfig(fichero, "esquema", "falta o no es texto")
-    validador = _validador(fichero_de_esquema(id_esquema, raiz))
+    return validar_con(d, fichero_de_esquema(id_esquema, raiz), fichero)
+
+
+def validar_con(datos: object, esquema: Path, fichero: Path | str) -> dict[str, object]:
+    """Valida ``datos`` con un esquema concreto (los mensajes del contrato no dicen su esquema)."""
+    d = como_dict(datos)
+    if d is None:
+        raise ErrorDeConfig(fichero, None, "no es un objeto JSON")
+    validador = _validador(esquema)
     encontrados: list[ValidationError] = list(
         validador.iter_errors(cast("Mapping[str, Any]", d))  # pyright: ignore[reportUnknownMemberType]
     )

@@ -1,6 +1,7 @@
 """Configuración por capas (config/): esquemas, resolución y comprobaciones entre ficheros."""
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -58,7 +59,7 @@ DATOS = sorted(
     if "investigacion" not in p.parts
     and "tests" not in p.parts
     and not p.name.startswith("linea_base")
-    and not p.name.endswith(".v1.json")
+    and not re.search(r"\.v[0-9]+\.json$", p.name)
 )
 
 

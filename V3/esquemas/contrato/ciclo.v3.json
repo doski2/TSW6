@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-contrato-ciclo/3",
+  "title": "ciclo (mod → ciclo.json), contrato-mod.md § 6",
+  "type": "object",
+  "required": ["tipo", "seq", "t", "config", "v"],
+  "properties": {
+    "tipo": { "const": "ciclo" },
+    "seq": { "type": "integer", "minimum": 1 },
+    "t": { "type": "number", "minimum": 0 },
+    "ms": { "type": "number", "minimum": 0 },
+    "config": { "type": "integer", "minimum": 0, "description": "generación aplicada; 0 = sin config (§ 4.3)" },
+    "v": { "type": "object", "additionalProperties": { "type": ["number", "string", "boolean", "array", "object"] } },
+    "fallos": { "type": "object", "additionalProperties": { "enum": ["ausente", "error"] } },
+    "orden": {
+      "type": "object",
+      "required": ["id", "estado"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 0 },
+        "estado": { "enum": ["aplicada", "en_curso", "rechazada", "fallo"] },
+        "motivo": { "type": "string" },
+        "ejes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": { "pedido": { "type": "number" }, "leido": { "type": "number" } }
+          }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "estado": { "enum": ["rechazada", "fallo"] } } }, "then": { "required": ["motivo"] } }
+      ]
+    },
+    "latido": {
+      "type": "object",
+      "required": ["ultimo", "edad_s"],
+      "properties": { "ultimo": { "type": "integer", "minimum": 0 }, "edad_s": { "type": "number", "minimum": 0 } }
+    }
+  }
+}

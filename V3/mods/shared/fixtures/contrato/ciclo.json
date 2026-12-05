@@ -1,0 +1,16 @@
+{
+  "tipo": "ciclo",
+  "seq": 1234,
+  "t": 123.4,
+  "ms": 4.1,
+  "config": 1,
+  "v": {
+    "Function.HUD_GetSpeed.Speed (ms)": 10.03,
+    "MasterController.Property.CurrentInputValue": 0.45,
+    "Simulation/A-23 Braking Computer.BrakePos": -1.8,
+    "Juego.Hora": "06:36:12"
+  },
+  "fallos": { "HUD.Objetivo.DistanciaParada": "ausente" },
+  "orden": { "id": 42, "estado": "aplicada", "ejes": { "freno": { "pedido": 0.45, "leido": 0.45 } } },
+  "latido": { "ultimo": 1201, "edad_s": 0.1 }
+}

@@ -1,0 +1,111 @@
+"""Contrato 3.0 con el mod (adaptadores/mod/contrato.py) y sus fixtures compartidos con Lua (M1)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from autopiloto.adaptadores.mod.contrato import (
+    Ciclo,
+    ErrorDeContrato,
+    Evento,
+    Saludo,
+    es_lento,
+    leer_mensaje,
+    mayor,
+    validar_mensaje,
+)
+from autopiloto.config.errores import ErrorDeConfig
+from autopiloto.herramientas.fixtures_contrato import CARPETA, generados, texto
+
+FIXTURES = sorted(CARPETA.glob("*.json"))
+
+
+def _fx(nombre: str) -> dict[str, object]:
+    return json.loads((CARPETA / nombre).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("f", FIXTURES, ids=lambda f: f.name)
+def test_cada_fixture_cumple_el_esquema_de_su_tipo(f: Path) -> None:
+    validar_mensaje(json.loads(f.read_text(encoding="utf-8")), f)
+
+
+def test_los_fixtures_de_python_estan_al_dia() -> None:
+    """Si falla: ``python -m autopiloto.herramientas.fixtures_contrato`` y pasar busted."""
+    for nombre, datos in generados().items():
+        assert (CARPETA / nombre).read_text(encoding="utf-8") == texto(datos), nombre
+
+
+def test_saludo() -> None:
+    s = leer_mensaje(_fx("saludo.json"))
+    assert isinstance(s, Saludo)
+    assert (s.contrato, s.build, s.clase) == ("3.0", "20261205a", "RVM_NYH_MNR_M3a-A_C")
+    assert s.modos_escritura == ("entrada",) and s.max_campos == 200
+    assert "HUD.Objetivo" in s.familias
+
+
+def test_saludo_de_otra_version_mayor_no_conduce() -> None:
+    with pytest.raises(ErrorDeContrato, match=r"contrato 4\.0 y V3 el 3\.0"):
+        leer_mensaje({**_fx("saludo.json"), "contrato": "4.0"})
+
+
+def test_ciclo_con_orden_aplicada() -> None:
+    c = leer_mensaje(_fx("ciclo.json"))
+    assert isinstance(c, Ciclo)
+    assert (c.seq, c.config, c.latido_ultimo) == (1234, 1, 1201)
+    assert c.v["Simulation/A-23 Braking Computer.BrakePos"] == pytest.approx(-1.8)
+    assert c.fallos == {"HUD.Objetivo.DistanciaParada": "ausente"}
+    assert c.orden is not None and c.orden.estado == "aplicada"
+    assert c.orden.ejes["freno"].leido == pytest.approx(0.45)
+
+
+def test_ciclo_sin_config_y_orden_rechazada() -> None:
+    c = leer_mensaje(_fx("ciclo_sin_config.json"))
+    assert isinstance(c, Ciclo) and c.config == 0 and c.orden is None and c.fallos == {}
+    r = leer_mensaje(_fx("ciclo_orden_rechazada.json"))
+    assert isinstance(r, Ciclo) and r.orden is not None
+    assert (r.orden.estado, r.orden.motivo) == ("rechazada", "freno = 0.1 fuera de [0.27, 0.72]")
+
+
+def test_evento() -> None:
+    e = leer_mensaje(_fx("evento_config_rechazada.json"))
+    assert isinstance(e, Evento) and e.evento == "config_rechazada"
+    assert e.datos["generacion"] == 2 and len(e.datos["motivos"]) == 2  # type: ignore[arg-type]
+
+
+def test_lo_que_manda_python_no_se_lee_como_mensaje_del_mod() -> None:
+    with pytest.raises(ErrorDeContrato, match="lo manda Python"):
+        leer_mensaje(_fx("orden.json"))
+    with pytest.raises(ErrorDeContrato, match="tipo de mensaje desconocido"):
+        validar_mensaje({"tipo": "hola"})
+
+
+def test_mensaje_mal_formado_dice_que_clave() -> None:
+    with pytest.raises(ErrorDeConfig) as e:
+        validar_mensaje({**_fx("ciclo.json"), "seq": -1}, "ciclo.json")
+    assert e.value.clave == "seq"
+    with pytest.raises(ErrorDeConfig):  # rechazada sin motivo
+        orden = {"id": 3, "estado": "rechazada"}
+        validar_mensaje({**_fx("ciclo.json"), "orden": orden})
+
+
+def test_una_version_menor_nueva_se_lee() -> None:
+    s = leer_mensaje({**_fx("saludo.json"), "contrato": "3.4", "algo_nuevo": 1})
+    assert isinstance(s, Saludo)
+
+
+def test_config_de_la_m3a() -> None:
+    c = _fx("config_m3a.json")
+    assert c["mandos"] == {
+        "freno": {"componente": "MasterController", "modo": "entrada", "rango": [0.27, 0.72]}
+    }
+    suscripcion: list[dict[str, str]] = c["suscripcion"]  # type: ignore[assignment]
+    nombres = [s["nombre"] for s in suscripcion]
+    assert nombres == sorted(set(nombres))
+    assert "Function.HUD_GetSpeed.Speed (ms)" in nombres
+
+
+def test_mayor_y_lento() -> None:
+    assert mayor("3.0") == 3 and mayor("3") is None and mayor(3) is None and mayor("3.x") is None
+    assert es_lento("HUD.Objetivo.DistanciaParada") and es_lento("Tren.Coches")
+    assert not es_lento("Tren.VelocidadAdelante") and not es_lento("DriverAid.Data.SpeedLimit")

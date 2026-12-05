@@ -1,0 +1,10 @@
+{
+  "tipo": "ciclo",
+  "seq": 1240,
+  "t": 124.0,
+  "ms": 3.9,
+  "config": 1,
+  "v": { "Function.HUD_GetSpeed.Speed (ms)": 9.8 },
+  "orden": { "id": 43, "estado": "rechazada", "motivo": "freno = 0.1 fuera de [0.27, 0.72]" },
+  "latido": { "ultimo": 1207, "edad_s": 0.1 }
+}

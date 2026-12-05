@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-contrato-saludo/3",
+  "title": "saludo (mod → mod.jsonl), contrato-mod.md § 4.1",
+  "type": "object",
+  "required": ["tipo", "contrato", "build", "sesion", "clase", "capacidades"],
+  "properties": {
+    "tipo": { "const": "saludo" },
+    "contrato": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "build": { "type": "string", "minLength": 1 },
+    "ue4ss": { "type": "string" },
+    "sesion": { "type": "string", "minLength": 1 },
+    "clase": { "type": "string", "minLength": 1 },
+    "hora_utc": { "type": "string" },
+    "capacidades": {
+      "type": "object",
+      "required": ["familias", "modos_escritura", "max_campos"],
+      "properties": {
+        "familias": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "modos_escritura": { "type": "array", "items": { "enum": ["entrada", "peldaño"] }, "uniqueItems": true },
+        "max_campos": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

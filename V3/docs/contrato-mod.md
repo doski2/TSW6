@@ -1,6 +1,6 @@
 # Contrato con el mod (versión 3.0)
 
-- **Estado:** **aprobado** por el usuario (2026-12-05), con C1–C5 como se recomendaban (§ 10). Fase 1,
+- **Estado:** **aprobado** por el usuario (2026-12-05), con C1–C5 como se recomendaban (§ 11). Fase 1,
   segundo documento; cierra el paso **M0** de la hoja de ruta del mod.
 - **Fecha:** 2026-12-05
 - **Sale de:** [PREGUNTAS § H](../plan/PREGUNTAS.md#h-mod-lua) (H.1–H.12), [0002](../plan/decisiones/0002-empezar-por-el-mod-lua.md),
@@ -274,7 +274,38 @@ Una línea por evento, con `tipo: "evento"`, `evento`, `t` y lo propio de cada u
 
 Pocos por sesión: no van en el ciclo, para que `ciclo.json` siga siendo pequeño.
 
-## 10. Dudas contestadas
+## 10. Dónde está hecho (paso M1, 2026-12-05)
+
+| Qué | Lua (mod) | Python |
+| --- | --- | --- |
+| Formato y reglas | `mods/shared/contrato.lua` (puro: sin UE ni ficheros) | `src/autopiloto/adaptadores/mod/contrato.py` |
+| JSON | `mods/shared/comun_json.lua` (`encode` y `decode`) | `json` |
+| Esquemas | — | `esquemas/contrato/<tipo>.v3.json` (no cierran claves: § 2, MENOR) |
+| Fixtures compartidos | `mods/shared/fixtures/contrato/` | los mismos |
+| Tests | `mods/tests/contrato_spec.lua` | `tests/test_contrato.py` |
+
+Cada lado **genera lo que escribe y lee lo que escribe el otro**, con los mismos ficheros:
+
+- `saludo`, `ciclo*` y `evento*` están escritos a mano; el test de Lua comprueba que el mod produce
+  eso, y el de Python que lo entiende.
+- `config_m3a.json` y `orden.json` los genera Python (`python -m autopiloto.herramientas.fixtures_contrato`,
+  con la configuración real de la M3A); el test de Python falla si no están al día, y el de Lua
+  comprueba que el mod **acepta** la config (entiende todos los campos de la M3A) y qué hace con la
+  orden.
+
+Detalles que el texto de arriba no fijaba y que fija el código:
+
+- `ciclo.fallos` vacío no se manda. `ciclo.config` = 0 mientras no hay config (§ 4.3).
+- `orden.id` = 0 se puede usar para «todavía nada que pedir».
+- Una config rechazada lleva **todos** los motivos, ordenados. Una orden de otra generación hace
+  releer `config.json` una vez; si sigue sin cuadrar, se rechaza.
+- `tren.json` dice el modo de escritura de cada mando (`mandos.freno.modo`), y de ahí sale el
+  `modo` de la config.
+- Los campos `lento` los marca Python por prefijo (`HUD.Objetivo.`, `DriverAid.TrackData.`,
+  `Clima.`, `Juego.` y los `Tren.*` que no cambian con la marcha). El test de Lua comprueba que
+  coincide con lo que sabe el mod.
+
+## 11. Dudas contestadas
 
 Contestadas por el usuario el 2026-12-05, todas con la recomendación.
 

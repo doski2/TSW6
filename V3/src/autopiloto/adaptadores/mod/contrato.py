@@ -1,0 +1,230 @@
+"""Mensajes del contrato 3.0 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
+
+- Lo que manda el mod (``saludo``, ``evento``, ``ciclo``) se valida con ``esquemas/contrato/`` y se
+  convierte en tipos de Python con :func:`leer_mensaje`.
+- Lo que manda Python (``config``, ``orden``) se construye con :func:`config_para` y :func:`orden`.
+
+El transporte (ficheros en ``%TEMP%\\TSW6BridgeV3\\``) no está aquí: es el paso M2. Los mismos
+mensajes están en ``mods/shared/fixtures/contrato/`` y los prueban Lua y Python (mod M1).
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import cast
+
+from autopiloto.config.capas import ConfigResuelta
+from autopiloto.config.esquemas import RAIZ_V3, como_dict, validar_con
+
+VERSION = "3.0"
+MAYOR = 3
+
+BASICOS = ("Function.HUD_GetSpeed.Speed (ms)", "DriverAid.Data.SpeedLimit", "Juego.Hora")
+"""Lo que el mod publica sin config (§ 4.3, C2). Igual que ``contrato.BASICOS`` en Lua."""
+
+LENTOS = ("HUD.Objetivo.", "DriverAid.TrackData.", "Clima.", "Juego.", "Tren.")
+"""Prefijos de los campos caros, que se leen 1 de cada ``lento_cada`` vueltas (§ 5)."""
+
+TREN_RAPIDOS = frozenset(
+    {"Tren.VelocidadAdelante", "Tren.DistanciaFrenado", "Tren.DistanciaFrenado2"}
+    | {"Tren.DistanciaRecorrida"}
+)
+"""Los ``Tren.*`` que cambian con la marcha (``DATOS_TREN_RAPIDO`` de ``comun_nombres.lua``; un test
+de Lua comprueba que las dos listas coinciden con el fixture)."""
+
+
+class ErrorDeContrato(Exception):
+    """Un mensaje que no cumple el contrato, o de otra versión MAYOR: no se conduce."""
+
+
+def mayor(version: object) -> int | None:
+    if not isinstance(version, str):
+        return None
+    partes = version.split(".")
+    if len(partes) != 2 or not all(p.isdigit() for p in partes):
+        return None
+    return int(partes[0])
+
+
+def validar_mensaje(
+    datos: object, fichero: Path | str = "?", raiz: Path = RAIZ_V3
+) -> dict[str, object]:
+    """Valida un mensaje con el esquema de su ``tipo``. Lanza ``ErrorDeConfig`` si no cumple."""
+    tipo = (como_dict(datos) or {}).get("tipo")
+    if tipo not in ("saludo", "evento", "ciclo", "config", "orden"):
+        raise ErrorDeContrato(f"{fichero}: tipo de mensaje desconocido: {tipo!r}")
+    return validar_con(datos, raiz / "esquemas" / "contrato" / f"{tipo}.v3.json", fichero)
+
+
+# ------------------------------------------------------------------ mensajes del mod
+
+
+@dataclass(frozen=True, slots=True)
+class Saludo:
+    contrato: str
+    build: str
+    sesion: str
+    clase: str
+    familias: tuple[str, ...]
+    modos_escritura: tuple[str, ...]
+    max_campos: int
+    ue4ss: str | None = None
+    hora_utc: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Evento:
+    evento: str
+    t: float
+    datos: Mapping[str, object] = field(default_factory=dict[str, object])
+
+
+@dataclass(frozen=True, slots=True)
+class EjeOrden:
+    pedido: float | None
+    leido: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class EstadoOrden:
+    id: int
+    estado: str
+    """``aplicada``, ``en_curso``, ``rechazada`` o ``fallo`` (§ 7.3)."""
+    ejes: Mapping[str, EjeOrden]
+    motivo: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Ciclo:
+    seq: int
+    t: float
+    config: int
+    """Generación de la config que tiene el mod; 0 = ninguna (solo campos básicos)."""
+    v: Mapping[str, object]
+    """Valores crudos por nombre canónico (H.3)."""
+    fallos: Mapping[str, str]
+    ms: float | None = None
+    orden: EstadoOrden | None = None
+    latido_ultimo: int | None = None
+    latido_edad_s: float | None = None
+
+
+type Mensaje = Saludo | Evento | Ciclo
+
+
+def _f(x: object) -> float | None:
+    return None if isinstance(x, bool) or not isinstance(x, int | float) else float(x)
+
+
+def _textos(x: object) -> tuple[str, ...]:
+    return tuple(str(v) for v in cast("list[object]", x or []))
+
+
+def leer_mensaje(datos: object, fichero: Path | str = "?", raiz: Path = RAIZ_V3) -> Mensaje:
+    """Un mensaje del mod, validado. Un ``saludo`` de otra versión MAYOR: ``ErrorDeContrato``."""
+    d = validar_mensaje(datos, fichero, raiz)
+    tipo = d["tipo"]
+    if tipo == "saludo":
+        if mayor(d["contrato"]) != MAYOR:
+            raise ErrorDeContrato(
+                f"el mod habla el contrato {d['contrato']} y V3 el {VERSION}: no se conduce"
+            )
+        cap = como_dict(d["capacidades"]) or {}
+        ue4ss, hora = d.get("ue4ss"), d.get("hora_utc")
+        return Saludo(
+            contrato=str(d["contrato"]),
+            build=str(d["build"]),
+            sesion=str(d["sesion"]),
+            clase=str(d["clase"]),
+            familias=_textos(cap.get("familias")),
+            modos_escritura=_textos(cap.get("modos_escritura")),
+            max_campos=int(cast("int", cap["max_campos"])),
+            ue4ss=ue4ss if isinstance(ue4ss, str) else None,
+            hora_utc=hora if isinstance(hora, str) else None,
+        )
+    if tipo == "evento":
+        resto = {k: v for k, v in d.items() if k not in ("tipo", "evento", "t")}
+        return Evento(str(d["evento"]), _f(d["t"]) or 0.0, resto)
+    if tipo == "ciclo":
+        o = como_dict(d.get("orden"))
+        estado = None
+        if o is not None:
+            ejes = {
+                k: EjeOrden(_f(e.get("pedido")), _f(e.get("leido")))
+                for k, x in (como_dict(o.get("ejes")) or {}).items()
+                if (e := como_dict(x)) is not None
+            }
+            motivo = o.get("motivo")
+            estado = EstadoOrden(
+                int(cast("int", o["id"])),
+                str(o["estado"]),
+                ejes,
+                motivo if isinstance(motivo, str) else None,
+            )
+        latido = como_dict(d.get("latido")) or {}
+        ultimo = latido.get("ultimo")
+        return Ciclo(
+            seq=int(cast("int", d["seq"])),
+            t=_f(d["t"]) or 0.0,
+            config=int(cast("int", d["config"])),
+            v=como_dict(d["v"]) or {},
+            fallos={k: str(v) for k, v in (como_dict(d.get("fallos")) or {}).items()},
+            ms=_f(d.get("ms")),
+            orden=estado,
+            latido_ultimo=ultimo if isinstance(ultimo, int) else None,
+            latido_edad_s=_f(latido.get("edad_s")),
+        )
+    raise ErrorDeContrato(f"{fichero}: «{tipo}» lo manda Python, no el mod")
+
+
+# ------------------------------------------------------------------ mensajes de Python
+
+
+def es_lento(nombre: str) -> bool:
+    return nombre.startswith(LENTOS) and nombre not in TREN_RAPIDOS
+
+
+def config_para(
+    cfg: ConfigResuelta,
+    generacion: int,
+    periodo_ms: int = 100,
+    lento_cada: int = 10,
+    ancho: bool = False,
+) -> dict[str, object]:
+    """La ``config`` (§ 5) para la configuración resuelta: todos los campos del tren y su freno.
+
+    Los nombres canónicos salen de ``campos.json`` (C3: el mod no conoce los genéricos).
+    """
+    campos = cast("Mapping[str, object]", cfg.valor("campos"))
+    nombres = {v for v in campos.values() if isinstance(v, str)} | set(BASICOS)
+    freno = cast("Mapping[str, object]", cfg.valor("tren.mandos.freno"))
+    neutro, fondo = float(cast("float", freno["neutro"])), float(cast("float", freno["fondo"]))
+    return {
+        "tipo": "config",
+        "contrato": VERSION,
+        "generacion": generacion,
+        "periodo_ms": periodo_ms,
+        "lento_cada": lento_cada,
+        "suscripcion": [
+            {"nombre": n, "lento": True} if es_lento(n) else {"nombre": n} for n in sorted(nombres)
+        ],
+        "mandos": {
+            "freno": {
+                "componente": freno["control"],
+                "modo": freno["modo"],
+                "rango": [min(neutro, fondo), max(neutro, fondo)],
+            }
+        },
+        "ancho": {"activo": ancho},
+    }
+
+
+def orden(latido: int, config: int, id_orden: int, ejes: Mapping[str, float]) -> dict[str, object]:
+    """La ``orden`` (§ 7). ``latido`` sube al escribir; ``id_orden``, solo si cambia lo pedido."""
+    return {
+        "tipo": "orden",
+        "latido": latido,
+        "config": config,
+        "id": id_orden,
+        "ejes": dict(sorted(ejes.items())),
+    }

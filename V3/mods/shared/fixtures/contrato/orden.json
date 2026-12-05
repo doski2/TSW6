@@ -1,0 +1,9 @@
+{
+  "tipo": "orden",
+  "latido": 1201,
+  "config": 1,
+  "id": 42,
+  "ejes": {
+    "freno": 0.45
+  }
+}

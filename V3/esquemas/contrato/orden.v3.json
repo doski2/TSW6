@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tsw6-contrato-orden/3",
+  "title": "orden (Python → orden.json), contrato-mod.md § 7",
+  "type": "object",
+  "required": ["tipo", "latido", "config", "id", "ejes"],
+  "properties": {
+    "tipo": { "const": "orden" },
+    "latido": { "type": "integer", "minimum": 1 },
+    "config": { "type": "integer", "minimum": 1 },
+    "id": { "type": "integer", "minimum": 0, "description": "0 = todavía nada que pedir" },
+    "ejes": { "type": "object", "additionalProperties": { "type": "number" } }
+  }
+}
