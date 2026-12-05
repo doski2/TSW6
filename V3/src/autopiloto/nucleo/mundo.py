@@ -1,0 +1,195 @@
+"""Mundo: ``Medidas`` + memoria → ``EstadoMundo`` (arquitectura.md § 3.2).
+
+Junta las medidas y añade lo que necesita memoria o reglas del tren:
+
+- **Deceleración filtrada** (la del HUD tiene ruido), positiva al frenar.
+- **Distancia a la parada** según 0006: ``dist_parada_m`` desde lejos; cerca, la de la cabeza.
+- **Seguridad**: las reglas de ``tren.json`` → ``seguridad`` dicen qué sistemas están frenando
+  solos (0005 I.5). Puede haber varios a la vez.
+- **Calidad**: qué falta de lo que usa el núcleo.
+"""
+
+import math
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import cast
+
+from autopiloto.config.capas import ConfigResuelta
+from autopiloto.nucleo.medidas import Medidas
+from autopiloto.nucleo.tipos import Seguridad
+
+TAU_FILTRO_S = 0.5
+"""Filtro de primer orden de la deceleración: quita el ruido del HUD sin retrasarla mucho."""
+CERCA_PARADA_M = 150.0
+"""INFERENCE (0006: «dónde se cambia es UNKNOWN»): por debajo se usa la distancia desde la cabeza.
+Cerca de la parada las dos se diferencian en medio coche; desde lejos, la de la cabeza crece en
+las curvas. Por medir con capturas (R-14 § Falta)."""
+TOLERANCIA_REGLA = 0.01
+TOLERANCIA_MANDO = 0.01
+
+USA_EL_NUCLEO = ("velocidad_ms", "aceleracion_ms2", "limite_ms", "mando_freno")
+"""Sin estos no hay mundo útil: la calidad los nombra si faltan."""
+
+
+@dataclass(frozen=True, slots=True)
+class EstadoTren:
+    v_ms: float | None
+    decel_ms2: float | None
+    """Filtrada, positiva al frenar."""
+    mando_freno: float | None
+    masa_kg: float | None
+    longitud_m: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class Via:
+    limite_ms: float | None
+    limite_siguiente_ms: float | None
+    dist_limite_m: float | None
+    pendiente_pct: float | None
+    senal_roja: bool | None
+    dist_senal_m: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class Parada:
+    dist_m: float | None
+    """La que se usa para frenar: ``fuente`` dice cuál es."""
+    fuente: str | None
+    """``cabeza`` (cerca) o ``lejos`` (``DistanciaParada``, centro del primer coche)."""
+    parar_aqui: bool | None
+    embarque_ok: bool | None
+    estacion: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Calidad:
+    faltan: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True, slots=True)
+class EstadoMundo:
+    t_s: float
+    tren: EstadoTren
+    via: Via
+    parada: Parada
+    seguridad: Seguridad
+    calidad: Calidad
+    medidas: Medidas
+    """Para las políticas que necesitan algo más (``medidas.valor(nombre)``)."""
+
+
+@dataclass(frozen=True, slots=True)
+class ReglaSeguridad:
+    """``tren.json`` → ``seguridad[i]``: el sistema frena cuando ``campo`` vale ``igual``.
+
+    ``sin_mando``: solo cuenta si el mando de freno no lo explica (no está a fondo).
+    """
+
+    sistema: str
+    campo: str
+    igual: float
+    sin_mando: bool = False
+
+    def frena(self, m: Medidas, fondo: float | None) -> bool:
+        v = m.valor(self.campo)
+        if not isinstance(v, float | int) or isinstance(v, bool):
+            return False
+        if abs(float(v) - self.igual) > TOLERANCIA_REGLA:
+            return False
+        if self.sin_mando and m.mando_freno is not None and fondo is not None:
+            return abs(m.mando_freno - fondo) > TOLERANCIA_MANDO
+        return True
+
+
+@dataclass(frozen=True, slots=True)
+class PerfilMundo:
+    reglas: tuple[ReglaSeguridad, ...] = ()
+    fondo: float | None = None
+    """Posición del mando a fondo (``tren.json``), para ``sin_mando``."""
+
+    @staticmethod
+    def de_config(config: ConfigResuelta) -> "PerfilMundo":
+        reglas: list[ReglaSeguridad] = []
+        seguridad = config.valor("tren.seguridad") if config.tiene("tren.seguridad") else ()
+        for x in cast("Sequence[object]", seguridad):
+            s = _mapa(x)
+            d = _mapa(s.get("detectar"))
+            reglas.append(
+                ReglaSeguridad(
+                    sistema=str(s["sistema"]),
+                    campo=str(d["campo"]),
+                    igual=float(cast("float", d["igual"])),
+                    sin_mando=d.get("sin_mando") is True,
+                )
+            )
+        fondo = config.numero("tren.mandos.freno.fondo") if config.tiene("tren.mandos") else None
+        return PerfilMundo(tuple(reglas), fondo)
+
+
+@dataclass(frozen=True, slots=True)
+class MemoriaMundo:
+    t_s: float | None = None
+    decel_ms2: float | None = None
+
+
+def filtrar(previo: float | None, nuevo: float | None, dt_s: float | None) -> float | None:
+    """Primer orden con ``TAU_FILTRO_S``; sin dato nuevo se queda el anterior."""
+    if nuevo is None:
+        return previo
+    if previo is None or dt_s is None or dt_s <= 0:
+        return nuevo
+    alfa = dt_s / (TAU_FILTRO_S + dt_s)
+    return previo + alfa * (nuevo - previo)
+
+
+def elegir_distancia(m: Medidas) -> tuple[float | None, str | None]:
+    """0006: desde lejos ``dist_parada_m``; cerca, la de la cabeza si está."""
+    lejos, cabeza = m.dist_parada_m, m.dist_parada_cabeza_m
+    if cabeza is not None and (lejos is None or lejos <= CERCA_PARADA_M):
+        return cabeza, "cabeza"
+    if lejos is not None:
+        return lejos, "lejos"
+    return None, None
+
+
+def actualizar(
+    m: Medidas, memoria: MemoriaMundo, perfil: PerfilMundo
+) -> tuple[EstadoMundo, MemoriaMundo]:
+    dt = None if memoria.t_s is None else m.t_s - memoria.t_s
+    crudo = None if m.aceleracion_ms2 is None else -m.aceleracion_ms2
+    decel = filtrar(memoria.decel_ms2, crudo, dt)
+    dist, fuente = elegir_distancia(m)
+    activos = frozenset(r.sistema for r in perfil.reglas if r.frena(m, perfil.fondo))
+    faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))
+    mundo = EstadoMundo(
+        t_s=m.t_s,
+        tren=EstadoTren(m.velocidad_ms, decel, m.mando_freno, m.masa_kg, m.longitud_m),
+        via=Via(
+            m.limite_ms,
+            m.limite_siguiente_ms,
+            m.dist_limite_m,
+            m.pendiente_pct,
+            m.senal_roja,
+            m.dist_senal_m,
+        ),
+        parada=Parada(dist, fuente, m.parar_aqui, m.embarque_ok, m.estacion),
+        seguridad=Seguridad(activos),
+        calidad=Calidad(faltan),
+        medidas=m,
+    )
+    return mundo, MemoriaMundo(m.t_s, decel)
+
+
+def _mapa(x: object) -> Mapping[str, object]:
+    """Un objeto de la config resuelta (congelado) como mapping; vacío si no lo es."""
+    return cast("Mapping[str, object]", x) if isinstance(x, Mapping) else {}
+
+
+def _falta(v: object) -> bool:
+    return v is None or (isinstance(v, float) and not math.isfinite(v))
+
+
+def campos_de(config: ConfigResuelta) -> Mapping[str, object]:
+    """``campos.json`` resuelto (genérico → canónico) para ``normalizar``."""
+    return cast("Mapping[str, object]", config.valor("campos"))

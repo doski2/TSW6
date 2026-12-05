@@ -70,7 +70,11 @@ hay que contar con eso»): pasos en PLAN_DE_TRABAJO § Fase 3; arquitectura.md �
 freno dinámico propio y los tres tipos de sistema de seguridad (frena solo → `ceder`; límite →
 política; reconocer → acción). **Paso 1 hecho:** `nucleo/tipos.py` y `nucleo/arbitro.py` (a_nec con
 el retardo descontado, histéresis 0,447 → 0,22, techo 0,91 con 2 % de tolerancia, `ceder`,
-`retener`, acciones que pasan siempre); 11 tests. Siguiente: paso 2 (mundo y normalizador del mod).
+`retener`, acciones que pasan siempre); 11 tests. **Paso 2 hecho:** `Medidas` con campos nuevos y `otros` (cualquier campo genérico de un
+tren nuevo, ya en SI, `valor(nombre)`); `nucleo/normalizar.py` (canónico → genérico con
+`campos.json`, `_cm` → m); `nucleo/mundo.py` (`EstadoMundo`: deceleración filtrada τ 0,5 s, distancia
+a la parada 0006 con cambio a la cabeza por debajo de 150 m (supuesto, deuda), seguridad por reglas
+de `tren.json` con varios sistemas, calidad); 17 tests. Siguiente: paso 3 (políticas).
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
