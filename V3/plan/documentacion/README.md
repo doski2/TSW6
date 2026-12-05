@@ -8,7 +8,7 @@ destino son relativas a **`V3/`**.
 
 | Borrador                       | Pasará a                                   | Estado                |
 | ------------------------------ | ------------------------------------------ | --------------------- |
-| [mod-lua.md](mod-lua.md)       | `docs/contrato-mod.md` + `docs/mod-lua.md` | Para debate (§ H)     |
+| [mod-lua.md](mod-lua.md)       | `docs/contrato-mod.md` + `docs/mod-lua.md` | Contrato ya en `docs/contrato-mod.md` (borrador, 2026-12-05) |
 
 ## Documentos previstos
 

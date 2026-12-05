@@ -1,7 +1,7 @@
 # Estructura de V3
 
-- **Estado:** borrador (Fase 1, primer documento). Dudas E1–E5 contestadas el 2026-12-05; falta el
-  ok del usuario al documento. No se escribe código de la Fase 2 hasta aprobarlo.
+- **Estado:** **aprobado** por el usuario (2026-12-05). Fase 1, primer documento. Dudas E1–E5
+  contestadas el mismo día.
 - **Fecha:** 2026-12-05
 - **Sale de:** [0003](../plan/decisiones/0003-estructura-por-tren-y-familia.md) (carpeta por tren y
   familias), [0005](../plan/decisiones/0005-organizacion-tras-fase-l.md) (curva de mando,

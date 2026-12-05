@@ -1,5 +1,9 @@
 # Mod Lua de V3 — visión a largo plazo
 
+> **2026-12-05:** la parte del **contrato** (§ Contrato) pasa a [V3/docs/contrato-mod.md](../../docs/contrato-mod.md),
+> en español y con lo aprendido en el lab; lo de aquí queda como historia. El resto (principios,
+> piezas, pruebas, hoja de ruta, reglas heredadas) irá a `docs/mod-lua.md`.
+>
 > **Borrador para debate** (2026-11-13). Sale de la revisión
 > [R-10](../investigaciones/R-10-revision-mod-lua.md). Las preguntas abiertas están en
 > [PREGUNTAS § H](../PREGUNTAS.md#h-mod-lua). Cuando se cierren, este documento pasa a ser

@@ -1,0 +1,293 @@
+# Contrato con el mod (versión 3.0)
+
+- **Estado:** borrador para aprobar (Fase 1, segundo documento; paso **M0** de la hoja de ruta del
+  mod). Las dudas están al final, en [§ 10](#10-dudas-abiertas), numeradas **C1, C2…**
+- **Fecha:** 2026-12-05
+- **Sale de:** [PREGUNTAS § H](../plan/PREGUNTAS.md#h-mod-lua) (H.1–H.12), [0002](../plan/decisiones/0002-empezar-por-el-mod-lua.md),
+  [0004](../plan/decisiones/0004-el-mod-lee-todo-python-elige.md), [0005](../plan/decisiones/0005-organizacion-tras-fase-l.md)
+  I.2–I.6, [estructura.md](estructura.md) (E1: identificadores en español) y el borrador
+  [plan/documentacion/mod-lua.md](../plan/documentacion/mod-lua.md), que este documento sustituye en
+  la parte del contrato.
+- **Datos:** el lab V3 (`TSW6Lab`, build `20261120a`, probado con UE4SS v3 y v4), el canal de V2
+  ([R-10](../plan/investigaciones/R-10-revision-mod-lua.md), `docs/CANAL_CONTROL.md`) y
+  [R-14](../plan/investigaciones/R-14-datos-para-frenar.md).
+
+Qué se dicen el mod Lua (`TSW6Bridge`) y Python, en qué orden, por dónde y qué pasa cuando algo
+falla. No dice cómo está hecho el mod por dentro: eso irá en `docs/mod-lua.md`.
+
+---
+
+## 1. Reparto del trabajo
+
+```text
+ Juego (UE4) ──► TSW6Bridge (Lua) ──► ficheros en %TEMP%\TSW6BridgeV3\ ──► Python V3
+              lee y aplica              (este contrato)                   decide
+```
+
+- **El mod lee y aplica. No decide nada** (C.3, 0004). No tiene reglas de frenado, márgenes ni
+  umbrales de conducción.
+- **El mod no sabe de trenes** (H.2). Lo que cambia de un tren a otro (qué campos leer, qué mando es
+  el freno y cómo se escribe) le llega de Python en la **configuración** (§ 5). En el código Lua no
+  hay ningún nombre de tren.
+- **Valores crudos** (H.3). El mod manda lo que da el juego, con el nombre canónico y en las
+  unidades del juego. Python traduce con `campos.json` (nombre genérico ↔ canónico) y `fisica.json`.
+- **Leer todo, usar lo elegido** (H.9, 0004). El mod hace el catálogo al cargar el tren; en cada
+  ciclo solo lee lo suscrito; el canal ancho es opcional.
+
+## 2. Versiones
+
+- La versión del contrato es `MAYOR.MENOR`. Esta es la **3.0** (la 1 y la 2 son las de V2).
+- **MENOR** sube al añadir algo opcional (un campo en un mensaje, un modo de escritura nuevo). Quien
+  lee ignora las claves que no conoce.
+- **MAYOR** sube al cambiar o quitar algo. Python **se niega a conducir** si la versión MAYOR del mod
+  no es la suya y lo dice con un mensaje claro (plan, regla 4). El mod hace lo mismo con la
+  configuración: si su versión MAYOR no coincide, la rechaza (§ 8) y no acepta órdenes.
+- Además de la versión del contrato, el mod dice su `build` (como el lab: `20261205a`), y Python la
+  guarda en los logs.
+
+## 3. Transporte: ficheros
+
+Carpeta `%TEMP%\TSW6BridgeV3\`, distinta de la de V2 (`%TEMP%\TSW6Bridge\`), para que los dos no se
+pisen (H.11). Todo es **UTF-8** y **JSON** (H.4): un objeto por fichero o uno por línea.
+
+| Fichero | Lo escribe | Cómo | Qué lleva |
+| --- | --- | --- | --- |
+| `mod.jsonl` | mod | añade líneas; lo vacía al empezar partida | `saludo` y `evento` (pocos, § 4 y § 9) |
+| `catalogo.json` | mod | lo reescribe entero | el catálogo del tren (§ 4.2) |
+| `ciclo.json` | mod | lo reescribe en cada ciclo | el último `ciclo` (§ 6) |
+| `config.json` | Python | fichero temporal + `os.replace` (atómico) | la `config` (§ 5) |
+| `orden.json` | Python | fichero temporal + `os.replace` (atómico) | la última `orden` (§ 7) |
+
+Reglas:
+
+1. **Python escribe de forma atómica** (temporal y renombrar), así el mod nunca lee una orden a
+   medias.
+2. **El mod reescribe `ciclo.json` con una sola escritura.** Python puede leerlo justo cuando está
+   vacío o a medias: si el JSON no es válido o `seq` no ha avanzado, lo descarta y espera al
+   siguiente. Así funcionaba `GetData.txt` en V2 (FACT, R-10). INFERENCE: en Lua no hay
+   renombrado atómico en Windows (`os.rename` falla si el destino existe), por eso no se usa.
+3. **`ciclo.json` se sobrescribe; no se acumula.** El histórico lo graba Python en sus logs (F.3).
+   FACT (captura `092942`): una muestra de la M3A con los 109 campos del lab ocupa ~4,6 KB;
+   acumulada a 10 Hz serían ~165 MB por hora.
+4. **El transporte va detrás de una interfaz** en los dos lados (H.4). Se cambia a pipe, socket o
+   memoria compartida solo si R-03 demuestra que el disco es el cuello de botella; los mensajes no
+   cambian.
+
+## 4. Al cargar el tren
+
+### 4.1 `saludo` (mod → `mod.jsonl`)
+
+Cuando el jugador ya tiene tren (después de `InitGameState` y con el actor válido), el mod vacía
+`mod.jsonl` y escribe:
+
+```json
+{
+  "tipo": "saludo",
+  "contrato": "3.0",
+  "build": "20261205a",
+  "ue4ss": "4.0.0",
+  "sesion": "20261205T091138Z",
+  "clase": "RVM_NYH_MNR_M3a-A_C",
+  "hora_utc": "2026-12-05T09:13:57Z",
+  "capacidades": {
+    "familias": ["Simulation", "Property", "Function", "DriverAid", "HUD.Objetivo", "Carga", "Tren", "Clima", "Juego"],
+    "modos_escritura": ["entrada"],
+    "max_campos": 200
+  }
+}
+```
+
+- `clase` es la clase UE del actor. **Python** saca el id del tren con `trenes/indice.txt` (el mod no
+  sabe dónde está el repo, H.2).
+- `capacidades` dice lo que sabe hacer **esta build** del mod: qué familias de nombres canónicos
+  entiende (0005 I.3), en qué modos sabe escribir un mando (§ 7.2) y cuántos campos acepta en la
+  suscripción. Lo que tiene **este tren** lo dice el catálogo.
+
+### 4.2 `catalogo` (mod → `catalogo.json`)
+
+Justo después del saludo, fuera del ciclo, el mod hace el catálogo (H.9a: siempre, en cada sesión) y
+lo escribe en `catalogo.json`. El formato es el del lab (`tsw6-lab/1`, ya probado: 19 ms con UE4SS
+v4), que pasa a llamarse `tsw6-catalogo/1`: mandos con sus propiedades, nodos de Simulation con su
+estado (`ok`, `sin_nodo`, `error`), contexto (DriverAid, objetivo, formación, clima) y errores.
+
+Al terminar, el mod añade a `mod.jsonl`:
+
+```json
+{"tipo": "evento", "evento": "catalogo", "ms": 19, "resumen": {"mandos": 58, "nodos": 105, "sim": {"ok": 864, "sin_nodo": 520, "error": 0}}}
+```
+
+Python guarda una copia en `trenes/<id>/investigacion/<sesión>/` y compara el resumen con el de la
+última versión del juego (0004: detectar cambios del juego).
+
+### 4.3 Sin configuración
+
+Hasta recibir una configuración válida, el mod **publica `ciclo` solo con los campos básicos** y
+**no acepta órdenes**. Los campos básicos son los que tiene cualquier tren del juego (no dependen del
+tren): `Function.HUD_GetSpeed.Speed (ms)`, `DriverAid.Data.SpeedLimit` y `Juego.Hora`.
+
+## 5. `config` (Python → `config.json`)
+
+Python la escribe al recibir el `saludo`, con los datos del tren y de la configuración resuelta
+([estructura.md § 5](estructura.md#5-configuración-por-capas)):
+
+```json
+{
+  "tipo": "config",
+  "contrato": "3.0",
+  "generacion": 1,
+  "periodo_ms": 100,
+  "lento_cada": 10,
+  "suscripcion": [
+    { "nombre": "Function.HUD_GetSpeed.Speed (ms)" },
+    { "nombre": "MasterController.Property.CurrentInputValue" },
+    { "nombre": "Simulation/A-23 Braking Computer.BrakePos" },
+    { "nombre": "HUD.Objetivo.DistanciaParada", "lento": true }
+  ],
+  "mandos": {
+    "freno": { "componente": "MasterController", "modo": "entrada", "rango": [0.27, 0.72] }
+  },
+  "ancho": { "activo": false }
+}
+```
+
+- `generacion` sube cada vez que Python cambia la configuración. El mod la relee cuando una `orden`
+  trae una generación nueva (§ 7), y no en cada ciclo.
+- `suscripcion`: los **nombres canónicos** que se leen en cada ciclo, sacados de los valores de
+  `campos.json`. El mod no conoce los nombres genéricos: la traducción se queda en Python. `lento`
+  = solo una de cada `lento_cada` vueltas (como `LENTO_CADA` del lab: TrackData y objetivo).
+- `mandos`: qué ejes se pueden escribir, con qué componente, en qué modo (§ 7.2) y en qué rango. Las
+  claves de eje son genéricas (`freno`, más adelante `traccion`, `freno_independiente`…). La v1
+  solo escribe `freno` (A.3).
+- `ancho`: el canal ancho de 0004 (H.9b). Si está activo, el mod manda a ~1 Hz, repartido entre
+  ciclos, el resto de campos baratos del catálogo, en el `ciclo`, bajo `ancho`.
+- El mod **valida** todo: un nombre que no entiende, un componente que no existe o un modo que no
+  sabe hacer **rechazan la configuración entera** (evento `config_rechazada` con la lista de
+  motivos). No se aplica a medias.
+- Si se acepta, evento `config_aplicada` con la generación, y desde ese ciclo `ciclo.config` la
+  lleva.
+
+## 6. `ciclo` (mod → `ciclo.json`)
+
+Cada `periodo_ms` (100 ms por defecto: 10 Hz; en el lab, 109 campos cuestan 4 ms de mediana y 10 ms en el p95,
+captura `092942`):
+
+```json
+{
+  "tipo": "ciclo",
+  "seq": 1234,
+  "t": 123.4,
+  "ms": 4.1,
+  "config": 1,
+  "v": {
+    "Function.HUD_GetSpeed.Speed (ms)": 10.03,
+    "MasterController.Property.CurrentInputValue": 0.45,
+    "Simulation/A-23 Braking Computer.BrakePos": -1.8
+  },
+  "fallos": { "HUD.Objetivo.DistanciaParada": "ausente" },
+  "orden": { "id": 42, "estado": "aplicada", "ejes": { "freno": { "pedido": 0.45, "leido": 0.45 } } },
+  "latido": { "ultimo": 1201, "edad_s": 0.1 }
+}
+```
+
+- `seq` sube de uno en uno desde el saludo. `t` = segundos desde el saludo (`os.clock`). `ms` = lo
+  que ha costado leer este ciclo (como en el lab).
+- `v`: un valor por nombre suscrito, **crudo** (H.3). Los campos `lento` aparecen solo en los ciclos
+  en que se leen; Python guarda el último.
+- `fallos`: solo los campos que no han dado valor, con el motivo (principio 4 del mod):
+  - `ausente`: el juego no lo tiene ahora (p. ej. `HUD.Objetivo.Carga.*` fuera del paso de carga, o
+    los del `MoveTo` durante la carga: R-14). Es normal.
+  - `error`: estaba y no se ha podido leer (excepción en `pcall`). Python lo cuenta y avisa si se
+    repite.
+- `orden`: cómo va la última orden recibida (§ 7.3).
+- `latido`: el último `latido` de Python que ha visto el mod y hace cuánto (H.7).
+
+## 7. `orden` (Python → `orden.json`)
+
+Python la reescribe en cada vuelta de su bucle, aunque no cambie nada (así sirve de latido):
+
+```json
+{ "tipo": "orden", "latido": 1201, "config": 1, "id": 42, "ejes": { "freno": 0.45 } }
+```
+
+### 7.1 Reglas
+
+- `latido` sube en cada escritura. `id` sube **solo cuando cambia lo que se pide**. El mod aplica una
+  orden cuando ve un `id` nuevo; con el mismo `id`, solo anota el latido.
+- `config`: la generación con la que Python ha calculado la orden. Si no es la que tiene el mod, el
+  mod primero relee `config.json` (§ 5) y después aplica.
+- Un eje que no está en `config.mandos`, o un valor fuera de `rango`, **rechaza la orden** (estado
+  `rechazada`, con el motivo). No se recorta en silencio.
+- El mod lee `orden.json` **una vez por ciclo**, dentro del hilo del juego, con `pcall`.
+
+### 7.2 Modos de escritura
+
+| Modo | Qué hace el mod | Tren | Estado |
+| --- | --- | --- | --- |
+| `entrada` | `SetCurrentInputValue(valor)` en el componente, de una vez | M3A (`MasterController`) | v1 |
+| `peldaño` | Un peldaño por ciclo hacia la muesca pedida, confirmando con lo que lee (regla de V2) | 323 | Fase 4 |
+
+- El **ritmo** al mover la palanca (p. ej. no saltar de 0,72 a 0,27 de golpe) lo decide Python, no el
+  mod. V2 lo hacía en Python (`MC_IPC_FRACTION_STEP`), FACT `CANAL_CONTROL.md`.
+- Nunca `BeginChangingVHID` en el ciclo (bloquea el teclado: regla heredada de V2).
+
+### 7.3 Confirmación
+
+En `ciclo.orden`:
+
+| `estado` | Significa |
+| --- | --- |
+| `aplicada` | El mod la ha escrito; `ejes.<eje>.leido` es lo que lee el componente después |
+| `en_curso` | Modo `peldaño`: va camino de la muesca pedida |
+| `rechazada` | No se ha aplicado; `motivo` dice por qué |
+| `fallo` | El juego ha dado error al escribir; `motivo` lleva el error del `pcall` |
+
+Python considera una orden **confirmada** cuando `leido` coincide con `pedido` (con la tolerancia
+del eje, que está en `tren.json`). Si no se confirma en N ciclos, la reenvía con un `id` nuevo. N y
+la tolerancia son datos del tren (V2: ~120 ms y 3 reintentos, `AsyncCommandWriter`).
+
+## 8. Fallos y casos raros
+
+| Caso | Qué hace el mod | Qué hace Python |
+| --- | --- | --- |
+| Python deja de escribir `orden.json` | **Nada**: el último mando se queda; `latido.edad_s` crece (H.7, opción a) | Al volver, sigue; si `edad_s` > 2 s, lo anota |
+| Versión MAYOR distinta | Rechaza la `config` (evento `config_rechazada`) | No conduce; avisa con las dos versiones |
+| Cambio de partida o de tren | Evento `fin_partida`; nuevo `saludo` y catálogo con el tren nuevo; config vacía | Vuelve a empezar desde § 4 |
+| El actor deja de ser válido | Deja de leer y de escribir; evento `actor_invalido` | Deja de mandar órdenes |
+| `ciclo.json` ilegible o `seq` sin avanzar | — | Descarta y espera; si pasan más de 1 s, avisa |
+| Un campo da `error` en cada ciclo | Sigue leyendo los demás | Si un campo de una política activa falla, esa política se apaga y lo dice |
+
+**Seguridad (H.7):** el mod nunca suelta ni aplica el freno por su cuenta. Un *watchdog* que pase a
+neutro o frene si Python se cae es una decisión de seguridad que se probará en el juego antes de
+activarla (ADR aparte).
+
+## 9. Eventos (`mod.jsonl`)
+
+Una línea por evento, con `tipo: "evento"`, `evento`, `t` y lo propio de cada uno:
+
+| `evento` | Cuándo |
+| --- | --- |
+| `catalogo` | Catálogo escrito (§ 4.2) |
+| `config_aplicada` / `config_rechazada` | Al leer una `config` (con `generacion` y `motivos`) |
+| `actor_invalido` | El tren ya no es válido |
+| `fin_partida` | `InitGameState` de una partida nueva |
+| `error` | Excepción fuera de un campo concreto (con el texto del `pcall`) |
+
+Pocos por sesión: no van en el ciclo, para que `ciclo.json` siga siendo pequeño.
+
+## 10. Dudas abiertas
+
+- **C1. Frecuencia: 10 Hz.** V2 iba a ~20 Hz enganchado a `ReceiveTick`. El lab va a 10 Hz con
+  `LoopAsync` (medido: 4 ms de mediana por lectura de 109 campos, 10 ms en el p95). *Recomendación:* 10 Hz por defecto (`periodo_ms` es un dato
+  de la config) y medir la latencia leer → decidir → mando aplicado en el paso M4 (R-03). Si para
+  parar a ±2 m (A.5) hiciera falta más, se sube sin cambiar el contrato.
+- **C2. Campos básicos sin config (§ 4.3).** *Recomendación:* velocidad, límite y hora. Así Python
+  ve que el mod está vivo antes de mandar la config.
+- **C3. Los nombres genéricos se quedan en Python (§ 5).** El mod recibe y devuelve nombres
+  canónicos. *Recomendación:* sí. El mod no necesita saber qué es «velocidad», y `campos.json` sigue
+  siendo la única fuente.
+- **C4. Orden que no se confirma.** *Recomendación:* N y la tolerancia como datos del tren (§ 7.3),
+  empezando con lo de V2 (~120 ms, 3 reintentos). Si tras los reintentos sigue sin confirmar, Python
+  deja de conducir y avisa.
+- **C5. Hoja de ruta del mod con la M3A primero.** El borrador ponía la 323 en M2. *Recomendación:*
+  M2 = `TSW6Bridge` mínimo con la M3A (modo `entrada`); M3 = la 323 sin tocar el núcleo de Python
+  (modo `peldaño`, Fase 4).
