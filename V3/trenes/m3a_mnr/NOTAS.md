@@ -26,6 +26,9 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   - Lo que tarda es el cilindro: con 0,45 desde neutro, 63 % en ~1,4 s (101 → 414 kPa en ~3 s);
     con freno ya aplicado, 0,5–0,8 s. `BrakePos`: 0,64 → −1,15; 0,50 → −2,23; 0,45 → −2,62;
     0,40 → −3,01; 0,27 → −4,0; 0,72 → 0.
+  - Con el puente `20261205m2b` (reaplica la orden, contrato § 7.2) cada cruce llega con **una
+    orden** en 2 ciclos (~0,2 s); pedir 0,68 o 0,66 hace parpadear la palanca 5 ciclos y queda en
+    0,72 / 0,64 (`saltos_3_reaplicar_m2b.jsonl`).
 - Los B1/B2/B3 de V2 (0,64 · 0,45 · 0,27, en `data/vehicles/m3a_mnr.json`) eran tres puntos de esa
   zona continua. En V3 el freno de la M3A se trata como **eje analógico**.
 - FACT/INFERENCE (R-12): **freno híbrido** reostático + aire; la palanca pide **deceleración**

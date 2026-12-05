@@ -32,10 +32,17 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   textos los concatenaba); el informe dice ahora reloj del mod, `ms` y edad del latido (contada desde
   el primer latido de esta prueba: el mod guarda el de la anterior, misma generación de config).
 
+- **Decisión del usuario → [0009](decisiones/0009-el-mod-cruza-las-muescas.md): la muesca la
+  cruza el mod** (frente a «que Python mande dos órdenes»): en modo `entrada`, si lo leído se aleja
+  de lo pedido, reescribe lo mismo una vez por ciclo, como mucho 5 por orden (`reaplicada` en el ciclo; contrato § 7.2/7.3, build
+  `20261205m2b`). No sabe dónde están las muescas: sirve para otros trenes. **Probado en el
+  juego:** 0,72 ↔ 0,45 y 0,72 ↔ 0,27 llegan con una orden en 2 ciclos; 0,68/0,66 parpadean 5
+  ciclos y quedan en 0,72/0,64 sin mover `BrakePos`. Humo OK (1 reaplicación).
+
 **Siguiente — empezar por aquí:**
 
-1. **Decidir** quién cruza la muesca 0,64 (el mod reaplicando la orden hasta leer el valor, o el
-   adaptador con dos órdenes) y cómo dice `fisica.json` que entre 0,64 y 0,72 hay un hueco (ADR).
+1. `fisica.json` y su esquema: decir el hueco 0,64–0,72 de la M3A (el núcleo nunca pide dentro) y
+   cambiar el punto 0,66 por 0,64 (deuda).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
    dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
 3. Sin juego: seguir la Fase 2 (arnés de V2, comparación por resultados y episodios, 0008).
