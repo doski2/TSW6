@@ -65,7 +65,7 @@ def dump(out: Path, sessions: list[Path]) -> int:
                     snap,
                     learner=learner,
                     station_distance_m=float(stn) if stn and stn > 0 else None,
-                    station_fsm=t.get("fsm"),
+                    station_fsm=t.get("stn_fsm", t.get("fsm")),  # los ticks lo guardan como stn_fsm (R-02 de V3)
                 )
                 c = d.command
                 row = [
