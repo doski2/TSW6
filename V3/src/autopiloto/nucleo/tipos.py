@@ -81,6 +81,8 @@ class Modo(StrEnum):
     """Un sistema de seguridad frena: no se manda nada."""
     EMERGENCIA = "emergencia"
     """No se llega ni con el máximo de servicio: máximo de servicio y fallo de planificación."""
+    SIN_DATOS = "sin_datos"
+    """Falta la velocidad: no se manda nada (el mod deja la última orden) y la traza lo dice."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,5 +109,7 @@ class Decision:
 class Orden:
     """Lo que sale hacia el mod: posición de cada eje y acciones (contrato § 7)."""
 
+    id: int = 0
+    """Lo pone ``nucleo.paso()`` (contrato § 7): sube solo si cambia lo pedido o se reenvía."""
     ejes: Mapping[str, float] = field(default_factory=dict[str, float])
     acciones: tuple[Accion, ...] = ()

@@ -170,3 +170,16 @@ def mandar(
     posicion = round(posicion, 4)
     nueva = MemoriaCurva(t, posicion, correccion, desde)
     return Orden(ejes={EJE: posicion}, acciones=decision.acciones), nueva
+
+
+@dataclass(frozen=True, slots=True)
+class MandoCurva:
+    """La familia tal como la usa ``nucleo.paso()`` (``FamiliaMando``)."""
+
+    perfil: PerfilCurva
+
+    def mandar(
+        self, decision: Decision, mundo: EstadoMundo, memoria: object
+    ) -> tuple[Orden, MemoriaCurva]:
+        previa = memoria if isinstance(memoria, MemoriaCurva) else MemoriaCurva()
+        return mandar(decision, mundo, self.perfil, previa)

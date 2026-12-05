@@ -2,7 +2,7 @@
 
 Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba. Los meses anteriores
 están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimiento.md § 6):
-[2026-11](sesiones/2026-11.md).
+[2026-11](sesiones/2026-11.md), [2026-12](sesiones/2026-12.md).
 
 ---
 
@@ -82,7 +82,12 @@ de `tren.json` con varios sistemas, calidad); 17 tests. **Paso 3 hecho:** `nucle
 `factor_freno`; entre muescas la válida con más freno (0,68 → 0,64); `emergencia` al fondo; `ceder`
 sin ejes; corrección por deceleración medida pasado el retardo (deuda); ritmo `ritmo_por_s` en
 `tren.json` (1,0/s), saltando huecos. La confirmación con `ciclo.orden` va en el paso 5. 22 tests.
-Siguiente: paso 5 (`nucleo.paso()` y la `Traza`).
+**Paso 5 hecho:** `nucleo/paso.py` (`paso(memoria, lectura, piezas)`; `FamiliaMando` como
+Protocol; `sin_datos` si falta la velocidad), `nucleo/envio.py` (confirmación con `ciclo.orden`: id nuevo
+si cambia lo pedido, reenvío a los 8 ciclos o si se rechaza, 3 reintentos y luego `perdida`: no
+conduce), `nucleo/traza.py` (`linea()` a JSON), `autopiloto/montaje.py` (único que conoce núcleo,
+políticas y familias) y `adaptadores/mod/lectura.py` (`Ciclo` → `Lectura`); 11 tests.
+Siguiente: paso 6 (simulador con `fisica.json` y los episodios de V2).
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
@@ -251,54 +256,3 @@ recomendación y pidió «algún límite de líneas, algo que pueda crecer».
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches
    (factor de freno de `formaciones.json`), dónde se separan `DistanciaParada` y `Cabeza` (0006),
    nombre de la ruta (R-15).
-
----
-
-## 2026-12-05 — Prueba del lab 20261120a en el juego (M3A, servicios 508 y 308) y UE4SS v4 instalada
-
-**Hecho:**
-
-1. **UE4SS v4.0.0 revisada** (sale el 12-11). Seguimos en **v3.0.1** (confirmado en `UE4SS.log`).
-   Qué nos tocaría al actualizar: instalación en `Win64\ue4ss\` (mods en `ue4ss\Mods`);
-   `LoopAsync` en desuso (sigue funcionando; sustituto `LoopInGameThreadWithDelay`); `FName(texto)`
-   crea el nombre si no existe (inofensivo); `UEHelpers` v3. Lo demás que usamos no cambia.
-   `lab_instalar.ps1` ya detecta las dos estructuras por dónde está `UE4SS.dll` (`-Mods` para fijarla).
-2. Alerta Dependabot 1 (`katex`, vía `markdownlint`, solo desarrollo) descartada: no se usa.
-3. **Lab 20261120a probado**: sin cuelgues, `LEER_ANDEN` no da problemas. Sesión
-   `20261205T082829Z` (catálogo + 2 capturas). Resultados en
-   [R-14 § Resultados con lab 20261120a](investigaciones/R-14-datos-para-frenar.md#resultados-con-lab-20261120a-2026-12-05-m3a-servicio-508)
-   y `trenes/m3a_mnr/NOTAS.md`; `fisica.json` actualizado. Lo principal:
-   - Formación, masa, longitudes (**en metros**), clima y la nota del juego se leen bien.
-   - `Cabeza` vale al parar (51 m corto → 88,6 %; 2 m pasado → 100 %) pero no desde lejos;
-     `DistanciaParada` sí sirve desde lejos.
-   - Embarque terminado = `Carga.bIsConditionMet`; el paso `Cargo` solo existe en la estación.
-   - Distancia de frenado del juego = distancia **de confort** (v²/(2·0,447)).
-   - Freno hasta 0,32 → 0,87 m/s². El máximo no está claro: ajuste lineal 1,0 m/s² frente a ACSES
-     1,1–1,25. Falta una frenada a 0,27.
-   - 7 campos no llegan nunca (andén, `VelMaxFormacion`, tiempos de la carga).
-4. Herramientas: `analisis_freno.py --tren X <ficheros>` ya no duplica capturas (con ficheros usa
-   solo esos); `analisis_parada.py` dice metros. Nombre genérico `longitud_cm` → **`longitud_m`**
-   (`campos.json`, ADR 0005 I.2, ejemplo).
-5. **UE4SS v4.0.0 instalada** (decisión del usuario: instalación limpia y adaptar V2). Copia de la
-   v3 en `Documents\TSW6\ue4ss_v3_backup_20261205`. Ajustes conservados: motor 4.26, dx11; `mods.txt`
-   con los mismos activos (la v4 trae CheatManagerEnabler, BPModLoader y BPML encendidos: apagados).
-   Mods de V2 copiados a `ue4ss\Mods` (apagados). V2 adaptada: `install_ue4ss_probe.bat` e
-   `install_ue4ss_explorer.bat` eligen `ue4ss\Mods` o `Win64\Mods`; `lua_probe_perf.py` busca
-   `UE4SS.log` en `ue4ss\` (3 tests nuevos).
-6. **Prueba con la v4** (sesión `20261205T091138Z`, servicio 308, 8 coches): carga bien, lecturas
-   iguales que la v3, catálogo 19 ms (v3: 90 ms) y `Tren.AndenDentro`/`AndenLado` **ya llegan**.
-   Detalle en [R-14 § Con UE4SS v4](investigaciones/R-14-datos-para-frenar.md#con-ue4ss-v400-2026-12-05-sesión-20261205t091138z-servicio-308-8-coches).
-   - **Freno a fondo (0,27) = 0,91 m/s² en marcha** (1,05 por debajo de 4 m/s). Cierra el máximo.
-   - **Freno combinado**: eléctrico con tope ~3,3 kN/eje + aire; se apaga por debajo de ~4 m/s y el
-     tren frena ~15 % más al final con la misma palanca.
-   - Masa: 8 coches/460 t frenan un 6–9 % menos que 6/330 t: el tren compensa casi toda la carga.
-   - Lado de puertas confirmado: 1 izquierda, 2 derecha. `LongitudFormacion` del objetivo = cm − 5,2 m.
-7. `analisis_freno.py`: secciones nuevas **4. Freno combinado** y **5. Por formación**; ya no
-   descarta la palanca a fondo como si fuera ACSES; salta líneas a medias. `campos.json`: `coches`,
-   `freno_dinamico`, `fuerza_aire_eje_n`, `fuerza_motor_eje_n`.
-
-**Notas de la prueba:** con la v3, el primer Shift+F9 no se registró y la captura empezó en el
-andén; la segunda se paró en marcha. Conviene mirar el log tras cada Shift+F9.
-
-**Planificación de V3:** Claude propuso cerrar la Fase 0 (preguntas pendientes, ADR 0006 y orden de
-trenes); el usuario la revisó en la sesión siguiente (arriba).
