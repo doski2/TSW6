@@ -37,7 +37,7 @@ falla. No dice cómo está hecho el mod por dentro: eso irá en `docs/mod-lua.md
 ## 2. Versiones
 
 - La versión del contrato es `MAYOR.MENOR`. Esta es la **3.1** (la 1 y la 2 son las de V2).
-  **3.1** (2026-12-06, build `20261206m2d`): orden «suelto» (§ 7.1).
+  **3.1** (2026-12-06, build `20261206m2d`): orden «suelto» (§ 7.1), probada en el juego.
 - **MENOR** sube al añadir algo opcional (un campo en un mensaje, un modo de escritura nuevo). Quien
   lee ignora las claves que no conoce.
 - **MAYOR** sube al cambiar o quitar algo. Python **se niega a conducir** si la versión MAYOR del mod

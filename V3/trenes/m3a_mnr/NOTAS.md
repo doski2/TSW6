@@ -29,6 +29,10 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   - Con el puente `20261205m2b` (reaplica la orden, contrato § 7.2) cada cruce llega con **una
     orden** en 2 ciclos (~0,2 s); pedir 0,68 o 0,66 hace parpadear la palanca 5 ciclos y queda en
     0,72 / 0,64 (`saltos_3_reaplicar_m2b.jsonl`).
+- FACT (puente `20261206m2d`, `humo_puente --suelto`, 2026-12-06): tras la orden «suelto» el jugador
+  mueve la palanca con el teclado y el mod no la toca. **Mientras se mueve se leen posiciones de paso
+  entre muescas** (0,65, 0,68, 0,705, 0,73) que luego se asientan (0,64, 0,72): una lectura suelta
+  de `CurrentInputValue` no es por fuerza una posición estable.
 - **Cómo guarda el juego las muescas** (SDK `cxxheaders-20261113-m3a`, `TS2Prototype.hpp`):
   `UIrregularLeverComponent` tiene `Notches: TArray<FIrregularLeverNotch>` con
   `{MinimumInputValue, MaximumInputValue, bBlocker}` y `ValueMap: TArray<{InputValue, OutputValue,

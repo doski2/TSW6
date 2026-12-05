@@ -102,7 +102,9 @@ espera a los datos del juego. CI en verde (run 47583633005).
 **Después del cierre** (usuario: «la 323 más adelante; un plan para meter un tren nuevo por fases»;
 «suelto, hazlo»; «ACSES: me informo y te paso cómo funciona»):
 - **Contrato 3.1, orden «suelto»** (build `20261206m2d`): ejes vacíos con `id` nuevo; el mod deja de
-  reaplicar; Python la manda al quedarse sin ejes. Busted 123, pytest 366. Sin probar en el juego.
+  reaplicar; Python la manda al quedarse sin ejes. Busted 123, pytest 367. **Probada en el juego** (`humo_puente --suelto`, HUMO OK, 9,3 Hz): con el
+  «suelto» confirmado, el usuario movió la palanca 30 s (0,39 → 0,73 → 0,64) y el mod no la devolvió.
+  De paso: mientras se mueve con el teclado se leen posiciones de paso entre muescas (NOTAS).
 - **[tren-nuevo.md](../docs/tren-nuevo.md):** procedimiento T0–T9 para un tren nuevo (qué traer,
   cómo medir, herramienta, dónde se guarda, cuándo está hecho) y la lista de lo que hay que saber.
 - **ACSES:** el usuario busca cómo funciona; con eso se decide si y cómo simularlo (deuda).
@@ -113,7 +115,6 @@ el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
 **Siguiente — empezar por aquí:**
 
 0. **Fase 4** (la 323, más adelante): seguir [tren-nuevo.md](../docs/tren-nuevo.md) desde T0.
-   Con juego antes: probar la orden «suelto» (`humo_puente`, build `20261206m2d`).
 1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
    el aire (para que el agente la detecte y no arranque sin aire).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
