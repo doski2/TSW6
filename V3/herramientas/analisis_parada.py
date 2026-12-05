@@ -58,7 +58,7 @@ C = {
 }
 GENERICOS = {"v": "velocidad_ms", "a": "aceleracion_ms2", "hora": "hora", "llegado": "parado_ok",
              "recta": "dist_parada_centro_m", "cabeza": "dist_parada_m", "embarque": "embarque_ok",
-             "lado_desb": "puertas_lado", "masa": "masa_kg", "lf": "longitud_cm"}
+             "lado_desb": "puertas_lado", "masa": "masa_kg", "lf": "longitud_m"}
 LADO = {0: "ninguno", 1: "izquierda", 2: "derecha", 3: "ambos"}
 
 
@@ -121,7 +121,7 @@ def formacion(ms):
                   f"· masa {fmt(v.get(C['masa']), 0)} kg · coches {fmt(v.get(C['coches']), 0)}",
                   f"· cabina nº {fmt(v.get(C['cabina']), 0)} · confort {fmt(v.get(C['confort']), 3)} m/s²",
                   f"· lluvia {fmt(v.get(C['lluvia']), 2)} · humedad {fmt(v.get(C['humedad']), 2)}")
-            print("  (INFERENCE: longitudes en cm; si «longitud coche» ≈ 2600, el coche mide ≈ 26 m)")
+            print("  (longitudes en m: confirmado en 20261205, 25,5 m por coche)")
             return
     print("Formación: — (captura anterior a 20261120a)")
 
@@ -187,7 +187,7 @@ def frenado(ms):
         vel, a, d = v.get(C["v"]), v.get(C["a"]), v.get(C["frenado_juego"])
         propia = vel * vel / (2 * -a) if isinstance(a, (int, float)) and a < -0.05 else None
         print(f"  {vel:6.1f}   {fmt(d)}    {fmt(propia)}    {fmt(a, 2)}")
-    print("  (INFERENCE: si «juego» ≈ v²/(2·0,45) es la distancia de confort; unidades por confirmar)")
+    print("  (en m; confirmado en 20261205: «juego» = v²/(2·|DecelConfort|), la distancia a la deceleración de confort)")
 
 
 def main(args):

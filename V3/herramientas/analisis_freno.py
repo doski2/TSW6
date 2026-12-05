@@ -3,6 +3,7 @@
 Uso:
     python -I analisis_freno.py <captura.jsonl> [<captura.jsonl> ...]
     python -I analisis_freno.py --tren m3a_mnr          # todas las capturas del tren
+    python -I analisis_freno.py --tren m3a_mnr <captura.jsonl> ...  # solo esas, con los campos del tren
     python -I analisis_freno.py --tren m3a_mnr --largo 260
 
 Tres análisis, en Python puro (sin numpy):
@@ -13,6 +14,10 @@ Tres análisis, en Python puro (sin numpy):
 2. Curva palanca → deceleración en régimen (palanca quieta ≥ 2 s), restando la deriva. También
    frente a `A-23 Braking Computer.BrakePos` (M3A) si está en la captura.
 3. Respuesta a cambios de palanca: tiempo muerto (10 %) y constante de tiempo (63 %).
+4. Freno combinado (M3A): reparto entre freno eléctrico (motores, `PowertrainForceAtWheel`) y de
+   aire (`FrictionForceAtWheel`) por palanca y velocidad, y a qué velocidad se apaga el eléctrico.
+5. Curva palanca → deceleración por formación (nº de coches y masa con viajeros): ¿frena igual
+   un tren más pesado con la misma palanca?
 
 Los nombres de los campos salen de `trenes/<id>/campos.json` (ADR 0005 I.7; el tren se saca de
 `--tren` o de la ruta de la captura). CAMPOS solo es el valor por defecto (M3A). El neutro de la
@@ -36,13 +41,22 @@ CAMPOS = {
     "bp": "Simulation/A-23 Braking Computer.BrakePos",
     "cil": "Simulation/BrakeCylinder_1.Pressure",
     "amps": "Function.HUD_GetAmmeter.Amps",
+    "dyn": "Simulation/A-23 Braking Computer.FrontDynamicBrakeForce",
+    "fric": "Simulation/Axle_1_1.FrictionForceAtWheel",
+    "mot": "Simulation/Axle_1_1.PowertrainForceAtWheel",
+    "masa": "Tren.MasaFormacion",
+    "coches": "Tren.Coches",
 }
 # Clave interna → nombre genérico de campos.json.
 GENERICOS = {"v": "velocidad_ms", "a": "aceleracion_ms2", "L": "mando_freno", "g": "pendiente_eje",
-             "bp": "demanda_freno", "cil": "cilindro_pa", "amps": "amperios"}
+             "bp": "demanda_freno", "cil": "cilindro_pa", "amps": "amperios",
+             "dyn": "freno_dinamico", "fric": "fuerza_aire_eje_n", "mot": "fuerza_motor_eje_n",
+             "masa": "masa_kg", "coches": "coches"}
+TRAMOS_V = [0, 1, 2, 3, 4, 6, 8, 10, 15, 20, 25, 35]  # m/s, para el freno combinado
 NEUTRO = 0.72          # palanca en neutro (M3A; fisica.json lo sustituye)
 FRENO_MAX = 0.66       # por debajo: zona de freno continuo
-ACSES = -3.99          # BrakePos ≤ esto = freno máximo (ACSES o palanca a fondo): se excluye
+ACSES = -3.99          # BrakePos ≤ esto = freno máximo: si la palanca no está a fondo, es ACSES
+PALANCA_MAX = 0.29     # palanca a fondo (0,27 → BrakePos −4): ese −4 sí es de la palanca
 LARGOS = [0, 52, 104, 156, 208, 260, 312, 416]
 
 
@@ -91,7 +105,12 @@ def rmse(X, y, co):
 def cargar(ruta):
     """Muestras de una captura con dv/dt centrada (±5 muestras), distancia recorrida y tiempo
     desde el último cambio de palanca."""
-    ms = [json.loads(l) for l in open(ruta, encoding="utf-8")]
+    ms = []
+    for linea in open(ruta, encoding="utf-8"):
+        try:
+            ms.append(json.loads(linea))
+        except json.JSONDecodeError:
+            pass  # línea a medias: captura en curso o cortada al cerrar el juego
     ms = [m for m in ms if m.get("tipo") == "muestra"]
     filas = []
     for i, m in enumerate(ms):
@@ -140,6 +159,11 @@ def poner_media(filas, tiene_g, largo):
         f["gm"] = (C[k] - C[j]) / (S[k] - S[j]) if S[k] - S[j] > 0.9 * largo else None
 
 
+def es_acses(f):
+    """Freno máximo que no pide la palanca: lo ha puesto ACSES (se excluye de la curva)."""
+    return f["bp"] is not None and f["bp"] <= ACSES and f["L"] > PALANCA_MAX
+
+
 def es_deriva(f):
     return (abs(f["L"] - NEUTRO) < 0.005 and f["v"] > 3 and f["dv"] is not None
             and (f["cil"] is None or f["cil"] < 1.1) and abs(f["amps"] or 0) < 5)
@@ -177,7 +201,7 @@ def curva(capturas, largo, co):
         poner_media(filas, tiene_g, largo)
         for f in filas:
             if (0.2 < f["L"] < FRENO_MAX and f["v"] > 0.3 and f["dv"] is not None and f["dt_L"] >= 2.0
-                    and f["gm"] is not None and (f["bp"] is None or f["bp"] > ACSES)):
+                    and f["gm"] is not None and not es_acses(f)):
                 f["dec"] = -(f["dv"] - (co[0] + co[1] * f["v"] ** 2 + co[2] * f["gm"]))
                 seg.append(f)
     if not seg:
@@ -206,6 +230,81 @@ def curva(capturas, largo, co):
         c3 = lstsq(X3, [f["dec"] for f in con_bp])
         print(f"  BrakePos = {c2[0]:.3f} {c2[1]:+.3f}·palanca  (−1 en {(-1 - c2[0]) / c2[1]:.3f}, −4 en {(-4 - c2[0]) / c2[1]:.3f})")
         print(f"  decel = {c3[0]:+.3f} {c3[1]:+.3f}·BrakePos  (−4 → {c3[0] - 4 * c3[1]:.2f} m/s²)")
+    return seg
+
+
+def media(xs):
+    xs = [x for x in xs if x is not None]
+    return sum(xs) / len(xs) if xs else None
+
+
+def tramo_v(v):
+    for lo, hi in zip(TRAMOS_V, TRAMOS_V[1:]):
+        if lo <= v < hi:
+            return lo, hi
+    return TRAMOS_V[-2], TRAMOS_V[-1]
+
+
+def combinado(seg):
+    """Reparto eléctrico/aire en régimen (las muestras de la sección 2), por palanca y velocidad."""
+    print("\n== 4. Freno combinado: eléctrico (motores) + aire, por palanca y velocidad ==")
+    seg = [f for f in seg if f.get("fric") is not None and f.get("mot") is not None]
+    if not seg:
+        print("  sin datos de fuerzas en rueda (captura anterior o tren sin esos campos)")
+        return
+    print("  Fuerzas del eje 1 del coche de cabina, en kN. % eléctrico = |motor| / (aire + |motor|).")
+    grupos = defaultdict(list)
+    for f in seg:
+        grupos[round(f["L"] * 20) / 20].append(f)  # palanca en pasos de 0,05
+    apagado = []
+    for L in sorted(grupos):
+        g = grupos[L]
+        if len(g) < 20:
+            continue
+        print(f"\n  palanca ≈ {L:.2f} ({len(g)} muestras)")
+        print("    v (m/s)    n  decel  cil(bar)  aire  motor  %eléc  dinámico")
+        por_v = defaultdict(list)
+        for f in g:
+            por_v[tramo_v(f["v"])].append(f)
+        filas = []
+        for (lo, hi) in sorted(por_v):
+            h = por_v[(lo, hi)]
+            if len(h) < 3:
+                continue
+            aire = media([f["fric"] for f in h]) / 1000
+            mot = abs(media([f["mot"] for f in h])) / 1000
+            pct = 100 * mot / (aire + mot) if aire + mot > 0 else 0
+            filas.append((lo, hi, pct))
+            print(f"    {lo:4.0f}-{hi:<4.0f} {len(h):4d}  {media([f['dec'] for f in h]):.2f}   {media([f['cil'] for f in h]) or 0:5.2f}"
+                  f"   {aire:5.1f}  {mot:5.1f}  {pct:4.0f} %  {media([f['dyn'] for f in h]) or 0:8.1f}")
+        maxpct = max((p for _, _, p in filas), default=0)
+        if maxpct > 5:
+            bajo = [hi for lo, hi, p in filas if p < 0.25 * maxpct and hi <= 6]
+            if bajo:
+                apagado.append((L, max(bajo), maxpct))
+    for L, v, p in apagado:
+        print(f"  → palanca {L:.2f}: el eléctrico (hasta {p:.0f} %) baja de una cuarta parte por debajo de ~{v} m/s")
+    print("  (INFERENCE: un solo eje del coche de cabina; los otros coches pueden repartir distinto)")
+
+
+def por_formacion(seg):
+    """Misma curva de la sección 2 separada por formación (coches y masa con viajeros)."""
+    print("\n== 5. Palanca → deceleración por formación ==")
+    seg = [f for f in seg if f.get("masa") is not None]
+    if not seg:
+        print("  sin masa en las capturas (anteriores a 20261120a)")
+        return
+    form = defaultdict(lambda: defaultdict(list))
+    for f in seg:
+        clave = (int(f["coches"] or 0), round(f["masa"] / 10000) * 10)  # masa en t, de 10 en 10
+        form[clave][round(f["L"] * 20) / 20].append(f["dec"])
+    palancas = sorted({L for d in form.values() for L in d})
+    print("  coches  masa(t)  " + "  ".join(f"{L:.2f}" for L in palancas))
+    for (c, t) in sorted(form):
+        d = form[(c, t)]
+        celdas = [f"{media(d[L]):.2f}" if len(d.get(L, [])) >= 10 else "  — " for L in palancas]
+        print(f"  {c:6d}  {t:7d}  " + "  ".join(celdas))
+    print("  (decel en m/s² con la deriva restada; «—» = menos de 10 muestras)")
 
 
 def respuesta(capturas):
@@ -225,7 +324,7 @@ def respuesta(capturas):
             fin = j
             while fin < len(filas) - 1 and abs(filas[fin + 1]["L"] - L1) < 0.004 and filas[fin + 1]["t"] - filas[j]["t"] < 4:
                 fin += 1
-            bp_ok = all(f["bp"] is None or f["bp"] > ACSES for f in filas[max(0, k - 5):fin])
+            bp_ok = all(not es_acses(f) for f in filas[max(0, k - 5):fin])
             if (filas[fin]["t"] - filas[j]["t"] >= 3 and abs(L1 - L0) >= 0.03 and min(L0, L1) < FRENO_MAX
                     and bp_ok and filas[fin]["v"] > 1):
                 antes = filas[max(0, k - 10):k]
@@ -259,7 +358,8 @@ def main(args):
         i = args.index("--tren")
         tren = args[i + 1]
         del args[i:i + 2]
-        args += [str(p) for p in sorted(V3.glob(f"trenes/{tren}/investigacion/*/captura_*.jsonl"))]
+        if not args:  # sin ficheros: todas las capturas del tren; con ficheros, solo esos
+            args = [str(p) for p in sorted(V3.glob(f"trenes/{tren}/investigacion/*/captura_*.jsonl"))]
     if not args:
         sys.exit(__doc__)
     global NEUTRO
@@ -275,8 +375,10 @@ def main(args):
     if not mejor:
         print("  sin tramos de deriva con pendiente: se usa deriva 0")
         mejor = (0, 0, [0, 0, 0])
-    curva(capturas, mejor[1], mejor[2])
+    seg = curva(capturas, mejor[1], mejor[2]) or []
     respuesta(capturas)
+    combinado(seg)
+    por_formacion(seg)
 
 
 if __name__ == "__main__":

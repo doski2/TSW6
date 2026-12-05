@@ -10,7 +10,9 @@ set "TSW_ROOT=C:\Program Files (x86)\Steam\steamapps\common\Train Sim World 6"
 if not "%~1"=="" set "TSW_ROOT=%~1"
 
 set "MODS_SRC=%CD%\mods\TelemetryProbeMod\Scripts"
-set "MODS_DST=%TSW_ROOT%\WindowsNoEditor\TS2Prototype\Binaries\Win64\Mods"
+set "WIN64=%TSW_ROOT%\WindowsNoEditor\TS2Prototype\Binaries\Win64"
+rem UE4SS v4 instala en Win64\ue4ss\ (mods en ue4ss\Mods); v3 en Win64\Mods
+if exist "%WIN64%\ue4ss\UE4SS.dll" (set "MODS_DST=%WIN64%\ue4ss\Mods") else (set "MODS_DST=%WIN64%\Mods")
 set "MODS_TXT=%MODS_DST%\mods.txt"
 set "LUA_DST=%MODS_DST%\TelemetryProbeMod\Scripts"
 set "LUA_SRC_MAIN=%MODS_SRC%\main.lua"

@@ -49,6 +49,31 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
   `BP (AirPipe)`, `MR (AirPipe)`, `Reservoir (MR)`, y `A-23 Braking Computer`.
 - Se leen desde Lua con `SimulationRuntime:GetNodePinFloatParameter` (R-13 § paso 0).
 
+## Freno medido (7 capturas, hasta 2026-12-05)
+
+- `BrakePos` = −6,07 + 7,69·palanca (−1 en 0,66, −4 en 0,27). Decel. en marcha: 0,64 → 0,33 ·
+  0,59 → 0,40 · 0,45 → 0,66 · 0,32 → 0,87 · **0,27 (máximo) → 0,91 m/s²**. Valores en `fisica.json`.
+- **Freno combinado**: eléctrico de los motores con tope ~3,3 kN/eje + aire. 50 % eléctrico a 0,65,
+  14 % a 0,27. **Por debajo de ~4 m/s el eléctrico se apaga** y el aire sobrecompensa: con la misma
+  palanca frena ~15 % más al final (0,27: 1,05–1,10). Aflojar en los últimos 4 m/s.
+- Masa: 8 coches y 460 t frenan un 6–9 % menos que 6 coches y 330 t con la misma palanca: el tren
+  compensa casi toda la carga (R-14 § Con UE4SS v4).
+- Con el freno ya aplicado responde en 0,2–0,8 s (63 %); desde neutro, 1,2–1,5 s.
+- `Tren.DistanciaFrenado` del juego = v²/(2·0,447): distancia a deceleración **de confort**.
+
+## Parada y embarque (lab 20261120a, 2026-12-05)
+
+- Formación de 6 coches A-B-A-B-A-B, 155,48 m, 323 t vacía; coche 25,51 m (A 49,5 t, B 58,2 t).
+  Las longitudes del lab van **en metros**.
+- Distancia a la parada: `HUD.Objetivo.DistanciaParada` (por la vía, vale desde lejos) y
+  `HUD.Objetivo.Cabeza` (cabeza del tren, con signo; solo vale cerca: es línea recta).
+- Nota del juego: `Precision`/`Puntuacion`. 51 m corto → 88,6 %; 2 m pasado → 100 %.
+- Embarque terminado: `HUD.Objetivo.Carga.Property.bIsConditionMet` (`CargoBP`, `State` 4 → 5 → 8).
+  Lado: `Carga.Property.DoorSide` = `Tren.LadoDesbloqueado` = `Tren.AndenLado` (este último antes
+  de abrir; solo con UE4SS v4): **1 izquierda, 2 derecha** (confirmado con las puertas `FL`/`FR`).
+- También hay servicios de 8 coches (308): 207,3 m, 431 t vacía + viajeros.
+- No llegan a Lua: `Tren.AndenDentro`/`AndenLado`, `VelMaxFormacion`, `Carga.MinimumTime`/`WaitTime`.
+
 ## Constantes del modelo (catálogo 2026-11-14)
 
 - Carga por eje `AxleStaticLoad` 114 961 N (≈ 11,7 t; 4 ejes ≈ 47 t por coche); pasajero 70 kg.

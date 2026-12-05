@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from tsw6.telemetry.lua_probe_perf import (
     analyze_log_text,
+    default_ue4ss_log,
     evaluate_lua_perf,
     parse_probe_seq_events,
 )
@@ -65,3 +66,18 @@ def test_perf_line_avg_ms() -> None:
     assert len(rows) == 1
     assert rows[0]["avg_ms"] == 1.2
     assert rows[0]["writes"] == 34
+
+
+def test_default_log_v4_en_carpeta_ue4ss(tmp_path):
+    (tmp_path / "ue4ss").mkdir()
+    (tmp_path / "ue4ss" / "UE4SS.dll").write_bytes(b"")
+    assert default_ue4ss_log(tmp_path) == tmp_path / "ue4ss" / "UE4SS.log"
+
+
+def test_default_log_v3_en_win64(tmp_path):
+    (tmp_path / "UE4SS.dll").write_bytes(b"")
+    assert default_ue4ss_log(tmp_path) == tmp_path / "UE4SS.log"
+
+
+def test_default_log_sin_dll_supone_v4(tmp_path):
+    assert default_ue4ss_log(tmp_path) == tmp_path / "ue4ss" / "UE4SS.log"

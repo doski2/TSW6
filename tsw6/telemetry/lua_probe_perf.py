@@ -29,10 +29,20 @@ MIN_STEADY_HZ = 15.0
 MAX_AVG_MS = 8.0
 WARMUP_SEQ = 10
 
-DEFAULT_UE4SS_LOG = Path(
+_WIN64 = Path(
     r"C:\Program Files (x86)\Steam\steamapps\common"
-    r"\Train Sim World 6\WindowsNoEditor\TS2Prototype\Binaries\Win64\UE4SS.log"
+    r"\Train Sim World 6\WindowsNoEditor\TS2Prototype\Binaries\Win64"
 )
+
+
+def default_ue4ss_log(win64: Path = _WIN64) -> Path:
+    """UE4SS.log de la instalación activa: v4 lo escribe en Win64/ue4ss/, v3 en Win64/."""
+    if (win64 / "UE4SS.dll").exists() and not (win64 / "ue4ss" / "UE4SS.dll").exists():
+        return win64 / "UE4SS.log"
+    return win64 / "ue4ss" / "UE4SS.log"
+
+
+DEFAULT_UE4SS_LOG = default_ue4ss_log()
 
 
 def _parse_ts(raw: str) -> datetime:

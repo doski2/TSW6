@@ -223,7 +223,7 @@ capturas nuevas). Capturas `20261113T223008Z`, `…230729Z`, `…231823Z` y `…
   1,5 m/s), frenadas con **pendiente** marcada, con **lluvia**, y la formación (masa y longitud)
   para comprobar la pendiente media.
 
-## Build 20261120a (escrito sin juego, por probar)
+## Build 20261120a (escrito sin juego; probado el 2026-12-05, ver abajo)
 
 Lo que el lab intenta leer de nuevo (los nombres están en `lab/captura.txt` y el detalle en `ue.lua`):
 
@@ -250,9 +250,121 @@ origen del actor es el centro del coche, si `GetFormation` devuelve la lista, c�
 salidas por referencia que no son struct, y si «CARGAR VIAJEROS» es un `Cargo` dentro de la lista
 del servicio.
 
+## Resultados con lab `20261120a` (2026-12-05, M3A, servicio 508)
+
+Sesión `20261205T082829Z`: `catalogo.json`, `captura_083757.jsonl` (95 s: embarque en North White
+Plains y salida) y `captura_084118.jsonl` (4 min 15 s: dos paradas completas y frenadas fuertes).
+UE4SS v3.0.1. Sin cuelgues; `LEER_ANDEN = true` no da problemas. Muestreo: mediana 102 ms, lectura
+~10 ms. Herramientas: `analisis_parada.py <captura>` y `analisis_freno.py --tren m3a_mnr`.
+
+**Catálogo (F9), FACT:**
+
+- `contexto.formacion`: 6 coches A-B-A-B-A-B, 25,51 m (25,91 entre topes), 4 ejes; A 49,5 t, B 58,2 t.
+  `GetFormation` sí devuelve la lista.
+- `contexto.tren`: formación 155,48 m, 323,2 t vacía; `DecelConfort` −0,447 m/s² (= 1 mph/s);
+  `IndiceCabina` 1. **Longitudes en metros** (se suponían cm).
+- `contexto.clima`: se lee (−3,4 °C; lluvia, nubes, viento 0).
+- Textos con tilde («North White Plains, vía 3») se guardan bien en UTF-8.
+
+**Paradas (`captura_084118`), FACT:**
+
+| | Parada 1 | Parada 2 |
+| --- | --- | --- |
+| `HUD.Objetivo.Cabeza` al parar | **+51,2 m** (corto) | **−2,1 m** (pasado) |
+| `DistanciaParada` (centro del 1.er coche) | 64,0 m | 10,6 m |
+| Nota del juego (`Precision` / `Puntuacion`) | 0,9 / **88,6 %** | 1,0 / **100 %** |
+| Puertas (`DoorSide` = `LadoDesbloqueado`) | lado 2; se abren a los 18 s | lado 2; a los 2 s |
+
+- `DistanciaParada` − `Cabeza` = 12,75 m = medio coche: las dos miden lo mismo cerca de la parada.
+- **`Cabeza` y `Longitudinal` solo valen cerca de la parada**: son proyección en línea recta sobre el
+  eje del coche; a 2–3 km, en curva, crecen aunque el tren avance. `DistanciaParada` sí baja con lo
+  recorrido (2956 → 2583 m en ~375 m de marcha). INFERENCE: para frenar desde lejos usar
+  `DistanciaParada` y pasar a `Cabeza` en los últimos cientos de metros; por confirmar dónde se separan.
+- La nota es generosa: 51 m corto todavía da 88,6 %.
+- Lado de puertas: **1 = izquierda, 2 = derecha** (FACT: con lado 2 se abren `FR`/`BR` y con lado 1
+  `FL`/`BL`; confirmado por el usuario en la sesión v4: derecha, derecha, izquierda).
+
+**Embarque, FACT** (`ObjectiveAction_CargoBP_C`, dos paradas):
+
+- Mientras dura el paso de carga existen `HUD.Objetivo.Carga.*` y no los del `MoveTo`; al acabar, al
+  revés. Por eso salen ~15 campos vacíos por muestra: no son fallos de lectura.
+- Secuencia: `State` 4 → `bIsConditionMet` = **true** y `State` 5 → `State` 8 (0,4 s) → puertas
+  bloqueadas y nuevo `MoveTo`. En la parada 1 la puerta se cerró 1,7 s **antes** de
+  `bIsConditionMet`. `Carga.Pasajeros` sube durante el embarque (24 → 44).
+- `HUD.Objetivo.Pasos` solo trae el paso en curso (no el árbol entero); el `Cargo` aparece al
+  llegar a la estación, no antes (`contexto.paso_carga` = null en marcha).
+
+**Distancia de frenado del juego, FACT:** `Tren.DistanciaFrenado` = v²/(2·0,447) en metros, la
+distancia **a deceleración de confort** (10 m/s → 111,8 m). Frenando de verdad (0,7–0,86 m/s²) el
+tren para en la mitad. Sirve de referencia de «frenada cómoda», no de límite.
+
+**Freno (6 capturas de la M3A), FACT con la salvedad indicada:**
+
+| Palanca | Decel. (m/s²) | v (m/s) | BrakePos |
+| --- | --- | --- | --- |
+| 0,32 | 0,87 | 10–18 | −3,61 |
+| 0,43 | 0,70 | 0,3–25 | −2,77 |
+| 0,59 | 0,40 | 9–18 | −1,52 |
+| 0,64 | 0,33 | 0–20 | −1,15 |
+
+- `BrakePos` = −6,07 + 7,68·palanca se repite exacto (−1 en 0,66, −4 en 0,27).
+- Ajuste lineal: decel = 0,057 + 0,239·|BrakePos| → 1,0 m/s² en −4. **Choca** con el ACSES medido en
+  noviembre (−4 → 1,1–1,25 m/s²). INFERENCE: la curva se empina cerca del máximo, o el ACSES suma
+  algo más. Falta una frenada a **0,27** en marcha para cerrarlo (hecha: ver § Con UE4SS v4).
+- A baja velocidad frena más (0,36 a < 1,5 m/s → 0,95 m/s²): zapatas.
+- Respuesta con el freno ya aplicado: 63 % en 0,2–0,8 s (desde neutro, 1,2–1,5 s).
+- Deriva con 6 capturas: a = −0,0148 − 0,000029·v² − 7,7·pendiente (media 260 m).
+
+**Sin valor nunca (7 campos):** `Tren.AndenDentro`, `Tren.AndenLado` (las salidas por referencia de
+`GetOccupiedPlatformMarkerData` no llegan a Lua), `Tren.VelMaxFormacion`, `Carga.MinimumTime`,
+`Carga.WaitTime`, y `bIsConditionMet`/`CurrentTime` en el `MoveTo` (no los tiene). Con UE4SS v4
+`AndenDentro`/`AndenLado` **sí llegan** (abajo).
+`HUD.Objetivo.LongitudFormacion` está en **cm** y vale la formación − 5,2 m (15 028 con 6 coches /
+155,48 m; 20 212 con 8 / 207,30 m).
+
+### Con UE4SS v4.0.0 (2026-12-05, sesión `20261205T091138Z`, servicio 308, 8 coches)
+
+Instalación limpia (`Win64\ue4ss\`), mismos ajustes (motor 4.26, dx11). Captura
+`captura_092942.jsonl` (5,5 min, 3 paradas, frenadas a 0,45, 0,36 y **0,27**).
+
+- **Igual que la v3**: 864 lecturas de Simulation en el catálogo, 0 errores; periodo 100 ms de
+  mediana (p95 0,12 s), lectura 4 ms. Catálogo en 19 ms (v3: 90 ms).
+- **Nuevo con la v4**: `Tren.AndenDentro`/`AndenLado` llegan (las salidas por referencia que no son
+  struct ya pasan a Lua). Quedan 5 campos sin valor nunca.
+- Formación de 8 coches: 207,3 m, 431 t vacía + 40 t de viajeros (`MasaFormacion` cambia con la carga).
+- Paradas: cabeza −2,5 m → 100 %; +38,8 m → 92,2 %; −109 m → 79,3 %.
+
+**Freno a fondo (palanca 0,27, BrakePos −4), FACT:** 0,87–0,91 m/s² en marcha (10–25 m/s), 1,0 a
+4–8 m/s y 1,05–1,10 por debajo de 4 m/s. Cierra la duda del máximo: **0,91 en marcha**. El ACSES de
+noviembre (1,1–1,25) queda sin explicar; INFERENCE: se midió a baja velocidad.
+Corrección en `analisis_freno.py`: antes descartaba todo BrakePos −4 como ACSES; ahora solo si la
+palanca no está a fondo.
+
+**Freno combinado (eje 1 del coche de cabina), FACT:**
+
+| Palanca | % eléctrico en marcha | Aire (kN/eje) | Decel. |
+| --- | --- | --- | --- |
+| 0,65 | 45–50 % | 3–4 | 0,32 |
+| 0,60 | 30–34 % | 5–6 | 0,39 |
+| 0,45 | 18–24 % | 11–12 | 0,63 |
+| 0,27 | 14 % | 19–20 | 0,89 |
+
+- El freno eléctrico (`PowertrainForceAtWheel`, `A-23 … DynamicBrakeForce`) tiene un **tope de
+  ~3,3 kN por eje**; el aire pone el resto.
+- **Se apaga por debajo de ~4 m/s** y el aire lo sobrecompensa (cilindro 0,45: 3,2 → 4,0 bar): con la
+  misma palanca el tren frena **~15 % más** al final. La v1 debe aflojar en los últimos 4 m/s.
+- INFERENCE: con las fuerzas de un solo eje no cuadra la deceleración del tren (24 ejes × fuerza /
+  masa = 1,4 frente a 0,87); los otros coches reparten distinto.
+
+**Masa, FACT con pocas muestras:** con la misma palanca, 8 coches y 460 t frenan un 6–9 % menos que
+6 coches y 330 t (0,45: 0,64 frente a 0,70; 0,65: 0,31 frente a 0,33), con un 40 % más de masa.
+INFERENCE: el tren compensa casi toda la carga (pesaje de carga); la curva sirve para las dos
+formaciones con un pequeño ajuste.
+
 ## Siguiente paso
 
-0. Probar el build 20261120a en el juego (guion en `SESIONES.md`, sesión 2026-11-20).
+0. ~~Probar el build 20261120a en el juego~~ ✅ 2026-12-05 (arriba).
+0b. ~~Frenada a 0,27 en marcha~~ ✅ 2026-12-05. Falta con lluvia.
 1. Ampliar el lab: leer `GetDriverAidData`, `GetTrackData`, `GetDistanceToObjective`, las puertas y
    el enclavamiento (nuevos tipos de nombre en H.10, p. ej. `Controller.GetTrackData.Stations`).
 2. Captura en el juego **llegando a una estación**: frenar, parar, abrir, cerrar, salir.

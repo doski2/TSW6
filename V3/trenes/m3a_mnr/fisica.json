@@ -1,14 +1,24 @@
 {
-  "_doc": "Física medida de la M3A (ADR 0005 I.1). Fuente: R-14 § Análisis sin juego (2026-11-20), 4 capturas de 2026-11-13/14. Borrador: faltan frenadas fuertes en marcha, pendiente y lluvia.",
+  "_doc": "Física medida de la M3A (ADR 0005 I.1). Fuente: R-14 § Análisis sin juego (2026-11-20) y § Resultados con lab 20261120a (2026-12-05), 7 capturas (6 y 8 coches). Borrador: falta pendiente marcada y lluvia.",
   "curva_freno": {
     "continua": true,
     "neutro": 0.72,
-    "puntos": [[0.66, 0.30], [0.27, 1.18]],
-    "_puntos": "[posición de MasterController, deceleración pedida en m/s²]; se interpola"
+    "puntos": [[0.66, 0.30], [0.59, 0.40], [0.45, 0.66], [0.32, 0.87], [0.27, 0.91]],
+    "_puntos": "[posición de MasterController, deceleración en m/s² en marcha (> 8 m/s)]; se interpola. 0,27 = máximo de servicio (BrakePos −4), medido el 2026-12-05",
+    "refuerzo_baja_v": { "v_ms": 4, "factor": 1.15, "_doc": "por debajo de ~4 m/s el freno eléctrico se apaga y el aire lo sobrecompensa: con la misma palanca frena ~15 % más (0,27: 0,91 → 1,05)" }
   },
-  "demanda_freno": { "a": -6.07, "b": 7.68, "_doc": "BrakePos = a + b·palanca; -4 = máximo de servicio (también ACSES)" },
+  "demanda_freno": { "a": -6.07, "b": 7.69, "_doc": "BrakePos = a + b·palanca; -4 = máximo de servicio (palanca 0,27 o ACSES)" },
+  "freno_combinado": {
+    "tope_electrico_kN_eje": 3.3,
+    "electrico_se_apaga_ms": 4,
+    "_doc": "freno eléctrico de los motores con tope fijo; el aire pone el resto (50 % eléctrico a 0,65, 14 % a 0,27). Eje 1 del coche de cabina"
+  },
   "tiempo_muerto_s": 0.55,
   "tau_s": 0.9,
-  "decel_max_servicio_ms2": 1.18,
-  "deriva": { "c0_ms2": 0.0144, "c2_s2_m": 0.000036, "k_pendiente_ms2": 7.5, "largo_media_m": 260 }
+  "_tiempos": "desde neutro; con el freno ya aplicado el 63 % llega en 0,2–0,8 s",
+  "decel_max_servicio_ms2": 0.91,
+  "_decel_max": "en marcha; ~1,05 por debajo de 4 m/s. El ACSES midió 1,1–1,25 en noviembre: sin explicar (¿a baja velocidad?)",
+  "decel_confort_juego_ms2": 0.447,
+  "masa": "con 8 coches y 460–470 t frena un 6–9 % menos que con 6 y 330 t (0,45: 0,64 frente a 0,70): el tren compensa casi toda la carga. Por confirmar con más frenadas iguales",
+  "deriva": { "c0_ms2": 0.0148, "c2_s2_m": 0.000029, "k_pendiente_ms2": 7.7, "largo_media_m": 260 }
 }

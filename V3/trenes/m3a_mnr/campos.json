@@ -20,6 +20,10 @@
   "embarque_ok": "HUD.Objetivo.Carga.Property.bIsConditionMet",
   "puertas_lado": "Tren.LadoDesbloqueado",
   "masa_kg": "Tren.MasaFormacion",
-  "longitud_cm": "Tren.LongitudFormacion",
+  "coches": "Tren.Coches",
+  "freno_dinamico": "Simulation/A-23 Braking Computer.FrontDynamicBrakeForce",
+  "fuerza_aire_eje_n": "Simulation/Axle_1_1.FrictionForceAtWheel",
+  "fuerza_motor_eje_n": "Simulation/Axle_1_1.PowertrainForceAtWheel",
+  "longitud_m": "Tren.LongitudFormacion",
   "hora": "Juego.Hora"
 }

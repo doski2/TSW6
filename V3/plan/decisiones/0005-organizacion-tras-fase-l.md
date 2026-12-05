@@ -70,7 +70,7 @@ Lo aprendido en la Fase L (2026-11-13/14 en el juego, 2026-11-20 analizando sin 
      "embarque_ok":      "HUD.Objetivo.Carga.Property.bIsConditionMet",
      "puertas_lado":     "Tren.LadoDesbloqueado",
      "masa_kg":          "Tren.MasaFormacion",
-     "longitud_cm":      "Tren.LongitudFormacion",
+     "longitud_m":       "Tren.LongitudFormacion",
      "hora":             "Juego.Hora"
    }
    ```
