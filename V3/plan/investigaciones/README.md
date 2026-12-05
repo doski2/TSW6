@@ -47,3 +47,4 @@ Solo después de esos dos pasos se decide si un campo se usa y en qué trenes.
 | R-12 | [M3A: qué expone HTTP y qué alcanza Lua](R-12-m3a-http-vs-lua.md) | 0004, paquete M3A, lab V3 | Paso 1 no; 2–3 sí | Paso 1 ✅ 2026-11-13 |
 | R-13 | [Revisión del laboratorio Lua de V2](R-13-revision-lab-v2.md): qué funcionó, qué falló, requisitos del lab V3 | TSW6Lab, R-12 | No | ✅ Hecha 2026-11-13 |
 | R-14 | [Datos para frenar, parar y salir](R-14-datos-para-frenar.md): estaciones, distancia objetivo del HUD, puertas, horario | v1 (frenado), panel | Sí | Abierta 2026-11-13 |
+| R-15 | Reconocer la ruta: ¿qué da el juego desde Lua (nombre del mapa, de la ruta, del escenario)? Mientras, `tsw_hud.db` + servicio + primera estación | `rutas/indice.txt` (estructura.md E2, E5) | Sí (lab) | Pendiente  |

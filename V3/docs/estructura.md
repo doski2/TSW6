@@ -1,7 +1,7 @@
 # Estructura de V3
 
-- **Estado:** borrador para aprobar (Fase 1, primer documento). No se escribe código de la Fase 2
-  hasta aprobarlo.
+- **Estado:** borrador (Fase 1, primer documento). Dudas E1–E5 contestadas el 2026-12-05; falta el
+  ok del usuario al documento. No se escribe código de la Fase 2 hasta aprobarlo.
 - **Fecha:** 2026-12-05
 - **Sale de:** [0003](../plan/decisiones/0003-estructura-por-tren-y-familia.md) (carpeta por tren y
   familias), [0005](../plan/decisiones/0005-organizacion-tras-fase-l.md) (curva de mando,
@@ -10,8 +10,8 @@
   configuración por capas).
 
 Qué carpetas tiene V3, qué puede ir en cada una y cómo se describe un tren, una ruta y la
-configuración. Las dudas abiertas están al final, en [§ 9](#9-dudas-abiertas), numeradas como
-**E1, E2…** para poder contestarlas por número.
+configuración. Las dudas que salieron al escribirlo y sus respuestas están al final, en
+[§ 9](#9-dudas-contestadas) (E1–E5).
 
 ---
 
@@ -32,7 +32,9 @@ configuración. Las dudas abiertas están al final, en [§ 9](#9-dudas-abiertas)
    aparte (0007).
 7. **Todo fichero de datos tiene esquema y versión** y se valida al cargar. Un error de datos para
    con un mensaje claro; nunca se sustituye por un valor por defecto en silencio (0007).
-8. **Lo grande va fuera de git** (sesiones, logs, catálogos completos). A git van los resúmenes y
+8. **Identificadores en español** (E1): carpetas, claves JSON, módulos, funciones y tipos. Solo
+   quedan en inglés los nombres que vienen del juego o de las librerías.
+9. **Lo grande va fuera de git** (sesiones, logs, catálogos completos). A git van los resúmenes y
    los recortes que usan los tests (D.6c, F.3, H.12).
 
 ## 2. El árbol
@@ -51,7 +53,7 @@ V3/
   plan/                     planificación: preguntas, ADR, investigaciones      hoy
   esquemas/                 JSON Schema de cada fichero de datos                F2
   config/
-    usuario.toml            preferencias del usuario (capa «usuario»)          F2
+    usuario.toml            preferencias del usuario (capa «usuario»), en git  F2
   src/tsw6/                 el paquete Python                                   F2
     core/                   bucle de etapas, árbitro, tipos; no sabe de trenes
     config/                 carga, valida y resuelve las capas de configuración
@@ -67,12 +69,12 @@ V3/
     TSW6Lab/                laboratorio: catálogo y captura                    hoy
     TSW6Bridge/             el mod de producción (Fase 2, parte del lab: 0005 I.6)
     tests/                  tests busted                                        hoy
-  herramientas/             scripts del lab de hoy (ver E3)                     hoy
+  herramientas/             scripts del lab de hoy; pasan al paquete en F2 (E3) hoy
   trenes/
     indice.txt              prefijo de clase UE → id del tren                  hoy
     <id>/                   un tren (§ 3)                                       hoy (m3a_mnr)
   rutas/
-    indice.txt              cómo se reconoce cada ruta → id (ver E2)           F2
+    indice.txt              cómo se reconoce cada ruta → id (E2, R-15)          F2
     <id>/                   una ruta (§ 4)                                      F2
 ```
 
@@ -175,7 +177,9 @@ Nueva con la 0007. Mismas reglas que un tren: datos, notas e investigación; nad
 - Los nombres de estación y vía son los del objetivo del HUD («North White Plains, vía 3»).
 - `ajuste_parada_m` es un ejemplo del tipo de ajuste que el panel dejaría cambiar (0007). No hay
   ninguno medido todavía.
-- Cómo se sabe en qué ruta estamos es **UNKNOWN** (ver E2).
+- Cómo se sabe en qué ruta estamos es **UNKNOWN**: se investiga en el lab
+  ([R-15](../plan/investigaciones/README.md#tabla)). Mientras, `tsw_hud.db` con el servicio y la
+  primera estación del objetivo (E2).
 
 ## 5. Configuración por capas
 
@@ -235,7 +239,7 @@ panel, herramientas ─► core ◄─ politicas, mando, servicio
 adaptadores ────────────┘        config ─► (lo usan todos; no depende de nadie)
 ```
 
-- `core/` define los tipos (`WorldState`, `Target`, `Command`…) y el bucle de etapas (D.2). No
+- `core/` define los tipos (`EstadoMundo`, `Objetivo`, `Orden`…) y el bucle de etapas (D.2). No
   importa nada de `politicas/`, `mando/`, `servicio/` ni `adaptadores/`: los recibe ya construidos.
 - `politicas/`, `mando/` y `servicio/` reciben la configuración resuelta; no leen ficheros.
 - `adaptadores/` es lo único que habla con el exterior (mod, disco).
@@ -263,25 +267,18 @@ se ve en el mismo PR (regla 4).
 A git van: resúmenes (`catalogo/`, tablas de `plan/investigaciones/datos/`), recortes para tests
 (`tests/fixtures/`) y todos los ficheros de configuración.
 
-## 9. Dudas abiertas
+## 9. Dudas contestadas
 
-- **E1. Idioma de los identificadores.** F.5 dice «identificadores en inglés, documentación en
-  español», pero todo lo que ya existe en V3 está en español: carpetas (`trenes/`, `mando/`),
-  claves JSON (`curva_freno`, `dist_parada_m`) y funciones (`usar_campos`, `tren_de`). Opciones:
-  (a) **todo en español**, como hoy, y se corrige F.5; (b) código Python en inglés y datos (JSON,
-  carpetas de trenes y rutas) en español; (c) todo en inglés, renombrando lo de hoy.
-  *Recomendación:* (a). Hay mucho escrito ya, el proyecto es personal (A.4) y mezclar idiomas obliga
-  a traducir en cada frontera. Los tipos del núcleo de la Fase 1 (`WorldState`…) pasarían a
-  `EstadoMundo`, `Objetivo`, `Orden`.
-- **E2. Cómo se reconoce la ruta.** El lab no lee hoy el nombre de la ruta. Se puede sacar de
-  `tsw_hud.db` con el servicio (como `servicio.py`), pero un mismo número puede existir en varias
-  rutas. *Recomendación:* probar en el lab a leer el mapa o la ruta del juego (investigación nueva) y,
-  mientras, usar `tsw_hud.db` + la primera estación del objetivo.
-- **E3. `V3/herramientas/` de hoy.** Son scripts sueltos (`analisis_freno.py`, `lab_panel.py`…).
-  *Recomendación:* se quedan ahí hasta la Fase 2 y entonces pasan a `src/tsw6/herramientas/` con
-  sus tests. `lab_instalar.ps1` se queda en `herramientas/` (es de Windows, no del paquete).
-- **E4. `config/usuario.toml` en git.** *Recomendación:* sí, porque es un proyecto personal (A.4) y
-  así se ve el historial de los ajustes. Si algún día hay más usuarios, pasa a un
-  `usuario.ejemplo.toml`.
-- **E5. Ids de ruta.** *Recomendación:* `snake_case` ASCII, como los trenes, y `rutas/indice.txt`
-  con la forma que salga de E2.
+Contestadas por el usuario el 2026-12-05, todas con la recomendación.
+
+- **E1. Idioma de los identificadores → todo en español**, como lo que ya existe. Corrige F.5 (que
+  decía identificadores en inglés). Los tipos del núcleo son `EstadoMundo`, `Objetivo`, `Orden`…
+  Lo que viene del juego (`MasterController`, `BrakePos`) o de librerías no se traduce.
+- **E2. Reconocer la ruta → investigarlo en el lab** ([R-15](../plan/investigaciones/README.md#tabla)):
+  leer la ruta o el mapa desde el juego. Mientras, `tsw_hud.db` con el servicio y la primera
+  estación del objetivo (un mismo número de servicio puede existir en varias rutas).
+- **E3. `V3/herramientas/` → se queda hasta la Fase 2** y entonces pasa a `src/tsw6/herramientas/`
+  con sus tests. `lab_instalar.ps1` se queda en `herramientas/` (es de Windows, no del paquete).
+- **E4. `config/usuario.toml` → en git** (proyecto personal, A.4; se ve el historial de los
+  ajustes). Si algún día hay más usuarios, pasa a `usuario.ejemplo.toml`.
+- **E5. Ids de ruta → `snake_case` ASCII**, como los trenes (`gct_mnr`), con `rutas/indice.txt`.

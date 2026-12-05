@@ -210,6 +210,9 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
 - Código, commits y documentación: ¿español, inglés o mixto (código en inglés, docs en español)?
 - *Recomendación:* identificadores en inglés, documentación y commits en español.
 - ✅ **Respondida (2026-12-05):** «ok» a la recomendación.
+- ✏️ **Corregida (2026-12-05, [estructura.md § 9](../docs/estructura.md#9-dudas-contestadas) E1):**
+  **identificadores también en español**, como todo lo que ya existe en V3. Solo quedan en inglés los
+  nombres del juego y de las librerías.
 
 ---
 
@@ -414,7 +417,7 @@ todas las preguntas de A–I tienen respuesta salvo **G.1** (tiempo disponible),
 | B.1 | Muchos trenes y rutas; **M3A primero**, luego la 323 | [PLAN](PLAN_DE_TRABAJO.md) Fases 3 y 4 |
 | B.2–B.4 | Recomendaciones | 0005 I.1, `campos.json`, `fisica.json` |
 | C.1–C.4, E.2 | Ya decididas en la práctica | 0004, 0005, R-12, R-14 |
-| D.1, D.2, E.1, F.1–F.5, G.2 | Recomendaciones, en bloque | Fase 1 |
+| D.1, D.2, E.1, F.1–F.5, G.2 | Recomendaciones, en bloque (F.5 corregida: identificadores en español) | Fase 1 |
 | D.4, D.5 | Panel web local; configuración por capas | [0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md) |
 
 ### J.1 Pensar en grande

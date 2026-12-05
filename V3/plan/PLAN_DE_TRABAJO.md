@@ -71,7 +71,7 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
   `hello`, `vehicle_config`, `tick`, `cmd`, versiones y capacidades. Los tipos del núcleo se
   diseñan a partir de él.
 - **Entregables:** `docs/arquitectura.md` con capas, flujo de un tick, tipos principales
-  (`WorldState`, `VehicleProfile`, `Target`, `Command`) y esquema del paquete de tren v2.
+  (`EstadoMundo`, `PerfilTren`, `Objetivo`, `Orden`; en español, estructura.md E1) y esquema del paquete de tren v2.
   Diagramas.
 - **Salida:** se puede explicar cómo entraría un tren con freno independiente y una regla PZB sin
   modificar el núcleo (ejercicio en papel).
