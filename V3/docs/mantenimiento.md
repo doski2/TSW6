@@ -92,7 +92,7 @@ decidirlo.
 
 | Qué | Aviso | Máximo | Al pasar el aviso |
 | --- | --- | --- | --- |
-| Módulo Python (`src/`, `herramientas/`) | 400 líneas | 600 | partir el módulo (p. ej. métricas / CLI) |
+| Módulo Python (`src/`) | 400 líneas | 600 | partir el módulo (p. ej. métricas / CLI) |
 | Test Python | 400 líneas | 800 | partir por tema |
 | Fichero Lua del mod | 400 líneas | 800 | partir el módulo |
 | `plan/SESIONES.md` | 300 líneas | 600 | archivar los meses anteriores en `plan/sesiones/AAAA-MM.md` |

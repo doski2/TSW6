@@ -28,17 +28,11 @@ from autopiloto.adaptadores.ficheros.log_v2 import (
     leer_filas,
     muestra_desde_tick,
 )
+from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
-from autopiloto.herramientas.linea_base import (
-    V3,
-    CurvaFreno,
-    Techo,
-    Tramo,
-    curva_del_tren,
-    emergencias_v2,
-    frenadas_del_tren,
-    techo_del_tren,
-)
+from autopiloto.herramientas.consola import salida_utf8
+from autopiloto.herramientas.linea_base import Tramo, emergencias_v2, frenadas_del_tren
+from autopiloto.herramientas.tren import CurvaFreno, Techo, curva_del_tren, techo_del_tren
 from autopiloto.nucleo.medidas import MPH_A_MS, Medidas
 
 BAJADA_MIN_MS = 5 * MPH_A_MS - 0.01
@@ -166,13 +160,14 @@ def recortar(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    salida_utf8()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--tren", required=True)
     ap.add_argument("logs", nargs="+", type=Path)
     a = ap.parse_args(argv)
     tren: str = a.tren
     techo, curva = techo_del_tren(tren), curva_del_tren(tren)
-    destino = V3 / "trenes" / tren / "tests" / "episodios_v2"
+    destino = RAIZ_V3 / "trenes" / tren / "tests" / "episodios_v2"
     destino.mkdir(parents=True, exist_ok=True)
     for viejo in destino.glob("*.jsonl"):
         viejo.unlink()

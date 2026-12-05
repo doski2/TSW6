@@ -16,8 +16,6 @@ Sin juego, ``tests/test_humo_puente.py`` lo pasa contra el puente Lua con el UE 
 """
 
 import argparse
-import io
-import sys
 import time
 from collections import Counter
 from collections.abc import Callable
@@ -30,6 +28,7 @@ from autopiloto.adaptadores.mod.ficheros import TransporteFicheros, carpeta_por_
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
+from autopiloto.herramientas.consola import salida_utf8
 
 GENERACION = 1
 
@@ -240,14 +239,13 @@ def texto_informe(inf: Informe) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    salida_utf8()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--carpeta", type=Path, default=carpeta_por_defecto())
     ap.add_argument("--segundos", type=float, default=30.0)
     ap.add_argument("--freno", type=float, default=None, help="posición de la palanca a pedir")
     ap.add_argument("--espera-orden", type=float, default=5.0)
     a = ap.parse_args(argv)
-    if isinstance(sys.stdout, io.TextIOWrapper):
-        sys.stdout.reconfigure(encoding="utf-8")  # pyright: ignore[reportUnknownMemberType]
     humo = Humo(TransporteFicheros(a.carpeta), freno=a.freno, espera_orden_s=a.espera_orden)
     print(f"esperando al mod en {a.carpeta} durante {a.segundos:g} s…")
     inf = humo.correr(a.segundos)

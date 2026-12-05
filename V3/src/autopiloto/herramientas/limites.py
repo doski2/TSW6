@@ -10,9 +10,7 @@ límite se sube en el propio ``pyproject.toml``, con el motivo en un comentario.
 """
 
 import argparse
-import io
 import os
-import sys
 import tomllib
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -20,6 +18,7 @@ from pathlib import Path
 from typing import cast
 
 from autopiloto.config.esquemas import RAIZ_V3, como_dict
+from autopiloto.herramientas.consola import salida_utf8
 
 MB = 1_000_000
 
@@ -99,12 +98,10 @@ def revisar(raiz: Path, reglas: Sequence[Regla]) -> Iterator[Hallazgo]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    salida_utf8()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--raiz", type=Path, default=RAIZ_V3)
     a = ap.parse_args(argv)
-    if isinstance(sys.stdout, io.TextIOWrapper):
-        # La consola de Windows no es UTF-8.
-        sys.stdout.reconfigure(encoding="utf-8")  # pyright: ignore[reportUnknownMemberType]
     raiz: Path = a.raiz
     hallazgos = list(revisar(raiz, leer_reglas(raiz / "pyproject.toml")))
     en_github = os.environ.get("GITHUB_ACTIONS") == "true"

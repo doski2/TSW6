@@ -21,7 +21,7 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
 - FACT/INFERENCE (R-12): **freno híbrido** reostático + aire; la palanca pide **deceleración**
   (0,64 → ~0,39 m/s² … 0,455 → ~0,80, una sola frenada en llano). El cilindro compensa al eléctrico,
   así que la presión no es función de la palanca en marcha.
-- **Modelo del freno** (4 capturas, `herramientas/analisis_freno.py`, R-14 § Análisis sin juego,
+- **Modelo del freno** (4 capturas, `herramientas.analisis_freno`, R-14 § Análisis sin juego,
   2026-11-20):
   - `A-23 Braking Computer.BrakePos` = −6,07 + 7,68 · palanca: **−1 en 0,66, −4 en 0,27**.
   - Deceleración pedida ≈ **0,30 m/s² por unidad de `BrakePos`** (máximo de servicio ≈ 1,2 m/s², el
@@ -80,7 +80,7 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
 - Rueda 0,393 m de radio; rodadura 0,0004; fricción rueda-carril base 0,25 (mínimo 0,15–0,16).
 - Zapatas: `ForceMultiplier` 1,75, `ZeroVelocityFrictionEffort_N` 10 390 N, eficacia mínima con
   lluvia 0,2; cilindro máx. 5,84 bar (`DirectBrakeMaxPressure`), limitadora 6,18 bar.
-- Horario de ejemplo: servicio 508, Harlem Line (`herramientas/servicio.py 508`).
+- Horario de ejemplo: servicio 508, Harlem Line (`python -m autopiloto.herramientas.horario 508`).
 
 ## Paquete del tren (ADR 0005)
 
@@ -90,7 +90,7 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
 ## Laboratorio
 
 - `lab/candidatos.txt`: parámetros de Simulation que dio HTTP (generado con
-  `herramientas/lab_candidatos.py`). El catálogo (F9) los comprueba desde Lua.
+  `autopiloto.herramientas.lab_candidatos`). El catálogo (F9) los comprueba desde Lua.
 - `lab/captura.txt`: lo que se lee en cada muestra (Shift+F9).
 - `investigacion/<sesión>/`: catálogos y capturas. **Fuera de git** (D.6c).
 

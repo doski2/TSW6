@@ -16,6 +16,7 @@ from pathlib import Path
 from autopiloto.adaptadores.mod.contrato import config_para, orden
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
+from autopiloto.herramientas.consola import salida_utf8
 
 CARPETA = RAIZ_V3 / "mods" / "shared" / "fixtures" / "contrato"
 
@@ -33,6 +34,7 @@ def texto(datos: object) -> str:
 
 
 def main(carpeta: Path = CARPETA) -> int:
+    salida_utf8()
     carpeta.mkdir(parents=True, exist_ok=True)
     for nombre, datos in generados().items():
         (carpeta / nombre).write_text(texto(datos), encoding="utf-8", newline="\n")

@@ -90,9 +90,11 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
   puente propio (`%TEMP%\TSW6BridgeV3\`), sin tocar el probe de V2.
 - **Salida:** CI verde; línea base de V2 calculada para la M3A y episodios extraídos (R-02: 4,4 h de
   logs); el mod mínimo pasa el humo en el juego (`saludo` + 30 s de `ciclo` + una orden confirmada).
-- **Hecho (2026-12-05):** paquete y CI (sin probar en GitHub); arnés de V2 (línea base y 46
+- **Hecho (2026-12-05):** paquete y CI (en verde en GitHub); arnés de V2 (línea base y 46
   episodios de la M3A); `esquemas/` y `config/` (la resolución de capas, adelantada de la Fase 3);
-  plan de mantenimiento y límites de lo que crece. **Falta:** el mod (M1–M2) y ver la CI en GitHub.
+  plan de mantenimiento y límites de lo que crece; mod M1 y M2 sin juego (de extremo a extremo con
+  un UE falso); herramientas del lab dentro del paquete (E3). **Falta:** la prueba de humo de M2
+  en el juego.
 
 ## Fase 3 — Núcleo + M3A
 

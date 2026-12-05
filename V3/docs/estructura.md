@@ -62,14 +62,14 @@ V3/
     servicio/cercanias/     perfil de servicio: márgenes, precisión, regla de salida
     adaptadores/            mod/ (IPC con TSW6Bridge), ficheros/ (logs, replay)
     panel/                  panel web local (D.4)
-    herramientas/           análisis y utilidades, con el tren como parámetro
+    herramientas/           análisis y utilidades, con el tren como parámetro  hoy
   tests/                    tests del núcleo y del código común (pytest)       hoy
   mods/                     mods Lua de UE4SS                                   hoy
     shared/                 código común de los mods (JSON, nombres, texto)    hoy
     TSW6Lab/                laboratorio: catálogo y captura                    hoy
     TSW6Bridge/             el mod de producción (Fase 2, parte del lab: 0005 I.6)
     tests/                  tests busted                                        hoy
-  herramientas/             scripts del lab de hoy; pasan al paquete en F2 (E3) hoy
+  herramientas/             lab_instalar.ps1 (instala los mods; E3)            hoy
   trenes/
     indice.txt              prefijo de clase UE → id del tren                  hoy
     <id>/                   un tren (§ 3)                                       hoy (m3a_mnr)
@@ -286,8 +286,9 @@ Contestadas por el usuario el 2026-12-05, todas con la recomendación.
 - **E2. Reconocer la ruta → investigarlo en el lab** ([R-15](../plan/investigaciones/README.md#tabla)):
   leer la ruta o el mapa desde el juego. Mientras, `tsw_hud.db` con el servicio y la primera
   estación del objetivo (un mismo número de servicio puede existir en varias rutas).
-- **E3. `V3/herramientas/` → se queda hasta la Fase 2** y entonces pasa a `src/autopiloto/herramientas/`
-  con sus tests. `lab_instalar.ps1` se queda en `herramientas/` (es de Windows, no del paquete).
+- **E3. `V3/herramientas/` → pasa a `src/autopiloto/herramientas/`** con sus tests (hecho el
+  2026-12-05, en la Fase 2). `lab_instalar.ps1` se queda en `herramientas/` (es de Windows, no del
+  paquete). `servicio.py` pasó a llamarse `horario` para no confundirse con `autopiloto.servicio`.
 - **E4. `config/usuario.toml` → en git** (proyecto personal, A.4; se ve el historial de los
   ajustes). Si algún día hay más usuarios, pasa a `usuario.ejemplo.toml`.
 - **E5. Ids de ruta → `snake_case` ASCII**, como los trenes (`gct_mnr`), con `rutas/indice.txt`.

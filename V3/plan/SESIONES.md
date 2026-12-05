@@ -131,6 +131,23 @@ recomendación y pidió «algún límite de líneas, algo que pueda crecer».
 - Instalador: `lab_instalar.ps1 -Modo puente` (probado contra una carpeta de prueba). 164 tests de
   Python (el de extremo a extremo incluido) y 116 de Lua.
 
+**Herramientas al paquete (E3, misma sesión):** el usuario pidió seguir con esto.
+
+- Los scripts del lab pasan a `src/autopiloto/herramientas/` con tipos estrictos y tests
+  (`python -m autopiloto.herramientas.<nombre>`): `analisis_freno` (más `capturas_freno` y
+  `ajuste`, para no pasar de 400 líneas), `analisis_parada`, `lab_panel` (con `panel_lab.html`
+  al lado), `lab_candidatos` y `horario` (antes `servicio.py`; el nombre chocaba con
+  `autopiloto.servicio`). En `V3/herramientas/` solo queda `lab_instalar.ps1`.
+- **Misma salida que los scripts viejos**, comparada byte a byte: `analisis_parada` con las
+  7 capturas, `analisis_freno --tren m3a_mnr`, `horario 508` (texto y `--json`), el panel y
+  `linea_base` con los 27 logs de V2. Arreglado de paso: `analisis_freno --largo` fallaba
+  (`{largo:4d}` con un float), «cero en» dividía por cero con una sola posición o la misma
+  deceleración, y la ayuda (`-h`) de las herramientas fallaba en la consola de Windows por
+  una tubería (cp1252); `consola.salida_utf8()` va lo primero en cada `main`.
+- **`linea_base.py` partido** (444 → 368 líneas): `CurvaFreno`, `Techo`, `curva_del_tren` y
+  `techo_del_tren` pasan a `herramientas/tren.py`, junto con lo que todas leen de un tren
+  (`campos.json`, capturas del lab). 193 tests de Python y 116 de Lua.
+
 **Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
 
 1. **Con juego — prueba de humo de M2** (README de `mods/TSW6Bridge/`): instalar con
@@ -138,8 +155,7 @@ recomendación y pidió «algún límite de líneas, algo que pueda crecer».
    `--freno 0.45` parado. Mirar: que `os.clock` avanza como el reloj de pared (frecuencia del
    informe ≈ 10 Hz y edad del latido pequeña), qué campos fallan, coste por ciclo (`ms`), y que
    el teclado no se bloquea. Al terminar, `-Modo v2` o `-Modo lab`.
-2. Pasar al paquete los `herramientas/*.py` del lab (E3) y partir `linea_base.py` (deuda).
-3. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches
+2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches
    (factor de freno de `formaciones.json`), dónde se separan `DistanciaParada` y `Cabeza` (0006),
    nombre de la ruta (R-15).
 

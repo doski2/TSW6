@@ -27,6 +27,21 @@ uv sync --extra dev                           # crea .venv con las versiones de 
 busted                                          # mods Lua
 ```
 
+Herramientas (`python -m autopiloto.herramientas.<nombre>`, cada una dice su uso con `-h`):
+
+| Nombre | Para qué |
+| --- | --- |
+| `analisis_freno` | Deriva, curva palanca → deceleración, respuesta, freno combinado (capturas del lab) |
+| `analisis_parada` | Paradas de una captura: distancias, nota del juego, puertas, embarque |
+| `lab_panel` | Abre el panel del lab con una captura dentro |
+| `lab_candidatos` | `trenes/<id>/lab/candidatos.txt` desde un volcado HTTP |
+| `horario` | Paradas de un servicio según `tsw_hud.db` de V2 |
+| `linea_base`, `episodios` | Métricas de V2 y episodios como tests (0008) |
+| `humo_puente`, `fixtures_contrato` | Prueba de humo del mod y fixtures del contrato |
+| `limites` | Lo que crece |
+
+Los mods se instalan con `herramientas\lab_instalar.ps1` (PowerShell, fuera del paquete).
+
 Actualizar dependencias (en la revisión de cada fase, mantenimiento.md § 9): `uv lock --upgrade`,
 `uv sync --extra dev` y todo lo de arriba en verde.
 

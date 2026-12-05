@@ -22,18 +22,17 @@ import math
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import cast
 
 from autopiloto.adaptadores.ficheros.log_v2 import (
     MuestraV2,
-    como_dict,
     leer_cabecera,
     leer_log_v2,
 )
+from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
+from autopiloto.herramientas.consola import salida_utf8
+from autopiloto.herramientas.tren import CurvaFreno, Techo, curva_del_tren, techo_del_tren
 from autopiloto.nucleo.medidas import MPH_A_MS, Medidas
-
-V3 = Path(__file__).resolve().parents[3]
 
 TOLERANCIA_EXCESO_MS = 1.0 * MPH_A_MS
 VENTANA_DECEL_S = 1.0
@@ -70,18 +69,6 @@ class Parada:
 class Hueco:
     t_s: float
     duracion_s: float
-
-
-@dataclass(frozen=True, slots=True)
-class Techo:
-    """Máximo de servicio del tren (0006): más alto por debajo de ``v_refuerzo_ms``."""
-
-    ms2: float
-    v_refuerzo_ms: float = 0.0
-    factor_refuerzo: float = 1.0
-
-    def en(self, v_ms: float) -> float:
-        return self.ms2 * (self.factor_refuerzo if v_ms < self.v_refuerzo_ms else 1.0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,27 +151,6 @@ def deceleracion(muestras: Sequence[Medidas], techo: Techo | None) -> Deceleraci
     orden = sorted(valores)
     p95 = orden[min(len(orden) - 1, math.ceil(0.95 * len(orden)) - 1)]
     return Deceleracion(orden[-1], p95, sobre, techo, fuera)
-
-
-@dataclass(frozen=True, slots=True)
-class CurvaFreno:
-    """Curva de mando de ``fisica.json`` (0005 I.1): posición → deceleración en marcha."""
-
-    neutro: float
-    puntos: tuple[tuple[float, float], ...]
-    """(posición, deceleración), ordenados de más cerca del neutro a más lejos."""
-
-    def decel(self, pos: float) -> float:
-        """Lo que pide la palanca. 0 en neutro o tracción; el máximo más allá del último punto."""
-        if pos >= self.neutro:
-            return 0.0
-        anterior = (self.neutro, 0.0)
-        for punto in self.puntos:
-            if pos >= punto[0]:
-                (p0, d0), (p1, d1) = anterior, punto
-                return d0 + (d1 - d0) * (p0 - pos) / (p0 - p1)
-            anterior = punto
-        return anterior[1]
 
 
 @dataclass(frozen=True, slots=True)
@@ -313,47 +279,6 @@ def huecos(muestras: Sequence[Medidas], minimo_s: float = HUECO_S) -> list[Hueco
 # ------------------------------------------------------------------ línea de comandos
 
 
-def _fisica_tren(tren: str) -> dict[str, object]:
-    ruta = V3 / "trenes" / tren / "fisica.json"
-    if not ruta.exists():
-        return {}
-    return como_dict(json.loads(ruta.read_text(encoding="utf-8"))) or {}
-
-
-def curva_del_tren(tren: str) -> CurvaFreno | None:
-    """``fisica.json`` → ``curva_freno`` (``neutro`` y ``puntos``)."""
-    curva = como_dict(_fisica_tren(tren).get("curva_freno")) or {}
-    neutro, puntos = curva.get("neutro"), curva.get("puntos")
-    if not isinstance(neutro, int | float) or not isinstance(puntos, list):
-        return None
-    pares: list[tuple[float, float]] = []
-    for punto in cast("list[object]", puntos):
-        if isinstance(punto, list):
-            par = cast("list[object]", punto)
-            if (
-                len(par) == 2
-                and isinstance(par[0], int | float)
-                and isinstance(par[1], int | float)
-            ):
-                pares.append((float(par[0]), float(par[1])))
-    pares.sort(reverse=True)
-    return CurvaFreno(float(neutro), tuple(pares))
-
-
-def techo_del_tren(tren: str) -> Techo | None:
-    """``fisica.json``: ``decel_max_servicio_ms2`` y ``curva_freno.refuerzo_baja_v`` (0006)."""
-    datos = _fisica_tren(tren)
-    valor = datos.get("decel_max_servicio_ms2")
-    if not isinstance(valor, int | float):
-        return None
-    curva = como_dict(datos.get("curva_freno")) or {}
-    refuerzo = como_dict(curva.get("refuerzo_baja_v")) or {}
-    v, f = refuerzo.get("v_ms"), refuerzo.get("factor")
-    if isinstance(v, int | float) and isinstance(f, int | float):
-        return Techo(float(valor), float(v), float(f))
-    return Techo(float(valor))
-
-
 @dataclass(frozen=True, slots=True)
 class ResumenSesion:
     log: str
@@ -401,6 +326,7 @@ def _fmt(x: float | None, nd: int = 2) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    salida_utf8()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--tren", required=True, help="id del tren (trenes/<id>/)")
     ap.add_argument("--salida", type=Path, help="JSON de salida (por defecto, el del tren)")
@@ -426,7 +352,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"emerg. V2 {len(s.emergencias_v2):2d}  huecos {len(s.huecos):3d}  "
             f"paradas {len(s.paradas):2d}  fuera de rango {d.fuera_de_rango}"
         )
-    salida: Path = a.salida or V3 / "trenes" / tren / "linea_base_v2.json"
+    salida: Path = a.salida or RAIZ_V3 / "trenes" / tren / "linea_base_v2.json"
     resultado = {
         "tren": tren,
         "curva": None if curva is None else asdict(curva),

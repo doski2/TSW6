@@ -104,7 +104,7 @@ forbidden_modules = ["autopiloto.panel", "autopiloto.herramientas"]
 # Lo que crece. Aviso: señal para partir un módulo o archivar. Máximo: la CI falla. Se suben aquí,
 # con el motivo en un comentario. `python -m autopiloto.herramientas.limites`.
 [[tool.autopiloto.limites.lineas]]
-patrones = ["src/**/*.py", "herramientas/*.py"]
+patrones = ["src/**/*.py"]
 aviso = 400
 maximo = 600
 

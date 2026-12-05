@@ -4,8 +4,6 @@ import pytest
 
 from autopiloto.adaptadores.ficheros.log_v2 import DatosV2, MuestraV2
 from autopiloto.herramientas.linea_base import (
-    CurvaFreno,
-    Techo,
     deceleracion,
     emergencias_v2,
     excesos,
@@ -14,6 +12,7 @@ from autopiloto.herramientas.linea_base import (
     margen_max,
     paradas,
 )
+from autopiloto.herramientas.tren import CurvaFreno, Techo
 from autopiloto.nucleo.medidas import MPH_A_MS, Medidas
 
 LIM = 26.8  # 60 mph
