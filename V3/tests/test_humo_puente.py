@@ -41,3 +41,24 @@ def test_humo_de_extremo_a_extremo(tmp_path: Path) -> None:
     assert inf.restaurado is True
     assert "freno en 0.27" in salida  # la palanca vuelve a donde estaba
     assert {"catalogo", "config_aplicada"} <= set(inf.eventos)
+
+
+@pytest.mark.skipif(LUA is None, reason="no hay lua en el PATH")
+def test_humo_con_suelto(tmp_path: Path) -> None:
+    assert LUA is not None
+    mod = subprocess.Popen(
+        [LUA, "mods/tests/simular_puente.lua", str(tmp_path), "5"],
+        cwd=RAIZ_V3,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        humo = Humo(TransporteFicheros(tmp_path), freno=0.45, espera_orden_s=0.5, suelto=True)
+        inf = humo.correr(2.5, periodo_s=0.05)
+    finally:
+        _, error = mod.communicate(timeout=30)
+    assert mod.returncode == 0, error
+    assert inf.ok, texto_informe(inf)
+    assert inf.suelto_confirmado and inf.restaurado is None  # la palanca no se devuelve
+    assert inf.palanca_tras_suelto[:1] == [0.45]

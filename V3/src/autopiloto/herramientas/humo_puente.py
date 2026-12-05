@@ -4,12 +4,16 @@ Uso, desde V3/, con el juego abierto, el tren cargado y ``TSW6Bridge`` activo::
 
     .venv/Scripts/python -m autopiloto.herramientas.humo_puente --segundos 30
     .venv/Scripts/python -m autopiloto.herramientas.humo_puente --segundos 30 --freno 0.45
+    .venv/Scripts/python -m autopiloto.herramientas.humo_puente --segundos 40 --freno 0.45 --suelto
 
 1. Espera el ``saludo``, saca el tren de su clase y manda su ``config`` (generación 1).
 2. Escribe ``orden.json`` a 10 Hz (latido). Al cabo de ``--espera-orden`` s con la config
    aplicada manda **una orden** de freno y espera a verla confirmada (C4: reintenta con id nuevo).
    Sin ``--freno`` pide **el mismo valor que ya tiene la palanca**: prueba el canal sin mover nada.
    Con ``--freno`` la mueve y, al terminar, la devuelve a donde estaba.
+   Con ``--suelto`` (contrato 3.1), tras confirmarla manda la orden «suelto» (``ejes`` vacíos,
+   ``id`` nuevo), espera a verla ``aplicada`` sin ejes y vigila la palanca hasta el final: muévela a
+   mano y el mod no debe devolverla a lo pedido. La palanca no se devuelve al final: es del jugador.
 3. Informe: ciclos y frecuencia, campos que fallan, descartes, eventos y si la orden se confirmó.
 
 Sin juego, ``tests/test_humo_puente.py`` lo pasa contra el puente Lua con el UE falso.
@@ -58,6 +62,10 @@ class Informe:
     reaplicada: int = 0
     motivo_orden: str | None = None
     restaurado: bool | None = None
+    suelto_pedido: bool = False
+    suelto_confirmado: bool = False
+    palanca_tras_suelto: list[float] = field(default_factory=list[float])
+    """Posiciones distintas de la palanca después del «suelto», en orden."""
     avisos: list[str] = field(default_factory=list[str])
     errores: list[str] = field(default_factory=list[str])
 
@@ -75,6 +83,7 @@ class Informe:
             and self.config_aplicada
             and self.orden_confirmada
             and self.restaurado is not False
+            and self.suelto_confirmado == self.suelto_pedido
             and not self.errores
         )
 
@@ -85,6 +94,7 @@ class Humo:
         transporte: TransporteFicheros,
         freno: float | None = None,
         espera_orden_s: float = 5.0,
+        suelto: bool = False,
         tolerancia: float = 0.01,
         ciclos_confirmar: int = 5,
         reintentos: int = 3,
@@ -93,6 +103,7 @@ class Humo:
     ) -> None:
         self.t = transporte
         self.freno = freno
+        self.suelto = suelto
         self.espera_orden_s = espera_orden_s
         self.tolerancia = tolerancia
         self.ciclos_confirmar = ciclos_confirmar
@@ -229,6 +240,9 @@ class Humo:
             return
         if self.id == 0 or inf.motivo_orden:
             return
+        if inf.suelto_pedido:
+            self._tras_suelto(c, actual)
+            return
         o = c.orden
         if o is not None and o.id == self.id:
             if o.estado in ("rechazada", "fallo"):
@@ -244,6 +258,8 @@ class Humo:
                 else:
                     inf.orden_confirmada, inf.leido = True, leido
                     inf.reaplicada = eje.reaplicada if eje else 0
+                    if self.suelto:
+                        self._pedir_suelto()
                 return
         self.ciclos_desde_orden += 1
         if self.ciclos_desde_orden > self.ciclos_confirmar:
@@ -252,6 +268,36 @@ class Humo:
                 inf.motivo_orden = "sin confirmar"
             else:
                 self._pedir(self.ejes["freno"])
+
+    def _pedir_suelto(self) -> None:
+        self.id += 1
+        self.ejes = {}
+        self.ciclos_desde_orden = 0
+        self.informe.suelto_pedido = True
+
+    def _tras_suelto(self, c: Ciclo, actual: object) -> None:
+        inf = self.informe
+        if not inf.suelto_confirmado:
+            o = c.orden
+            if o is not None and o.id == self.id:
+                if o.estado == "aplicada" and not o.ejes:
+                    inf.suelto_confirmado = True
+                else:
+                    inf.motivo_orden = f"suelto: {o.estado} {o.motivo or ''}".strip()
+                    inf.errores.append(f"el mod contesta al «suelto» con {inf.motivo_orden}")
+                    return
+            else:
+                self.ciclos_desde_orden += 1
+                if self.ciclos_desde_orden > self.ciclos_confirmar * 2:
+                    inf.motivo_orden = "suelto sin confirmar"
+                    inf.errores.append(
+                        "el mod no confirma el «suelto» (¿build anterior a 20261206m2d?)"
+                    )
+                return
+        if isinstance(actual, int | float):
+            x = round(float(actual), 3)
+            if not inf.palanca_tras_suelto or inf.palanca_tras_suelto[-1] != x:
+                inf.palanca_tras_suelto.append(x)
 
     # ---------------------------------------------------------------- bucle
 
@@ -270,8 +316,8 @@ class Humo:
             self.t.escribir_orden(orden(self.latido, GENERACION, self.id, self.ejes))
 
     def restaurar(self) -> None:
-        """Si se movió la palanca, se pide el valor de antes."""
-        if not self.informe.orden_confirmada or self.previo is None:
+        """Si se movió la palanca, se pide el valor de antes (con «suelto», no: es del jugador)."""
+        if self.suelto or not self.informe.orden_confirmada or self.previo is None:
             return
         if self.ejes.get("freno") == self.previo:
             return
@@ -316,6 +362,14 @@ def texto_ms(ms: list[float]) -> str:
     return f"mediana {statistics.median(o):.1f} ms, p95 {p95:.1f} ms, máx {o[-1]:.1f} ms"
 
 
+def texto_suelto(inf: Informe) -> str:
+    if not inf.suelto_pedido:
+        return "suelto: no pedido"
+    estado = "CONFIRMADO" if inf.suelto_confirmado else "sin confirmar"
+    vistas = " → ".join(f"{x:g}" for x in inf.palanca_tras_suelto) or "—"
+    return f"suelto: {estado}; palanca después: {vistas}"
+
+
 def texto_informe(inf: Informe) -> str:
     s = inf.saludo
     hz = f"{inf.hz:.1f} Hz" if inf.hz else "—"
@@ -332,6 +386,7 @@ def texto_informe(inf: Informe) -> str:
         f"reaplicada por el mod {inf.reaplicada}, "
         f"{'CONFIRMADA' if inf.orden_confirmada else 'sin confirmar'} {inf.motivo_orden or ''}",
         f"palanca devuelta: {inf.restaurado}",
+        texto_suelto(inf),
         f"eventos: {', '.join(inf.eventos) or '—'}",
     ]
     for nombre, n in inf.fallos_campos.most_common(10):
@@ -349,8 +404,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--segundos", type=float, default=30.0)
     ap.add_argument("--freno", type=float, default=None, help="posición de la palanca a pedir")
     ap.add_argument("--espera-orden", type=float, default=5.0)
+    ap.add_argument(
+        "--suelto", action="store_true", help="tras la orden, mandar «suelto» (contrato 3.1)"
+    )
     a = ap.parse_args(argv)
-    humo = Humo(TransporteFicheros(a.carpeta), freno=a.freno, espera_orden_s=a.espera_orden)
+    humo = Humo(
+        TransporteFicheros(a.carpeta),
+        freno=a.freno,
+        espera_orden_s=a.espera_orden,
+        suelto=a.suelto,
+    )
     print(f"esperando al mod en {a.carpeta} durante {a.segundos:g} s…")
     inf = humo.correr(a.segundos)
     print(texto_informe(inf))
