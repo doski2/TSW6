@@ -49,12 +49,20 @@ paradas no coincide con lo grabado en vivo. Decisión del usuario (§ K) →
 **resultados (A.5) y episodios**, no tick a tick. Fallo arreglado en `V2/scripts/parity_jsonl.py` y
 referencias de V2 actualizadas (los dos trenes). PLAN: salidas de las Fases 2–4 cambiadas.
 
+**Paquete creado (misma sesión):** `V3/pyproject.toml` y `src/autopiloto/` (nombre elegido por el
+usuario: `tsw6` chocaba con el legacy; estructura.md E6), con las capas de arquitectura.md § 2 vacías
+y `nucleo/` en lugar de `core/`. ruff, pyright estricto (`-p pyproject.toml`: si no, coge el
+`pyrightconfig.json` de la raíz), 5 contratos de import-linter, pytest (3 tests) y busted: todo en
+verde. CI en `.github/workflows/v3.yml` (Linux 3.12/3.13 y Windows 3.13; busted en Linux), **sin
+probar en GitHub** (no hay push). Entorno: `V3\.venv` creado con el CPython 3.13.7 de `uv`, porque
+el **Python 3.13 del sistema tiene `Lib\json\__init__.py` recortado** (17 líneas, 2026-03-10) y pip
+no puede leer PyPI. Avisado al usuario; no se ha tocado.
+
 **Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
 
-1. Paquete (punto 2) y, con él, el **arnés de V2** (0008): normalizador de sus logs, línea base de
-   A.5 de la M3A y extractor de episodios.
-2. Paquete: `V3/pyproject.toml`, `src/tsw6/` vacío con la separación de capas, ruff + pyright estricto
-   + pytest + `import-linter`; CI en GitHub Actions (Linux y Windows) con busted.
+1. **Arnés de V2** (0008): normalizador de sus logs (`adaptadores/ficheros/`), línea base de A.5 de
+   la M3A y extractor de episodios.
+2. Cuando haya push: comprobar que la CI pasa en GitHub (sobre todo busted en Linux).
 3. `esquemas/` (JSON Schema de `tren.json`, `fisica.json`, `campos.json`, `formaciones.json`,
    `ruta.json`, mensajes del contrato) y `src/tsw6/config/` (resolución de capas) con tests.
 4. Mod: M1 (`shared/` con el formato del contrato y fixtures compartidos Lua/Python), después M2

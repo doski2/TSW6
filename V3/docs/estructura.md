@@ -22,7 +22,7 @@ configuración. Las dudas que salieron al escribirlo y sus respuestas están al 
 2. **El código vive una sola vez, en su familia.** Si un tren necesita un comportamiento nuevo, se
    añade a su familia (`mando/` o `servicio/`) y vale para todos los trenes de esa familia (0003,
    regla 2).
-3. **Un tren o una ruta nuevos no cambian `core/`.** Si hace falta, se discute la abstracción con
+3. **Un tren o una ruta nuevos no cambian `nucleo/`.** Si hace falta, se discute la abstracción con
    ADR (plan, regla 3).
 4. **Arreglar un tren no puede romper otro.** Los tests de todos los trenes corren en cada PR
    (0003, regla 3).
@@ -45,7 +45,7 @@ Leyenda: **hoy** = ya existe · **F2** = se crea en la Fase 2 · *(fuera de git)
 V3/
   README.md                 qué es y por dónde empezar                         hoy
   AGENTS.md                 instrucciones únicas para asistentes de IA (F.4)   F2
-  pyproject.toml            paquete Python 3.12+, ruff, pyright, pytest        F2
+  pyproject.toml            paquete Python 3.12+, ruff, pyright, pytest        hoy
   docs/                     documentación definitiva                           hoy (este fichero)
     estructura.md           este documento
     contrato-mod.md         contrato 3.0 con el mod (Fase 1, segundo)
@@ -54,8 +54,8 @@ V3/
   esquemas/                 JSON Schema de cada fichero de datos                F2
   config/
     usuario.toml            preferencias del usuario (capa «usuario»), en git  F2
-  src/tsw6/                 el paquete Python                                   F2
-    core/                   bucle de etapas, árbitro, tipos; no sabe de trenes
+  src/autopiloto/           el paquete Python (E6)                              hoy
+    nucleo/                 bucle de etapas, árbitro, tipos; no sabe de trenes
     config/                 carga, valida y resuelve las capas de configuración
     politicas/              cartel, andén, semáforo/señal, emergencia
     mando/curva/            «quiero −0,8 m/s²» → posición del mando (0005 I.1)
@@ -196,7 +196,7 @@ sesión → formación → tren → ruta → usuario → valores por defecto del
 | tren | `trenes/<id>/tren.json`, `fisica.json`, `campos.json` | curva de freno, ACSES |
 | ruta | `rutas/<id>/ruta.json` | ajuste de una vía |
 | usuario | `config/usuario.toml` | márgenes, estilo, puerto del panel |
-| por defecto | El código (`src/tsw6/config/`) | lo que nadie más define |
+| por defecto | El código (`src/autopiloto/config/`) | lo que nadie más define |
 
 En la 0007 la capa más concreta se llama «servicio (sesión)». Aquí se llama **sesión**, para no
 confundirla con la familia de servicio (`servicio/cercanias/`).
@@ -228,7 +228,7 @@ puerto = 8765
 empezar, solo los ajustes de usuario y los de estación y vía de una ruta. La física del tren se
 cambia en el fichero (0007).
 
-## 6. Código: `src/tsw6/`
+## 6. Código: `src/autopiloto/`
 
 Un único paquete instalable (D.3), Python 3.12+ con tipado estricto (D.1). Las dependencias van en
 una sola dirección:
@@ -239,7 +239,7 @@ panel, herramientas ─► core ◄─ politicas, mando, servicio
 adaptadores ────────────┘        config ─► (lo usan todos; no depende de nadie)
 ```
 
-- `core/` define los tipos (`EstadoMundo`, `Objetivo`, `Orden`…) y el bucle de etapas (D.2). No
+- `nucleo/` define los tipos (`EstadoMundo`, `Objetivo`, `Orden`…) y el bucle de etapas (D.2). No
   importa nada de `politicas/`, `mando/`, `servicio/` ni `adaptadores/`: los recibe ya construidos.
 - `politicas/`, `mando/` y `servicio/` reciben la configuración resuelta; no leen ficheros.
 - `adaptadores/` es lo único que habla con el exterior (mod, disco).
@@ -277,8 +277,12 @@ Contestadas por el usuario el 2026-12-05, todas con la recomendación.
 - **E2. Reconocer la ruta → investigarlo en el lab** ([R-15](../plan/investigaciones/README.md#tabla)):
   leer la ruta o el mapa desde el juego. Mientras, `tsw_hud.db` con el servicio y la primera
   estación del objetivo (un mismo número de servicio puede existir en varias rutas).
-- **E3. `V3/herramientas/` → se queda hasta la Fase 2** y entonces pasa a `src/tsw6/herramientas/`
+- **E3. `V3/herramientas/` → se queda hasta la Fase 2** y entonces pasa a `src/autopiloto/herramientas/`
   con sus tests. `lab_instalar.ps1` se queda en `herramientas/` (es de Windows, no del paquete).
 - **E4. `config/usuario.toml` → en git** (proyecto personal, A.4; se ve el historial de los
   ajustes). Si algún día hay más usuarios, pasa a `usuario.ejemplo.toml`.
 - **E5. Ids de ruta → `snake_case` ASCII**, como los trenes (`gct_mnr`), con `rutas/indice.txt`.
+- **E6. Nombre del paquete → `autopiloto`** (2026-12-05, al crearlo). `src/tsw6/` chocaba con el
+  paquete legacy `tsw6/` de la raíz del repo, que el `pytest.ini` de la raíz pone en el path. El
+  núcleo se llama `nucleo/` (E1). Las ADR antiguas (0003, 0007) dicen `core/` y `src/tsw6/`: se
+  dejan como estaban.

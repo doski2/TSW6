@@ -106,7 +106,7 @@ es de ella.
 
 - **Entregables:** paquete Class 323 (con su lab: catálogo, `campos.json`, `fisica.json`) + adaptador
   si hace falta.
-- **Salida:** episodios y línea base de la 323 con **cero cambios** en `core/`. Si hay que cambiar el núcleo, se
+- **Salida:** episodios y línea base de la 323 con **cero cambios** en `nucleo/`. Si hay que cambiar el núcleo, se
   vuelve a la Fase 1 para corregir la abstracción.
 
 ## Fase 5 — Juego real
@@ -143,6 +143,6 @@ esta tabla queda fuera de la v1. Cada punto tendrá su ADR antes de empezar.
 
 1. Todo PR pasa CI (lint, tipos, tests, episodios).
 2. Toda regla de conducción tiene test y, si cambia comportamiento, ADR.
-3. Un tren nuevo no puede cambiar `core/`; si lo necesita, se discute la abstracción.
+3. Un tren nuevo no puede cambiar `nucleo/`; si lo necesita, se discute la abstracción.
 4. El contrato con el mod Lua tiene versión; Python rechaza versiones incompatibles con mensaje claro.
 5. Revisión trimestral: ideas, deuda técnica, dependencias, compatibilidad con el juego.

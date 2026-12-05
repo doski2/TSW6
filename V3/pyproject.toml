@@ -1,0 +1,99 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "autopiloto"
+description = "Autopiloto de Train Sim World 6 (V3): la v1 solo frena"
+readme = "README.md"
+requires-python = ">=3.12"
+dynamic = ["version"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+    "import-linter>=2.1",
+]
+
+[tool.hatch.version]
+path = "src/autopiloto/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/autopiloto"]
+
+# ---------------------------------------------------------------- pruebas (arquitectura.md § 7)
+[tool.pytest.ini_options]
+testpaths = ["tests", "trenes"]
+norecursedirs = ["investigacion", "logs", "lab", ".*"]
+addopts = ["--import-mode=importlib", "--strict-markers"]
+
+# ---------------------------------------------------------------- estilo
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "RUF"]
+# RUF001–003: avisan de caracteres «ambiguos» (–, ´) que son normales en texto en español.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+# ---------------------------------------------------------------- tipos (D.1: tipado estricto)
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+# ---------------------------------------------------------------- capas (arquitectura.md § 2)
+[tool.importlinter]
+root_package = "autopiloto"
+
+[[tool.importlinter.contracts]]
+name = "El núcleo no sabe de trenes, políticas concretas ni I/O"
+type = "forbidden"
+source_modules = ["autopiloto.nucleo"]
+forbidden_modules = [
+    "autopiloto.politicas",
+    "autopiloto.mando",
+    "autopiloto.servicio",
+    "autopiloto.adaptadores",
+    "autopiloto.panel",
+    "autopiloto.herramientas",
+]
+
+[[tool.importlinter.contracts]]
+name = "La configuración no depende de nada del paquete"
+type = "forbidden"
+source_modules = ["autopiloto.config"]
+forbidden_modules = [
+    "autopiloto.nucleo",
+    "autopiloto.politicas",
+    "autopiloto.mando",
+    "autopiloto.servicio",
+    "autopiloto.adaptadores",
+    "autopiloto.panel",
+    "autopiloto.herramientas",
+]
+
+[[tool.importlinter.contracts]]
+name = "Políticas, mando y servicio no hacen I/O"
+type = "forbidden"
+source_modules = ["autopiloto.politicas", "autopiloto.mando", "autopiloto.servicio"]
+forbidden_modules = ["autopiloto.adaptadores", "autopiloto.panel", "autopiloto.herramientas"]
+
+[[tool.importlinter.contracts]]
+name = "Políticas, mando y servicio no se conocen entre sí"
+type = "independence"
+modules = ["autopiloto.politicas", "autopiloto.mando", "autopiloto.servicio"]
+
+[[tool.importlinter.contracts]]
+name = "Nadie usa el panel ni las herramientas"
+type = "forbidden"
+source_modules = ["autopiloto.nucleo", "autopiloto.adaptadores"]
+forbidden_modules = ["autopiloto.panel", "autopiloto.herramientas"]

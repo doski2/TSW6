@@ -46,7 +46,7 @@ lo que se habla con el mod en [contrato-mod.md](contrato-mod.md).
 
 | Paquete | Qué hace | No puede |
 | --- | --- | --- |
-| `core/` | Tipos, bucle de etapas, árbitro | Importar trenes, políticas concretas o adaptadores |
+| `nucleo/` | Tipos, bucle de etapas, árbitro | Importar trenes, políticas concretas o adaptadores |
 | `politicas/` | Cada una propone objetivos (cartel, andén, señal, emergencia) | Leer ficheros; mandar mandos |
 | `mando/curva/` | Deceleración pedida → posición del mando, con corrección | Saber de carteles o andenes |
 | `servicio/cercanias/` | Márgenes, precisión, regla de salida del andén | Saber de mandos |
@@ -55,7 +55,7 @@ lo que se habla con el mod en [contrato-mod.md](contrato-mod.md).
 | `panel/` | Servir el panel web local (D.4) | Escribir órdenes |
 | `herramientas/` | Análisis (freno, paradas, métricas de A.5) | Ser usadas por el núcleo |
 
-Las importaciones se comprueban en CI (p. ej. `import-linter`): si `core/` importa de `politicas/`,
+Las importaciones se comprueban en CI (p. ej. `import-linter`): si `nucleo/` importa de `politicas/`,
 el PR falla.
 
 ## 3. Una vuelta del bucle
@@ -65,10 +65,10 @@ Cada ciclo nuevo del mod (10 Hz, contrato C1):
 | # | Etapa | Entra | Sale | Dónde |
 | --- | --- | --- | --- | --- |
 | 1 | **Leer** | `ciclo.json` | `Lectura` (valores crudos por nombre canónico) | `adaptadores/mod/` |
-| 2 | **Normalizar** | `Lectura` + `campos.json` | `Medidas` (nombres genéricos, unidades SI) | `core/normalizar` |
-| 3 | **Mundo** | `Medidas` + memoria | `EstadoMundo` (tren, vía, parada, seguridad, calidad) | `core/mundo` |
+| 2 | **Normalizar** | `Lectura` + `campos.json` | `Medidas` (nombres genéricos, unidades SI) | `nucleo/normalizar` |
+| 3 | **Mundo** | `Medidas` + memoria | `EstadoMundo` (tren, vía, parada, seguridad, calidad) | `nucleo/mundo` |
 | 4 | **Políticas** | `EstadoMundo` + config | lista de `Objetivo` | `politicas/*` |
-| 5 | **Árbitro** | objetivos + `EstadoMundo` | `Decision` (deceleración pedida, modo, motivo) | `core/arbitro` |
+| 5 | **Árbitro** | objetivos + `EstadoMundo` | `Decision` (deceleración pedida, modo, motivo) | `nucleo/arbitro` |
 | 6 | **Mando** | `Decision` + `PerfilTren` + memoria | `Orden` (ejes y valores) | `mando/curva/` |
 | 7 | **Actuar** | `Orden` | `orden.json` | `adaptadores/mod/` |
 | 8 | **Trazar** | todo lo anterior | `Traza` → log JSONL y panel | `adaptadores/ficheros/` |
@@ -189,7 +189,7 @@ ellos cuando se resuelve la configuración.
 ## 5. Un solo proceso
 
 ```text
-proceso tsw6
+proceso autopiloto
   ├─ hilo principal: bucle (espera ciclo nuevo → paso() → orden → traza)
   └─ hilo del panel: servidor web local; lee la última traza y la configuración (nunca escribe órdenes)
 ```
@@ -204,7 +204,7 @@ proceso tsw6
 ## 6. Más allá del freno sin tocar el núcleo
 
 Salida de la Fase 1: explicar en papel cómo entrarían un tren con freno independiente y una regla
-PZB sin cambiar `core/`.
+PZB sin cambiar `nucleo/`.
 
 **Un tren con freno independiente** (p. ej. una locomotora de mercancías):
 
@@ -214,7 +214,7 @@ PZB sin cambiar `core/`.
    dos ejes según `fisica.json` (el automático tarda más; el independiente para afinar a baja
    velocidad).
 3. Contrato: los dos ejes van en `config.mandos` en modo `entrada`; no cambia nada.
-4. `core/` no cambia: el árbitro sigue pidiendo deceleración, no posiciones.
+4. `nucleo/` no cambia: el árbitro sigue pidiendo deceleración, no posiciones.
 
 **Una regla PZB** (sistema de seguridad alemán):
 
@@ -225,9 +225,9 @@ PZB sin cambiar `core/`.
    (A3); el eje está en `config.mandos` del tren.
 3. Si el sistema frena solo, es `seguridad` en `ruta.json` o `tren.json`, igual que el ACSES, y el
    árbitro pasa a `ceder`.
-4. `core/` no cambia: el árbitro elige entre objetivos y deja pasar las acciones.
+4. `nucleo/` no cambia: el árbitro elige entre objetivos y deja pasar las acciones.
 
-INFERENCE: los dos casos encajan sin tocar `core/`. Lo que no se sabe (UNKNOWN) es qué campos da el
+INFERENCE: los dos casos encajan sin tocar `nucleo/`. Lo que no se sabe (UNKNOWN) es qué campos da el
 juego para el PZB (R-09).
 
 ## 7. Pruebas (F.1)

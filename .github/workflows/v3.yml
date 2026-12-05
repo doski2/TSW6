@@ -1,0 +1,58 @@
+# CI de V3 (PREGUNTAS F.2; V3/docs/arquitectura.md § 7). Solo mira V3/: V2 y el legacy no cambian.
+name: V3
+
+on:
+  push:
+    paths: ["V3/**", ".github/workflows/v3.yml"]
+  pull_request:
+    paths: ["V3/**", ".github/workflows/v3.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: V3
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.12" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Instalar
+        run: python -m pip install -e ".[dev]"
+      - name: Estilo (ruff)
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+      - name: Tipos (pyright estricto)
+        run: pyright -p pyproject.toml
+      - name: Capas (import-linter)
+        run: lint-imports
+      - name: Tests (pytest)
+        run: python -m pytest
+
+  lua:
+    name: Mods Lua (busted)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leafo/gh-actions-lua@v10
+        with:
+          luaVersion: "5.4"
+      - uses: leafo/gh-actions-luarocks@v4
+      - name: Instalar busted
+        run: luarocks install busted
+      - name: Tests (busted)
+        run: busted
