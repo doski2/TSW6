@@ -122,15 +122,21 @@ espera a los datos del juego. CI en verde (run 47583633005).
   objetivo, parada con su error, fallos, lo que falta, orden perdida; cada uno con `texto`) y
   `<UTC>_tecnico.jsonl` (cabecera, config resuelta, traza de cada ciclo con `ms` y edad del latido,
   mensajes del mod), comprimido al cerrar; se guardan los 20 últimos. 376 tests.
+- **Paso 1 probado en el juego** (tres estaciones, conduce el usuario; NOTAS de la M3A): el juego da
+  límite siguiente 0 / 0 m cuando no lo sabe (el agente pedía `emergencia`: arreglado en `cartel`) y
+  quita la distancia a la parada al parar (el log usa la última vista). Paradas del usuario: 0,3 m
+  antes, 9,3 m pasado, 1,1 m antes. En sombra, las `emergencia` salen cuando el usuario frena más
+  tarde que el plan. Para el paso 3: retener en el andén sin distancia. Al empezar en la cochera
+  el juego no da datos unos segundos (normal). 378 tests.
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
 
 **Siguiente — empezar por aquí:**
 
-0. **Fase 5, paso 1 con juego:** `-Modo puente`, la M3A cargada, `python -m autopiloto.agente`;
-   conduce el usuario (un cartel y una parada) y se mira el log de conducción: ¿frenaría donde y
-   como toca? La Fase 4 (la 323) va después.
+0. **Fase 5, paso 2:** informe de sesión y replay del log técnico; idea del usuario-Claude: desde
+   donde el agente habría empezado a frenar, simular con la física del tren cómo habría parado él.
+   La Fase 4 (la 323) va después.
 1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
    el aire (para que el agente la detecte y no arranque sin aire).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,

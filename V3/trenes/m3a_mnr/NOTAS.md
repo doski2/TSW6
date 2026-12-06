@@ -165,5 +165,12 @@ Sesión `logs/20261206T003442Z_*` (fuera de git), conduce el usuario hasta el an
   del andén ya no ve la parada.
 - Tras parar fallan también `HasReachedLocation` y `bCheckForStoppingOnTrackMarker`, y vuelve
   `Carga.bIsConditionMet`.
-- 32 s con todo congelado (velocidad, distancias) y la parada sin dato: ¿pausa del juego?
+- 32 s con todo congelado (velocidad, distancias) y la parada sin dato: el usuario dice que es normal
+  al empezar la ruta en la cochera (el juego aún no da datos); no es un fallo.
+- Sesión `20261206T003926Z` (tres estaciones, conduce el usuario): el cartel siguiente se ve a
+  ~1 km (35 mph a 1049 m, 65 mph a 962 m). Paradas del usuario: 0,3 m antes, 9,3 m pasado y 1,1 m
+  antes. En sombra, las `emergencia` del agente salen cuando el usuario frena más tarde que su plan
+  (calcula desde la trayectoria del usuario): no dicen cómo habría parado el agente.
+- **Curva frente al juego:** en la tercera, palanca 0,53 → 0,46–0,52 m/s² medidos; la curva pide
+  0,55 para 0,47. El tren frena algo más de lo que dice la curva (para el paso 5).
 
