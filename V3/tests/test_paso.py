@@ -45,7 +45,7 @@ EN_MARCHA = {"velocidad_ms": 20.0, "aceleracion_ms2": 0.0, "limite_ms": 26.8, "m
 
 
 def test_montar_la_m3a() -> None:
-    assert [p.nombre for p in PIEZAS.politicas] == ["cartel", "zona", "anden"]
+    assert [p.nombre for p in PIEZAS.politicas] == ["cartel", "zona", "anden", "atc"]
     assert type(PIEZAS.mando).__name__ == "MandoCurva"
 
 

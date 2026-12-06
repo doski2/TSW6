@@ -56,11 +56,33 @@
             "additionalProperties": false,
             "properties": {
               "campo": { "type": "string", "description": "nombre genérico de campos.json" },
-              "igual": { "type": "number" },
-              "sin_mando": { "type": "boolean" }
+              "igual": { "type": ["number", "boolean"] },
+              "sin_mando": { "type": "boolean" },
+              "respaldo": {
+                "type": "object",
+                "description": "la regla que vale si el campo no llega",
+                "required": ["campo", "igual"],
+                "additionalProperties": false,
+                "properties": {
+                  "campo": { "type": "string" },
+                  "igual": { "type": ["number", "boolean"] },
+                  "sin_mando": { "type": "boolean" }
+                }
+              }
             }
           }
         }
+      }
+    },
+    "atc": {
+      "type": "object",
+      "description": "señal de cabina: campos.json da atc_limite_ms y atc_exceso (ADR 0012)",
+      "required": ["plazo_s", "bajar_ms"],
+      "additionalProperties": false,
+      "patternProperties": { "^_": {} },
+      "properties": {
+        "plazo_s": { "type": "number", "exclusiveMinimum": 0, "description": "del aviso a que frena el sistema" },
+        "bajar_ms": { "type": "number", "minimum": 0, "description": "cuánto por debajo de lo que pide" }
       }
     },
     "puertas": {

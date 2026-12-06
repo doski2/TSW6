@@ -19,6 +19,9 @@ espera a **leerla** ahí (``SOLTAR_MAX_S`` como mucho) y después no se manda na
 frena). Sin esperar, el «suelto» llegaba antes de que la palanca saliera de la muesca de 0,64 y el
 tren se quedaba frenado (sesión 172702Z).
 
+Si frena un sistema del tren, V3 no manda nada. Cuando suelta, si la palanca sigue donde la dejó V3
+y el tren anda, V3 quita su freno (sesión 224017Z: se quedó en 0,57 hasta moverla el jugador).
+
 La confirmación de la orden con ``ciclo.orden`` (§ 3.5.4) va en ``nucleo.paso()``: el mando no ve
 lo que contesta el mod.
 """
@@ -29,6 +32,7 @@ from dataclasses import dataclass
 
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.muescas import Muescas
+from autopiloto.nucleo.arbitro import V_PARADO_MS
 from autopiloto.nucleo.mundo import EstadoMundo
 from autopiloto.nucleo.tipos import Decision, Modo, Orden
 
@@ -98,6 +102,8 @@ class MemoriaCurva:
     frenando_desde_s: float | None = None
     neutro_desde_s: float | None = None
     """Desde cuándo se pide el neutro esperando a que la palanca llegue."""
+    cedida: float | None = None
+    """Dónde dejó V3 la palanca cuando empezó a frenar un sistema del tren."""
 
 
 def _hacia(desde: float, hasta: float, paso: float) -> float:
@@ -152,6 +158,14 @@ def _corregir(
     return min(max(c, CORRECCION_MIN), CORRECCION_MAX)
 
 
+def _sigue_donde(memoria: MemoriaCurva, mundo: EstadoMundo) -> bool:
+    """¿Sigue la palanca donde la dejó V3? Parado, no: no se le quita el freno."""
+    leida, v = mundo.tren.mando_freno, mundo.tren.v_ms
+    if memoria.cedida is None or leida is None or v is None or abs(v) < V_PARADO_MS:
+        return False
+    return abs(leida - memoria.cedida) <= TOLERANCIA_LEIDA
+
+
 def mandar(
     decision: Decision, mundo: EstadoMundo, perfil: PerfilCurva, memoria: MemoriaCurva
 ) -> tuple[Orden, MemoriaCurva]:
@@ -159,7 +173,12 @@ def mandar(
     t = mundo.t_s
     if decision.a_pedida_ms2 is None:
         # La palanca deja de ser nuestra: al volver se parte de lo que se lea, no de lo mandado.
-        return Orden(acciones=decision.acciones), MemoriaCurva(t)
+        dejada = memoria.posicion if memoria.posicion is not None else memoria.cedida
+        return Orden(acciones=decision.acciones), MemoriaCurva(
+            t, cedida=dejada if mundo.seguridad.frenando else None
+        )
+    if memoria.cedida is not None and decision.a_pedida_ms2 == 0 and _sigue_donde(memoria, mundo):
+        memoria = MemoriaCurva(memoria.t_s, memoria.cedida)
     a = decision.a_pedida_ms2
     frenando = a > 0
     desde = (

@@ -17,7 +17,7 @@ from autopiloto.mando.curva.mando import (
 )
 from autopiloto.nucleo.medidas import Medidas
 from autopiloto.nucleo.mundo import EstadoMundo, MemoriaMundo, PerfilMundo, actualizar
-from autopiloto.nucleo.tipos import Accion, Decision, Modo
+from autopiloto.nucleo.tipos import Accion, Decision, Modo, Seguridad
 
 PERFIL = PerfilCurva.de_config(cargar("m3a_mnr"), cargar_muescas("m3a_mnr"))
 SIN_MUESCAS = dataclasses.replace(PERFIL, muescas=None)
@@ -191,3 +191,26 @@ def test_no_corrige_a_baja_velocidad_ni_parado() -> None:
         _frenar(0.447, Modo.PARADO), _mundo(t=5.0, v=0.0, decel=0.0), PERFIL, memoria
     )
     assert memoria.correccion == 1.0
+
+
+# ------------------------------------------------------------------ tras frenar un sistema del tren
+
+
+def _cede_y_vuelve(palanca: float, v: float = 20.0, seguridad: bool = True) -> dict[str, float]:
+    """V3 frena en 0,57, un sistema frena (o la toma el jugador) y después nada pide frenar."""
+    cede = Decision(Modo.CEDER, None, "frena")
+    activos = Seguridad(frozenset({"ATC"}) if seguridad else frozenset())
+    mundo = dataclasses.replace(_con_palanca(1.0, 0.57), seguridad=activos)
+    _, memoria = mandar(cede, mundo, PERFIL, MemoriaCurva(0.9, 0.57))
+    _, memoria = mandar(cede, dataclasses.replace(mundo, t_s=1.1), PERFIL, memoria)
+    m = _con_palanca(1.2, palanca)
+    m = dataclasses.replace(m, tren=dataclasses.replace(m.tren, v_ms=v))
+    orden, _ = mandar(_frenar(0.0, Modo.VIGILAR), m, PERFIL, memoria)
+    return dict(orden.ejes)
+
+
+def test_cuando_el_sistema_suelta_v3_quita_el_freno_que_dejo() -> None:
+    assert _cede_y_vuelve(0.57)[EJE] > 0.57
+    assert _cede_y_vuelve(0.50) == {}  # la ha movido el jugador: es suya
+    assert _cede_y_vuelve(0.57, v=0.0) == {}  # parado: no se le quita el freno
+    assert _cede_y_vuelve(0.57, seguridad=False) == {}  # la llevaba el jugador

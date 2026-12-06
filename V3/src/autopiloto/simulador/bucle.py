@@ -15,6 +15,7 @@ from autopiloto.nucleo.medidas import MPH_A_MS
 from autopiloto.nucleo.normalizar import en_si
 from autopiloto.nucleo.paso import Lectura, MemoriaNucleo, Piezas, paso
 from autopiloto.nucleo.traza import Traza
+from autopiloto.simulador.atc import AtcSim
 from autopiloto.simulador.escenario import Escenario, genericos
 from autopiloto.simulador.tren import FisicaSim, TrenSim
 
@@ -56,6 +57,8 @@ class Resultado:
     perdida: bool = False
     frenazo: bool = False
     """Con la parada, pide el máximo de servicio por debajo de ``V_FRENAZO_MS``: llega mal."""
+    atc_salta: bool = False
+    """Ha agotado el plazo del ATC sin corregir el exceso."""
 
     @property
     def pasa_cartel(self) -> bool:
@@ -108,6 +111,7 @@ def simular(
     perdida = False
     cartel = esc.cartel_que_baja()
     v_cartel: float | None = None
+    atc = AtcSim(esc.atc)
     tomada = False
     llegando = False
     t, seq = 0.0, 0
@@ -122,7 +126,10 @@ def simular(
             and t - parado_desde >= parada.embarque_s
         )
         a_medida = tren.a_ms2 + (azar.gauss(0.0, ruido_ms2) if ruido_ms2 > 0 else 0.0)
-        gen = genericos(esc, tren.x_m, tren.v_ms, a_medida, tren.palanca, embarque)
+        gen = {
+            **genericos(esc, tren.x_m, tren.v_ms, a_medida, tren.palanca, embarque),
+            **atc.genericos(t, tren.x_m, tren.v_ms),
+        }
         lectura = Lectura(seq, t, a_canonicos(gen, piezas.campos), {}, respuesta)
         memoria, orden, traza = paso(memoria, lectura, piezas)
         if al_ciclo is not None:
@@ -188,6 +195,7 @@ def simular(
         error_parada_m=error,
         modos=dict(modos),
         perdida=perdida,
+        atc_salta=atc.salta,
         frenazo=esc.parada is not None
         and any(
             m.v_ms < V_FRENAZO_MS and (m.a_pedida_ms2 or 0.0) >= piezas.perfil_arbitro.a_max_ms2

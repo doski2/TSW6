@@ -162,6 +162,26 @@ def test_en_subida_el_conductor_acelera_hasta_que_v3_frena(v0: float) -> None:
     assert all(m.palanca <= 0.72 for m in r.muestras[i:])  # desde que V3 frena, ya no tracciona
 
 
+@pytest.mark.parametrize(("v", "atc", "pendiente"), [(54, 45, 0.0), (40, 30, 0.0), (36, 30, -1.0)])
+def test_atc_baja_a_tiempo_y_suelta(v: float, atc: float, pendiente: float) -> None:
+    """La señal baja lo que permite la cabina: V3 lo corrige antes de 8 s y suelta."""
+    mph = 0.44704
+    esc = Escenario(
+        "atc", v * mph, ((0.0, v * mph),), 600.0, pendiente_pct=pendiente, atc=((0.0, atc * mph),)
+    )
+    r = simular(esc, PIEZAS, FISICA)
+    assert not r.atc_salta and r.modos.get("frenar", 0) > 0
+    assert min(m.v_ms for m in r.muestras) > (atc - 3.5) * mph  # suelta, no sigue frenando
+
+
+def test_atc_con_una_senal_antes_del_anden_para_en_el_punto() -> None:
+    mph = 0.44704
+    atc = ((0.0, 90 * mph), (1600.0, 30 * mph))
+    esc = Escenario("señal", 20.0, ((0.0, 22.35),), 3000.0, Parada(2000.0), atc=atc)
+    r = simular(esc, PIEZAS, FISICA)
+    assert r.error_parada_m is not None and abs(r.error_parada_m) <= PRECISION_PARADA_M
+
+
 def test_mismo_escenario_y_semilla_dan_lo_mismo() -> None:
     esc = Escenario("andén", 15.0, ((0.0, 22.35),), 1500.0, Parada(1000.0))
     a = simular(esc, PIEZAS, FISICA, ruido_ms2=0.05, semilla=3)

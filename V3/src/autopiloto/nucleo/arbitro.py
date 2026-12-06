@@ -107,6 +107,8 @@ def a_necesaria(
     margen = 0.0 if al_limite else o.margen_m
     if v_ms <= v_obj:
         return 0.0
+    if o.a_ms2 is not None:
+        return o.a_ms2
     v_tras = max(0.0, v_ms - a_actual_ms2 * retardo_s)
     if v_tras <= v_obj:
         v_tras, recorrido = v_ms, 0.0

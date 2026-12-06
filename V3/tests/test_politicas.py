@@ -1,5 +1,7 @@
 """Políticas cartel, zona y andén (arquitectura.md § 3.3), solas y con el árbitro."""
 
+from typing import Any
+
 import pytest
 
 from autopiloto.config.carga import cargar
@@ -9,6 +11,7 @@ from autopiloto.nucleo.mundo import EstadoMundo, MemoriaMundo, PerfilMundo, actu
 from autopiloto.nucleo.tipos import Modo, Seguridad
 from autopiloto.politicas import construir
 from autopiloto.politicas.anden import Anden
+from autopiloto.politicas.atc import PoliticaAtc
 from autopiloto.politicas.cartel import Cartel
 from autopiloto.politicas.zona import Zona
 
@@ -21,8 +24,8 @@ def _mundo(**medidas: object) -> EstadoMundo:
     return actualizar(m, MemoriaMundo(), PerfilMundo())[0]
 
 
-def test_construir_da_las_tres_con_los_margenes_por_defecto() -> None:
-    assert [p.nombre for p in construir(CONFIG)] == ["cartel", "zona", "anden"]
+def test_construir_da_las_cuatro_con_los_margenes_por_defecto() -> None:
+    assert [p.nombre for p in construir(CONFIG)] == ["cartel", "zona", "anden", "atc"]
     assert (CARTEL.margen_ms, CARTEL.margen_m) == (0.447, 10.0)
     assert (ZONA.margen_ms, ZONA.a_ms2) == (0.22, 0.447)
     assert ZONA.retardo_s == pytest.approx(1.45)
@@ -99,6 +102,44 @@ def test_anden_parado_lejos_del_punto_no_retiene() -> None:
     m = _mundo(velocidad_ms=0.0, parar_aqui=True, dist_parada_m=60)
     (o,) = ANDEN.proponer(m).objetivos
     assert not o.retener
+
+
+# ------------------------------------------------------------------ ATC
+
+ATC = PoliticaAtc.de_config(CONFIG)
+
+
+def _atc(v: float, limite: float = 20.0, exceso: bool = True, **medidas: object) -> EstadoMundo:
+    otros = {"atc_limite_ms": limite, "atc_exceso": exceso}
+    return _mundo(velocidad_ms=v, otros=otros, **medidas)
+
+
+def test_atc_solo_frena_con_exceso_y_apunta_por_debajo() -> None:
+    assert ATC.proponer(_atc(20.3, exceso=False)).objetivos == ()
+    assert ATC.proponer(_mundo(velocidad_ms=25)).nota == "faltan atc_exceso, atc_limite_ms"
+    (o,) = ATC.proponer(_atc(20.5)).objetivos
+    assert o.v_obj_ms == pytest.approx(20 - 0.894) and o.a_ms2 == pytest.approx(0.447)
+
+
+def test_atc_frena_mas_cuanto_mas_exceso_sin_pasar_del_maximo() -> None:
+    a = [ATC.proponer(_atc(v)).objetivos[0].a_ms2 or 0.0 for v in (20.5, 22.5, 27.0)]
+    assert a == sorted(a) and a[0] < a[1] < a[2] == pytest.approx(0.91)
+
+
+def test_atc_y_anden_gana_el_que_mas_frena_y_al_corregir_sigue_el_anden() -> None:
+    perfil, politicas = PerfilArbitro.de_config(CONFIG), construir(CONFIG)
+    anden: dict[str, Any] = {"parar_aqui": True, "dist_parada_m": 380.0}
+
+    def decide(mundo: EstadoMundo, frenando: bool) -> tuple[Modo, str]:
+        propuestas = [p.proponer(mundo) for p in politicas]
+        assert mundo.tren.v_ms is not None
+        memoria = MemoriaArbitro(frenando)
+        d, _ = decidir(mundo.tren.v_ms, propuestas, Seguridad(), perfil, memoria)
+        return d.modo, "" if d.ganador is None else d.ganador.objetivo.politica
+
+    assert decide(_atc(22.0, 18.0, **anden), False) == (Modo.FRENAR, "atc")
+    assert decide(_atc(17.4, 18.0, exceso=False, **anden), True) == (Modo.FRENAR, "anden")
+    assert decide(_atc(17.4, 18.0, exceso=False), True)[0] is Modo.LIBRE
 
 
 # ------------------------------------------------------------------ con el árbitro

@@ -130,7 +130,38 @@ def test_la_calidad_dice_lo_que_falta() -> None:
 
 
 def test_el_perfil_de_la_m3a_trae_el_acses_y_el_fondo() -> None:
-    assert PerfilMundo((ACSES,), 0.27, 0.72) == PERFIL
+    respaldo = ReglaSeguridad("ATC/ACSES", "demanda_freno", -4, sin_mando=True)
+    regla = ReglaSeguridad("ATC/ACSES", "cabina_frena", True, respaldo=respaldo)
+    assert PerfilMundo((regla,), 0.27, 0.72) == PERFIL
+
+
+@pytest.mark.parametrize(
+    ("cabina", "mando", "frena"),
+    [
+        (True, 0.27, True),  # con la palanca a fondo también se ve (sesión 224017Z, t = 1238 s)
+        (False, 0.37, False),  # freno al máximo aún llegando, pero el sistema no frena (t = 482 s)
+        (None, 0.45, True),  # el dato no llega: la regla de antes
+        (None, 0.27, False),
+    ],
+)
+def test_el_dato_del_sistema_manda_y_si_falta_hay_respaldo(
+    cabina: bool | None, mando: float, frena: bool
+) -> None:
+    otros = {} if cabina is None else {"cabina_frena": cabina}
+    m = Medidas(0, demanda_freno=-4, mando_freno=mando, otros=otros)
+    mundo, _ = actualizar(m, MemoriaMundo(), PERFIL)
+    assert mundo.seguridad.frenando is frena
+
+
+def test_el_atc_cuenta_cuanto_lleva_en_exceso() -> None:
+    memoria, vistos = MemoriaMundo(), list[float]()
+    for t, exceso in ((0.0, False), (0.5, True), (1.0, True), (1.5, False), (2.0, True)):
+        m = Medidas(t, velocidad_ms=20.0 + t, otros={"atc_limite_ms": 15.0, "atc_exceso": exceso})
+        mundo, memoria = actualizar(m, memoria, PERFIL)
+        assert mundo.atc is not None
+        vistos.append(mundo.atc.exceso_s)
+    assert vistos == pytest.approx([0.0, 0.5, 1.0, 0.0, 0.5])
+    assert actualizar(Medidas(3.0, velocidad_ms=20.0), memoria, PERFIL)[0].atc is None
 
 
 @pytest.mark.parametrize(

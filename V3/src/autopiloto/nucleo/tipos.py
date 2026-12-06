@@ -29,6 +29,9 @@ class Objetivo:
     holgura_ms: float = 0.0
     """Lo que se puede llegar por encima de ``v_obj_ms`` sin fallo (el cartel ya pide un margen bajo
     el límite). Con el margen, decide si hay ``emergencia`` (``arbitro.a_necesaria``)."""
+    a_ms2: float | None = None
+    """Pide esta deceleración hasta ``v_obj_ms``, sin punto donde llegar (el plazo del ATC).
+    Con ella ``distancia_m`` solo informa."""
 
 
 @dataclass(frozen=True, slots=True)

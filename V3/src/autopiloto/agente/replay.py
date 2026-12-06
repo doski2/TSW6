@@ -81,6 +81,19 @@ def lectura_de(x: Linea) -> Lectura:
     )
 
 
+def _igual(en_log: object, ahora: object) -> bool:
+    """Iguales; un campo que el log (más viejo) no tiene vale si ahora es ``None``."""
+    if isinstance(en_log, Mapping) and isinstance(ahora, Mapping):
+        a, b = cast("Mapping[str, object]", en_log), cast("Mapping[str, object]", ahora)
+        return all(k in b for k in a) and all(
+            _igual(a[k], v) if k in a else v is None for k, v in b.items()
+        )
+    if isinstance(en_log, list) and isinstance(ahora, list):
+        x, y = cast("list[object]", en_log), cast("list[object]", ahora)
+        return len(x) == len(y) and all(_igual(p, q) for p, q in zip(x, y, strict=True))
+    return en_log == ahora
+
+
 def repetir(sesion: SesionLeida, guardar_trazas: bool = False) -> Replay:
     config = sesion.config
     if config is None:
@@ -95,7 +108,7 @@ def repetir(sesion: SesionLeida, guardar_trazas: bool = False) -> Replay:
             salida.trazas.append(traza)
         nueva = linea(traza)
         for campo in COMPARA:
-            if nueva.get(campo) != x.get(campo):
+            if not _igual(x.get(campo), nueva.get(campo)):
                 seq = int(cast("int", x["seq"]))
                 salida.diferencias.append(Diferencia(seq, campo, x.get(campo), nueva.get(campo)))
     return salida

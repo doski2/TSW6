@@ -6,6 +6,49 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-07 (13) — Seguridades: V3 frena por el ATC (sin juego); sesión `224017Z`
+
+**Sesión `20261206T224017Z`** (28 min): una parada, 0,5 m antes; carteles bien. **Los campos del ATC llegan
+todos.** Tres frenadas del sistema: una del ACSES (23:59, V3 ya frenaba para el cartel de 40; paró el tren) y
+dos del ATC (00:03 y 00:06).
+
+**Decidido y hecho sin juego → [0012](decisiones/0012-seguridades-atc.md):** detección con el dato directo,
+política `atc` y ceder sin dejar el freno puesto. El simulador tiene ATC (`Escenario.atc`). A.5 igual
+(198/198). El replay de `224017Z` ya no sale igual: con el falso ACSES de 482 s, V3 ahora quita su freno.
+
+**Usuario:** no mezclar los límites de velocidad con el ACSES; los carteles se quedan como están.
+
+**Siguiente — empezar por aquí:**
+
+**Con juego** (`V3\iniciar_v3.bat`; el mod no cambia, no hay que reinstalarlo). Pasar después los dos logs.
+
+1. **ATC** (lo primero, sin probar): al sonar el aviso, pulsar Acknowledge y dejar la palanca. La consola debe
+   decir «ATC: bajar a …», V3 frenar y soltar 1–2 mph por debajo. En llano llega si hay que bajar ≤ 12 mph.
+2. **Señal antes del andén:** frena por el ATC y sigue hasta parar en el punto.
+3. **Si frena el sistema:** V3 no manda; al soltar, con el tren en marcha, su palanca vuelve a neutro.
+4. **Tomar la palanca a media frenada** (paso 4), emergencia y recarga de aire.
+5. **En observación:** el cartel fantasma (sesión 12) y el ACSES en un cartel con mucha bajada (23:59).
+6. **Con nieve, solo tras debatir las ruedas bloqueadas:** comparar `velocidad_caja_ms` con la del HUD.
+7. **Sesiones normales:** hacen falta 10 con A.5 cumplido (paso 7); propuesta: contar desde la 12.
+
+**Sin juego:**
+
+1. **Tirones de la zona** (23:43, a 10 mph frena y suelta cada 0,1 s): `zona` cuenta el retardo con el freno
+   suelto y el árbitro, ya frenando, otro menor. `Objetivo.a_ms2` lo arreglaría.
+2. **Carteles con poco que bajar y el jugador traccionando** (479 y 971 s): V3 llega al fondo (0,27) y suelta
+   de golpe. Mirar si es del mismo tipo la doble frenada del cartel de 10 mph (sesión 12). El usuario dijo
+   que los carteles se quedan como están: **preguntar antes de tocarlos.**
+3. **Paso 5, medir y ajustar** con las sesiones 11–13 y repasar `deuda.md`.
+4. **Debatir lo aplazado de 0012:** ruedas bloqueadas, señal en rojo, ACSES y hombre muerto.
+5. **Limpieza:** archivar las secciones cerradas de `PREGUNTAS.md`.
+
+**Ramas (revisadas el 2026-12-07):** el trabajo está en `v3/plan-mod-y-m3a`, sin nada atrasado respecto a
+`main` y con ~95 commits por delante. Las tres `copilot/*` de GitHub ya están en `main`.
+`claude/project-thread-nc3odx` (PR #4, borrador) tiene un commit del plan que no está en `main`. No se ha
+borrado ni subido nada.
+
+---
+
 ## 2026-12-06 (12) — 44 min en el juego, en seco: 10 paradas a 0,2–0,8 m
 
 **Sesión `20261206T211346Z`** (V3 mandando; replay igual en 25 765 ciclos, antes del arreglo de abajo).

@@ -10,10 +10,19 @@
   },
   "seguridad": [
     {
-      "sistema": "ACSES",
-      "detectar": { "campo": "demanda_freno", "igual": -4, "sin_mando": true },
-      "_doc": "0005 I.5: BrakePos −4 sin que el mando lo pida"
+      "sistema": "ATC/ACSES",
+      "detectar": {
+        "campo": "cabina_frena",
+        "igual": true,
+        "respaldo": { "campo": "demanda_freno", "igual": -4, "sin_mando": true }
+      },
+      "_doc": "0012: el dato del propio sistema, el mismo para los dos; si no llega, 0005 I.5: BrakePos −4 sin que el mando lo pida"
     }
   ],
+  "atc": {
+    "plazo_s": 8.0,
+    "bajar_ms": 0.894,
+    "_doc": "0012: frena 8,0 s después del aviso (sesiones 172702Z, 211346Z y 224017Z); da el exceso por corregido 1 mph por debajo: se apunta a 2"
+  },
   "puertas": { "lado": { "1": "izquierda", "2": "derecha" } }
 }

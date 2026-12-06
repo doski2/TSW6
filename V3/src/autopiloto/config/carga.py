@@ -109,10 +109,18 @@ def comprobar_tren(
     if palanca is not None:
         _comprobar_posiciones(palanca, curva, puntos, f_fisica, str(freno.get("control")))
     for i, s in enumerate(cast("list[object]", tren.get("seguridad") or [])):
-        campo = (como_dict((como_dict(s) or {}).get("detectar")) or {}).get("campo")
-        if campo not in campos:
-            motivo = f"el campo «{campo}» no está en campos.json"
-            raise ErrorDeConfig(f_tren, f"seguridad.{i}.detectar.campo", motivo)
+        detectar = como_dict((como_dict(s) or {}).get("detectar"))
+        donde = f"seguridad.{i}.detectar"
+        while detectar is not None:
+            campo = detectar.get("campo")
+            if campo not in campos:
+                motivo = f"el campo «{campo}» no está en campos.json"
+                raise ErrorDeConfig(f_tren, f"{donde}.campo", motivo)
+            detectar, donde = como_dict(detectar.get("respaldo")), f"{donde}.respaldo"
+    if "atc" in tren:
+        for campo in ("atc_limite_ms", "atc_exceso"):
+            if campo not in campos:
+                raise ErrorDeConfig(f_tren, "atc", f"el campo «{campo}» no está en campos.json")
 
 
 def cargar(

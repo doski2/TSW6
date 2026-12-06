@@ -92,7 +92,7 @@ Junta las medidas en un `EstadoMundo` y añade lo que necesita memoria:
 - **Distancia a la parada** según 0006: `dist_parada_m` desde lejos y `dist_parada_cabeza_m`
   cerca. El punto de cambio es un dato (por medir).
 - **Seguridad**: si un sistema del tren está frenando (regla de `tren.json` → `seguridad`, 0005 I.5),
-  `seguridad.activa = "ACSES"`.
+  `seguridad.activa = "ATC/ACSES"`.
 - **Calidad**: campos ausentes o con error y antigüedad del ciclo. Si falta lo que necesita una
   política, esa política no propone nada y la traza lo dice.
 - **Pausa** (Fase 5): la física idéntica hasta el último decimal y la hora del juego (`hora`) sin
@@ -115,6 +115,7 @@ class Politica(Protocol):
 | --- | --- | --- |
 | `cartel` | Llegar al cartel siguiente a su límite (menos margen) | `limite_siguiente_ms`, `dist_limite_m` |
 | `zona` | No pasar del límite vigente (también en bajada) | `limite_ms`, `pendiente_pct` |
+| `atc` | Bajar a lo que pide la cabina dentro del plazo (ADR 0012) | `atc_limite_ms`, `atc_exceso` |
 | `anden` | Parar en el punto (v = 0 en `dist_parada`) y no salir hasta la regla de salida | `dist_parada_m`, `parar_aqui`, `embarque_ok` |
 | `senal` | Parar antes de una señal en rojo; o llegar a la velocidad del aspecto | `aspecto_senal`, `dist_senal_m` |
 | `emergencia` | Frenar al máximo si el árbitro ya no llega con el máximo de servicio | (calculado) |

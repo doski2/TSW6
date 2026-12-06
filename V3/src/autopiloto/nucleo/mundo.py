@@ -9,6 +9,8 @@ Junta las medidas y añade lo que necesita memoria o reglas del tren:
   tren (``fuente`` ``estimada``), para que el andén pueda retener hasta el embarque.
 - **Seguridad**: las reglas de ``tren.json`` → ``seguridad`` dicen qué sistemas están frenando
   solos (0005 I.5). Puede haber varios a la vez.
+- **ATC** (velocidad que permite la cabina): si el tren la excede y cuánto lleva así, si el tren
+  tiene los campos ``atc_limite_ms`` y ``atc_exceso``.
 - **Calidad**: qué falta de lo que usa el núcleo.
 - **Pausa**: con el juego en pausa el mod sigue leyendo, pero la física se congela (idéntica
   hasta el último decimal) y la hora del juego no avanza (sesiones de la M3A del 2026-12-06: cuatro
@@ -84,6 +86,17 @@ class Parada:
 
 
 @dataclass(frozen=True, slots=True)
+class Atc:
+    """La velocidad que permite la cabina (señal de cabina) y si el sistema dice que se excede."""
+
+    limite_ms: float
+    exceso: bool
+    """Con la histéresis del juego (M3A: entra a +1 mph y sale a −1 mph)."""
+    exceso_s: float
+    """Cuánto lleva en exceso; en pausa no corre."""
+
+
+@dataclass(frozen=True, slots=True)
 class Calidad:
     faltan: frozenset[str] = frozenset()
 
@@ -100,11 +113,14 @@ class EstadoMundo:
     """Para las políticas que necesitan algo más (``medidas.valor(nombre)``)."""
     pausa: bool = False
     """El juego está en pausa (ver el docstring del módulo)."""
+    atc: Atc | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class ReglaSeguridad:
     """``tren.json`` → ``seguridad[i]``: el sistema frena cuando ``campo`` vale ``igual``.
+
+    ``respaldo``: la regla que vale si ``campo`` no llega.
 
     ``sin_mando``: solo cuenta si el mando de freno no lo explica (no está a fondo ni más allá: en
     la M3A, por debajo de 0,27 está la emergencia, y con el tren apagado la palanca va a 0).
@@ -112,11 +128,16 @@ class ReglaSeguridad:
 
     sistema: str
     campo: str
-    igual: float
+    igual: float | bool
     sin_mando: bool = False
+    respaldo: "ReglaSeguridad | None" = None
 
     def frena(self, m: Medidas, fondo: float | None, neutro: float | None = None) -> bool:
         v = m.valor(self.campo)
+        if v is None and self.respaldo is not None:
+            return self.respaldo.frena(m, fondo, neutro)
+        if isinstance(self.igual, bool):
+            return v is self.igual
         if not isinstance(v, float | int) or isinstance(v, bool):
             return False
         if abs(float(v) - self.igual) > TOLERANCIA_REGLA:
@@ -144,15 +165,7 @@ class PerfilMundo:
         seguridad = config.valor("tren.seguridad") if config.tiene("tren.seguridad") else ()
         for x in cast("Sequence[object]", seguridad):
             s = _mapa(x)
-            d = _mapa(s.get("detectar"))
-            reglas.append(
-                ReglaSeguridad(
-                    sistema=str(s["sistema"]),
-                    campo=str(d["campo"]),
-                    igual=float(cast("float", d["igual"])),
-                    sin_mando=d.get("sin_mando") is True,
-                )
-            )
+            reglas.append(_regla(str(s["sistema"]), _mapa(s.get("detectar"))))
         if not config.tiene("tren.mandos"):
             return PerfilMundo(tuple(reglas))
         fondo = config.numero("tren.mandos.freno.fondo")
@@ -180,6 +193,8 @@ class MemoriaMundo:
     hora: str | None = None
     t_hora_s: float | None = None
     """Cuándo (reloj del mod) cambió la hora del juego por última vez."""
+    exceso_s: float = 0.0
+    """Cuánto lleva el tren por encima de lo que permite el ATC."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -257,6 +272,16 @@ def elegir_distancia(m: Medidas) -> tuple[float | None, str | None]:
     return None, None
 
 
+def ver_atc(m: Medidas, dt_s: float | None, exceso_previo_s: float) -> tuple[Atc | None, float]:
+    """El ATC de este ciclo y lo que se recuerda: cuánto lleva en exceso."""
+    limite, exceso = m.valor("atc_limite_ms"), m.valor("atc_exceso")
+    if not isinstance(limite, float) or limite <= 0 or not isinstance(exceso, bool):
+        return None, 0.0
+    # El primer ciclo en exceso cuenta: pudo empezar justo después del anterior.
+    s = exceso_previo_s + max(dt_s or 0.0, 0.0) if exceso else 0.0
+    return Atc(limite, exceso, s), s
+
+
 def actualizar(
     m: Medidas, memoria: MemoriaMundo, perfil: PerfilMundo
 ) -> tuple[EstadoMundo, MemoriaMundo]:
@@ -267,6 +292,7 @@ def actualizar(
     crudo = None if m.aceleracion_ms2 is None else -m.aceleracion_ms2
     decel = memoria.decel_ms2 if p.pausa else filtrar(memoria.decel_ms2, crudo, dt)
     parada, vista = seguir_parada(m, dt, memoria.parada)
+    atc, exceso_s = ver_atc(m, dt, memoria.exceso_s)
     activos = frozenset(r.sistema for r in perfil.reglas if r.frena(m, perfil.fondo, perfil.neutro))
     faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))
     mundo = EstadoMundo(
@@ -285,8 +311,23 @@ def actualizar(
         calidad=Calidad(faltan),
         medidas=m,
         pausa=p.pausa,
+        atc=atc,
     )
-    return mundo, MemoriaMundo(m.t_s, decel, vista, p.fisica, p.repetidos, p.hora, p.t_hora_s)
+    recuerda = MemoriaMundo(
+        m.t_s, decel, vista, p.fisica, p.repetidos, p.hora, p.t_hora_s, exceso_s
+    )
+    return mundo, recuerda
+
+
+def _regla(sistema: str, d: Mapping[str, object]) -> ReglaSeguridad:
+    igual, respaldo = d["igual"], d.get("respaldo")
+    return ReglaSeguridad(
+        sistema=sistema,
+        campo=str(d["campo"]),
+        igual=igual if isinstance(igual, bool) else float(cast("float", igual)),
+        sin_mando=d.get("sin_mando") is True,
+        respaldo=None if respaldo is None else _regla(sistema, _mapa(respaldo)),
+    )
 
 
 def _mapa(x: object) -> Mapping[str, object]:

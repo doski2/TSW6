@@ -19,3 +19,4 @@ Estados: `Propuesta` → `Aceptada` | `Rechazada` → (`Sustituida por NNNN`).
 | 0009 | [El mod cruza las muescas reaplicando la orden](0009-el-mod-cruza-las-muescas.md) | Aceptada  |
 | 0010 | [Árbitro, zona y mando corregidos con el simulador](0010-arbitro-y-mando-tras-el-simulador.md) | Aceptada  |
 | 0011 | [El jugador toma la palanca: el mod dice `antes` y V3 cede la frenada](0011-el-jugador-toma-la-palanca.md) | Aceptada  |
+| 0012 | [Seguridades: dato directo del sistema, frenar por el ATC y ceder](0012-seguridades-atc.md) | Aceptada  |

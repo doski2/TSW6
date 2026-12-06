@@ -41,6 +41,9 @@ class Escenario:
     """(x en m, posición): ahí el jugador pone la palanca en esa posición y no la suelta (paso 4).
     Desde ese momento el conductor del simulador no acelera."""
 
+    atc: tuple[tuple[float, float], ...] = ()
+    """(desde x en m, lo que permite el ATC en m/s), el primero desde 0; vacío: sin ATC."""
+
     def limite(self, x_m: float) -> float:
         actual = self.limites[0][1]
         for desde, lim in self.limites:
