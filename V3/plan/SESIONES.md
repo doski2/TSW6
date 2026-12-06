@@ -25,6 +25,10 @@ reenvío gastado. Ahora `contrato.id_al_mod`/`id_del_mod`: el agente y el humo s
 los `id` al escribir y la restan al leer (un `id` de otro arranque da -1). El núcleo, los logs y el
 replay siguen con los suyos (desde 1). 2 tests nuevos (el mod ya vio el `id` 1: sin reenvío; el
 replay sigue igual). 451 tests de Python, 125 de Lua; A.5 igual.
+- **Comprobado en el juego tras el arreglo** (Claude, tren parado a 530 m; sesiones `102950Z` y
+  `103010Z`): el mod tenía aún `orden.id` 1 (el «suelto» de la F8 ignorado). Con el fichero `PARAR`
+  el «suelto» entra con el `id` nuevo (`generación + 1`, «aplicada»); al relanzar, «config
+  aplicada» otra vez y el «suelto» del final también entra.
 
 **Siguiente — empezar por aquí:**
 
@@ -34,8 +38,8 @@ replay sigue igual). 451 tests de Python, 125 de Lua; A.5 igual.
 **Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente ya
 abre el panel en `http://localhost:8765/`: tenlo en la segunda pantalla.
 
-1. ~~Humo ×2~~ y ~~F8 con el tren parado~~ hechos (sesión 7). Falta: reiniciar el agente con el
-   tren cargado y ver «config aplicada» otra vez; mover la palanca tras F8 (que no vuelva).
+1. ~~Humo ×2~~, ~~F8 y `PARAR` con el tren parado~~ y ~~relanzar el agente~~ hechos (sesión 7).
+   Falta: mover la palanca a mano tras F8 (que no vuelva).
 2. **Primeras frenadas** (`agente --mandar`): un andén conocido con la mano en la palanca. Mirar
    que la primera orden se confirma sin reenvío (técnico) y que retiene hasta el embarque.
 3. **Tomar la palanca a media frenada** (paso 4): «toma» y «devuelve» en la consola y en el panel;
