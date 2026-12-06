@@ -113,6 +113,9 @@ espera a los datos del juego. CI en verde (run 47583633005).
 - **Enmienda a 0007** (usuario: dos logs, «uno lo que vemos en el juego… el otro debug»; panel «solo
   para ver en segunda pantalla sin ajustes»): logs de conducción y técnico enlazados por `seq`;
   panel HTML en vivo solo de lectura; la configuración se cambia en los ficheros.
+- **Fase 5 sin HTTP** (0005) y con **pasos propuestos** (1 solo mirando → 2 informe y replay → 3
+  mandar el freno → 4 el jugador y la seguridad → 5 medir y ajustar → 6 panel → 7 sesiones de
+  salida), a revisar por el usuario.
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.

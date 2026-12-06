@@ -208,8 +208,9 @@ proceso autopiloto
   mod.
 - La traza se escribe en `trenes/<id>/logs/<sesión>.jsonl` (fuera de git). Es la misma información
   que ve el panel y la que usan el replay y las herramientas (métricas de A.5).
-- Cambiar un valor desde el panel escribe el fichero de su capa ([estructura.md § 5](estructura.md#5-configuración-por-capas))
-  y vuelve a resolver la configuración **entre ciclos**; la traza anota el cambio.
+- El panel **solo lee** (enmienda de 0007, 2026-12-06): la configuración se cambia en los ficheros de
+  cada capa ([estructura.md § 5](estructura.md#5-configuración-por-capas)). Hay dos logs enlazados por
+  `seq`: el de **conducción** (lo que ve el agente, 1/s y eventos) y el **técnico** (la traza).
 
 ## 6. Más allá del freno sin tocar el núcleo
 

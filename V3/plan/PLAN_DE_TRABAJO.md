@@ -146,13 +146,34 @@ el juego entra en [tren-nuevo.md](../docs/tren-nuevo.md) antes de empezar la 323
 
 Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A en el juego.
 
-- **Entregables:** adaptadores IPC/HTTP, mod Lua versionado, panel (según D.4). La v1 solo frena
+- **Entregables:** el agente en vivo sobre el puente (`adaptadores/mod`, contrato 3.1; HTTP queda
+  fuera de la v1, 0005), los dos logs, el informe de sesión y el panel (según D.4). La v1 solo frena
   (A.3): el modo asistente pasa a la Fase 7+.
 - **Logs y panel** (usuario, 2026-12-06; [0007 § Enmienda](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md#enmienda-2026-12-06-panel-solo-de-lectura-y-dos-logs)):
   dos logs enlazados por `seq` (**conducción**: lo que ve el agente, 1/s y eventos; **técnico**: la
   `Traza` de cada ciclo) y un **panel HTML en vivo, solo de lectura** (información y algún gráfico
   puntual, en la segunda pantalla). La configuración no se edita desde el panel. Primero los logs y
   una consola mínima; después el panel.
+- **Pasos (propuesta 2026-12-06, a revisar por el usuario;** cada uno con sus tests y su commit; los
+  que dicen «con juego» acaban con una prueba en el juego):
+  1. **Agente en vivo, solo mirando:** bucle real (`ciclo.json` → `paso()` → logs) **sin escribir
+     órdenes**; los dos logs en JSONL y una línea de consola por segundo. Con juego: conduce el
+     usuario y el log dice qué habría hecho el agente (dónde empezaría a frenar, con qué palanca).
+     Destapa campos mal leídos, distancias y avisos sin ningún riesgo.
+  2. **Informe y replay de una sesión:** `herramientas.informe <sesión>` (resumen por parada y por
+     cartel: error en metros, deceleración máxima, exceso) y volver a pasar el log técnico por
+     `paso()` (mismo resultado: test de que el log basta para reproducir un fallo).
+  3. **Mandar el freno:** el agente escribe órdenes. Guardas: si falta un dato o la orden se pierde,
+     «suelto» y aviso; una tecla o un fichero para pararlo. Con juego: primeras frenadas en un andén
+     conocido, el usuario con la mano en la palanca.
+  4. **El jugador y la seguridad:** si el jugador mueve la palanca, el agente cede (y lo anota);
+     detectar la emergencia y la recarga del aire (no arrancar sin aire); el ACSES, con lo que se
+     sepa. Con juego: provocarlos.
+  5. **Medir y ajustar:** pagar las deudas que dicen «Fase 5» (corrección y ritmo del mando, ciclos
+     para confirmar, `CERCA_PARADA_M`, modelo de conductor) comparando sesiones reales con el
+     simulador; el simulador se corrige con lo medido.
+  6. **Panel HTML en vivo**, solo de lectura (0007 § Enmienda).
+  7. **Sesiones de salida:** 10 sesiones reales con A.5 cumplido.
 - **Salida:** métricas de A.5 cumplidas en sesiones reales (p. ej. 10 sesiones, parada ±2 m ≥ 95 %).
 
 ## Fase 6 — Retirada
