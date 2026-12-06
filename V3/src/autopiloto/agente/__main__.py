@@ -6,9 +6,10 @@ Uso, desde V3/, con el juego abierto, ``TSW6Bridge`` activo (``-Modo puente``) y
     .venv/Scripts/python -m autopiloto.agente --segundos 600
     .venv/Scripts/python -m autopiloto.agente --mandar     # manda el freno
 
-Con ``--mandar``, **F8** (aunque el juego tenga el foco), un fichero ``PARAR`` en la carpeta del
-puente o Ctrl+C sueltan la palanca: se queda donde está, vuelve a ser tuya y el agente sigue solo
-mirando. También suelta si una orden no se confirma y al terminar.
+Con ``--mandar``, **F8** (aunque el juego tenga el foco) suelta la palanca: se queda donde está,
+vuelve a ser tuya y el agente sigue solo mirando; **otra F8 le devuelve el mando**. Un fichero
+``PARAR`` en la carpeta del puente o Ctrl+C también sueltan, sin vuelta. También suelta si
+una orden no se confirma y al terminar.
 
 En la consola sale una línea por segundo y los eventos; en ``trenes/<tren>/logs/`` quedan el log de
 conducción y el técnico (comprimido al terminar). El **panel** (solo lectura) está en
@@ -57,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"esperando al mod en {a.carpeta}… (Ctrl+C para terminar)")
     if a.mandar:
-        tecla = f"{a.tecla}, " if parar.con_tecla else ""
+        tecla = f"{a.tecla} (otra vez: vuelve a mandar), " if parar.con_tecla else ""
         print(f"MANDA EL FRENO. Para soltar: {tecla}fichero {parar.fichero} o Ctrl+C")
     try:
         agente.correr(a.segundos)

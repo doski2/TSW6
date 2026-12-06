@@ -6,6 +6,59 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (11) — 46 min en el juego con nieve: 4 paradas de V3, suelta arreglada
+
+**Sesión `20261206T172702Z`:** F8 dos veces, bien. **V3 hizo 4 paradas: 0,7, 0,4, 0,3 y 0,5 m antes.**
+
+1. **Se quedaba frenado tras el cartel — arreglado sin juego.** V3 pedía 0,72 un ciclo y mandaba «suelto»
+   antes de que la palanca saliera de 0,64. Ahora espera a leerla en el neutro (2 s como mucho). Si el
+   jugador la coge mientras V3 suelta, es suya sin ceder la frenada del siguiente andén.
+2. **Nieve.** Con la palanca entre 0,53 y 0,64 frena 0,79–1,01 de la curva (mediana ~0,9), igual al
+   principio que al final; no se sabe qué parte es nieve (el log no traía el clima). **Con ACSES
+   (demanda −4, cilindro 5,7 bar, ~1,1–1,3 m/s²) las ruedas se bloquean en 3 de 5 actuaciones:** la
+   velocidad del HUD baja a 0 con el tren a 18,7, 12,7 y 9,4 m/s (por `DistanciaParada`), y ya
+   patinando solo frena 0,43–0,9. V3 lo creyó «parado» (tres eventos falsos). V3 no frenaba en ninguna:
+   llevaba la palanca el jugador. Sin saber qué dispara el ACSES (todas por debajo del límite del HUD;
+   señal `Approach` en 3 de 5).
+3. **Última parada:** `bCheckForStoppingOnTrackMarker` era falso desde que salió el objetivo, y V3 lo
+   tomó por «pasar». El juego sí pidió cargar viajeros al parar. Falta un dato que lo distinga de `GoVia`.
+
+**Para la próxima sesión** `campos.json` pide (sin build nueva): velocidad de la caja, recorrido,
+adherencia, humedad de zapata, lluvia, nieve, temperatura, y clase, nombre, condición y marcador del
+objetivo.
+
+**Respuestas del usuario:**
+
+- ACSES: avisa unos segundos y frena; cree que a 20–30 mph. **No es prioritario, se revisa más tarde.**
+- La última parada **era el final del servicio**.
+- Ruedas bloqueadas: **no hacerlo ahora.** Pendiente: **debatir las seguridades** antes de tocar nada
+  (ruedas bloqueadas y falso «parado», qué dispara el ACSES y su aviso, qué hace V3 cuando actúan).
+
+**Siguiente — empezar por aquí:**
+
+- **Con juego** (puente ya instalado; `V3\iniciar_v3.bat`): un cartel que baje (la palanca debe volver a
+  0,72) y un final de servicio (V3 no lo verá: frena el usuario). Después, mirar en el log los campos
+  nuevos: si llegan, y qué distingue ese final de un punto de paso.
+- **Sin juego:** debatir las seguridades con el usuario.
+
+---
+
+## 2026-12-06 (10) — F8 alterna, `.bat` para la pantalla de 1080p; una llegada del usuario
+
+- **`iniciar_v3.bat`** (y `herramientas/iniciar_v3.ps1`): agente mandando, consola y panel en la
+  pantalla de 1920×1080 (`mirar`: solo mira). No arranca un segundo agente.
+- **En el juego** (`20261206T171627Z`): el usuario pulsó F8 a 463 m y paró él, 1,4 m antes. **El arreglo
+  de la sesión 9 sigue sin probar en el juego.** Contrafactual: V3 desde 13 m, 1,1 m antes, máx 0,39.
+- **F8 alterna** (pedido por el usuario): suelta y, con otra pulsación, V3 vuelve a mandar. Solo si
+  soltó por F8; tras el fichero `PARAR` o una orden perdida hay que reiniciar. Una pulsación larga
+  cuenta una vez (`parar.flanco`). Al volver, `Lectura.retoma`: el núcleo olvida lo que creyó mirando
+  (mando, árbitro, jugador) y sigue desde el `id` del «suelto»; va en el técnico y el replay sale igual.
+  En «Sesiones», soltar y volver antes de parar es «los dos». 479 tests de Python.
+
+**Siguiente (con juego):** F8 dos veces (que vuelva) y las llegadas de la sesión 9.
+
+---
+
 ## 2026-12-06 (9) — Conductor del simulador y llegadas lentas en A.5 (sin juego)
 
 **Usuario:** la pausa de la sesión 7 fue suya; sí a las dudas 2 y 3 de la sesión 8; `TSW6Lab` se queda.
@@ -231,67 +284,3 @@ replay sigue igual). 451 tests de Python, 125 de Lua; A.5 igual.
 - Comprobado: el JavaScript de la página ejecutado en node con fotos reales del simulador (sin
   sesión, frenando, cediendo al jugador, al final); la demo y el agente servidos de verdad (página
   y `/estado`); el puerto ocupado. 435 tests de Python, 124 de Lua; A.5 igual.
-
----
-
-## 2026-12-06 (3) — Fase 5, paso 4: el jugador toma la palanca (sin juego)
-
-**Decisiones del usuario →** [0011](decisiones/0011-el-jugador-toma-la-palanca.md): contrato 3.2
-(el mod dice `antes`) y V3 vuelve **al acabar la frenada** que el jugador tomó.
-
-**Hecho:**
-
-- **Por qué hace falta el mod:** en cada ciclo el mod aplica o reaplica y después lee; mientras V3
-  frena manda una orden casi en cada ciclo, así que un movimiento con el teclado se sobrescribe
-  antes de leerlo y Python no lo ve.
-- **Contrato 3.2, build `20261206m2e`:** al empezar el ciclo, antes de escribir, el mod lee los
-  mandos de la config y lo pone en `ciclo.orden.ejes.<eje>.antes` (`puente.lua`: `leer_antes`,
-  `anotar_antes`). Esquema, `EjeOrden.antes`, `RespuestaOrden.antes`, `lectura_de` y el replay.
-  Spec nueva: el jugador mueve la palanca entre dos ciclos y `antes` lo muestra aunque la orden
-  nueva la mueva. Fixtures y versiones a 3.2.
-- **`nucleo/jugador.py`** (en `paso()`, tras el árbitro): si `antes` se aleja más de 0,01 de lo
-  leído el ciclo anterior y no es la palanca acabando la orden de V3, el jugador la ha tomado →
-  `ceder` (el mando suelta con «suelto») mientras siga ese objetivo (política y velocidad) y pida
-  algo o retenga. Al acabar, V3 vuelve; el siguiente cartel o andén ya es suyo. `Traza.jugador` y
-  evento `jugador` (`toma`/`devuelve`) en el log de conducción; el modo dice «cede: la palanca es
-  del jugador». `ceder` hace olvidar al mando su última posición (al volver parte de lo leído).
-- **Simulador:** `Escenario.jugador = (x, posición)`: un jugador que pone la palanca ahí e insiste;
-  el mod simulado da `antes`. Con la parada a 2000 m y el jugador en 1650 m con 0,45: V3 cede en 2
-  ciclos, no la toca más y devuelve tras el embarque.
-- **La zona y la tracción:** tests nuevos en bucle cerrado: en llano el conductor tracciona y V3 no
-  toca la palanca nunca; en bajada la zona solo empieza a frenar con el tren por encima de límite +
-  margen. A.5 en el simulador igual (144/144, 0 carteles, 0 emergencias).
-- El agente: con el mod falso, el jugador pone 0,45 y el agente manda «suelto», lo anota y **sigue
-  mandando** (no es F8). 424 tests de Python, 124 de Lua.
-- No se ha hecho (necesita juego): qué campo dice que la emergencia está activa y la recarga del
-  aire; el ACSES.
-
----
-
-## 2026-12-06 (2) — Fase 5, paso 3: el agente manda el freno (sin juego)
-
-**Decisiones del usuario:** la tecla para soltar es **F8**; si el jugador mueve la palanca, en el
-paso 3 **no se hace nada** (lo afina el paso 4: ceder y volver).
-
-**Hecho:**
-
-- **Retener en el andén sin distancia** (`nucleo/mundo.py`, `seguir_parada`): el mundo recuerda la
-  última parada vista con `parar_aqui`; si el juego quita la distancia y `parar_aqui` por debajo de
-  `V_ESTIMAR_PARADA_MS` (1 m/s, INFERENCE), sigue con la última menos lo que avanza el tren (fuente
-  `estimada`). Se olvida al arrancar (≥ 1 m/s), con `embarque_ok` (si no, frenaría al salir) o si
-  `parar_aqui` pasa a falso. El simulador hace ya como el juego (sin distancia ni `parar_aqui` por
-  debajo de 0,1 m/s): el test nuevo falla sin el arreglo (V3 soltaba al parar) y pasa con él
-  (`parado` hasta el embarque, sin moverse). A.5 en el simulador igual que antes (144/144).
-- **`agente --mandar`** (`agente/vivo.py`): desde el primer ciclo que el mod lee con nuestra config
-  (no con `config_aplicada`: con la misma generación el mod no lo repite si el agente se arranca
-  otra vez), escribe la orden del núcleo y le pasa la respuesta real del mod. Suelta (orden
-  «suelto» con `id` nuevo: la palanca se queda y es del jugador) y **sigue solo mirando** cuando:
-  la orden se pierde, **F8** (`agente/parar.py`, `GetAsyncKeyState`: vale con el juego en primer
-  plano; `--tecla` F1–F12 o Pausa), un fichero `PARAR` en la carpeta del puente, Ctrl+C, fin de
-  `--segundos` u otro tren. Si falta la velocidad, el núcleo ya suelta solo (`sin_datos`). Eventos
-  `manda` y `suelta` en el log de conducción; cabecera `modo_agente: mandar`.
-- Tests: `test_agente_mandar.py` (un mod falso en memoria: frena de verdad, suelta al terminar, F8,
-  orden que no se confirma, sin `--mandar` nunca un `id`, la tecla y el fichero) y 6 de la parada en
-  `test_mundo.py`. 406 tests, busted 123. SESIONES.md archivada hasta 300 líneas.
-- Deuda: la generación de la config es siempre 1; si cambian los ficheros del tren sin recargarlo,
-  el mod no vuelve a leer la config.

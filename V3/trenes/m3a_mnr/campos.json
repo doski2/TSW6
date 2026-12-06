@@ -27,5 +27,17 @@
   "fuerza_aire_eje_n": "Simulation/Axle_1_1.FrictionForceAtWheel",
   "fuerza_motor_eje_n": "Simulation/Axle_1_1.PowertrainForceAtWheel",
   "longitud_m": "Tren.LongitudFormacion",
-  "hora": "Juego.Hora"
+  "hora": "Juego.Hora",
+  "_registro": "De aquí abajo, solo para el log (sesión 172702Z): ruedas bloqueadas con nieve y la última parada sin parar_aqui",
+  "velocidad_caja_ms": "Tren.VelocidadAdelante",
+  "recorrido": "Tren.DistanciaRecorrida",
+  "adherencia_eje": "Simulation/Axle_1_1.CurrentTrackAdhesion",
+  "humedad_zapata": "Simulation/BrakePad_1_1.BrakeMoisture",
+  "lluvia": "Clima.Lluvia",
+  "nieve_suelo": "Clima.NieveSuelo",
+  "temperatura": "Clima.Temperatura",
+  "objetivo_clase": "HUD.Objetivo.Clase",
+  "objetivo_nombre": "HUD.Objetivo.Nombre",
+  "objetivo_condicion": "HUD.Objetivo.Property.ConditionTest",
+  "objetivo_marcador": "HUD.Objetivo.Property.bUseStopMarkerPosition"
 }

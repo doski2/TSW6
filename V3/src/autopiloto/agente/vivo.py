@@ -10,11 +10,12 @@ dicen qué haría el agente: modo, objetivo y la palanca que pediría.
 
 **Manda** (paso 3, ``mandar=True``): desde el primer ciclo que el mod lee con su config, escribe la
 orden del núcleo y le pasa la respuesta real del mod. Suelta la palanca (orden «suelto», contrato
-3.1: se queda donde está y vuelve a ser del jugador) y **sigue solo mirando** el resto de la sesión
-cuando:
+3.1: se queda donde está y vuelve a ser del jugador) y **sigue solo mirando** cuando:
 
 - la orden se pierde (el núcleo deja de conducir, ``perdida``);
-- el jugador pulsa la tecla de parar o crea el fichero (``parar``);
+- el jugador pulsa la tecla (``parar``): otra pulsación y **vuelve a mandar**, con el núcleo sin lo
+  que creyó mientras miraba (``Lectura.retoma``). Es el único caso con vuelta;
+- el jugador crea el fichero (``parar``);
 - el agente termina (Ctrl+C, ``segundos``, otro tren).
 
 Si falta la velocidad, el núcleo ya manda «suelto» él solo (``sin_datos``) y vuelve cuando llega.
@@ -46,6 +47,7 @@ from autopiloto.adaptadores.mod.contrato import (
 )
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
 from autopiloto.adaptadores.mod.lectura import lectura_de
+from autopiloto.agente.parar import Peticion
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
@@ -78,6 +80,7 @@ def linea_ciclo(
         **linea(traza),
         "valores": lectura.valores,
         "respuesta": lectura.orden,
+        "retoma": lectura.retoma,
         "ms": ms,
         "latido_edad_s": edad_latido_s,
     }
@@ -108,7 +111,11 @@ class Sesion:
     mandando: bool = False
     """Las órdenes del núcleo van al mod (paso 3). Empieza con la config aplicada."""
     soltada: bool = False
-    """Ya se soltó una vez: no vuelve a mandar en esta sesión."""
+    """Soltó: solo mira."""
+    con_vuelta: bool = False
+    """Soltó por la tecla: otra pulsación le devuelve el mando."""
+    retomar: bool = False
+    """El jugador le ha devuelto el mando: manda desde el ciclo siguiente."""
     orden_mod: Orden = field(default_factory=Orden)
     """Lo que se escribe en ``orden.json`` en cada vuelta."""
     seq: int | None = None
@@ -124,7 +131,7 @@ class Agente:
         consola: Callable[[str], None] = print,
         ahora: Callable[[], datetime] = lambda: datetime.now().astimezone(),
         mandar: bool = False,
-        parar: Callable[[], str | None] = lambda: None,
+        parar: Callable[[], Peticion | None] = lambda: None,
         panel: EstadoPanel | None = None,
     ) -> None:
         self.t = transporte
@@ -135,9 +142,9 @@ class Agente:
         self.ahora = ahora
         self.mandar = mandar
         self.parar = parar
+        """Se mira en cada vuelta: lo que pide el jugador, o ``None`` (``parar.py``)."""
         self.panel = panel
         """Lo que enseña el panel (paso 6); ``None`` sin panel."""
-        """Se mira en cada vuelta: por qué hay que soltar la palanca, o ``None`` (``parar.py``)."""
         self.sesion: Sesion | None = None
         self.latido = 0
         self.generacion = 0
@@ -230,15 +237,35 @@ class Agente:
         s.registro.conduccion(linea_evento)
         self._al_panel(lambda p: p.evento(str(linea_evento["hora"]), texto, evento))
 
-    def _soltar(self, motivo: str) -> None:
+    def _soltar(self, motivo: str, con_vuelta: bool = False) -> None:
         """Orden «suelto» con un ``id`` nuevo y, desde aquí, solo mirar (ver el docstring)."""
         s = self.sesion
         if s is None or not s.mandando:
             return
-        s.mandando, s.soltada = False, True
-        self._al_panel(lambda p: p.modo_agente(f"solo mira (soltó: {motivo})"))
+        s.mandando, s.soltada, s.con_vuelta = False, True, con_vuelta
+        vuelve = "; otra vez y vuelve a mandar" if con_vuelta else ""
+        self._al_panel(lambda p: p.modo_agente(f"solo mira (soltó: {motivo}{vuelve})"))
         s.orden_mod = Orden(id=s.orden_mod.id + 1)
-        self._aviso("suelta", f"suelta la palanca ({motivo}): sigue solo mirando")
+        self._aviso("suelta", f"suelta la palanca ({motivo}): sigue solo mirando{vuelve}")
+
+    def _atender(self, p: Peticion) -> None:
+        """Lo que pide el jugador con la tecla o el fichero."""
+        s = self.sesion
+        if s is None or not self.mandar:
+            return
+        if s.mandando:
+            self._soltar(p.motivo, con_vuelta=p.alterna)
+        elif not s.soltada:
+            return  # aún no ha empezado a mandar
+        elif not p.alterna:
+            if s.con_vuelta:
+                s.con_vuelta = s.retomar = False
+                self._al_panel(lambda x: x.modo_agente(f"solo mira (soltó: {p.motivo})"))
+                self._aviso("sin_vuelta", f"{p.motivo}: para volver a mandar, reinicia el agente")
+        elif s.con_vuelta:
+            s.retomar = not s.retomar
+        else:
+            self._aviso("sin_vuelta", f"{p.motivo}: para volver a mandar, reinicia el agente")
 
     # ---------------------------------------------------------------- ciclo
 
@@ -247,17 +274,25 @@ class Agente:
         if s is None or c.config != s.generacion:
             return
         s.seq, s.t_s = c.seq, c.t
-        if self.mandar and not s.mandando and not s.soltada:
+        retoma: int | None = None
+        if self.mandar and not s.mandando and (s.retomar or not s.soltada):
             # El mod ya lee con nuestra config: es la generación de este arranque.
-            s.mandando = True
+            if s.retomar:
+                retoma = s.orden_mod.id
+            texto = "manda el freno" if retoma is None else "vuelve a mandar el freno"
+            s.mandando, s.soltada, s.con_vuelta, s.retomar = True, False, False, False
             self._al_panel(lambda p: p.modo_agente("manda el freno"))
-            self._aviso("manda", "el agente manda el freno")
+            self._aviso("manda", f"el agente {texto}")
         real = lectura_de(c)
         if real.orden is not None:
             real = replace(
                 real, orden=replace(real.orden, id=id_del_mod(real.orden.id, s.generacion))
             )
-        lectura = real if s.mandando else replace(real, orden=respuesta_sombra(s.previa))
+        lectura = (
+            replace(real, retoma=retoma)
+            if s.mandando
+            else replace(real, orden=respuesta_sombra(s.previa))
+        )
         s.memoria, s.previa, traza = paso(s.memoria, lectura, s.piezas)
         s.ciclos += 1
         if s.mandando:
@@ -285,9 +320,9 @@ class Agente:
         c = self.t.leer_ciclo()
         if c is not None:
             self._ciclo(c)
-        s = self.sesion
-        if s is not None and s.mandando and (motivo := self.parar()) is not None:
-            self._soltar(motivo)
+        peticion = self.parar()  # siempre: una pulsación de antes de mandar no queda pendiente
+        if peticion is not None:
+            self._atender(peticion)
         self._escribir_orden()
 
     def _escribir_orden(self) -> None:

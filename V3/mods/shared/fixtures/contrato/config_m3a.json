@@ -6,6 +6,18 @@
   "lento_cada": 10,
   "suscripcion": [
     {
+      "nombre": "Clima.Lluvia",
+      "lento": true
+    },
+    {
+      "nombre": "Clima.NieveSuelo",
+      "lento": true
+    },
+    {
+      "nombre": "Clima.Temperatura",
+      "lento": true
+    },
+    {
       "nombre": "DriverAid.Data.DistanceToNextSpeedLimit"
     },
     {
@@ -41,7 +53,19 @@
       "lento": true
     },
     {
+      "nombre": "HUD.Objetivo.Clase",
+      "lento": true
+    },
+    {
       "nombre": "HUD.Objetivo.DistanciaParada",
+      "lento": true
+    },
+    {
+      "nombre": "HUD.Objetivo.Nombre",
+      "lento": true
+    },
+    {
+      "nombre": "HUD.Objetivo.Property.ConditionTest",
       "lento": true
     },
     {
@@ -50,6 +74,10 @@
     },
     {
       "nombre": "HUD.Objetivo.Property.bCheckForStoppingOnTrackMarker",
+      "lento": true
+    },
+    {
+      "nombre": "HUD.Objetivo.Property.bUseStopMarkerPosition",
       "lento": true
     },
     {
@@ -66,6 +94,9 @@
       "nombre": "Simulation/A-23 Braking Computer.FrontDynamicBrakeForce"
     },
     {
+      "nombre": "Simulation/Axle_1_1.CurrentTrackAdhesion"
+    },
+    {
       "nombre": "Simulation/Axle_1_1.FrictionForceAtWheel"
     },
     {
@@ -78,8 +109,14 @@
       "nombre": "Simulation/BrakeCylinder_1.Pressure"
     },
     {
+      "nombre": "Simulation/BrakePad_1_1.BrakeMoisture"
+    },
+    {
       "nombre": "Tren.Coches",
       "lento": true
+    },
+    {
+      "nombre": "Tren.DistanciaRecorrida"
     },
     {
       "nombre": "Tren.LadoDesbloqueado",
@@ -92,6 +129,9 @@
     {
       "nombre": "Tren.MasaFormacion",
       "lento": true
+    },
+    {
+      "nombre": "Tren.VelocidadAdelante"
     }
   ],
   "mandos": {

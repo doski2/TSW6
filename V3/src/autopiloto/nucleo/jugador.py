@@ -10,7 +10,8 @@ mientras V3 lleva la palanca (hay ejes pedidos).
 mando suelta) mientras siga el objetivo que ganaba cuando el jugador la tomó (misma política y
 misma velocidad objetivo) y pida algo. Vuelve cuando ese objetivo ya no pide nada: pasado el
 cartel, con el tren por debajo, o tras el embarque en el andén. El siguiente cartel o andén ya es
-suyo. Si al tomarla no había objetivo, vuelve en cuanto el árbitro no pide frenar.
+suyo. Si V3 ya estaba soltando (no pide frenar), no hay frenada que tomar: se le deja la palanca y
+ya está. Si al tomarla no había objetivo, vuelve en cuanto el árbitro no pide frenar.
 """
 
 from collections.abc import Mapping
@@ -97,6 +98,12 @@ def ceder_al_jugador(
     )
     tomada, aviso = memoria.tomada, ""
     m = movida(respuesta, pedidos, memoria.leidos, memoria.pedidos) if tomada is None else None
+    if m is not None and decision.modo in (Modo.LIBRE, Modo.VIGILAR):
+        # V3 la llevaba al neutro para devolverla: suya desde ya, sin ceder ninguna frenada.
+        cedida = replace(
+            decision, modo=Modo.CEDER, a_pedida_ms2=None, motivo="el jugador coge la palanca suelta"
+        )
+        return cedida, MemoriaJugador(leidos, dict(pedidos)), ""
     if m is not None:
         g = decision.ganador
         tomada = Tomada(

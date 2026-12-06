@@ -106,6 +106,39 @@ def test_soltar_lleva_ritmo_y_en_el_neutro_devuelve_la_palanca() -> None:
     assert dict(orden.ejes) == {}
 
 
+def _con_palanca(t: float, palanca: float) -> EstadoMundo:
+    m = Medidas(t_s=t, velocidad_ms=25.0, mando_freno=palanca)
+    return actualizar(m, MemoriaMundo(), PerfilMundo())[0]
+
+
+def test_no_devuelve_la_palanca_hasta_leerla_en_el_neutro() -> None:
+    """Sesión 172702Z: pedía 0,72 un solo ciclo y la palanca se quedaba en 0,64, frenando."""
+    soltar = _frenar(0.0, Modo.VIGILAR)
+    memoria = MemoriaCurva(t_s=0.0, posicion=0.64)
+    for t, leida in ((0.1, 0.63), (0.2, 0.64), (0.3, 0.72)):
+        orden, memoria = mandar(soltar, _con_palanca(t, leida), PERFIL, memoria)
+        assert orden.ejes == {EJE: 0.72}
+    orden, _ = mandar(soltar, _con_palanca(0.4, 0.72), PERFIL, memoria)
+    assert dict(orden.ejes) == {}
+
+
+def test_si_la_palanca_no_llega_al_neutro_la_devuelve_a_los_2_s() -> None:
+    memoria = MemoriaCurva(t_s=0.0, posicion=0.64)
+    ultimo = 0.0
+    for i in range(1, 40):
+        orden, memoria = mandar(
+            _frenar(0.0, Modo.LIBRE), _con_palanca(i * 0.1, 0.64), PERFIL, memoria
+        )
+        ultimo = i * 0.1 if orden.ejes else ultimo
+    assert 2.0 <= ultimo <= 2.3 and memoria.posicion is None
+
+
+def test_si_vuelve_a_frenar_mientras_suelta_frena() -> None:
+    memoria = MemoriaCurva(0.0, 0.72, neutro_desde_s=0.0)
+    orden, memoria = mandar(_frenar(0.45), _con_palanca(0.1, 0.64), PERFIL, memoria)
+    assert orden.ejes[EJE] < 0.72 and memoria.neutro_desde_s is None
+
+
 def test_frenar_desde_traccion_pasa_por_el_neutro() -> None:
     memoria = MemoriaCurva(t_s=0.0)  # el jugador tiene la palanca en 0,85 (tracción)
     m = Medidas(t_s=0.1, velocidad_ms=20.0, mando_freno=0.85)

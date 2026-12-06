@@ -77,6 +77,7 @@ def lectura_de(x: Linea) -> Lectura:
         cast("Mapping[str, object]", x["valores"]),
         cast("Mapping[str, str]", x.get("fallos") or {}),
         respuesta,
+        cast("int | None", x.get("retoma")),
     )
 
 

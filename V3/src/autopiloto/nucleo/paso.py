@@ -41,6 +41,8 @@ class Lectura:
     """Por nombre canónico."""
     fallos: Mapping[str, str] = field(default_factory=dict[str, str])
     orden: RespuestaOrden | None = None
+    retoma: int | None = None
+    """El agente vuelve a mandar tras soltar: el ``id`` del «suelto» (el último que vio el mod)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +67,10 @@ class MemoriaNucleo:
 def paso(
     memoria: MemoriaNucleo, lectura: Lectura, piezas: Piezas
 ) -> tuple[MemoriaNucleo, Orden, Traza]:
+    if lectura.retoma is not None:
+        # Mientras solo miraba creía que sus órdenes se aplicaban: solo vale lo que vio del mundo.
+        envio = Envio(id=lectura.retoma, confirmada=True)
+        memoria = MemoriaNucleo(mundo=memoria.mundo, envio=envio)
     medidas = normalizar(lectura.t_s, lectura.valores, piezas.campos)
     mundo, m_mundo = actualizar(medidas, memoria.mundo, piezas.perfil_mundo)
     if mundo.pausa:

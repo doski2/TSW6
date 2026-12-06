@@ -98,6 +98,14 @@ def test_en_el_anden_cede_hasta_que_deja_de_retener() -> None:
     assert d.modo is Modo.LIBRE and aviso.startswith("devuelve:")
 
 
+def test_si_v3_estaba_soltando_no_hay_frenada_que_tomar() -> None:
+    """Con el andén lejos, tomarla como suya haría que V3 no frenase hasta pasar ese andén."""
+    vigilar = _decision(Modo.VIGILAR, ("anden", 0.0, 0.01))
+    memoria = MemoriaJugador({"freno": 0.64}, {"freno": 0.72})
+    d, m, aviso = ceder_al_jugador(vigilar, _r(0.55, 0.55), {"freno": 0.72}, memoria)
+    assert d.modo is Modo.CEDER and m.tomada is None and aviso == ""
+
+
 def test_sin_objetivo_al_tomarla_vuelve_cuando_no_hay_que_frenar() -> None:
     m = MemoriaJugador(tomada=Tomada(None, None, "freno", 0.9))
     d, m, _ = ceder_al_jugador(_decision(Modo.LIBRE), None, {}, m)

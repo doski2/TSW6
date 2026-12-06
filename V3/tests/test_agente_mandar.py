@@ -17,7 +17,7 @@ from autopiloto.adaptadores.mod.contrato import (
     Saludo,
 )
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
-from autopiloto.agente.parar import Parar, codigo_tecla
+from autopiloto.agente.parar import Parar, Peticion, codigo_tecla, flanco
 from autopiloto.agente.replay import repetir
 from autopiloto.agente.vivo import Agente
 from autopiloto.config.carga import cargar
@@ -112,12 +112,12 @@ class ModFalso(TransporteFicheros):
 
 
 def _agente(
-    tmp_path: Path, mod: ModFalso, parar: list[str | None] | None = None
+    tmp_path: Path, mod: ModFalso, parar: list[Peticion | None] | None = None
 ) -> tuple[Agente, list[str]]:
     consola: list[str] = []
     paradas = iter(parar or [])
 
-    def pedir_parar() -> str | None:
+    def pedir_parar() -> Peticion | None:
         return next(paradas, None)
 
     agente = Agente(
@@ -163,9 +163,13 @@ def test_no_manda_hasta_que_el_mod_lee_con_la_config(tmp_path: Path) -> None:
     assert {o["id"] for o in mod.ordenes} == {0} and mod.palanca == 0.72
 
 
+F8 = Peticion("tecla F8", alterna=True)
+FICHERO = Peticion("fichero PARAR")
+
+
 def test_la_tecla_suelta_y_ya_solo_mira(tmp_path: Path) -> None:
     mod = ModFalso(tmp_path / "puente")
-    agente, consola = _agente(tmp_path, mod, [None] * 20 + ["tecla F8"])
+    agente, consola = _agente(tmp_path, mod, [None] * 20 + [F8])
     for _ in range(22):  # la 1.ª vuelta, el mod lee la config con la orden: manda desde la 2.ª
         agente.vuelta()
     palanca, suelto = mod.palanca, mod.ultima
@@ -179,6 +183,58 @@ def test_la_tecla_suelta_y_ya_solo_mira(tmp_path: Path) -> None:
     assert any("tecla F8" in x and "solo mirando" in x for x in consola)
     sueltas = [x for x in _conduccion(tmp_path) if x.get("evento") == "suelta"]
     assert len(sueltas) == 1 and sueltas[0]["seq"] is not None
+
+
+def test_otra_f8_le_devuelve_el_mando(tmp_path: Path) -> None:
+    mod = ModFalso(tmp_path / "puente")
+    agente, consola = _agente(tmp_path, mod, [None] * 20 + [F8] + [None] * 30 + [F8])
+    for _ in range(21):
+        agente.vuelta()
+    suelto = cast("int", mod.ultima["id"])
+    mod.palanca = 0.85  # el jugador la lleva y tracciona
+    for _ in range(31):
+        agente.vuelta()
+    assert mod.palanca == 0.85
+    for _ in range(30):  # el cartel sigue ahí: vuelve a frenar
+        agente.vuelta()
+    assert agente.sesion is not None and agente.sesion.mandando
+    assert mod.palanca < 0.72 and cast("int", mod.ultima["id"]) > suelto
+    assert not agente.errores and any("vuelve a mandar el freno" in x for x in consola)
+    assert not any("el jugador ha movido" in x for x in consola)  # no es una toma
+    agente.cerrar()
+    sesion = leer(next((tmp_path / "logs").glob("*_conduccion.jsonl")))
+    envios = [c["envio"] for c in sesion.ciclos]
+    assert "reenviada" not in envios and "perdida" not in envios
+    assert repetir(sesion).igual  # el log basta también con la vuelta
+    assert sum(x.get("evento") == "manda" for x in _conduccion(tmp_path)) == 2
+
+
+def test_tras_el_fichero_la_f8_no_devuelve_el_mando(tmp_path: Path) -> None:
+    for i, pide in enumerate(([FICHERO, F8], [F8, FICHERO, F8])):  # también ya soltada por F8
+        mod = ModFalso(tmp_path / f"puente{i}")
+        agente, consola = _agente(tmp_path / str(i), mod, [None] * 20 + pide)
+        for _ in range(50):
+            agente.vuelta()
+        assert agente.sesion is not None and not agente.sesion.mandando
+        assert any("reinicia el agente" in x for x in consola)
+        agente.cerrar()
+
+
+def test_tras_perder_la_orden_la_f8_no_devuelve_el_mando(tmp_path: Path) -> None:
+    mod = ModFalso(tmp_path / "puente", mueve=False)
+    agente, consola = _agente(tmp_path, mod, [None] * 70 + [F8])
+    for _ in range(90):
+        agente.vuelta()
+    assert agente.sesion is not None and not agente.sesion.mandando and mod.ultima["ejes"] == {}
+    assert any("reinicia el agente" in x for x in consola)
+
+
+def test_solo_mirando_la_f8_no_hace_nada(tmp_path: Path) -> None:
+    mod = ModFalso(tmp_path / "puente")
+    agente = Agente(mod, logs=tmp_path / "logs", consola=lambda _: None, parar=lambda: F8)
+    for _ in range(30):
+        agente.vuelta()
+    assert {o["id"] for o in mod.ordenes} == {0}
 
 
 def test_si_el_jugador_mueve_la_palanca_cede_sin_dejar_de_mandar(tmp_path: Path) -> None:
@@ -269,6 +325,13 @@ def test_tecla_no_admitida(nombre: str) -> None:
         codigo_tecla(nombre)
 
 
+def test_una_pulsacion_larga_cuenta_una_vez() -> None:
+    #         inicio, suelta, abajo (repite), arriba con el bit 1, nada, toque entre vueltas, nada
+    estados = iter([1, 0, 0x8001, 0x8001, 0x8000, 1, 0, 1, 0])
+    pulsada = flanco(lambda: next(estados))
+    assert [pulsada() for _ in range(8)] == [False, True, False, False, False, False, True, False]
+
+
 def test_parar_con_el_fichero(tmp_path: Path) -> None:
     fichero = tmp_path / "PARAR"
     fichero.write_text("de otra vez")
@@ -276,7 +339,7 @@ def test_parar_con_el_fichero(tmp_path: Path) -> None:
     assert not fichero.exists()  # el de otra vez no cuenta
     assert not parar.con_tecla and parar() is None
     fichero.write_text("")
-    assert parar() == "fichero PARAR" and not fichero.exists()
+    assert parar() == FICHERO and not fichero.exists()
     assert parar() is None
 
 

@@ -88,7 +88,10 @@ def resumir(s: SesionLeida) -> dict[str, object]:
         if ev == "manda":
             mandando = True
         elif ev == "suelta":
-            mandando = False
+            mandando, toco = (
+                False,
+                True,
+            )  # si vuelve a mandar, la parada es de los dos
             cuentas["sueltas"] += 1
         elif ev == "orden_perdida":
             mandando = False

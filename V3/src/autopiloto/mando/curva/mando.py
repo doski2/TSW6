@@ -14,8 +14,10 @@ Cuatro pasos, en este orden:
    la siguiente válida camino del objetivo.
 
 Sin nada que frenar (``libre``, ``vigilar``) la palanca es del jugador: en la M3A es la misma para
-la tracción (por encima del neutro). Si veníamos frenando, se suelta hasta el neutro con ritmo y
-después no se manda nada (A.3: la v1 solo frena).
+la tracción (por encima del neutro). Si veníamos frenando, se suelta hasta el neutro con ritmo, se
+espera a **leerla** ahí (``SOLTAR_MAX_S`` como mucho) y después no se manda nada (A.3: la v1 solo
+frena). Sin esperar, el «suelto» llegaba antes de que la palanca saliera de la muesca de 0,64 y el
+tren se quedaba frenado (sesión 172702Z).
 
 La confirmación de la orden con ``ciclo.orden`` (§ 3.5.4) va en ``nucleo.paso()``: el mando no ve
 lo que contesta el mod.
@@ -32,6 +34,10 @@ from autopiloto.nucleo.tipos import Decision, Modo, Orden
 
 EJE = "freno"
 TOLERANCIA_NEUTRO = 0.001
+TOLERANCIA_LEIDA = 0.01
+SOLTAR_MAX_S = 2.0
+"""INFERENCE: más que lo que tarda la palanca (~0,3 s); menos que lo que tarda el envío en dar la
+orden por perdida (~3 s), que dejaría a V3 sin mandar."""
 RITMO_POR_DEFECTO_S = 1.0
 """Recorrido de la palanca por segundo si ``tren.json`` no dice otro (V2: 0,05 × 20 Hz)."""
 
@@ -90,6 +96,8 @@ class MemoriaCurva:
     """La última mandada."""
     correccion: float = 1.0
     frenando_desde_s: float | None = None
+    neutro_desde_s: float | None = None
+    """Desde cuándo se pide el neutro esperando a que la palanca llegue."""
 
 
 def _hacia(desde: float, hasta: float, paso: float) -> float:
@@ -177,9 +185,18 @@ def mandar(
         if perfil.muescas is not None and not perfil.muescas.valida(posicion):
             posicion = siguiente_valida(perfil.muescas, posicion, objetivo)
     posicion = round(posicion, 4)
-    # Ya suelto en el neutro: la palanca vuelve a ser del jugador desde el ciclo siguiente.
-    suelta = not frenando and abs(posicion - perfil.neutro) <= TOLERANCIA_NEUTRO
-    nueva = MemoriaCurva(t, None if suelta else posicion, correccion, desde)
+    # Ya en el neutro (leída, no solo pedida): vuelve a ser del jugador desde el ciclo siguiente.
+    en_neutro = not frenando and abs(posicion - perfil.neutro) <= TOLERANCIA_NEUTRO
+    neutro_desde = None
+    if en_neutro:
+        neutro_desde = memoria.neutro_desde_s if memoria.neutro_desde_s is not None else t
+    leida = mundo.tren.mando_freno
+    suelta = neutro_desde is not None and (
+        leida is None
+        or leida >= perfil.neutro - TOLERANCIA_LEIDA
+        or t - neutro_desde >= SOLTAR_MAX_S
+    )
+    nueva = MemoriaCurva(t, None if suelta else posicion, correccion, desde, neutro_desde)
     return Orden(ejes={EJE: posicion}, acciones=decision.acciones), nueva
 
 

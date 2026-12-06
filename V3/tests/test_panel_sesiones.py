@@ -106,6 +106,23 @@ def test_mandando_quien_paro(tmp_path: Path) -> None:
     assert (r["tomas"], r["sueltas"], r["perdidas"], r["errores"]) == (2, 1, 1, 1)
 
 
+def test_si_suelta_y_vuelve_a_mandar_la_parada_es_de_los_dos(tmp_path: Path) -> None:
+    f = _escribir(
+        tmp_path,
+        "a",
+        [
+            _cab("mandar"),
+            _ev(1.0, "manda"),
+            _ev(2.0, "suelta"),
+            _ev(3.0, "manda"),
+            _ev(4.0, "parada", error_m=0.5),
+            _ev(5.0, "parada", error_m=0.4),
+        ],
+    )
+    paradas: Any = resumir(leer_conduccion(f))["paradas"]
+    assert [p["quien"] for p in paradas] == ["los_dos", "agente"]
+
+
 def test_errores_vacios() -> None:
     assert errores([]) == {
         "n": 0,
