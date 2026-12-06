@@ -139,3 +139,46 @@ def test_las_acciones_pasan_aunque_ceda() -> None:
     assert d.acciones == (reconocer,)
     d, _ = decidir(20, [p], Seguridad(), M3A, NADA)
     assert d.acciones == (reconocer,) and d.modo is Modo.LIBRE
+
+
+# ------------------------------------------------------------------ sostener hasta parar
+
+
+def _anden(d: float) -> Propuesta:
+    return _p(Objetivo("anden", 0.0, d, margen_m=1.0, motivo="Botanic"), politica="anden")
+
+
+def test_frenando_no_suelta_en_los_ultimos_metros() -> None:
+    """La primera frenada en el juego (sesión 103235Z, ciclo 19596): a 1,04 m/s y 2,25 m del punto,
+    contando con los 0,41 m/s² de ahora, soltaba; el freno se iba y llegaba al punto a 0,58 m/s."""
+    d, _ = decidir(1.036, [_anden(2.25)], Seguridad(), M3A, FRENANDO, 0.41)
+    assert d.modo is Modo.FRENAR and "sostiene hasta parar" in d.motivo
+    assert d.a_pedida_ms2 == pytest.approx(1.036**2 / (2 * 1.25))
+
+
+def test_sin_estar_frenando_no_sostiene() -> None:
+    d, _ = decidir(1.036, [_anden(2.25)], Seguridad(), M3A, NADA, 0.41)
+    assert d.modo is Modo.VIGILAR
+
+
+def test_suelta_si_aun_sobra_distancia_o_va_rapido() -> None:
+    lejos, _ = decidir(1.0, [_anden(30.0)], Seguridad(), M3A, FRENANDO, 0.41)
+    assert lejos.modo is Modo.VIGILAR
+    con_cartel = _p(Objetivo("cartel", 5.0, 3.0, margen_m=1.0))
+    rapido, _ = decidir(5.5, [con_cartel], Seguridad(), M3A, FRENANDO, 0.6)
+    assert rapido.modo is not Modo.FRENAR or "sostiene" not in rapido.motivo
+
+
+def test_en_subida_la_pendiente_frena_y_se_puede_soltar() -> None:
+    """Con 1 m/s y 2,2 m útiles hace falta 0,23 m/s²: en llano se sostiene; con un 1,5 % de subida
+    la gravedad pone 0,15 y el freno mínimo pararía el tren antes."""
+    llano, _ = decidir(1.0, [_anden(3.2)], Seguridad(), M3A, FRENANDO, 0.41, 0.0)
+    subida, _ = decidir(1.0, [_anden(3.2)], Seguridad(), M3A, FRENANDO, 0.41, 1.5)
+    assert llano.modo is Modo.FRENAR and subida.modo is Modo.VIGILAR
+
+
+def test_dentro_del_margen_sostiene_siempre_hasta_parar() -> None:
+    d, _ = decidir(0.3, [_anden(1.5)], Seguridad(), M3A, FRENANDO, 0.4, 1.5)
+    assert d.modo is Modo.FRENAR and d.a_pedida_ms2 == pytest.approx(M3A.a_soltar_ms2)
+    parado, _ = decidir(0.05, [_anden(1.5)], Seguridad(), M3A, FRENANDO, 0.4)
+    assert parado.modo is not Modo.FRENAR

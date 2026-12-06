@@ -1,5 +1,7 @@
 """Simulador de bucle cerrado (arquitectura.md § 7, A6) con la física de la M3A."""
 
+import math
+
 import pytest
 
 from autopiloto.config.carga import cargar
@@ -165,3 +167,31 @@ def test_la_herramienta_sale_con_0_si_cumple(capsys: pytest.CaptureFixture[str])
     assert main(["--tren", "m3a_mnr", "--rapida"]) == 0
     salida = capsys.readouterr().out
     assert "Cumple A.5 en el simulador." in salida and "Línea base de V2" in salida
+
+
+def test_al_soltar_el_freno_se_va_mas_despacio_que_llega() -> None:
+    """``fisica.soltar`` de la M3A (sesión 103235Z): 0,1 s y τ 1,5 s; apretar, 0,55 s y τ 0,9 s."""
+    assert (FISICA.tiempo_muerto_soltar_s, FISICA.tau_soltar_s) == (0.1, 1.5)
+    tren = TrenSim(FISICA, 0.0, 3.0, 0.64, objetivo_freno=0.38, a_freno_ms2=0.38)
+    tren.mover_palanca(0.0, 0.72)
+    t = 0.0
+    for _ in range(16):  # 1,6 s
+        tren.avanzar(t, 0.1, 30.0, False, 0.0)
+        t += 0.1
+    assert tren.a_freno_ms2 == pytest.approx(0.38 * math.exp(-1.5 / 1.5), abs=0.02)
+
+
+@pytest.mark.parametrize("factor", [0.85, 1.0, 1.15])
+def test_llegada_lenta_sostiene_el_freno_hasta_parar(factor: float) -> None:
+    """La primera frenada en el juego: a 9 mph, V3 soltaba a 2 m del punto aún a 1 m/s, llegaba al
+    punto a 0,4–0,6 m/s y frenaba al máximo. Ahora no suelta deprisa ni se pasa del punto (con el
+    freno más fuerte que el modelo puede soltar al final, despacio: el mínimo lo pararía antes)."""
+    esc = Escenario("lenta", 4.0, ((0.0, 4.47),), 3000.0, Parada(2000.0), factor_real=factor)
+    r = simular(esc, PIEZAS, FISICA)
+    assert r.error_parada_m is not None and abs(r.error_parada_m) <= PRECISION_PARADA_M
+    frenada = [m for m in r.muestras if m.modo == "frenar"]
+    assert frenada
+    llegada = [m for m in r.muestras if m.t_s >= frenada[0].t_s and m.v_ms > 0]
+    assert all(m.v_ms < 0.9 for m in llegada if m.modo in ("vigilar", "libre"))
+    assert all(m.x_m <= esc.parada.x_m for m in llegada if esc.parada is not None)
+    assert all(m.a_pedida_ms2 is None or m.a_pedida_ms2 < 0.6 for m in llegada)  # sin frenazo

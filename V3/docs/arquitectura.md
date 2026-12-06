@@ -95,6 +95,10 @@ Junta las medidas en un `EstadoMundo` y añade lo que necesita memoria:
   `seguridad.activa = "ACSES"`.
 - **Calidad**: campos ausentes o con error y antigüedad del ciclo. Si falta lo que necesita una
   política, esa política no propone nada y la traza lo dice.
+- **Pausa** (Fase 5): la física idéntica hasta el último decimal y la hora del juego (`hora`) sin
+  avanzar 1,5 s, o 3 ciclos idénticos con el tren en marcha → `pausa`. Sin `hora` no hay pausa
+  (simulador, V2). En pausa no se integra el recorrido (la parada `estimada`) ni se filtra la
+  deceleración, y el paso da el modo `pausa` sin pasar por políticas, árbitro ni mando.
 
 ### 3.3 Políticas
 
@@ -147,12 +151,19 @@ a_nec = (v'² − v_obj²) / (2 · (d − margen − recorrido))      (0 si ya v
 | `ceder` | `seguridad.activa` (ACSES) | ninguna: no se manda nada (0005 I.5) |
 | `emergencia` | el **límite real** pide más que el máximo de servicio | máximo de servicio (0,91 en la M3A, 0006) |
 | `sin_datos` | Falta la velocidad | ninguna: no se manda nada |
+| `pausa` | El juego está en pausa (§ 3.2) | la misma orden de antes |
 
 - **Techo**: el máximo de servicio del tren, para no provocar el ACSES (0006). Por encima, el modo es
   `emergencia` y la traza lo marca como fallo de planificación.
 - **Histéresis**: para entrar en `frenar` y para soltar hay umbrales distintos, para no abrir y
   cerrar el freno en cada ciclo. V2 dedica a cuándo soltar toda la § 8 de `REGLAS_FRENOS_P1`
   (RELEASE): los casos de allí pasan a episodios ([0008](../plan/decisiones/0008-oraculo-por-resultados-y-episodios.md)).
+- **Sostener hasta parar** (Fase 5): frenando para un objetivo de parar (`v_obj` = 0) por debajo de
+  3 m/s, no se suelta si, descontando lo que frena la pendiente, hace falta al menos el umbral de
+  soltar para parar antes del punto (sin el retardo), ni a menos de 1 m del margen. En la primera
+  frenada en el juego, contar con la deceleración de ahora durante el retardo hacía soltar a 2 m del
+  punto yendo a 1 m/s; el freno de la M3A tarda ~1,5 s en irse (`fisica.soltar`) y el tren llegaba
+  al punto en marcha.
 
 ### 3.5 Mando
 

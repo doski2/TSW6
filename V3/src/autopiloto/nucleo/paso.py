@@ -83,6 +83,7 @@ def paso(
             piezas.perfil_arbitro,
             memoria.arbitro,
             mundo.tren.decel_ms2,
+            mundo.via.pendiente_pct,
         )
 
     decision, m_jugador, aviso = ceder_al_jugador(

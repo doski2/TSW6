@@ -4,7 +4,8 @@ Usa la misma curva que el mando, pero no su código: así un fallo en la curva a
 con el mismo fallo aquí. Lo que el simulador añade:
 
 - **Retardo**: lo pedido a la palanca llega al freno tras ``tiempo_muerto_s`` y después con un
-  primer orden de ``tau_s`` (0006).
+  primer orden de ``tau_s`` (0006). Al soltar (menos freno que el que hay), con los de
+  ``fisica.soltar`` si están: en la M3A el freno se va más despacio de lo que llega.
 - **Tren real distinto del modelo**: ``factor_real`` (masa, lluvia) multiplica la deceleración
   del freno; la corrección del mando tiene que encontrarlo.
 - **Deriva**: ``c0 + c2·v² + k_pendiente·pendiente`` (``fisica.deriva``).
@@ -40,6 +41,9 @@ class FisicaSim:
     c0_ms2: float
     c2_s2_m: float
     k_pendiente_ms2: float
+    tiempo_muerto_soltar_s: float = 0.0
+    tau_soltar_s: float = 0.0
+    """Sin ``fisica.soltar``, ``de_config`` pone los de apretar."""
 
     @staticmethod
     def de_config(config: ConfigResuelta) -> "FisicaSim":
@@ -48,16 +52,23 @@ class FisicaSim:
         puntos = sorted(((float(p[0]), float(p[1])) for p in crudos), key=lambda p: p[0])  # type: ignore[index]
         neutro = config.numero("fisica.curva_freno.neutro")
         refuerzo = "fisica.curva_freno.refuerzo_baja_v"
+        muerto = config.numero("fisica.tiempo_muerto_s")
+        tau = config.numero("fisica.tau_s")
+        soltar = config.tiene("fisica.soltar")
         return FisicaSim(
             neutro=neutro,
             puntos=(*puntos, (neutro, 0.0)),
             refuerzo_v_ms=config.numero(f"{refuerzo}.v_ms"),
             refuerzo_factor=config.numero(f"{refuerzo}.factor"),
-            tiempo_muerto_s=config.numero("fisica.tiempo_muerto_s"),
-            tau_s=config.numero("fisica.tau_s"),
+            tiempo_muerto_s=muerto,
+            tau_s=tau,
             c0_ms2=config.numero("fisica.deriva.c0_ms2"),
             c2_s2_m=config.numero("fisica.deriva.c2_s2_m"),
             k_pendiente_ms2=config.numero("fisica.deriva.k_pendiente_ms2"),
+            tiempo_muerto_soltar_s=(
+                config.numero("fisica.soltar.tiempo_muerto_s") if soltar else muerto
+            ),
+            tau_soltar_s=config.numero("fisica.soltar.tau_s") if soltar else tau,
         )
 
     def freno(self, palanca: float, v_ms: float) -> float:
@@ -100,7 +111,10 @@ class TrenSim:
     def mover_palanca(self, t_s: float, palanca: float) -> None:
         self.palanca = palanca
         a = self.fisica.freno(palanca, self.v_ms) * self.factor_real
-        self.pendientes.append((t_s + self.fisica.tiempo_muerto_s, a))
+        ultimo = self.pendientes[-1][1] if self.pendientes else self.objetivo_freno
+        f = self.fisica
+        muerto = f.tiempo_muerto_soltar_s if a < ultimo else f.tiempo_muerto_s
+        self.pendientes.append((t_s + muerto, a))
 
     def avanzar(
         self, t_s: float, dt: float, limite_ms: float, conductor: bool, pendiente_pct: float
@@ -118,9 +132,12 @@ class TrenSim:
         # El refuerzo a baja velocidad cambia el objetivo con la velocidad, sin mover la palanca.
         if self.palanca < self.fisica.neutro and not self.pendientes:
             self.objetivo_freno = self.fisica.freno(self.palanca, self.v_ms) * self.factor_real
-        self.a_freno_ms2 += (self.objetivo_freno - self.a_freno_ms2) * (
-            1 - math.exp(-dt / self.fisica.tau_s)
+        tau = (
+            self.fisica.tau_soltar_s
+            if self.objetivo_freno < self.a_freno_ms2
+            else self.fisica.tau_s
         )
+        self.a_freno_ms2 += (self.objetivo_freno - self.a_freno_ms2) * (1 - math.exp(-dt / tau))
         empuje = traccion(self.v_ms) if self.palanca > self.fisica.neutro else 0.0
         a = empuje - self.a_freno_ms2 - self.fisica.deriva(self.v_ms, pendiente_pct)
         v = self.v_ms + a * dt

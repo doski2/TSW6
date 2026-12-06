@@ -8,6 +8,14 @@ arquitectura.md § 3.4. Para cada objetivo::
 frenando y ``tau_s`` si ya se frena (con el freno aplicado responde antes, ``fisica.json``). Gana el
 objetivo que más pide; como se recalcula en cada ciclo, el relevo entre objetivos sale solo.
 
+**Sostener hasta parar** (Fase 5, primera frenada en el juego): a baja velocidad el retardo se come
+la parada entera; contar con que la deceleración de ahora sigue hace creer que el tren ya para solo,
+se suelta a 2 m del punto a 1 m/s y el freno se va (en la M3A, ``fisica.soltar``, en ~1,5 s): el
+tren llega al punto a 0,4–0,6 m/s. Por eso, frenando para un objetivo de parar (``v_obj`` = 0), por
+debajo de ``V_SOSTENER_MS`` no se suelta si, descontando lo que frena la pendiente, haría falta al
+menos ``a_soltar`` para parar antes del punto: se pide lo necesario sin el retardo. Sin descontar
+la pendiente, en subida el freno mínimo (0,64 en la M3A) y la gravedad paraban 2 m antes.
+
 Función pura: la histéresis va en ``MemoriaArbitro`` y vuelve con la decisión.
 """
 
@@ -29,6 +37,10 @@ sobre lo pedido junto al cartel no es un infinito. Una diferencia grande sigue d
 V_ARRASTRE_MS = 2.0
 """INFERENCE (simulador, Fase 3 paso 6): por debajo, no llegar es comerse el margen de la parada
 por centímetros, no un fallo de planificación: ``frenar`` al máximo, no ``emergencia``."""
+V_SOSTENER_MS = 3.0
+"""INFERENCE (simulador con ``fisica.soltar``, llegadas a 4–8 m/s): por debajo se sostiene el freno
+hasta parar. Se soltaba a 1–2 m/s; por encima no cambia nada."""
+G_MS2 = 9.81
 TOLERANCIA_TECHO = 0.02
 """Pasarse del máximo de servicio menos de esto todavía es ``frenar`` (ruido de la medida)."""
 
@@ -107,12 +119,15 @@ def decidir(
     perfil: PerfilArbitro,
     memoria: MemoriaArbitro,
     a_actual_ms2: float | None = None,
+    pendiente_pct: float | None = None,
 ) -> tuple[Decision, MemoriaArbitro]:
     """La decisión de este ciclo y la memoria para el siguiente.
 
     ``a_actual_ms2``: la deceleración medida (filtrada). Cuenta siempre, frene o no V3: lo que el
     tren decelera ahora sigue durante el retardo (si no, al soltar cambia el cálculo y se alterna
     entre frenar y soltar en cada ciclo). Si acelera, cuenta 0.
+
+    ``pendiente_pct`` (+ sube): solo para sostener hasta parar; sin ella, llano.
     """
     acciones = tuple(a for p in propuestas for a in p.acciones)
     objetivos = [o for p in propuestas for o in p.objetivos]
@@ -168,6 +183,32 @@ def decidir(
     if a >= umbral:
         pedida = min(a, perfil.a_max_ms2)
         return decision(Modo.FRENAR, pedida, quien), MemoriaArbitro(frenando=True)
+    if memoria.frenando:
+        sostener = _sostener(v_ms, evaluados, perfil, pendiente_pct or 0.0)
+        if sostener is not None:
+            e, pedida = sostener
+            motivo = (
+                f"{e.objetivo.politica} {e.objetivo.motivo}".rstrip() + ": sostiene hasta parar"
+            )
+            return decision(Modo.FRENAR, pedida, motivo), MemoriaArbitro(frenando=True)
     if a > 0:
         return decision(Modo.VIGILAR, 0.0, quien), MemoriaArbitro()
     return decision(Modo.LIBRE, 0.0, "ningún objetivo pide frenar"), MemoriaArbitro()
+
+
+def _sostener(
+    v_ms: float, evaluados: Sequence[Evaluado], perfil: PerfilArbitro, pendiente_pct: float
+) -> tuple[Evaluado, float] | None:
+    """El objetivo de parar que no deja soltar y lo que pide (ver el docstring del módulo)."""
+    if not V_PARADO_MS <= v_ms < V_SOSTENER_MS:
+        return None
+    for e in evaluados:
+        o = e.objetivo
+        if o.v_obj_ms > 0 or o.retener:
+            continue
+        queda = o.distancia_m - o.margen_m
+        a = v_ms**2 / (2 * max(queda, D_MIN_M))
+        if queda > D_MIN_M and a - G_MS2 * pendiente_pct / 100 < perfil.a_soltar_ms2:
+            continue  # con poco freno (o la subida sola) aún para antes: se puede soltar
+        return e, min(max(a, perfil.a_soltar_ms2), perfil.a_max_ms2)
+    return None

@@ -53,6 +53,7 @@ Lo que el árbitro, el mando y el simulador necesitan. Cada medida con **al meno
 | Curva posición → deceleración | Escalones de palanca desde neutro a > 8 m/s, en llano: 4–6 posiciones del mínimo al máximo de servicio | `fisica.curva_freno.puntos` |
 | Máximo de servicio y freno mínimo | Las dos puntas de la zona de freno | `fondo` en `tren.json`; primer y último punto |
 | Tiempo muerto y `tau` | Desde neutro y con el freno ya aplicado; cilindro y deceleración a 10 Hz | `tiempo_muerto_s`, `tau_s` |
+| Lo que tarda en soltar | Del freno mínimo a neutro a baja velocidad; deceleración hasta 0 | `soltar.tiempo_muerto_s`, `soltar.tau_s` |
 | Refuerzo a baja velocidad | La misma posición por encima y por debajo de ~4 m/s | `refuerzo_baja_v` |
 | Deriva | Rodar sin tracción ni freno a varias velocidades, en llano y en pendiente | `deriva` |
 | Demanda del freno (si el tren la da) | Relación posición → demanda (p. ej. `BrakePos`) | `demanda_freno`; detectar seguridad |

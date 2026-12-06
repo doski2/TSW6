@@ -63,6 +63,17 @@
     },
     "tiempo_muerto_s": { "$ref": "#/$defs/segundos" },
     "tau_s": { "$ref": "#/$defs/segundos" },
+    "soltar": {
+      "type": "object",
+      "required": ["tiempo_muerto_s", "tau_s"],
+      "additionalProperties": false,
+      "patternProperties": { "^_": {} },
+      "properties": {
+        "tiempo_muerto_s": { "$ref": "#/$defs/segundos" },
+        "tau_s": { "$ref": "#/$defs/segundos" }
+      },
+      "description": "lo que tarda el freno en irse al soltar; sin él, como al apretar"
+    },
     "decel_max_servicio_ms2": { "$ref": "#/$defs/decel" },
     "decel_confort_juego_ms2": { "$ref": "#/$defs/decel" },
     "factor_freno": {

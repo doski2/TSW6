@@ -17,6 +17,11 @@
   "tiempo_muerto_s": 0.55,
   "tau_s": 0.9,
   "_tiempos": "desde neutro; con el freno ya aplicado el 63 % llega en 0,2–0,8 s",
+  "soltar": {
+    "tiempo_muerto_s": 0.1,
+    "tau_s": 1.5,
+    "_doc": "de 0,64 a neutro a 1 m/s (sesión 20261206T103235Z, ciclo 19596): la deceleración baja de 0,39 a 0,15 en 1,5 s y a 0,02 en 3,2 s; el cilindro, de 2,4 a 1,0 bar. Una sola medida: confirmar con más sueltas y desde más freno"
+  },
   "decel_max_servicio_ms2": 0.91,
   "_decel_max": "en marcha; ~1,05 por debajo de 4 m/s. El ACSES midió 1,1–1,25 en noviembre: sin explicar (¿a baja velocidad?)",
   "decel_confort_juego_ms2": 0.447,
