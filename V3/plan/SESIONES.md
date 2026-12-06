@@ -138,16 +138,31 @@ espera a los datos del juego. CI en verde (run 47583633005).
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
 
-**Siguiente — empezar por aquí:**
+**Siguiente — empezar por aquí** (usuario, al cerrar: «hoy hemos hecho bien las cosas, como es
+debido; nos lleva más tiempo, pero vamos muy bien, todo medido y previsto»):
 
-0. **Fase 5:** con juego, una sesión más solo mirando (ya con `valores` en el técnico: el replay
-   tiene que salir igual) y el informe; después, **paso 3** (mandar el freno, con retener en el
-   andén sin distancia). La Fase 4 (la 323) va después.
-1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
-   el aire (para que el agente la detecte y no arranque sin aire).
-2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,
-   dónde se separan `DistanciaParada` y `Cabeza` (0006), nombre de la ruta (R-15).
-3. ACSES: esperar la información del usuario; luego provocarlo y medir (tren-nuevo T4).
+**Con juego** (`-Modo puente`, la M3A cargada; al terminar, `-Modo v2`):
+
+1. **Una sesión corta solo mirando** (`python -m autopiloto.agente`, dos o tres estaciones):
+   `herramientas.informe` tiene que decir «Replay: igual»; comparar las paradas del usuario con el
+   contrafactual del agente.
+2. **Paso 3, primeras frenadas** (cuando esté escrito): andén conocido, el usuario con la mano en
+   la palanca.
+3. Cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar el aire; lab
+   con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, dónde se separan `DistanciaParada` y
+   `Cabeza` (0006), nombre de la ruta (R-15).
+4. ACSES: con la información del usuario, provocarlo y medirlo (tren-nuevo T4).
+
+**Sin juego:**
+
+1. **Paso 3, mandar el freno:** `agente --mandar` (orden real; si falta un dato o la orden se
+   pierde, «suelto» y aviso; una tecla o un fichero para pararlo). **Retener en el andén** aunque el
+   juego quite la distancia al parar (memoria de «parado en el andén» hasta el embarque). Tests
+   contra el puente Lua y en el simulador.
+2. **Paso 4, el jugador y la seguridad** (lo que se pueda sin juego): si el jugador mueve la
+   palanca, el agente cede; la zona no debe quitarle la tracción al jugador sin motivo.
+3. La curva frena algo menos que el tren real (0,53 → 0,46–0,52 m/s²; NOTAS): mirar con más
+   sesiones antes de tocar `fisica.json` (paso 5).
 
 ---
 
