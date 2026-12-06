@@ -2,6 +2,9 @@
 
 V2 llegaba a ``límite − 1 mph`` (``REGLAS_FRENOS_P1`` § 1). Solo propone si el límite siguiente es
 más bajo que el vigente: si sube, no hay nada que frenar.
+
+Un límite siguiente de 0 no es un cartel: el juego da 0 (y distancia 0) cuando no sabe cuál es el
+siguiente, p. ej. parado al cargar el tren (Fase 5, paso 1, 2026-12-06).
 """
 
 from dataclasses import dataclass
@@ -32,6 +35,8 @@ class Cartel:
         via = mundo.via
         siguiente, dist = via.limite_siguiente_ms, via.dist_limite_m
         assert siguiente is not None and dist is not None
+        if siguiente <= 0:
+            return Propuesta(self.nombre, nota="sin cartel siguiente (el juego da 0)")
         if via.limite_ms is not None and siguiente >= via.limite_ms:
             return Propuesta(self.nombre, nota="el límite siguiente no baja")
         objetivo = Objetivo(

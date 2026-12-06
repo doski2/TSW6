@@ -28,6 +28,9 @@ V_EN_MARCHA_MS = 1.0
 """Por encima, vuelve a estar en marcha (histéresis: una parada se cuenta una vez)."""
 PARADA_CERCA_M = 50.0
 """Parado a menos de esto del punto de parada: es una parada en el andén y se da su error."""
+ULTIMA_PARADA_S = 2.0
+"""El juego quita la distancia a la parada justo al parar (por debajo de ~0,1 m/s; Fase 5, paso 1):
+se usa la última vista si es de hace menos de esto."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +43,8 @@ class MemoriaConduccion:
     fallos: frozenset[str] = frozenset()
     faltan: frozenset[str] = frozenset()
     envio_perdido: bool = False
+    ultima_parada: tuple[float, float] | None = None
+    """(``t_s``, distancia) de la última vez que el juego dio la distancia a la parada."""
 
 
 def mph(v_ms: float | None) -> str:
@@ -163,11 +168,16 @@ def observar(
         texto = _texto_modo(t, memoria.modo)
         lineas.append(_evento(t, hora, "modo", texto, modo=d.modo.value, motivo=d.motivo))
 
+    ultima = memoria.ultima_parada
+    if m.parada.dist_m is not None:
+        ultima = (t.t_s, m.parada.dist_m)
     parado = memoria.parado
     v = m.tren.v_ms
     if v is not None and not parado and v < V_PARADO_MS:
         parado = True
         dist = m.parada.dist_m
+        if dist is None and ultima is not None and 0 <= t.t_s - ultima[0] <= ULTIMA_PARADA_S:
+            dist = ultima[1]
         if dist is not None and abs(dist) <= PARADA_CERCA_M:
             error = -dist
             lado = "pasado del punto" if error > 0 else "antes del punto"
@@ -205,6 +215,6 @@ def observar(
         t_estado = t.t_s
 
     return (
-        MemoriaConduccion(t_estado, d.modo, objetivo, parado, fallos, faltan, perdido),
+        MemoriaConduccion(t_estado, d.modo, objetivo, parado, fallos, faltan, perdido, ultima),
         lineas,
     )

@@ -46,6 +46,12 @@ def test_cartel_que_sube_o_sin_datos_no_propone() -> None:
     assert p.objetivos == () and p.nota == "faltan dist_limite_m, limite_siguiente_ms"
 
 
+def test_cartel_con_limite_siguiente_0_no_es_un_cartel() -> None:
+    """El juego da 0 y 0 m cuando no sabe cuál es el siguiente (parado al cargar el tren)."""
+    p = CARTEL.proponer(_mundo(limite_ms=4.47, limite_siguiente_ms=0.0, dist_limite_m=0.0))
+    assert p.objetivos == () and p.nota == "sin cartel siguiente (el juego da 0)"
+
+
 # ------------------------------------------------------------------ zona
 
 

@@ -96,6 +96,21 @@ def test_parada_en_el_anden_con_su_error() -> None:
     assert "1.3 m pasado del punto" in str(paradas[0]["texto"])
 
 
+def test_parada_cuando_el_juego_quita_la_distancia_al_parar() -> None:
+    """Fase 5, paso 1: por debajo de ~0,1 m/s el juego deja de dar la distancia a la parada."""
+    llegando = {
+        **EN_MARCHA,
+        "velocidad_ms": 0.12,
+        "dist_parada_m": 13.1,
+        "dist_parada_cabeza_m": 0.35,
+    }
+    parado = {k: v for k, v in llegando.items() if not k.startswith("dist_parada")}
+    eventos = _eventos(_conducir([llegando] * 3 + [{**parado, "velocidad_ms": 0.0}] * 3))
+    (p,) = [e for e in eventos if e["evento"] == "parada"]
+    assert p["error_m"] == pytest.approx(-0.35)
+    assert "0.3 m antes del punto" in str(p["texto"])
+
+
 def test_parado_lejos_del_anden_no_es_una_parada() -> None:
     parado = {**EN_MARCHA, "velocidad_ms": 0.0, "dist_parada_m": 800.0}
     eventos = _eventos(_conducir([parado] * 3))

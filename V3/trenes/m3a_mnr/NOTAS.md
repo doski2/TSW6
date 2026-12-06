@@ -151,3 +151,19 @@ Qué se sabe del tren y dónde está. Lo que cambia por versión del juego va en
 [R-05](../../plan/investigaciones/R-05-catalogo-de-mandos.md) ·
 [R-12](../../plan/investigaciones/R-12-m3a-http-vs-lua.md) ·
 [R-13](../../plan/investigaciones/R-13-revision-lab-v2.md)
+
+## Agente en vivo, solo mirando (Fase 5, paso 1, 2026-12-06)
+
+Sesión `logs/20261206T003442Z_*` (fuera de git), conduce el usuario hasta el andén:
+
+- **Límite siguiente 0 y distancia 0:** el juego los da cuando no sabe cuál es el cartel siguiente
+  (parado al cargar y en marcha a 10 mph). No es un cartel: la política lo ignora (antes pedía
+  `emergencia`).
+- **La distancia a la parada desaparece al parar:** por debajo de ~0,1 m/s fallan `HUD.Objetivo.Cabeza`
+  y `DistanciaParada`. El log de conducción usa la última vista (≤ 2 s). Última: 0,35 m a 0,12 m/s →
+  parada ~0,3 m antes del punto. Ojo para retener en el andén (paso 3): sin distancia, la política
+  del andén ya no ve la parada.
+- Tras parar fallan también `HasReachedLocation` y `bCheckForStoppingOnTrackMarker`, y vuelve
+  `Carga.bIsConditionMet`.
+- 32 s con todo congelado (velocidad, distancias) y la parada sin dato: ¿pausa del juego?
+
