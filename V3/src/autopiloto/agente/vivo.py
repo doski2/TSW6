@@ -18,6 +18,10 @@ cuando:
 - el agente termina (Ctrl+C, ``segundos``, otro tren).
 
 Si falta la velocidad, el núcleo ya manda «suelto» él solo (``sin_datos``) y vuelve cuando llega.
+
+**Config:** con cada tren (``saludo``), una generación nueva (``generacion_nueva``): la primera
+orden hace que el mod relea ``config.json`` aunque ya tuviera la de otro arranque del agente. Los
+ciclos, y los eventos de config, cuentan desde que el mod lee con ella.
 """
 
 import time
@@ -28,7 +32,14 @@ from pathlib import Path
 
 from autopiloto.adaptadores.ficheros.conduccion import MemoriaConduccion, observar
 from autopiloto.adaptadores.ficheros.registro import Registro
-from autopiloto.adaptadores.mod.contrato import Ciclo, Evento, Saludo, config_para, orden
+from autopiloto.adaptadores.mod.contrato import (
+    Ciclo,
+    Evento,
+    Saludo,
+    config_para,
+    generacion_nueva,
+    orden,
+)
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
 from autopiloto.adaptadores.mod.lectura import lectura_de
 from autopiloto.config.carga import cargar
@@ -41,8 +52,6 @@ from autopiloto.nucleo.paso import Lectura, MemoriaNucleo, Piezas, paso
 from autopiloto.nucleo.tipos import Orden
 from autopiloto.nucleo.traza import Traza, linea
 from autopiloto.panel.estado import EstadoPanel
-
-GENERACION = 1
 
 
 def linea_config(
@@ -85,6 +94,8 @@ class Sesion:
     tren: str
     piezas: Piezas
     registro: Registro
+    generacion: int
+    """La de su ``config``: los ciclos con otra se ignoran (el mod aún no la ha leído)."""
     config_aplicada: bool = False
     memoria: MemoriaNucleo = field(default_factory=MemoriaNucleo)
     conduccion: MemoriaConduccion = field(default_factory=MemoriaConduccion)
@@ -125,6 +136,8 @@ class Agente:
         """Se mira en cada vuelta: por qué hay que soltar la palanca, o ``None`` (``parar.py``)."""
         self.sesion: Sesion | None = None
         self.latido = 0
+        self.generacion = 0
+        """La última que se ha mandado al mod."""
         self.errores: list[str] = []
 
     # ---------------------------------------------------------------- mensajes
@@ -139,6 +152,7 @@ class Agente:
         muescas = cargar_muescas(tren, self.raiz)
         piezas = montar(cfg, muescas)
         carpeta = self.logs if self.logs is not None else self.raiz / "trenes" / tren / "logs"
+        self.generacion = generacion_nueva(self.generacion, self.ahora().timestamp())
         cabecera: dict[str, object] = {
             "modo_agente": "mandar" if self.mandar else "mirar",
             "tren": tren,
@@ -147,14 +161,14 @@ class Agente:
             "build": s.build,
             "sesion_mod": s.sesion,
             "hora_utc_mod": s.hora_utc,
-            "generacion": GENERACION,
+            "generacion": self.generacion,
         }
         registro = Registro(carpeta, self.ahora(), cabecera)
         registro.tecnico(linea_config(cfg.valores, muescas))
-        self.sesion = Sesion(s, tren, piezas, registro)
+        self.sesion = Sesion(s, tren, piezas, registro, self.generacion)
         modo = "manda en cuanto el mod lea la config" if self.mandar else "solo mira"
         self._al_panel(lambda p: p.empezar(cabecera, cfg, piezas.campos, modo, carpeta))
-        self.t.escribir_config(config_para(cfg, GENERACION))
+        self.t.escribir_config(config_para(cfg, self.generacion))
         modo = (
             "MANDA EL FRENO cuando el mod aplique la config"
             if self.mandar
@@ -170,6 +184,8 @@ class Agente:
         if s is None:
             return
         s.registro.tecnico({"tipo": "mod", "evento": e.evento, "t": e.t, "datos": e.datos})
+        if e.evento.startswith("config_") and e.datos.get("generacion") != s.generacion:
+            return  # de otro arranque: ``mod.jsonl`` se lee desde el principio
         if e.evento == "config_aplicada":
             s.config_aplicada = True
             self.consola("config aplicada por el mod")
@@ -224,12 +240,11 @@ class Agente:
 
     def _ciclo(self, c: Ciclo) -> None:
         s = self.sesion
-        if s is None or c.config != GENERACION:
+        if s is None or c.config != s.generacion:
             return
         s.seq, s.t_s = c.seq, c.t
         if self.mandar and not s.mandando and not s.soltada:
-            # El mod ya lee con nuestra config (aunque sea de una vez anterior: con la misma
-            # generación no vuelve a decir config_aplicada).
+            # El mod ya lee con nuestra config: es la generación de este arranque.
             s.mandando = True
             self._al_panel(lambda p: p.modo_agente("manda el freno"))
             self._aviso("manda", "el agente manda el freno")
@@ -273,7 +288,7 @@ class Agente:
             return
         self.latido += 1
         o = s.orden_mod
-        self.t.escribir_orden(orden(self.latido, GENERACION, o.id, o.ejes))
+        self.t.escribir_orden(orden(self.latido, s.generacion, o.id, o.ejes))
 
     def cerrar(self) -> Path | None:
         """Suelta la palanca si la llevaba y cierra los logs (el técnico queda comprimido)."""

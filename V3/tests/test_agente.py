@@ -198,3 +198,34 @@ def test_agente_mirando_contra_el_puente(tmp_path: Path) -> None:
     seqs = {x["seq"] for x in tecnico if x["tipo"] == "ciclo"}
     assert {x["seq"] for x in lineas if x["tipo"] == "estado"} <= seqs  # enlazados por seq
     assert repetir(leer(conduccion)).igual  # el técnico basta para repetir la sesión
+
+
+@pytest.mark.skipif(LUA is None, reason="no hay lua en el PATH")
+def test_un_agente_nuevo_hace_que_el_puente_relea_la_config(tmp_path: Path) -> None:
+    """Dos agentes seguidos contra el mismo puente: el segundo también ve ``config_aplicada``."""
+    assert LUA is not None
+    puente = tmp_path / "puente"
+    mod = subprocess.Popen(
+        [LUA, "mods/tests/simular_puente.lua", str(puente), "4"],
+        cwd=RAIZ_V3,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    agentes: list[Agente] = []
+    try:
+        for n in (1, 2):
+            agente = Agente(TransporteFicheros(puente), logs=tmp_path / f"logs{n}", consola=print)
+            agente.correr(1.2, periodo_s=0.05)
+            agentes.append(agente)
+    finally:
+        _, error = mod.communicate(timeout=30)
+    assert mod.returncode == 0, error
+    for n, agente in enumerate(agentes, 1):
+        assert not agente.errores
+        with gzip.open(next((tmp_path / f"logs{n}").glob("*_tecnico.jsonl.gz")), "rt") as f:
+            tecnico = [json.loads(x) for x in f]
+        aplicadas = [x for x in tecnico if x["tipo"] == "mod" and x["evento"] == "config_aplicada"]
+        assert aplicadas and aplicadas[-1]["datos"]["generacion"] == agente.generacion
+        assert any(x["tipo"] == "ciclo" for x in tecnico)  # lee los ciclos con su config
+    assert agentes[1].generacion > agentes[0].generacion

@@ -161,8 +161,12 @@ Python la escribe al recibir el `saludo`, con los datos del tren y de la configu
 }
 ```
 
-- `generacion` sube cada vez que Python cambia la configuración. El mod la relee cuando una `orden`
-  trae una generación nueva (§ 7), y no en cada ciclo.
+- `generacion` cambia cada vez que Python manda otra configuración. El mod la relee cuando una
+  `orden` trae una generación distinta de la suya (§ 7), y no en cada ciclo; una que ya ha visto no
+  la vuelve a aplicar. El agente y `humo_puente` usan los **milisegundos Unix** de cada arranque con
+  un tren (`contrato.generacion_nueva`): un agente nuevo hace que el mod relea `config.json` aunque
+  tenga la de un arranque anterior. Python solo hace caso a `config_aplicada`/`config_rechazada` de
+  su generación (`mod.jsonl` se lee desde el principio y trae los de antes).
 - `suscripcion`: los **nombres canónicos** que se leen en cada ciclo, sacados de los valores de
   `campos.json`. El mod no conoce los nombres genéricos: la traducción se queda en Python. `lento`
   = solo una de cada `lento_cada` vueltas (como `LENTO_CADA` del lab: TrackData y objetivo).

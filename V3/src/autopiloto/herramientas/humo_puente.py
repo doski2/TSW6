@@ -6,7 +6,7 @@ Uso, desde V3/, con el juego abierto, el tren cargado y ``TSW6Bridge`` activo::
     .venv/Scripts/python -m autopiloto.herramientas.humo_puente --segundos 30 --freno 0.45
     .venv/Scripts/python -m autopiloto.herramientas.humo_puente --segundos 40 --freno 0.45 --suelto
 
-1. Espera el ``saludo``, saca el tren de su clase y manda su ``config`` (generación 1).
+1. Espera el ``saludo``, saca el tren de su clase y manda su ``config`` (generación nueva).
 2. Escribe ``orden.json`` a 10 Hz (latido). Al cabo de ``--espera-orden`` s con la config
    aplicada manda **una orden** de freno y espera a verla confirmada (C4: reintenta con id nuevo).
    Sin ``--freno`` pide **el mismo valor que ya tiene la palanca**: prueba el canal sin mover nada.
@@ -28,15 +28,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
-from autopiloto.adaptadores.mod.contrato import Ciclo, Evento, Saludo, config_para, orden
+from autopiloto.adaptadores.mod.contrato import (
+    Ciclo,
+    Evento,
+    Saludo,
+    config_para,
+    generacion_nueva,
+    orden,
+)
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros, carpeta_por_defecto
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
 from autopiloto.config.muescas import Muescas, cargar_muescas
 from autopiloto.herramientas.consola import salida_utf8
-
-GENERACION = 1
 
 
 @dataclass
@@ -112,6 +117,7 @@ class Humo:
         self.reloj = reloj
         self.informe = Informe()
         self.latido = 0
+        self.generacion = 0
         self.id = 0
         self.ejes: dict[str, float] = {}
         self.mando: str | None = None  # nombre canónico de la palanca del freno
@@ -135,7 +141,8 @@ class Humo:
             self.informe.errores.append(f"la clase {s.clase} no está en trenes/indice.txt")
             return
         cfg = cargar(tren, raiz=self.raiz)
-        mensaje = config_para(cfg, GENERACION)
+        self.generacion = generacion_nueva(self.generacion)
+        mensaje = config_para(cfg, self.generacion)
         freno = cast("dict[str, dict[str, object]]", mensaje["mandos"])["freno"]
         self.componente = str(freno["componente"])
         self.mando = f"{self.componente}.Property.CurrentInputValue"
@@ -148,6 +155,8 @@ class Humo:
         self.id, self.ejes, self.t_config = 0, {}, None
 
     def _evento(self, e: Evento) -> None:
+        if e.evento.startswith("config_") and e.datos.get("generacion") != self.generacion:
+            return  # de otra prueba: ``mod.jsonl`` se lee desde el principio
         self.informe.eventos.append(e.evento)
         if e.evento == "catalogo":
             self._comparar_muescas()
@@ -217,14 +226,14 @@ class Humo:
             inf.ms.append(c.ms)
         inf.t_mod_primero = inf.t_mod_primero if inf.t_mod_primero is not None else c.t
         inf.t_mod_ultimo = c.t
-        # El mod guarda el latido de la prueba anterior (misma generación de config): se cuenta
-        # desde que ve uno de esta prueba, con edad casi nula.
-        if c.latido_edad_s is not None and c.config == GENERACION:
+        # El mod guarda el latido de la prueba anterior: se cuenta desde que ve uno de esta prueba
+        # (con nuestra generación y edad casi nula).
+        if c.latido_edad_s is not None and c.config == self.generacion:
             if inf.edad_latido_max_s is None and c.latido_edad_s < 1.0:
                 inf.edad_latido_max_s = 0.0
             if inf.edad_latido_max_s is not None:
                 inf.edad_latido_max_s = max(inf.edad_latido_max_s, c.latido_edad_s)
-        if c.config != GENERACION:
+        if c.config != self.generacion:
             return
         if self.t_config is None:
             self.t_config = ahora
@@ -313,7 +322,7 @@ class Humo:
             self._ciclo(c, ahora)
         if self.informe.saludo is not None and self.informe.tren is not None:
             self.latido += 1
-            self.t.escribir_orden(orden(self.latido, GENERACION, self.id, self.ejes))
+            self.t.escribir_orden(orden(self.latido, self.generacion, self.id, self.ejes))
 
     def restaurar(self) -> None:
         """Si se movió la palanca, se pide el valor de antes (con «suelto», no: es del jugador)."""

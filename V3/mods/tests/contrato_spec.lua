@@ -130,6 +130,18 @@ describe("contrato: config de Python (config_m3a.json)", function()
         assert.is_true(#cfg.suscripcion > 20)
     end)
 
+    it("una generación en milisegundos Unix (la de Python desde 2026-12-06) sigue siendo entera", function()
+        local texto_config = texto.leer_fichero(CARPETA .. "config_m3a.json")
+        local config = json.decode((texto_config:gsub('"generacion": 1,', '"generacion": 1796500000123,')))
+        local cfg, motivos = contrato.validar_config(config, CAPACIDADES)
+        assert.is_nil(motivos)
+        assert.are.equal(1796500000123, cfg.generacion)
+        assert.are.equal("integer", math.type(cfg.generacion))
+        local o = { tipo = "orden", contrato = "3.2", latido = 1, config = 1796500000123, id = 0, ejes = {} }
+        local r = contrato.evaluar_orden(json.decode(json.encode(o)), { config = cfg, ultimo_id = nil }, true)
+        assert.are_not.equal("releer_config", r.accion)
+    end)
+
     it("lento coincide con lo que el mod sabe de cada campo", function()
         for _, s in ipairs(fixture("config_m3a.json").suscripcion) do
             local p = nombres.partir(s.nombre)

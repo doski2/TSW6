@@ -11,6 +11,7 @@ from autopiloto.adaptadores.mod.contrato import (
     Evento,
     Saludo,
     es_lento,
+    generacion_nueva,
     leer_mensaje,
     mayor,
     validar_mensaje,
@@ -127,3 +128,10 @@ def test_mayor_y_lento() -> None:
     assert mayor("3.0") == 3 and mayor("3") is None and mayor(3) is None and mayor("3.x") is None
     assert es_lento("HUD.Objetivo.DistanciaParada") and es_lento("Tren.Coches")
     assert not es_lento("Tren.VelocidadAdelante") and not es_lento("DriverAid.Data.SpeedLimit")
+
+
+def test_generacion_nueva_en_milisegundos_y_siempre_sube() -> None:
+    assert generacion_nueva(0, 1796500000.1234) == 1796500000123
+    assert generacion_nueva(1796500000123, 1796500000.1234) == 1796500000124  # mismo milisegundo
+    assert generacion_nueva(1796500000200, 1796500000.1234) == 1796500000201  # reloj hacia atrás
+    assert generacion_nueva() > 1_700_000_000_000

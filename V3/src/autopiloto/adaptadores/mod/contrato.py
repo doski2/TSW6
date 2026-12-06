@@ -8,6 +8,7 @@ El transporte (ficheros en ``%TEMP%\\TSW6BridgeV3\\``) no está aquí: es el pas
 mensajes están en ``mods/shared/fixtures/contrato/`` y los prueban Lua y Python (mod M1).
 """
 
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -195,6 +196,19 @@ def leer_mensaje(datos: object, fichero: Path | str = "?", raiz: Path = RAIZ_V3)
 
 def es_lento(nombre: str) -> bool:
     return nombre.startswith(LENTOS) and nombre not in TREN_RAPIDOS
+
+
+def generacion_nueva(anterior: int = 0, ahora: float | None = None) -> int:
+    """Una generación de ``config`` que el mod no tiene: los milisegundos Unix de ``ahora`` (o la
+    anterior + 1, si ya era esa o mayor).
+
+    El mod relee ``config.json`` cuando una ``orden`` trae una generación distinta de la suya y la
+    aplica si no la ha visto ya (§ 5, § 7.1). Con una fija, un agente nuevo con los ficheros del
+    tren cambiados seguiría con la config de antes. Milisegundos y no segundos: dos arranques en el
+    mismo segundo no la repiten. Unos 1,8·10¹², de sobra en un entero de Lua 5.4 (64 bits).
+    """
+    t = time.time() if ahora is None else ahora
+    return max(anterior + 1, int(t * 1000))
 
 
 def config_para(

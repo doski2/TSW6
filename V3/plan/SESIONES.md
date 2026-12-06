@@ -6,6 +6,52 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (6) — Generación de la config en cada arranque (deuda, sin juego)
+
+**Hecho** (deuda «la generación es siempre 1»):
+
+- **`contrato.generacion_nueva`**: los milisegundos Unix del arranque (o la anterior + 1). El agente
+  pone una con cada tren (`saludo`) y `humo_puente` con cada prueba. Su primera orden trae una
+  generación que el mod no tiene: relee `config.json` y la aplica (el mod ya lo hacía, **no cambia
+  la build**). Antes, reiniciar el agente con el tren cargado dejaba la config vieja (con los
+  ficheros del tren cambiados, el mod no se enteraba). Milisegundos para que dos arranques en el
+  mismo segundo no la repitan; un spec de Lua comprueba que `comun_json` la lee entera (1,8·10¹²).
+- **Arreglado de paso:** el agente y el humo leen `mod.jsonl` desde el principio y hacían caso a un
+  `config_aplicada` o `config_rechazada` de un arranque anterior (un rechazo viejo daba error al
+  nuevo). Ahora solo cuentan los de su generación.
+- El `ModFalso` de los tests relee la config como el mod (con la primera orden de otra generación):
+  el agente empieza a mandar una vuelta más tarde (un test ajustado). Tests nuevos: dos agentes
+  seguidos contra el puente Lua simulado, dos trenes en un arranque, eventos de otro arranque. Con
+  la generación fija, los tres primeros fallan. 449 tests de Python, 125 de Lua; A.5 igual.
+- `docs/contrato-mod.md` § 5 lo explica; la fila sale de `deuda.md`.
+
+**Siguiente — empezar por aquí:**
+
+**Sin juego, ya:** `python -m autopiloto.panel` y mirar la sección «Sesiones» con tus 3 sesiones
+(todas «mira»: las paradas son tuyas). Decir qué sobra o qué falta.
+
+**Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente ya
+abre el panel en `http://localhost:8765/`: tenlo en la segunda pantalla.
+
+1. **Humo de la build nueva** (`humo_puente --segundos 30`): contrato 3.2 y `antes` en el ciclo.
+   Pasarlo **dos veces seguidas**: la segunda también debe decir «config aplicada» (generación
+   nueva). Lo mismo al reiniciar el agente con el tren cargado.
+2. **Primeras frenadas** (`agente --mandar`): primero **F8** con el tren parado; luego un andén
+   conocido con la mano en la palanca. Mirar que retiene hasta el embarque.
+3. **Tomar la palanca a media frenada** (paso 4): «toma» y «devuelve» en la consola y en el panel;
+   tomas falsas en el técnico. En «Sesiones», esa parada debe salir hueca («los dos»).
+4. Emergencia y aire (¿mueve la palanca? ¿se toma por el jugador?); ACSES con la información del
+   usuario (tren-nuevo T4).
+5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
+   `Cabeza` (0006), nombre de la ruta (R-15).
+
+**Sin juego, después:**
+
+1. **Paso 5, medir y ajustar** con las sesiones que salgan (curva, corrección y ritmo del mando,
+   ciclos para confirmar, `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador).
+
+---
+
 ## 2026-12-06 (5) — Fase 5, paso 6: comparación entre sesiones en el panel (sin juego)
 
 **Hecho** (0007 pedía «la comparación entre sesiones»; el usuario vio el panel y le gustó):
@@ -25,30 +71,6 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   con la herramienta de la guía) y la tabla. Mirada en una captura de Chrome con tus 3 sesiones.
 - 9 tests nuevos (quién paró en cada caso, recorrido con huecos, máximo y orden, caché, log
   ilegible, el servidor). 444 tests de Python, 124 de Lua; A.5 igual.
-
-**Siguiente — empezar por aquí:**
-
-**Sin juego, ya:** `python -m autopiloto.panel` y mirar la sección «Sesiones» con tus 3 sesiones
-(todas «mira»: las paradas son tuyas). Decir qué sobra o qué falta.
-
-**Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente ya
-abre el panel en `http://localhost:8765/`: tenlo en la segunda pantalla.
-
-1. **Humo de la build nueva** (`humo_puente --segundos 30`): contrato 3.2 y `antes` en el ciclo.
-2. **Primeras frenadas** (`agente --mandar`): primero **F8** con el tren parado; luego un andén
-   conocido con la mano en la palanca. Mirar que retiene hasta el embarque.
-3. **Tomar la palanca a media frenada** (paso 4): «toma» y «devuelve» en la consola y en el panel;
-   tomas falsas en el técnico. En «Sesiones», esa parada debe salir hueca («los dos»).
-4. Emergencia y aire (¿mueve la palanca? ¿se toma por el jugador?); ACSES con la información del
-   usuario (tren-nuevo T4).
-5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
-   `Cabeza` (0006), nombre de la ruta (R-15).
-
-**Sin juego, después:**
-
-1. **Paso 5, medir y ajustar** con las sesiones que salgan (curva, corrección y ritmo del mando,
-   ciclos para confirmar, `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador).
-2. Generación de la config distinta en cada arranque del agente (deuda).
 
 ---
 
@@ -144,137 +166,3 @@ paso 3 **no se hace nada** (lo afina el paso 4: ceder y volver).
   `test_mundo.py`. 406 tests, busted 123. SESIONES.md archivada hasta 300 líneas.
 - Deuda: la generación de la config es siempre 1; si cambian los ficheros del tren sin recargarlo,
   el mod no vuelve a leer la config.
-
----
-
-## 2026-12-05 (3) — Prueba de humo de M2 en el juego (M3A)
-
-**Hecho:** puente `20261205m2` instalado con `-Modo puente`; `humo_puente` contra la M3A parada.
-
-| | Sin mover | `--freno 0.45` |
-| --- | --- | --- |
-| Frecuencia | 9,1 Hz | 9,0 Hz |
-| `os.clock` frente a la pared | ×1,00 | ×1,01 |
-| Coste por ciclo | mediana 4 ms, máx. 6 | mediana 3 ms, máx. 4 |
-| Edad del latido | — | máx. 0,10 s |
-| Orden | confirmada | confirmada al 4.º intento; devuelta |
-
-- **Pasa.** El teclado del juego no se bloquea. `os.clock` sirve (deuda pagada). Solo falla
-  `HUD.Objetivo.Carga.Property.bIsConditionMet` (`ausente`): ya se sabía que solo existe en la estación.
-- **La palanca de la M3A tiene muesca en 0,64** (medido después con el puente, capturas en
-  `trenes/m3a_mnr/investigacion/20261205T220257Z_palanca/`, detalle en `NOTAS.md` § Mando): cada
-  orden mueve la palanca de un salto (~0,1 s), pero **no cruza 0,64** en ningún sentido: hace falta
-  una segunda orden. Entre 0,64 y 0,72 no hay posiciones (0,68 → 0,72; 0,66 → 0,64). Lo que el usuario
-  vio «bajar poco a poco» y los 4 intentos de la orden eran esto más los reintentos (C4). Lo lento es
-  el cilindro (63 % en ~1,4 s desde neutro).
-- **Float32:** en reposo la palanca se lee `0.7200000286` y el mod rechazaba ese mismo valor por
-  pasarse de 0,72 («rechaza, no recorta»). No se toca el mod: Python redondea antes de pedir (deuda).
-- Arreglado en `humo_puente`: el redondeo; la lista de fallos (`Counter.update` con un dict de
-  textos los concatenaba); el informe dice ahora reloj del mod, `ms` y edad del latido (contada desde
-  el primer latido de esta prueba: el mod guarda el de la anterior, misma generación de config).
-
-- **Decisión del usuario → [0009](decisiones/0009-el-mod-cruza-las-muescas.md): la muesca la
-  cruza el mod** (frente a «que Python mande dos órdenes»): en modo `entrada`, si lo leído se aleja
-  de lo pedido, reescribe lo mismo una vez por ciclo, como mucho 5 por orden (`reaplicada` en el ciclo; contrato § 7.2/7.3, build
-  `20261205m2b`). No sabe dónde están las muescas: sirve para otros trenes. **Probado en el
-  juego:** 0,72 ↔ 0,45 y 0,72 ↔ 0,27 llegan con una orden en 2 ciclos; 0,68/0,66 parpadean 5
-  ciclos y quedan en 0,72/0,64 sin mover `BrakePos`. Humo OK (1 reaplicación).
-
-- **Muescas del juego** (SDK `cxxheaders-20261113-m3a`: `UIrregularLeverComponent.Notches` con
-  `{Min, Max, bBlocker}` y `ValueMap`): el catálogo las lee desde la build `20261205m2c`
-  (`ue.lista_structs`; contrato § 4.2). **Probado** (catálogo 13 ms): `MasterController` con 8
-  muescas; **`bBlocker` en 0,64 y en 0,85** (tracción 1); tracción 0,85 · 0,90 · 0,95 · 1,0 (NOTAS
-  decía 0,80 · 0,88: corregido). V2 se dejaba la última porque recorría el `TArray` desde 0. Al
-  cargar el tren la palanca está en 0 (emergencia).
-
-- **Python usa las muescas** (pedido del usuario): `config/muescas.py` (`Muescas`: `valida`,
-  `ajustar`, `bloqueos_entre`, `iguales`; en `config` porque la carga las usa y `config` no importa
-  del resto); `herramientas.muescas <catálogo> --tren X [--escribir]` → `trenes/<id>/muescas.json`
-  (esquema `tsw6-muescas/1`, una muesca por línea); la carga comprueba neutro y puntos de la curva
-  → `fisica.json` de la M3A: `[0.66, 0.30]` → **`[0.64, 0.33]`** (lo medido en NOTAS; el 0,66 salía
-  de la recta de `BrakePos`); `linea_base_v2.json` regenerado (solo cambia la curva).
-  `humo_puente`: palanca fuera del rango (emergencia, 0) → pide el fondo; `--freno` entre muescas
-  → la más cercana con aviso; compara las muescas del juego con las guardadas. Tolerancia 0,001
-  (con 0,005 desaparecía el hueco 0,63–0,64). Fixture `trenes/m3a_mnr/tests/fixtures/
-  catalogo_muescas.json` (`investigacion/` no va a git). 222 tests de Python.
-
-- **Probado en el juego** con la palanca en emergencia: aviso, pide el fondo 0,27, confirmada al
-  1.er intento; humo OK. El usuario: **la emergencia no se usa**, una vez aplicada el tren frena del
-  todo aunque se suelte (el cilindro siguió en 6,2 bar con la palanca en 0,27). NOTAS § Mando.
-
-- **Probado** `humo_puente --freno 0.68`: aviso y pide 0,72, confirmada al 1.er intento sin
-  reaplicar; la palanca no se movió. Humo OK. El usuario: tras una emergencia hay que volver a
-  llenar el depósito de aire (¿`BrakeCharging`?).
-
-**Fase 3 empezada** (usuario: «más adelante tendremos frenos dinámicos y otro tipo de seguridades,
-hay que contar con eso»): pasos en PLAN_DE_TRABAJO § Fase 3; arquitectura.md § 6 dice cómo entran un
-freno dinámico propio y los tres tipos de sistema de seguridad (frena solo → `ceder`; límite →
-política; reconocer → acción). **Paso 1 hecho:** `nucleo/tipos.py` y `nucleo/arbitro.py` (a_nec con
-el retardo descontado, histéresis 0,447 → 0,22, techo 0,91 con 2 % de tolerancia, `ceder`,
-`retener`, acciones que pasan siempre); 11 tests. **Paso 2 hecho:** `Medidas` con campos nuevos y `otros` (cualquier campo genérico de un
-tren nuevo, ya en SI, `valor(nombre)`); `nucleo/normalizar.py` (canónico → genérico con
-`campos.json`, `_cm` → m); `nucleo/mundo.py` (`EstadoMundo`: deceleración filtrada τ 0,5 s, distancia
-a la parada 0006 con cambio a la cabeza por debajo de 150 m (supuesto, deuda), seguridad por reglas
-de `tren.json` con varios sistemas, calidad); 17 tests. **Paso 3 hecho:** `nucleo/politica.py`
-(Protocol `Politica`: `nombre`, `necesita`, `proponer`; `faltan`) y `politicas/` cartel, zona y andén
-(retener parado ≤ 10 m o pasado hasta `embarque_ok`); claves `frenado.*` nuevas (capa usuario);
-14 tests, 3 con el árbitro. La zona empieza a frenar hacia 1,4 m/s sobre el límite (deuda).
-**Paso 4 hecho:** `mando/curva/mando.py`: curva al revés con el neutro a 0, refuerzo y
-`factor_freno`; entre muescas la válida con más freno (0,68 → 0,64); `emergencia` al fondo; `ceder`
-sin ejes; corrección por deceleración medida pasado el retardo (deuda); ritmo `ritmo_por_s` en
-`tren.json` (1,0/s), saltando huecos. La confirmación con `ciclo.orden` va en el paso 5. 22 tests.
-**Paso 5 hecho:** `nucleo/paso.py` (`paso(memoria, lectura, piezas)`; `FamiliaMando` como
-Protocol; `sin_datos` si falta la velocidad), `nucleo/envio.py` (confirmación con `ciclo.orden`: id nuevo
-si cambia lo pedido, reenvío a los 8 ciclos o si se rechaza, 3 reintentos y luego `perdida`: no
-conduce), `nucleo/traza.py` (`linea()` a JSON), `autopiloto/montaje.py` (único que conoce núcleo,
-políticas y familias) y `adaptadores/mod/lectura.py` (`Ciclo` → `Lectura`); 11 tests.
-**Paso 6 hecho:** `simulador/` (tren con retardo, deriva, `factor_real` y un conductor que acelera
-hasta el límite vigente; ruta sintética; bucle cerrado con `paso()`; baterías) y
-`herramientas.simulador` (sale con 1 si no cumple A.5). El simulador destapó cinco fallos,
-corregidos en **0010**: el mando le quitaba la tracción al jugador en `libre`; el árbitro no contaba
-lo que el tren frena durante el retardo (paradas cortas: 74 % a ±2 m); vaivén frenar/soltar;
-`emergencia` sueltas al apurar márgenes; la zona dejaba 1,5 m/s de más cuesta abajo (ahora vuelve
-al límite con la de confort; fuera `horizonte_zona_s`). Resultado: 144/144 paradas a ±2 m, 0
-carteles pasados en 46 episodios, +0,33 m/s como mucho, 0,78 m/s² de máximo, 0 emergencias, mejor
-que la línea base de V2 en todo; 364 tests, cobertura del núcleo 99 %.
-**Fase 3 cerrada** (usuario, 2026-12-06): salida cumplida en el simulador; la política `senal`
-espera a los datos del juego. CI en verde (run 47583633005).
-
-**Después del cierre** (usuario: «la 323 más adelante; un plan para meter un tren nuevo por fases»;
-«suelto, hazlo»; «ACSES: me informo y te paso cómo funciona»):
-- **Contrato 3.1, orden «suelto»** (build `20261206m2d`): ejes vacíos con `id` nuevo; el mod deja de
-  reaplicar; Python la manda al quedarse sin ejes. Busted 123, pytest 367. **Probada en el juego** (`humo_puente --suelto`, HUMO OK, 9,3 Hz): con el
-  «suelto» confirmado, el usuario movió la palanca 30 s (0,39 → 0,73 → 0,64) y el mod no la devolvió.
-  De paso: mientras se mueve con el teclado se leen posiciones de paso entre muescas (NOTAS).
-- **[tren-nuevo.md](../docs/tren-nuevo.md):** procedimiento T0–T9 para un tren nuevo (qué traer,
-  cómo medir, herramienta, dónde se guarda, cuándo está hecho) y la lista de lo que hay que saber.
-- **ACSES:** el usuario busca cómo funciona; con eso se decide si y cómo simularlo (deuda).
-- **Orden de fases cambiado** (usuario: «saltaremos la fase 4, quiero ver que funciona y cómo»):
-  la **Fase 5** (juego real con la M3A) va antes que la 4 (la 323).
-- **Enmienda a 0007** (usuario: dos logs, «uno lo que vemos en el juego… el otro debug»; panel «solo
-  para ver en segunda pantalla sin ajustes»): logs de conducción y técnico enlazados por `seq`;
-  panel HTML en vivo solo de lectura; la configuración se cambia en los ficheros.
-- **Fase 5 sin HTTP** (0005) y con **pasos propuestos** (1 solo mirando → 2 informe y replay → 3
-  mandar el freno → 4 el jugador y la seguridad → 5 medir y ajustar → 6 panel → 7 sesiones de
-  salida), a revisar por el usuario.
-- **Fase 5, paso 1 (sin juego):** `python -m autopiloto.agente` solo mira: orden con `id` 0 y sin
-  ejes; al núcleo se le contesta en sombra `aplicada` con su propia orden (no se pierde ni reenvía).
-  Logs en `trenes/<tren>/logs/`: `<UTC>_conduccion.jsonl` (cabecera, `estado` 1/s y eventos: modo,
-  objetivo, parada con su error, fallos, lo que falta, orden perdida; cada uno con `texto`) y
-  `<UTC>_tecnico.jsonl` (cabecera, config resuelta, traza de cada ciclo con `ms` y edad del latido,
-  mensajes del mod), comprimido al cerrar; se guardan los 20 últimos. 376 tests.
-- **Paso 1 probado en el juego** (tres estaciones, conduce el usuario; NOTAS de la M3A): el juego da
-  límite siguiente 0 / 0 m cuando no lo sabe (el agente pedía `emergencia`: arreglado en `cartel`) y
-  quita la distancia a la parada al parar (el log usa la última vista). Paradas del usuario: 0,3 m
-  antes, 9,3 m pasado, 1,1 m antes. En sombra, las `emergencia` salen cuando el usuario frena más
-  tarde que el plan. Para el paso 3: retener en el andén sin distancia. Al empezar en la cochera
-  el juego no da datos unos segundos (normal). 378 tests.
-- **Fase 5, paso 2:** `python -m autopiloto.herramientas.informe [sesión]` (paradas con lo que
-  hizo quien conducía y el **contrafactual** del agente en el simulador, carteles, fallos, replay);
-  `agente/replay.py` vuelve a pasar el técnico por `paso()` y compara `decision`, `orden` y
-  `envio`. Con la sesión `20261206T003926Z`: 2.ª parada, el usuario 9,3 m pasado y el agente
-  (simulado desde 421 m, 0,32 m/s²) 0,3 m pasado; 3.ª, 1,1 m antes y el agente 0,6 m pasado. 386
-  tests.
-
-**Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
-el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.

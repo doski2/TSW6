@@ -17,7 +17,7 @@ from autopiloto.adaptadores.mod.contrato import (
 )
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
 from autopiloto.agente.parar import Parar, codigo_tecla
-from autopiloto.agente.vivo import GENERACION, Agente
+from autopiloto.agente.vivo import Agente
 from autopiloto.config.carga import cargar
 from autopiloto.config.muescas import cargar_muescas
 from autopiloto.montaje import montar
@@ -55,6 +55,7 @@ class ModFalso(TransporteFicheros):
         self.seq = 0
         self.valores: Mapping[str, object] = CARTEL
         self.config = 0
+        self.config_escrita: int | None = None
         self.pedido: float | None = None
         self.antes: float | None = None
         self.leido: float | None = None
@@ -64,12 +65,18 @@ class ModFalso(TransporteFicheros):
         return salida
 
     def escribir_config(self, config: dict[str, object]) -> None:
-        self.config = GENERACION
-        self.pendientes.append(Evento("config_aplicada", 0.0, {"generacion": GENERACION}))
+        generacion = config["generacion"]
+        assert isinstance(generacion, int)
+        self.config_escrita = generacion
 
     def escribir_orden(self, orden: dict[str, object]) -> None:
-        """Hace de un ciclo del mod: primero lee la palanca (``antes``, 3.2), luego aplica."""
+        """Hace de un ciclo del mod: con una orden de otra generación relee la config (§ 7.1);
+        luego lee la palanca (``antes``, 3.2) y aplica."""
         self.ordenes.append(orden)
+        if orden["config"] != self.config and self.config_escrita not in (None, self.config):
+            assert self.config_escrita is not None
+            self.config = self.config_escrita
+            self.pendientes.append(Evento("config_aplicada", 0.0, {"generacion": self.config}))
         self.antes = self.palanca
         id_orden, ejes = orden["id"], orden["ejes"]
         assert isinstance(id_orden, int) and isinstance(ejes, Mapping)
@@ -157,14 +164,14 @@ def test_no_manda_hasta_que_el_mod_lee_con_la_config(tmp_path: Path) -> None:
 def test_la_tecla_suelta_y_ya_solo_mira(tmp_path: Path) -> None:
     mod = ModFalso(tmp_path / "puente")
     agente, consola = _agente(tmp_path, mod, [None] * 20 + ["tecla F8"])
-    for _ in range(21):
+    for _ in range(22):  # la 1.ª vuelta, el mod lee la config con la orden: manda desde la 2.ª
         agente.vuelta()
     palanca, suelto = mod.palanca, mod.ultima
     assert palanca < 0.72 and suelto["ejes"] == {}
     for _ in range(30):  # el cartel sigue ahí: el núcleo pediría más freno
         agente.vuelta()
     assert mod.palanca == palanca  # nadie la toca
-    assert {o["id"] for o in mod.ordenes[21:]} == {suelto["id"]}
+    assert {o["id"] for o in mod.ordenes[22:]} == {suelto["id"]}
     agente.cerrar()
     assert mod.ultima["id"] == suelto["id"]  # no suelta dos veces
     assert any("tecla F8" in x and "solo mirando" in x for x in consola)
@@ -269,3 +276,55 @@ def test_parar_con_el_fichero(tmp_path: Path) -> None:
     fichero.write_text("")
     assert parar() == "fichero PARAR" and not fichero.exists()
     assert parar() is None
+
+
+# ---------------------------------------------------------------- generación de la config
+
+
+def test_otro_arranque_hace_que_el_mod_relea_la_config(tmp_path: Path) -> None:
+    """El mod ya tiene la config de un agente anterior: el nuevo manda otra y la usa (deuda)."""
+    mod = ModFalso(tmp_path / "puente")
+    primero, _ = _agente(tmp_path, mod)
+    for _ in range(5):
+        primero.vuelta()
+    primero.cerrar()
+    vieja = mod.config
+    assert vieja == primero.generacion > 0
+
+    mod.pendientes = [SALUDO]  # el mismo tren, sin recargarlo
+    segundo, consola = _agente(tmp_path, mod)
+    segundo.vuelta()
+    assert segundo.generacion > vieja and mod.ultima["config"] == segundo.generacion
+    assert mod.config == segundo.generacion  # relee config.json con la primera orden
+    for _ in range(5):
+        segundo.vuelta()
+    assert any("config aplicada" in x for x in consola)
+    assert any("manda el freno" in x for x in consola)
+    segundo.cerrar()
+
+
+def test_cada_tren_lleva_su_generacion(tmp_path: Path) -> None:
+    mod = ModFalso(tmp_path / "puente")
+    agente, _ = _agente(tmp_path, mod)
+    agente.vuelta()
+    una = agente.generacion
+    mod.pendientes = [SALUDO]  # otro saludo: otro tren (o el mismo, recargado)
+    agente.vuelta()
+    assert agente.generacion > una and mod.ultima["config"] == agente.generacion
+    agente.cerrar()
+
+
+def test_los_eventos_de_config_de_otro_arranque_no_cuentan(tmp_path: Path) -> None:
+    mod = ModFalso(tmp_path / "puente")
+    vieja = Evento("config_rechazada", 0.0, {"generacion": 5, "motivos": ["de antes"]})
+    mod.pendientes = [SALUDO, Evento("config_aplicada", 0.0, {"generacion": 5}), vieja]
+    agente, consola = _agente(tmp_path, mod)
+    agente.vuelta()
+    assert not agente.errores and not any("config aplicada" in x for x in consola)
+    agente.vuelta()  # la de verdad, con su generación
+    assert any("config aplicada" in x for x in consola)
+    mala = Evento("config_rechazada", 0.0, {"generacion": agente.generacion, "motivos": ["x"]})
+    mod.pendientes.append(mala)
+    agente.vuelta()
+    assert agente.errores == ["el mod rechazó la config: ['x']"]
+    agente.cerrar()
