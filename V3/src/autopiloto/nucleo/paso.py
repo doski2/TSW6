@@ -1,5 +1,8 @@
 """Una vuelta del bucle: ``paso(memoria, lectura, piezas) → (memoria', orden, traza)`` (§ 3).
 
+Con el juego en pausa (``EstadoMundo.pausa``) no se decide nada: ni políticas, ni árbitro, ni
+mando, ni jugador; su memoria no cambia y la orden sigue siendo la última (``Modo.PAUSA``).
+
 Función pura (D.2): no lee ficheros ni mira el reloj. Las políticas y la familia de mando llegan ya
 construidas en ``Piezas`` (las monta ``autopiloto.montaje`` con la configuración resuelta): el
 núcleo no las importa.
@@ -64,6 +67,8 @@ def paso(
 ) -> tuple[MemoriaNucleo, Orden, Traza]:
     medidas = normalizar(lectura.t_s, lectura.valores, piezas.campos)
     mundo, m_mundo = actualizar(medidas, memoria.mundo, piezas.perfil_mundo)
+    if mundo.pausa:
+        return _en_pausa(memoria, m_mundo, mundo, lectura)
     propuestas = tuple(p.proponer(mundo) for p in piezas.politicas)
 
     if mundo.tren.v_ms is None:
@@ -103,3 +108,16 @@ def paso(
         aviso,
     )
     return MemoriaNucleo(m_mundo, m_arbitro, m_mando, envio, m_jugador), orden, traza
+
+
+def _en_pausa(
+    memoria: MemoriaNucleo, m_mundo: MemoriaMundo, mundo: EstadoMundo, lectura: Lectura
+) -> tuple[MemoriaNucleo, Orden, Traza]:
+    """La misma orden de antes; el envío sigue confirmándola (el mod aplica también en pausa)."""
+    decision = Decision(Modo.PAUSA, None, "el juego está en pausa")
+    envio, estado, motivo = enviar(memoria.envio.ejes, lectura.orden, memoria.envio)
+    orden = Orden(id=envio.id, ejes=dict(envio.ejes) if not envio.perdida else {})
+    traza = Traza(
+        lectura.seq, lectura.t_s, mundo, (), decision, orden, estado, motivo, lectura.fallos, ""
+    )
+    return dataclasses.replace(memoria, mundo=m_mundo, envio=envio), orden, traza

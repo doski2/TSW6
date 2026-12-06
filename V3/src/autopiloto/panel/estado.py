@@ -66,8 +66,9 @@ CONFIG = (
 
 FRENANDO = (Modo.FRENAR, Modo.EMERGENCIA)
 """Una frenada empieza al entrar en uno de estos."""
-SIGUE = (Modo.FRENAR, Modo.EMERGENCIA, Modo.PARADO, Modo.CEDER)
-"""Y sigue mientras el modo sea uno de estos (``ceder``: la lleva el jugador o la seguridad)."""
+SIGUE = (Modo.FRENAR, Modo.EMERGENCIA, Modo.PARADO, Modo.CEDER, Modo.PAUSA)
+"""Y sigue mientras el modo sea uno de estos (``ceder``: la lleva el jugador o la seguridad;
+``pausa``: el juego se ha parado a media frenada)."""
 
 
 def _fila_config(config: ConfigResuelta, clave: str) -> dict[str, object] | None:

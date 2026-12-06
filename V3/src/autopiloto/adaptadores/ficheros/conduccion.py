@@ -85,6 +85,8 @@ def _texto_modo(t: Traza, previo: Modo | None) -> str:
             return f"cede: frena {', '.join(sorted(t.mundo.seguridad.activos))}"
         case Modo.SIN_DATOS:
             return f"sin datos: {d.motivo}"
+        case Modo.PAUSA:
+            return "PAUSA: el juego no avanza; la palanca se queda como está"
         case Modo.LIBRE | Modo.VIGILAR if previo in (Modo.FRENAR, Modo.EMERGENCIA, Modo.PARADO):
             return "suelta el freno"
         case Modo.VIGILAR:

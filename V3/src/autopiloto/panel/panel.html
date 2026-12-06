@@ -43,7 +43,7 @@ h2 { font-size: 15px; margin: 22px 0 8px; }
 .decision .modo { font-size: 18px; font-weight: 600; }
 .modo.frenar, .modo.parado { color: var(--s2); }
 .modo.emergencia { color: var(--critical); }
-.modo.ceder, .modo.sin_datos { color: var(--warn); }
+.modo.ceder, .modo.sin_datos, .modo.pausa { color: var(--warn); }
 .modo.libre, .modo.vigilar { color: var(--s1); }
 .decision .motivo { color: var(--text-secondary); }
 .avisos { margin: 8px 0 0; padding: 0; list-style: none; }
@@ -155,7 +155,7 @@ const NOMBRES = {
   mando_freno: ["palanca", (x) => f(x, 3)], pendiente_pct: ["pendiente", (x) => f(x, 1, "%")],
 };
 const MODOS = { libre: "libre", vigilar: "vigila", frenar: "frena", parado: "retiene parado", ceder: "cede",
-  emergencia: "EMERGENCIA", sin_datos: "sin datos" };
+  emergencia: "EMERGENCIA", sin_datos: "sin datos", pausa: "juego en pausa" };
 
 function tile(k, v, d = "") {
   return `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;

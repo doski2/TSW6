@@ -10,6 +10,7 @@ from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.nucleo.medidas import Medidas
 from autopiloto.nucleo.mundo import (
     CERCA_PARADA_M,
+    HORA_PAUSA_S,
     MemoriaMundo,
     PerfilMundo,
     ReglaSeguridad,
@@ -222,3 +223,80 @@ def test_sin_velocidad_no_estima_pero_no_olvida() -> None:
 def test_sin_parar_aqui_no_se_recuerda() -> None:
     pasar = Medidas(0.0, velocidad_ms=0.5, dist_parada_cabeza_m=3.0, parar_aqui=False)
     assert _llegar(pasar, Medidas(0.1, velocidad_ms=0.0))[1][0] is None
+
+
+# ---------------------------------------------------------------- pausa del juego (Fase 5)
+
+
+def _pausas(*muestras: Medidas) -> list[bool]:
+    memoria = MemoriaMundo()
+    salida: list[bool] = []
+    for m in muestras:
+        mundo, memoria = actualizar(m, memoria, PERFIL)
+        salida.append(mundo.pausa)
+    return salida
+
+
+def _fisica(t: float, v: float, a: float, hora: str | None) -> Medidas:
+    otros = {} if hora is None else {"hora": hora}
+    return Medidas(t, velocidad_ms=v, aceleracion_ms2=a, otros=otros)
+
+
+def test_la_pausa_real_de_la_primera_frenada() -> None:
+    """Sesión 103235Z: la física se congela en el ciclo 19629; con tres ciclos iguales es pausa y la
+    parada estimada no sigue contando (antes llegaba a 15 m «pasado» en 25 s)."""
+    ruta = RAIZ_V3 / "trenes/m3a_mnr/tests/fixtures/pausa_20261206T103235Z.json"
+    ciclos = json.loads(ruta.read_text(encoding="utf-8"))["ciclos"]
+    memoria = MemoriaMundo()
+    pausas: list[int] = []
+    mundo = None
+    for c in ciclos:
+        mundo, memoria = actualizar(Medidas(**c["medidas"]), memoria, PERFIL)
+        if mundo.pausa:
+            pausas.append(c["seq"])
+    assert pausas == list(range(19631, 19661))
+    assert mundo is not None and mundo.parada.fuente == "estimada"
+    assert mundo.parada.dist_m == pytest.approx(-0.23, abs=0.02)
+
+
+def test_en_marcha_tres_ciclos_iguales_con_hora_es_pausa() -> None:
+    h = "2019.12.05-06.43.37"
+    salida = _pausas(*(_fisica(t / 10, 5.0, -0.1, h) for t in range(4)))
+    assert salida == [False, False, True, True]
+
+
+def test_parado_solo_con_la_hora_quieta() -> None:
+    """Parado, la física se repite sin pausa: hace falta que la hora no avance."""
+    corre = [_fisica(t / 10, 0.0, 0.0, f"06.43.{t // 10:02d}") for t in range(40)]
+    assert not any(_pausas(*corre))
+    quieta = [_fisica(t / 10, 0.0, 0.0, "06.43.37") for t in range(20)]
+    salida = _pausas(*quieta)
+    assert not any(salida[: int(HORA_PAUSA_S * 10)]) and all(salida[int(HORA_PAUSA_S * 10) + 1 :])
+
+
+def test_sin_hora_nunca_es_pausa() -> None:
+    """Simulador, tests y logs de V2 repiten la física sin estar en pausa."""
+    assert not any(_pausas(*(_fisica(t / 10, 5.0, 0.0, None) for t in range(50))))
+
+
+def test_con_la_fisica_cambiando_no_es_pausa_aunque_la_hora_no_avance() -> None:
+    salida = _pausas(*(_fisica(t / 10, 5.0 - t / 100, -0.1, "06.43.37") for t in range(30)))
+    assert not any(salida)
+
+
+def test_la_pausa_acaba_al_moverse_la_fisica() -> None:
+    h = "06.43.37"
+    salida = _pausas(
+        *[_fisica(t / 10, 5.0, -0.1, h) for t in range(5)], _fisica(0.5, 4.99, -0.1, h)
+    )
+    assert salida[-2:] == [True, False]
+
+
+def test_en_pausa_la_deceleracion_no_cambia() -> None:
+    memoria = MemoriaMundo()
+    antes = None
+    for t in range(3):
+        mundo, memoria = actualizar(_fisica(t / 10, 5.0, -0.4, "h"), memoria, PERFIL)
+        antes = mundo.tren.decel_ms2
+    mundo, _ = actualizar(_fisica(2.0, 5.0, -0.4, "h"), memoria, PERFIL)
+    assert mundo.pausa and mundo.tren.decel_ms2 == antes

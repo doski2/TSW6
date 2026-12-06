@@ -86,6 +86,8 @@ class Modo(StrEnum):
     """No se llega ni con el máximo de servicio: máximo de servicio y fallo de planificación."""
     SIN_DATOS = "sin_datos"
     """Falta la velocidad: no se manda nada (el mod deja la última orden) y la traza lo dice."""
+    PAUSA = "pausa"
+    """El juego está en pausa (``EstadoMundo.pausa``): no se decide nada; la orden sigue igual."""
 
 
 @dataclass(frozen=True, slots=True)

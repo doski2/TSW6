@@ -10,6 +10,11 @@ Junta las medidas y añade lo que necesita memoria o reglas del tren:
 - **Seguridad**: las reglas de ``tren.json`` → ``seguridad`` dicen qué sistemas están frenando
   solos (0005 I.5). Puede haber varios a la vez.
 - **Calidad**: qué falta de lo que usa el núcleo.
+- **Pausa**: con el juego en pausa el mod sigue leyendo, pero la física se congela (idéntica
+  hasta el último decimal) y la hora del juego no avanza (sesiones de la M3A del 2026-12-06: cuatro
+  pausas, de 25 s a 104 s, ningún falso positivo). Hace falta la hora: los datos sintéticos (tests,
+  simulador, logs de V2) repiten la física sin pausa. En pausa no se integra el recorrido ni se
+  filtra la deceleración, y ``paso`` no decide nada nuevo (``Modo.PAUSA``).
 """
 
 import math
@@ -30,6 +35,15 @@ las curvas. Por medir con capturas (R-14 § Falta)."""
 V_ESTIMAR_PARADA_MS = 1.0
 """INFERENCE: por debajo, si el juego quita la distancia a la parada, se estima desde la última
 vista. Por encima (el tren ha arrancado) se olvida la parada."""
+CICLOS_PAUSA = 3
+"""Con el tren en marcha, estos ciclos seguidos con la física idéntica ya son pausa, sin esperar a
+la hora (la parada ``estimada`` no avanza de más). En el juego, en marcha y sin pausa, no se repite
+nunca ni una vez (sesiones de la M3A del 2026-12-06)."""
+V_PAUSA_MS = 0.05
+"""Por debajo el tren está parado y su física se repite también sin pausa: solo vale la hora."""
+HORA_PAUSA_S = 1.5
+"""La hora del juego (``hora``, al segundo) sin cambiar durante esto (reloj del mod), con la física
+quieta, es pausa. Sin pausa cambia cada segundo (con los ciclos de 0,1–0,3 s, cada ≤ 1,3 s)."""
 TOLERANCIA_REGLA = 0.01
 TOLERANCIA_MANDO = 0.01
 
@@ -84,6 +98,8 @@ class EstadoMundo:
     calidad: Calidad
     medidas: Medidas
     """Para las políticas que necesitan algo más (``medidas.valor(nombre)``)."""
+    pausa: bool = False
+    """El juego está en pausa (ver el docstring del módulo)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,6 +163,46 @@ class MemoriaMundo:
     t_s: float | None = None
     decel_ms2: float | None = None
     parada: ParadaVista | None = None
+    fisica: tuple[float | None, float | None] | None = None
+    """Velocidad y aceleración del ciclo anterior, tal cual (para la pausa)."""
+    repetidos: int = 0
+    """Ciclos seguidos con la física idéntica a la del anterior."""
+    hora: str | None = None
+    t_hora_s: float | None = None
+    """Cuándo (reloj del mod) cambió la hora del juego por última vez."""
+
+
+@dataclass(frozen=True, slots=True)
+class Pausa:
+    """Lo que la memoria del mundo guarda para ver la pausa."""
+
+    pausa: bool
+    fisica: tuple[float | None, float | None]
+    repetidos: int
+    hora: str | None
+    t_hora_s: float | None
+
+
+def ver_pausa(m: Medidas, memoria: MemoriaMundo) -> Pausa:
+    """¿Está el juego en pausa? Ver el docstring del módulo.
+
+    Hace falta la hora del juego y la física quieta (velocidad y aceleración idénticas a las del
+    ciclo anterior). Con eso, la hora sin cambiar ``HORA_PAUSA_S`` (en marcha o parado) o, en
+    marcha, ``CICLOS_PAUSA`` ciclos idénticos.
+    """
+    fisica = (m.velocidad_ms, m.aceleracion_ms2)
+    quieta = memoria.fisica is not None and fisica == memoria.fisica and m.velocidad_ms is not None
+    repetidos = memoria.repetidos + 1 if quieta else 0
+    h = m.valor("hora")
+    hora = h if isinstance(h, str) else None
+    t_hora = memoria.t_hora_s
+    if hora is None or hora != memoria.hora or t_hora is None:
+        t_hora = m.t_s
+    v = m.velocidad_ms
+    congelada = repetidos >= CICLOS_PAUSA - 1 and v is not None and abs(v) > V_PAUSA_MS
+    hora_quieta = m.t_s - t_hora >= HORA_PAUSA_S
+    pausa = quieta and hora is not None and (hora_quieta or congelada)
+    return Pausa(pausa, fisica, repetidos, hora, t_hora)
 
 
 def seguir_parada(
@@ -194,9 +250,12 @@ def elegir_distancia(m: Medidas) -> tuple[float | None, str | None]:
 def actualizar(
     m: Medidas, memoria: MemoriaMundo, perfil: PerfilMundo
 ) -> tuple[EstadoMundo, MemoriaMundo]:
+    p = ver_pausa(m, memoria)
     dt = None if memoria.t_s is None else m.t_s - memoria.t_s
+    if p.pausa:
+        dt = 0.0  # el tren no avanza ni cambia su deceleración
     crudo = None if m.aceleracion_ms2 is None else -m.aceleracion_ms2
-    decel = filtrar(memoria.decel_ms2, crudo, dt)
+    decel = memoria.decel_ms2 if p.pausa else filtrar(memoria.decel_ms2, crudo, dt)
     parada, vista = seguir_parada(m, dt, memoria.parada)
     activos = frozenset(r.sistema for r in perfil.reglas if r.frena(m, perfil.fondo))
     faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))
@@ -215,8 +274,9 @@ def actualizar(
         seguridad=Seguridad(activos),
         calidad=Calidad(faltan),
         medidas=m,
+        pausa=p.pausa,
     )
-    return mundo, MemoriaMundo(m.t_s, decel, vista)
+    return mundo, MemoriaMundo(m.t_s, decel, vista, p.fisica, p.repetidos, p.hora, p.t_hora_s)
 
 
 def _mapa(x: object) -> Mapping[str, object]:

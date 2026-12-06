@@ -173,3 +173,44 @@ def test_la_traza_es_json() -> None:
     texto = json.dumps(d, allow_nan=False)
     assert d["version"] == 1 and json.loads(texto)["decision"]["modo"] == traza.decision.modo.value
     assert a_json(math.inf) == "inf" and a_json(frozenset({"b", "a"})) == ["a", "b"]
+
+
+# ---------------------------------------------------------------- pausa del juego
+
+
+def _con_hora(seq: int, v: float, hora: str, respuesta: RespuestaOrden | None) -> Lectura:
+    valores: dict[str, object] = _valores(
+        {"velocidad_ms": v, "aceleracion_ms2": -0.3, "limite_ms": 26.8, "mando_freno": 0.45}
+    )
+    valores[CAMPOS["hora"]] = hora
+    valores[CAMPOS["dist_parada_cabeza_m"]] = 60.0
+    valores[CAMPOS["dist_parada_m"]] = 60.0
+    valores[CAMPOS["parar_aqui"]] = True
+    return Lectura(seq, seq * 0.1, valores, {}, respuesta)
+
+
+def test_en_pausa_no_se_decide_nada_y_la_orden_sigue() -> None:
+    """Frenando hacia el andén, el juego se pausa: la orden se queda y no cambia ninguna memoria
+    salvo la del mundo; al volver la física, se decide otra vez."""
+    memoria = MemoriaNucleo()
+    orden = Orden()
+    hecha: RespuestaOrden | None = None
+    modos: list[Modo] = []
+    for seq, v in ((1, 8.0), (2, 7.9), (3, 7.8), (4, 7.8)):  # el 3 y el 4, ya iguales
+        memoria, orden, traza = paso(memoria, _con_hora(seq, v, "06.43.37", hecha), PIEZAS)
+        hecha = RespuestaOrden(orden.id, "aplicada", dict(orden.ejes))
+        modos.append(traza.decision.modo)
+    assert modos == [Modo.FRENAR] * 4 and orden.ejes
+    pedida, antes = dict(orden.ejes), memoria
+    for seq in (5, 6, 7):
+        memoria, orden, traza = paso(memoria, _con_hora(seq, 7.8, "06.43.37", hecha), PIEZAS)
+        assert traza.decision.modo is Modo.PAUSA and traza.propuestas == ()
+        assert dict(orden.ejes) == pedida and orden.id == antes.envio.id
+    assert traza.envio is EstadoEnvio.CONFIRMADA
+    assert (memoria.arbitro, memoria.mando, memoria.jugador) == (
+        antes.arbitro,
+        antes.mando,
+        antes.jugador,
+    )
+    memoria, orden, traza = paso(memoria, _con_hora(8, 7.7, "06.43.37", hecha), PIEZAS)
+    assert traza.decision.modo is Modo.FRENAR
