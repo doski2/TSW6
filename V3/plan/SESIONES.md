@@ -116,14 +116,21 @@ espera a los datos del juego. CI en verde (run 47583633005).
 - **Fase 5 sin HTTP** (0005) y con **pasos propuestos** (1 solo mirando → 2 informe y replay → 3
   mandar el freno → 4 el jugador y la seguridad → 5 medir y ajustar → 6 panel → 7 sesiones de
   salida), a revisar por el usuario.
+- **Fase 5, paso 1 (sin juego):** `python -m autopiloto.agente` solo mira: orden con `id` 0 y sin
+  ejes; al núcleo se le contesta en sombra `aplicada` con su propia orden (no se pierde ni reenvía).
+  Logs en `trenes/<tren>/logs/`: `<UTC>_conduccion.jsonl` (cabecera, `estado` 1/s y eventos: modo,
+  objetivo, parada con su error, fallos, lo que falta, orden perdida; cada uno con `texto`) y
+  `<UTC>_tecnico.jsonl` (cabecera, config resuelta, traza de cada ciclo con `ms` y edad del latido,
+  mensajes del mod), comprimido al cerrar; se guardan los 20 últimos. 376 tests.
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
 
 **Siguiente — empezar por aquí:**
 
-0. **Fase 5** (juego real con la M3A): el usuario revisa la fase en PLAN_DE_TRABAJO; después,
-   pasos con sus tests y su commit, como en la Fase 3. La Fase 4 (la 323) va después.
+0. **Fase 5, paso 1 con juego:** `-Modo puente`, la M3A cargada, `python -m autopiloto.agente`;
+   conduce el usuario (un cartel y una parada) y se mira el log de conducción: ¿frenaría donde y
+   como toca? La Fase 4 (la 323) va después.
 1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
    el aire (para que el agente la detecte y no arranque sin aire).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,

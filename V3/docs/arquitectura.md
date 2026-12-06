@@ -206,7 +206,8 @@ proceso autopiloto
 
 - El bucle espera a que `ciclo.json` traiga un `seq` nuevo. No tiene reloj propio: va al ritmo del
   mod.
-- La traza se escribe en `trenes/<id>/logs/<sesión>.jsonl` (fuera de git). Es la misma información
+- El bucle está en `autopiloto/agente/` (`python -m autopiloto.agente`). La traza se escribe en
+  `trenes/<id>/logs/<sesión>_tecnico.jsonl` (fuera de git). Es la misma información
   que ve el panel y la que usan el replay y las herramientas (métricas de A.5).
 - El panel **solo lee** (enmienda de 0007, 2026-12-06): la configuración se cambia en los ficheros de
   cada capa ([estructura.md § 5](estructura.md#5-configuración-por-capas)). Hay dos logs enlazados por

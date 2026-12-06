@@ -61,6 +61,7 @@ V3/
     mando/curva/            «quiero −0,8 m/s²» → posición del mando (0005 I.1)
     servicio/cercanias/     perfil de servicio: márgenes, precisión, regla de salida
     adaptadores/            mod/ (IPC con TSW6Bridge), ficheros/ (logs, replay)
+    agente/                 el agente en vivo: puente + config + núcleo + logs (`python -m autopiloto.agente`)
     panel/                  panel web local (D.4)
     herramientas/           análisis y utilidades, con el tren como parámetro  hoy
   tests/                    tests del núcleo y del código común (pytest)       hoy

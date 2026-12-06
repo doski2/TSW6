@@ -160,6 +160,9 @@ Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A
      órdenes**; los dos logs en JSONL y una línea de consola por segundo. Con juego: conduce el
      usuario y el log dice qué habría hecho el agente (dónde empezaría a frenar, con qué palanca).
      Destapa campos mal leídos, distancias y avisos sin ningún riesgo.
+     **Hecho sin juego (2026-12-06):** `python -m autopiloto.agente` (`agente/vivo.py`; el núcleo
+     recibe en sombra la confirmación de su propia orden), `adaptadores/ficheros/conduccion.py` y
+     `registro.py`; falta la prueba en el juego.
   2. **Informe y replay de una sesión:** `herramientas.informe <sesión>` (resumen por parada y por
      cartel: error en metros, deceleración máxima, exceso) y volver a pasar el log técnico por
      `paso()` (mismo resultado: test de que el log basta para reproducir un fallo).
