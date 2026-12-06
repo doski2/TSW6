@@ -168,6 +168,11 @@ Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A
   2. **Informe y replay de una sesión:** `herramientas.informe <sesión>` (resumen por parada y por
      cartel: error en metros, deceleración máxima, exceso) y volver a pasar el log técnico por
      `paso()` (mismo resultado: test de que el log basta para reproducir un fallo).
+     **Hecho (2026-12-06):** `herramientas.informe` (paradas con el **contrafactual**: desde donde
+     el agente habría empezado a frenar, el simulador con el agente al mando dice cómo habría
+     parado; carteles; campos que fallan; replay), `agente/replay.py` y
+     `adaptadores/ficheros/sesion.py`. El técnico guarda ahora lo que entra en `paso()` (`valores`,
+     `respuesta`) y las muescas: los logs anteriores no se pueden repetir.
   3. **Mandar el freno:** el agente escribe órdenes. Guardas: si falta un dato o la orden se pierde,
      «suelto» y aviso; una tecla o un fichero para pararlo. Con juego: primeras frenadas en un andén
      conocido, el usuario con la mano en la palanca.

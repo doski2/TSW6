@@ -10,7 +10,7 @@ haría el agente: modo, objetivo y la palanca que pediría.
 """
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -23,14 +23,39 @@ from autopiloto.adaptadores.mod.lectura import lectura_de
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
-from autopiloto.config.muescas import cargar_muescas
+from autopiloto.config.muescas import Muescas, cargar_muescas
 from autopiloto.montaje import montar
 from autopiloto.nucleo.envio import RespuestaOrden
-from autopiloto.nucleo.paso import MemoriaNucleo, Piezas, paso
+from autopiloto.nucleo.paso import Lectura, MemoriaNucleo, Piezas, paso
 from autopiloto.nucleo.tipos import Orden
-from autopiloto.nucleo.traza import linea
+from autopiloto.nucleo.traza import Traza, linea
 
 GENERACION = 1
+
+
+def linea_config(
+    valores: Mapping[str, object], muescas: Mapping[str, Muescas]
+) -> dict[str, object]:
+    """La config resuelta y las muescas: con ellas ``replay`` vuelve a montar las piezas."""
+    return {
+        "tipo": "config",
+        "valores": valores,
+        "muescas": {k: m.a_json() for k, m in muescas.items()},
+    }
+
+
+def linea_ciclo(
+    lectura: Lectura, traza: Traza, ms: float | None = None, edad_latido_s: float | None = None
+) -> dict[str, object]:
+    """La traza y lo que entró en ``paso()`` (``valores`` y ``respuesta``): basta para el replay."""
+    return {
+        "tipo": "ciclo",
+        **linea(traza),
+        "valores": lectura.valores,
+        "respuesta": lectura.orden,
+        "ms": ms,
+        "latido_edad_s": edad_latido_s,
+    }
 
 
 def respuesta_sombra(previa: Orden | None) -> RespuestaOrden | None:
@@ -83,7 +108,8 @@ class Agente:
             self._error(f"la clase {s.clase} no está en trenes/indice.txt: no se conduce")
             return
         cfg = cargar(tren, raiz=self.raiz)
-        piezas = montar(cfg, cargar_muescas(tren, self.raiz))
+        muescas = cargar_muescas(tren, self.raiz)
+        piezas = montar(cfg, muescas)
         carpeta = self.logs if self.logs is not None else self.raiz / "trenes" / tren / "logs"
         cabecera: dict[str, object] = {
             "modo_agente": "mirar",
@@ -96,7 +122,7 @@ class Agente:
             "generacion": GENERACION,
         }
         registro = Registro(carpeta, self.ahora(), cabecera)
-        registro.tecnico({"tipo": "config", "valores": cfg.valores})
+        registro.tecnico(linea_config(cfg.valores, muescas))
         self.sesion = Sesion(s, tren, piezas, registro)
         self.t.escribir_config(config_para(cfg, GENERACION))
         self.consola(
@@ -137,8 +163,7 @@ class Agente:
         lectura = replace(lectura_de(c), orden=respuesta_sombra(s.previa))
         s.memoria, s.previa, traza = paso(s.memoria, lectura, s.piezas)
         s.ciclos += 1
-        tecnico = {"tipo": "ciclo", **linea(traza), "ms": c.ms, "latido_edad_s": c.latido_edad_s}
-        s.registro.tecnico(tecnico)
+        s.registro.tecnico(linea_ciclo(lectura, traza, c.ms, c.latido_edad_s))
         hora = self.ahora().strftime("%H:%M:%S")
         s.conduccion, lineas = observar(traza, hora, s.conduccion)
         for x in lineas:

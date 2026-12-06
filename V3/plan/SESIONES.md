@@ -128,15 +128,21 @@ espera a los datos del juego. CI en verde (run 47583633005).
   antes, 9,3 m pasado, 1,1 m antes. En sombra, las `emergencia` salen cuando el usuario frena más
   tarde que el plan. Para el paso 3: retener en el andén sin distancia. Al empezar en la cochera
   el juego no da datos unos segundos (normal). 378 tests.
+- **Fase 5, paso 2:** `python -m autopiloto.herramientas.informe [sesión]` (paradas con lo que
+  hizo quien conducía y el **contrafactual** del agente en el simulador, carteles, fallos, replay);
+  `agente/replay.py` vuelve a pasar el técnico por `paso()` y compara `decision`, `orden` y
+  `envio`. Con la sesión `20261206T003926Z`: 2.ª parada, el usuario 9,3 m pasado y el agente
+  (simulado desde 421 m, 0,32 m/s²) 0,3 m pasado; 3.ª, 1,1 m antes y el agente 0,6 m pasado. 386
+  tests.
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
 
 **Siguiente — empezar por aquí:**
 
-0. **Fase 5, paso 2:** informe de sesión y replay del log técnico; idea del usuario-Claude: desde
-   donde el agente habría empezado a frenar, simular con la física del tren cómo habría parado él.
-   La Fase 4 (la 323) va después.
+0. **Fase 5:** con juego, una sesión más solo mirando (ya con `valores` en el técnico: el replay
+   tiene que salir igual) y el informe; después, **paso 3** (mandar el freno, con retener en el
+   andén sin distancia). La Fase 4 (la 323) va después.
 1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
    el aire (para que el agente la detecte y no arranque sin aire).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,

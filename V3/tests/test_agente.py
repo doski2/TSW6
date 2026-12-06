@@ -12,7 +12,9 @@ import pytest
 
 from autopiloto.adaptadores.ficheros.conduccion import MemoriaConduccion, observar
 from autopiloto.adaptadores.ficheros.registro import Registro, nombre_sesion, podar
+from autopiloto.adaptadores.ficheros.sesion import leer
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
+from autopiloto.agente.replay import repetir
 from autopiloto.agente.vivo import Agente, respuesta_sombra
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
@@ -195,3 +197,4 @@ def test_agente_mirando_contra_el_puente(tmp_path: Path) -> None:
     assert any(x["tipo"] == "mod" and x["evento"] == "config_aplicada" for x in tecnico)
     seqs = {x["seq"] for x in tecnico if x["tipo"] == "ciclo"}
     assert {x["seq"] for x in lineas if x["tipo"] == "estado"} <= seqs  # enlazados por seq
+    assert repetir(leer(conduccion)).igual  # el técnico basta para repetir la sesión
