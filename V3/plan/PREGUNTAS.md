@@ -160,7 +160,7 @@ Marca cada una como *imprescindible v1*, *más adelante* o *nunca*:
 - tkinter (como hoy) · panel web local (navegador) · solo consola + informes HTML.
 - *Recomendación:* panel web local servido por el propio proceso: funciona en segunda pantalla, se
   puede ver desde el móvil y separa la UI del núcleo.
-- ✅ **Respondida (2026-12-05):** panel web local, con datos claros y precisos y algún gráfico puntual; muestra la configuración y deja cambiar lo habitual ([0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md)).
+- ✅ **Respondida (2026-12-05):** panel web local, con datos claros y precisos y algún gráfico puntual; muestra la configuración y deja cambiar lo habitual ([0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md)). **Enmendada (2026-12-06):** solo de lectura; la configuración se cambia en los ficheros.
 
 ### D.5 Configuración
 - ¿Ficheros TOML/JSON por usuario, por ruta y por tren? ¿Perfiles?

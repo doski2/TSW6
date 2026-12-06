@@ -110,6 +110,9 @@ espera a los datos del juego. CI en verde (run 47583633005).
 - **ACSES:** el usuario busca cómo funciona; con eso se decide si y cómo simularlo (deuda).
 - **Orden de fases cambiado** (usuario: «saltaremos la fase 4, quiero ver que funciona y cómo»):
   la **Fase 5** (juego real con la M3A) va antes que la 4 (la 323).
+- **Enmienda a 0007** (usuario: dos logs, «uno lo que vemos en el juego… el otro debug»; panel «solo
+  para ver en segunda pantalla sin ajustes»): logs de conducción y técnico enlazados por `seq`;
+  panel HTML en vivo solo de lectura; la configuración se cambia en los ficheros.
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.

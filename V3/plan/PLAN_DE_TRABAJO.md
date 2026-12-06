@@ -148,6 +148,11 @@ Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A
 
 - **Entregables:** adaptadores IPC/HTTP, mod Lua versionado, panel (según D.4). La v1 solo frena
   (A.3): el modo asistente pasa a la Fase 7+.
+- **Logs y panel** (usuario, 2026-12-06; [0007 § Enmienda](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md#enmienda-2026-12-06-panel-solo-de-lectura-y-dos-logs)):
+  dos logs enlazados por `seq` (**conducción**: lo que ve el agente, 1/s y eventos; **técnico**: la
+  `Traza` de cada ciclo) y un **panel HTML en vivo, solo de lectura** (información y algún gráfico
+  puntual, en la segunda pantalla). La configuración no se edita desde el panel. Primero los logs y
+  una consola mínima; después el panel.
 - **Salida:** métricas de A.5 cumplidas en sesiones reales (p. ej. 10 sesiones, parada ±2 m ≥ 95 %).
 
 ## Fase 6 — Retirada

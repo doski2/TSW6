@@ -1,6 +1,6 @@
 # 0007 — Pensar en grande: muchos trenes, rutas y configuración por capas
 
-- **Estado:** Aceptada (2026-12-05)
+- **Estado:** Aceptada (2026-12-05); punto 3 enmendado el 2026-12-06 (ver [Enmienda](#enmienda-2026-12-06-panel-solo-de-lectura-y-dos-logs))
 - **Fecha:** 2026-12-05
 - **Pregunta de origen:** [PREGUNTAS § J.1](../PREGUNTAS.md#j1-pensar-en-grande), A.4, B.1, D.4, D.5
 - **Investigaciones relacionadas:** R-05, R-14
@@ -72,9 +72,10 @@ Datos:
      juego) y qué decide el agente y por qué.
    - **Gráficos puntuales**, no un tablero lleno: la frenada (velocidad, objetivo y deceleración
      frente a distancia), la parada (dónde quedó frente al punto) y la comparación entre sesiones.
-   - **Configuración**: muestra la resuelta, con su capa, y deja cambiar los valores habituales
+   - ~~**Configuración**: muestra la resuelta, con su capa, y deja cambiar los valores habituales
      (márgenes, preferencias, ajustes de un andén). Lo avanzado se edita en el fichero. El panel
-     escribe en el fichero de la capa que toca; nunca guarda aparte.
+     escribe en el fichero de la capa que toca; nunca guarda aparte.~~ Enmendado el 2026-12-06: el
+     panel solo muestra; la configuración se cambia en los ficheros (abajo).
 4. **Escala sin compromiso de publicar (A.4):** no hay instalador ni soporte multiusuario. Lo que sí
    se exige desde el principio es lo que hace falta para crecer: un tren o una ruta nuevos son
    carpetas de datos, con sus tests, sin tocar `core/` (regla 3 del plan).
@@ -88,3 +89,31 @@ Datos:
 - A revisar en la Fase 1: el árbol exacto en `docs/estructura.md` (dónde va `config/`, si `rutas/`
   va junto a `trenes/`), el esquema de `ruta.json` y `formaciones.json`, y qué valores se pueden
   cambiar desde el panel.
+
+## Enmienda (2026-12-06): panel solo de lectura y dos logs
+
+Al preparar la Fase 5 (juego real con la M3A), el usuario: el panel es «solo para ver en segunda
+pantalla, sin ajustes dentro: algún gráfico puntual y ver info»; y quiere **dos logs**, uno con lo
+que ve el agente y otro técnico, sin mezclar informes.
+
+1. **Panel HTML en vivo, solo de lectura.** Lo sirve el propio proceso con `http.server` de la
+   librería estándar, en otro hilo que no frena el bucle; la página pide el estado cada ~0,5 s.
+   Muestra los datos con unidades y su origen, lo que decide el agente y por qué, el gráfico de la
+   frenada en curso y el resultado de cada parada. **No edita la configuración:** se cambia en los
+   ficheros de cada capa, como hasta ahora. HTML y no una ventana de Python porque el navegador
+   dibuja los gráficos sin dependencias (no hay numpy en el PC), va en otro proceso (si se cuelga,
+   el agente sigue frenando) y se puede ver en la segunda pantalla o en el móvil.
+2. **Dos logs, enlazados por `seq` y `t_s`** (los dos los llevan; de un tramo raro del primero se
+   salta al mismo tramo del segundo). Se escriben en vivo, para no perderlos si el programa se cae.
+   - **Conducción** (lo que ve el agente): velocidad, límite, distancia a la parada, andén,
+     semáforos y carteles, y lo que hace el agente en palabras. Una línea por segundo y una por
+     evento (cartel nuevo, empieza a frenar, parada con su error en metros). Pequeño: se guarda
+     siempre.
+   - **Técnico** (debug): la `Traza` de cada ciclo (lectura, campos que fallan, propuestas,
+     deceleración necesaria, decisión con motivo, orden y confirmación). Grande: se guardan las
+     últimas N sesiones (mantenimiento.md § 6).
+3. **Orden en la Fase 5:** primero los dos logs y una consola mínima; luego el panel.
+
+**Consecuencias:** desaparece la parte delicada del panel (escribir y validar ficheros de
+configuración con el agente en marcha). Si algún día hace falta editar desde el panel, nueva ADR.
+
