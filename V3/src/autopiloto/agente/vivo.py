@@ -1,12 +1,23 @@
-"""El agente en vivo sobre el puente (arquitectura.md § 5; Fase 5, paso 1: solo mira).
+"""El agente en vivo sobre el puente (arquitectura.md § 5; Fase 5, pasos 1 y 3).
 
 Cada vuelta: mensajes del mod (``saludo`` → tren, config, logs nuevos) → ciclo nuevo → ``paso()`` →
 los dos logs → ``orden.json`` con el latido.
 
-**Solo mira** (paso 1): escribe la orden con ``id`` 0 y sin ejes, así que el mod no toca nada
-(contrato § 7). El núcleo cree que sus órdenes se aplican: se le contesta ``aplicada`` con lo que
-pidió el ciclo anterior (``respuesta_sombra``). La palanca la lleva el jugador; los logs dicen qué
-haría el agente: modo, objetivo y la palanca que pediría.
+**Solo mira** (paso 1, por defecto): escribe la orden con ``id`` 0 y sin ejes, así que el mod no
+toca nada (contrato § 7). El núcleo cree que sus órdenes se aplican: se le contesta ``aplicada``
+con lo que pidió el ciclo anterior (``respuesta_sombra``). La palanca la lleva el jugador; los logs
+dicen qué haría el agente: modo, objetivo y la palanca que pediría.
+
+**Manda** (paso 3, ``mandar=True``): desde el primer ciclo que el mod lee con su config, escribe la
+orden del núcleo y le pasa la respuesta real del mod. Suelta la palanca (orden «suelto», contrato
+3.1: se queda donde está y vuelve a ser del jugador) y **sigue solo mirando** el resto de la sesión
+cuando:
+
+- la orden se pierde (el núcleo deja de conducir, ``perdida``);
+- el jugador pulsa la tecla de parar o crea el fichero (``parar``);
+- el agente termina (Ctrl+C, ``segundos``, otro tren).
+
+Si falta la velocidad, el núcleo ya manda «suelto» él solo (``sin_datos``) y vuelve cuando llega.
 """
 
 import time
@@ -25,7 +36,7 @@ from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
 from autopiloto.config.muescas import Muescas, cargar_muescas
 from autopiloto.montaje import montar
-from autopiloto.nucleo.envio import RespuestaOrden
+from autopiloto.nucleo.envio import EstadoEnvio, RespuestaOrden
 from autopiloto.nucleo.paso import Lectura, MemoriaNucleo, Piezas, paso
 from autopiloto.nucleo.tipos import Orden
 from autopiloto.nucleo.traza import Traza, linea
@@ -78,6 +89,14 @@ class Sesion:
     conduccion: MemoriaConduccion = field(default_factory=MemoriaConduccion)
     previa: Orden | None = None
     ciclos: int = 0
+    mandando: bool = False
+    """Las órdenes del núcleo van al mod (paso 3). Empieza con la config aplicada."""
+    soltada: bool = False
+    """Ya se soltó una vez: no vuelve a mandar en esta sesión."""
+    orden_mod: Orden = field(default_factory=Orden)
+    """Lo que se escribe en ``orden.json`` en cada vuelta."""
+    seq: int | None = None
+    t_s: float | None = None
 
 
 class Agente:
@@ -88,6 +107,8 @@ class Agente:
         logs: Path | None = None,
         consola: Callable[[str], None] = print,
         ahora: Callable[[], datetime] = lambda: datetime.now().astimezone(),
+        mandar: bool = False,
+        parar: Callable[[], str | None] = lambda: None,
     ) -> None:
         self.t = transporte
         self.raiz = raiz
@@ -95,6 +116,9 @@ class Agente:
         """Carpeta de los logs; ``None``: ``trenes/<tren>/logs/``."""
         self.consola = consola
         self.ahora = ahora
+        self.mandar = mandar
+        self.parar = parar
+        """Se mira en cada vuelta: por qué hay que soltar la palanca, o ``None`` (``parar.py``)."""
         self.sesion: Sesion | None = None
         self.latido = 0
         self.errores: list[str] = []
@@ -112,7 +136,7 @@ class Agente:
         piezas = montar(cfg, muescas)
         carpeta = self.logs if self.logs is not None else self.raiz / "trenes" / tren / "logs"
         cabecera: dict[str, object] = {
-            "modo_agente": "mirar",
+            "modo_agente": "mandar" if self.mandar else "mirar",
             "tren": tren,
             "clase": s.clase,
             "contrato": s.contrato,
@@ -125,9 +149,14 @@ class Agente:
         registro.tecnico(linea_config(cfg.valores, muescas))
         self.sesion = Sesion(s, tren, piezas, registro)
         self.t.escribir_config(config_para(cfg, GENERACION))
+        modo = (
+            "MANDA EL FRENO cuando el mod aplique la config"
+            if self.mandar
+            else "SOLO MIRA: no toca la palanca"
+        )
         self.consola(
-            f"{s.clase} → {tren} (contrato {s.contrato}, build {s.build}). SOLO MIRA: no toca la "
-            f"palanca. Logs: {registro.ruta_conduccion.parent / registro.nombre}_*"
+            f"{s.clase} → {tren} (contrato {s.contrato}, build {s.build}). {modo}. "
+            f"Logs: {registro.ruta_conduccion.parent / registro.nombre}_*"
         )
 
     def _evento(self, e: Evento) -> None:
@@ -144,15 +173,34 @@ class Agente:
     def _error(self, texto: str) -> None:
         self.errores.append(texto)
         self.consola(f"ERROR: {texto}")
-        if self.sesion is not None:
-            hora = self.ahora().strftime("%H:%M:%S")
-            linea_error: dict[str, object] = {
-                "tipo": "evento",
-                "hora": hora,
-                "evento": "error",
-                "texto": texto,
-            }
-            self.sesion.registro.conduccion(linea_error)
+        self._evento_conduccion("error", texto)
+
+    def _aviso(self, evento: str, texto: str) -> None:
+        self.consola(f"{self.ahora().strftime('%H:%M:%S')} ** {texto}")
+        self._evento_conduccion(evento, texto)
+
+    def _evento_conduccion(self, evento: str, texto: str) -> None:
+        s = self.sesion
+        if s is None:
+            return
+        linea_evento: dict[str, object] = {
+            "tipo": "evento",
+            "seq": s.seq,
+            "t_s": s.t_s,
+            "hora": self.ahora().strftime("%H:%M:%S"),
+            "evento": evento,
+            "texto": texto,
+        }
+        s.registro.conduccion(linea_evento)
+
+    def _soltar(self, motivo: str) -> None:
+        """Orden «suelto» con un ``id`` nuevo y, desde aquí, solo mirar (ver el docstring)."""
+        s = self.sesion
+        if s is None or not s.mandando:
+            return
+        s.mandando, s.soltada = False, True
+        s.orden_mod = Orden(id=s.orden_mod.id + 1)
+        self._aviso("suelta", f"suelta la palanca ({motivo}): sigue solo mirando")
 
     # ---------------------------------------------------------------- ciclo
 
@@ -160,9 +208,21 @@ class Agente:
         s = self.sesion
         if s is None or c.config != GENERACION:
             return
-        lectura = replace(lectura_de(c), orden=respuesta_sombra(s.previa))
+        s.seq, s.t_s = c.seq, c.t
+        if self.mandar and not s.mandando and not s.soltada:
+            # El mod ya lee con nuestra config (aunque sea de una vez anterior: con la misma
+            # generación no vuelve a decir config_aplicada).
+            s.mandando = True
+            self._aviso("manda", "el agente manda el freno")
+        real = lectura_de(c)
+        lectura = real if s.mandando else replace(real, orden=respuesta_sombra(s.previa))
         s.memoria, s.previa, traza = paso(s.memoria, lectura, s.piezas)
         s.ciclos += 1
+        if s.mandando:
+            if traza.envio is EstadoEnvio.PERDIDA:
+                self._soltar("la orden no se confirma")
+            else:
+                s.orden_mod = s.previa
         s.registro.tecnico(linea_ciclo(lectura, traza, c.ms, c.latido_edad_s))
         hora = self.ahora().strftime("%H:%M:%S")
         s.conduccion, lineas = observar(traza, hora, s.conduccion)
@@ -182,12 +242,24 @@ class Agente:
         c = self.t.leer_ciclo()
         if c is not None:
             self._ciclo(c)
-        if self.sesion is not None:
-            self.latido += 1
-            self.t.escribir_orden(orden(self.latido, GENERACION, 0, {}))
+        s = self.sesion
+        if s is not None and s.mandando and (motivo := self.parar()) is not None:
+            self._soltar(motivo)
+        self._escribir_orden()
+
+    def _escribir_orden(self) -> None:
+        s = self.sesion
+        if s is None:
+            return
+        self.latido += 1
+        o = s.orden_mod
+        self.t.escribir_orden(orden(self.latido, GENERACION, o.id, o.ejes))
 
     def cerrar(self) -> Path | None:
-        """Cierra los logs de la sesión (el técnico queda comprimido)."""
+        """Suelta la palanca si la llevaba y cierra los logs (el técnico queda comprimido)."""
+        if self.sesion is not None and self.sesion.mandando:
+            self._soltar("fin del agente")
+            self._escribir_orden()
         s, self.sesion = self.sesion, None
         if s is None:
             return None

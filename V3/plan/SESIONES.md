@@ -6,6 +6,59 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (2) — Fase 5, paso 3: el agente manda el freno (sin juego)
+
+**Decisiones del usuario:** la tecla para soltar es **F8**; si el jugador mueve la palanca, en el
+paso 3 **no se hace nada** (lo afina el paso 4: ceder y volver).
+
+**Hecho:**
+
+- **Retener en el andén sin distancia** (`nucleo/mundo.py`, `seguir_parada`): el mundo recuerda la
+  última parada vista con `parar_aqui`; si el juego quita la distancia y `parar_aqui` por debajo de
+  `V_ESTIMAR_PARADA_MS` (1 m/s, INFERENCE), sigue con la última menos lo que avanza el tren (fuente
+  `estimada`). Se olvida al arrancar (≥ 1 m/s), con `embarque_ok` (si no, frenaría al salir) o si
+  `parar_aqui` pasa a falso. El simulador hace ya como el juego (sin distancia ni `parar_aqui` por
+  debajo de 0,1 m/s): el test nuevo falla sin el arreglo (V3 soltaba al parar) y pasa con él
+  (`parado` hasta el embarque, sin moverse). A.5 en el simulador igual que antes (144/144).
+- **`agente --mandar`** (`agente/vivo.py`): desde el primer ciclo que el mod lee con nuestra config
+  (no con `config_aplicada`: con la misma generación el mod no lo repite si el agente se arranca
+  otra vez), escribe la orden del núcleo y le pasa la respuesta real del mod. Suelta (orden
+  «suelto» con `id` nuevo: la palanca se queda y es del jugador) y **sigue solo mirando** cuando:
+  la orden se pierde, **F8** (`agente/parar.py`, `GetAsyncKeyState`: vale con el juego en primer
+  plano; `--tecla` F1–F12 o Pausa), un fichero `PARAR` en la carpeta del puente, Ctrl+C, fin de
+  `--segundos` u otro tren. Si falta la velocidad, el núcleo ya suelta solo (`sin_datos`). Eventos
+  `manda` y `suelta` en el log de conducción; cabecera `modo_agente: mandar`.
+- Tests: `test_agente_mandar.py` (un mod falso en memoria: frena de verdad, suelta al terminar, F8,
+  orden que no se confirma, sin `--mandar` nunca un `id`, la tecla y el fichero) y 6 de la parada en
+  `test_mundo.py`. 406 tests, busted 123. SESIONES.md archivada hasta 300 líneas.
+- Deuda: la generación de la config es siempre 1; si cambian los ficheros del tren sin recargarlo,
+  el mod no vuelve a leer la config.
+
+**Siguiente — empezar por aquí:**
+
+**Con juego** (`-Modo puente`, la M3A cargada; al terminar, `-Modo v2`):
+
+1. **Primeras frenadas** (`python -m autopiloto.agente --mandar`): un andén conocido, el usuario con
+   la mano en la palanca. Antes de nada, probar **F8** con el agente mandando y el tren parado (la
+   consola dice «suelta la palanca (tecla F8)»). Mirar: que retiene en el andén hasta el embarque
+   (fuente `estimada` en el técnico), el error de parada y `herramientas.informe` («Replay: igual»).
+   Si algo va mal: F8 y conducir a mano.
+2. Si no se hizo: una sesión corta solo mirando para comparar con el contrafactual.
+3. Cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar el aire; lab
+   con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, dónde se separan `DistanciaParada` y
+   `Cabeza` (0006), nombre de la ruta (R-15).
+4. ACSES: con la información del usuario, provocarlo y medirlo (tren-nuevo T4).
+
+**Sin juego:**
+
+1. **Paso 4, el jugador y la seguridad:** si el jugador mueve la palanca, el agente cede (y lo
+   anota) y vuelve; la zona no debe quitarle la tracción al jugador sin motivo; no arrancar sin aire.
+2. La curva frena algo menos que el tren real (0,53 → 0,46–0,52 m/s²; NOTAS): mirar con más
+   sesiones antes de tocar `fisica.json` (paso 5).
+3. Generación de la config distinta en cada arranque del agente (deuda de arriba).
+
+---
+
 ## 2026-12-05 (3) — Prueba de humo de M2 en el juego (M3A)
 
 **Hecho:** puente `20261205m2` instalado con `-Modo puente`; `humo_puente` contra la M3A parada.
@@ -137,184 +190,3 @@ espera a los datos del juego. CI en verde (run 47583633005).
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
-
-**Siguiente — empezar por aquí** (usuario, al cerrar: «hoy hemos hecho bien las cosas, como es
-debido; nos lleva más tiempo, pero vamos muy bien, todo medido y previsto»):
-
-**Con juego** (`-Modo puente`, la M3A cargada; al terminar, `-Modo v2`):
-
-1. **Una sesión corta solo mirando** (`python -m autopiloto.agente`, dos o tres estaciones):
-   `herramientas.informe` tiene que decir «Replay: igual»; comparar las paradas del usuario con el
-   contrafactual del agente.
-2. **Paso 3, primeras frenadas** (cuando esté escrito): andén conocido, el usuario con la mano en
-   la palanca.
-3. Cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar el aire; lab
-   con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, dónde se separan `DistanciaParada` y
-   `Cabeza` (0006), nombre de la ruta (R-15).
-4. ACSES: con la información del usuario, provocarlo y medirlo (tren-nuevo T4).
-
-**Sin juego:**
-
-1. **Paso 3, mandar el freno:** `agente --mandar` (orden real; si falta un dato o la orden se
-   pierde, «suelto» y aviso; una tecla o un fichero para pararlo). **Retener en el andén** aunque el
-   juego quite la distancia al parar (memoria de «parado en el andén» hasta el embarque). Tests
-   contra el puente Lua y en el simulador.
-2. **Paso 4, el jugador y la seguridad** (lo que se pueda sin juego): si el jugador mueve la
-   palanca, el agente cede; la zona no debe quitarle la tracción al jugador sin motivo.
-3. La curva frena algo menos que el tren real (0,53 → 0,46–0,52 m/s²; NOTAS): mirar con más
-   sesiones antes de tocar `fisica.json` (paso 5).
-
----
-
-## 2026-12-05 (2) — Cierre de la Fase 0
-
-**Hecho:**
-
-1. **Respuestas del usuario** a la planificación de la sesión anterior (con preguntas en la sesión y
-   notas suyas en PREGUNTAS): A.4 uso **personal**; A.5 las cuatro métricas (±2 m el 95 %, nunca
-   pasar un cartel, nunca provocar ACSES, 2 h sin cuelgues); **M3A primero**, después la 323;
-   recomendaciones en bloque (A.1, A.2, B.2–B.4, D.1, D.2, D.4, D.5, E.1, F.1–F.5, G.2); C.1–C.4 y
-   E.2 marcadas como decididas en la práctica. Solo queda G.1 (no bloquea).
-2. **«Pensar en grande»** (comentario del usuario): muchos trenes, rutas y configuraciones, que se
-   puedan modificar, con datos claros y algún gráfico. Aclarado: la v1 sigue solo frenando; la
-   configuración va en ficheros por capas y el panel la muestra y deja cambiar lo habitual →
-   [0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md) `Aceptada` (capas
-   servicio → formación → tren → ruta → usuario, `rutas/<id>/`, panel web local).
-3. [0006](decisiones/0006-freno-m3a-tras-lab-20261120a.md) `Aceptada`: techo anti-ACSES **0,91 m/s²**,
-   `dist_parada_m` = `DistanciaParada` (desde lejos) y `dist_parada_cabeza_m` = `Cabeza` (cerca),
-   refuerzo a baja velocidad. `campos.json` y `analisis_parada.py` cambiados (probado con la captura
-   `092942`).
-4. [0001](decisiones/0001-desde-cero-con-oraculo.md) `Aceptada`. [PREGUNTAS § J](PREGUNTAS.md#j-cierre-de-la-fase-0)
-   con el resumen. PLAN: Fases L y 0 cerradas; **Fase 3 = núcleo + M3A, Fase 4 = 323**; la Fase 1
-   incluye rutas y capas de configuración; la fila «Publicación» de la Fase 7+ pasa a «Más rutas y
-   trenes».
-
-**Fase 1 cerrada (misma sesión):** tres documentos aprobados por el usuario.
-
-- [docs/estructura.md](../docs/estructura.md): E1 **identificadores en español** (corrige F.5); E2
-  reconocer la ruta → R-15; E3 herramientas al paquete en la Fase 2; E4 `usuario.toml` en git; E5 ids
-  de ruta `snake_case`.
-- [docs/contrato-mod.md](../docs/contrato-mod.md): contrato 3.0 por ficheros en
-  `%TEMP%\TSW6BridgeV3\` (`saludo`, `catalogo`, `config`, `ciclo`, `orden`, eventos); C1 10 Hz; C2
-  campos básicos sin config; C3 genéricos solo en Python; C4 reintentos como V2; C5 hoja del mod con
-  la M3A primero (M2 = M3A `entrada`, M3 = 323 `peldaño`).
-- [docs/arquitectura.md](../docs/arquitectura.md): núcleo puro `paso()`, 8 etapas, políticas →
-  árbitro por **deceleración necesaria** (A1) → mando por curva con corrección; A2 el árbitro pide
-  m/s²; A3 `Orden.acciones` vacío; A4 normalizador propio para logs de V2; A5 un proceso + panel en
-  hilo; A6 simulador en la Fase 3.
-
-**Fase 2 empezada (misma sesión): R-02 hecha** → [R-02](investigaciones/R-02-calidad-del-oraculo.md):
-4,4 h de logs de la M3A (20 sesiones, `gct-mnr`) y 1 h de la 323. El replay de V2 no es lo que V2
-hizo en el juego: fallo de clave (`fsm` en lugar de `stn_fsm`) y falta el contexto del bucle; en las
-paradas no coincide con lo grabado en vivo. Decisión del usuario (§ K) →
-[0008](decisiones/0008-oraculo-por-resultados-y-episodios.md): V3 se compara con V2 por
-**resultados (A.5) y episodios**, no tick a tick. Fallo arreglado en `V2/scripts/parity_jsonl.py` y
-referencias de V2 actualizadas (los dos trenes). PLAN: salidas de las Fases 2–4 cambiadas.
-
-**Paquete creado (misma sesión):** `V3/pyproject.toml` y `src/autopiloto/` (nombre elegido por el
-usuario: `tsw6` chocaba con el legacy; estructura.md E6), con las capas de arquitectura.md § 2 vacías
-y `nucleo/` en lugar de `core/`. ruff, pyright estricto (`-p pyproject.toml`: si no, coge el
-`pyrightconfig.json` de la raíz), 5 contratos de import-linter, pytest (3 tests) y busted: todo en
-verde. CI en `.github/workflows/v3.yml` (Linux 3.12/3.13 y Windows 3.13; busted en Linux), **sin
-probar en GitHub** (no hay push). Entorno: `V3\.venv` creado con el CPython 3.13.7 de `uv`, porque
-el **Python 3.13 del sistema tiene `Lib\json\__init__.py` recortado** (17 líneas, 2026-03-10) y pip
-no puede leer PyPI. Avisado al usuario; no se ha tocado.
-
-**Arnés de V2, primera parte (misma sesión):** `nucleo/medidas.py` (`Medidas`, SI),
-`adaptadores/ficheros/log_v2.py` (ticks de V2 → `Medidas` + `DatosV2`; la distancia al andén de V2 no
-pasa a `dist_parada_m`) y `herramientas/linea_base.py` (24 tests en verde). Línea base de la M3A en
-`trenes/m3a_mnr/linea_base_v2.json` y en [R-02 § Línea base](investigaciones/R-02-calidad-del-oraculo.md#línea-base-de-v2-en-la-m3a-2026-12-05):
-**0 excesos** (margen máx. +0,91 mph), **5 frenadas del tren solo** (palanca suelta y ~1 m/s²:
-INFERENCE ACSES; se ve aunque no haya `BrakePos`), **5 emergencias de V2**, 0 huecos, 66 paradas
-(precisión no medible: la distancia es de V2).
-
-**Arnés de V2, segunda parte (misma sesión):** decisión del usuario: episodios **solo de carteles,
-emergencias de V2 y frenadas del tren solo**; **sin llegadas al andén** (la distancia de V2 no es la
-del juego: esas se medirán con `DistanciaParada` cuando V3 corra). `herramientas/episodios.py`
-recorta 40 s antes y 10 s después (30 s antes en las frenadas) a 10 Hz, con solo los campos que lee
-`log_v2.py`: **46 episodios** de la M3A (36 carteles, 5 emergencias, 5 tren solo; 5,1 MB) en
-`trenes/m3a_mnr/tests/episodios_v2/` con `indice.json`. Cada uno es un log de V2 válido. Tests: el
-extractor (`tests/test_episodios.py`) y los fixtures (`trenes/m3a_mnr/tests/test_episodios_v2.py`:
-legibles, dentro de su ventana y V2 respeta cada cartel: peor caso +0,1 mph). pyright incluye ya
-`trenes/`. `techo_del_tren`, `curva_del_tren` y `tren_de_clase` de `linea_base.py` pasan a públicas.
-111 tests en verde.
-
-**Mantenimiento, esquemas y configuración (misma sesión):** el usuario aprobó M1–M5 con la
-recomendación y pidió «algún límite de líneas, algo que pueda crecer».
-
-- [docs/mantenimiento.md](../docs/mantenimiento.md) **aprobado**. Deuda en [deuda.md](deuda.md).
-  `uv.lock` fija versiones y la CI instala con `uv sync --locked` (pasa también a ruff `trenes/`).
-- **Límites de lo que crece** en `pyproject.toml` (`[tool.autopiloto.limites]`) y
-  `herramientas/limites.py` en la CI: módulos 400/600 líneas, tests y Lua 400/800, SESIONES 300/600
-  (se archiva por meses), otros `.md` 400/800 y 20 MB de fixtures por tren (solo aviso). Avisos hoy:
-  `linea_base.py`, `ue.lua` y `PREGUNTAS.md` (en la deuda). Noviembre archivado en
-  [sesiones/2026-11.md](sesiones/2026-11.md).
-- **`esquemas/`**: JSON Schema 2020-12 de `tren`, `fisica`, `campos`, `formaciones`, `ruta` y
-  `usuario`, más `claves.json` (qué capa puede definir cada clave). Primera dependencia de
-  ejecución: `jsonschema`. Los mensajes del contrato van con el mod M1 (deuda).
-- **Datos nuevos:** `trenes/m3a_mnr/tren.json` y `formaciones.json` (6 y 8 coches, sin factor de
-  freno hasta medirlo), `rutas/gct_mnr/` y `config/usuario.toml`. `fisica.json` y `campos.json`
-  llevan `"esquema"`; la nota `masa` pasa a `_masa`.
-- **`src/autopiloto/config/`**: `cargar(tren, ruta, sesion)` lee, valida, comprueba que los
-  ficheros del tren cuadran entre sí, elige la formación y resuelve las capas con el origen de cada
-  valor (estructura.md § 5). `tren_de_clase` pasa aquí desde `linea_base`. 138 tests en verde.
-
-**Push, CI y mod M1 (misma sesión):** el usuario pidió push y seguir con M1.
-
-- **CI en GitHub en verde a la primera** (run 47554962390: Lua, Windows 3.13, Linux 3.12 y 3.13);
-  los avisos de límites salen como anotaciones. Acciones subidas a versiones con Node 24
-  (`checkout@v7`, `setup-uv@v10.4.2`, `gh-actions-lua@v13`, `gh-actions-luarocks@v6`): en verde
-  (run 47555753705). `setup-uv` no publica la etiqueta `v10`: va con la versión completa.
-- **Mod M1 hecho** (contrato-mod.md § 10): `comun_json.decode` (el mod tiene que leer `config.json`
-  y `orden.json`), `mods/shared/contrato.lua` (mensajes del mod, validación de la config entera
-  con todos los motivos, qué hacer con cada orden), `adaptadores/mod/contrato.py` (leer `saludo`,
-  `ciclo` y `evento`; construir `config` y `orden`), esquemas en `esquemas/contrato/` y fixtures
-  compartidos en `mods/shared/fixtures/contrato/`. **La build acepta la config real de la M3A**
-  (entiende sus 26 campos). `tren.json` lleva el modo de escritura (`entrada`). 156 tests de Python
-  y 95 de Lua.
-
-**Mod M2 adelantado sin juego (misma sesión):** el usuario pidió adelantar M2 sin juego.
-
-- **`mods/TSW6Bridge/`**: `puente.lua` (núcleo inyectable: saludo, catálogo, config entera o
-  rechazada, componente que existe, orden aplicada/rechazada/fallo con confirmación, latido,
-  `actor_invalido`, `fin_partida`, periodo de la config), `ficheros.lua`, `main.lua` (UE4SS) y
-  `puente_config.lua` (build `20261205m2`). `lectura.leer` devuelve también qué campos fallan.
-- **Python**: `adaptadores/mod/ficheros.py` (escritura atómica con reintentos, `ciclo.json` a
-  medias o repetido se descarta, `mod.jsonl` por partes y vaciado) y
-  `herramientas/humo_puente.py` (la prueba de humo de M2; sin `--freno` no mueve nada, con
-  `--freno` devuelve la palanca).
-- **De extremo a extremo sin juego** (`tests/test_humo_puente.py`): el puente Lua con el UE falso
-  en otro proceso y Python, por ficheros reales: saludo, config aplicada, orden de freno confirmada
-  y palanca devuelta. En la CI de Linux se instala `lua5.4` para correrlo.
-- **`puente_main_spec.lua`** (UE4SS de mentira) encontró un fallo en `main.lua`: tras el primer
-  cambio de partida no volvía a esperar el tren. Arreglado.
-- Instalador: `lab_instalar.ps1 -Modo puente` (probado contra una carpeta de prueba). 164 tests de
-  Python (el de extremo a extremo incluido) y 116 de Lua.
-
-**Herramientas al paquete (E3, misma sesión):** el usuario pidió seguir con esto.
-
-- Los scripts del lab pasan a `src/autopiloto/herramientas/` con tipos estrictos y tests
-  (`python -m autopiloto.herramientas.<nombre>`): `analisis_freno` (más `capturas_freno` y
-  `ajuste`, para no pasar de 400 líneas), `analisis_parada`, `lab_panel` (con `panel_lab.html`
-  al lado), `lab_candidatos` y `horario` (antes `servicio.py`; el nombre chocaba con
-  `autopiloto.servicio`). En `V3/herramientas/` solo queda `lab_instalar.ps1`.
-- **Misma salida que los scripts viejos**, comparada byte a byte: `analisis_parada` con las
-  7 capturas, `analisis_freno --tren m3a_mnr`, `horario 508` (texto y `--json`), el panel y
-  `linea_base` con los 27 logs de V2. Arreglado de paso: `analisis_freno --largo` fallaba
-  (`{largo:4d}` con un float), «cero en» dividía por cero con una sola posición o la misma
-  deceleración, y la ayuda (`-h`) de las herramientas fallaba en la consola de Windows por
-  una tubería (cp1252); `consola.salida_utf8()` va lo primero en cada `main`.
-- **`linea_base.py` partido** (444 → 368 líneas): `CurvaFreno`, `Techo`, `curva_del_tren` y
-  `techo_del_tren` pasan a `herramientas/tren.py`, junto con lo que todas leen de un tren
-  (`campos.json`, capturas del lab). 193 tests de Python y 116 de Lua.
-
-**Siguiente sesión — empezar por aquí (Fase 2, cimientos):**
-
-1. **Con juego — prueba de humo de M2** (README de `mods/TSW6Bridge/`): instalar con
-   `-Modo puente`, cargar la M3A, `humo_puente --segundos 30` (sin mover nada) y luego con
-   `--freno 0.45` parado. Mirar: que `os.clock` avanza como el reloj de pared (frecuencia del
-   informe ≈ 10 Hz y edad del latido pequeña), qué campos fallan, coste por ciclo (`ms`), y que
-   el teclado no se bloquea. Al terminar, `-Modo v2` o `-Modo lab`.
-2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches
-   (factor de freno de `formaciones.json`), dónde se separan `DistanciaParada` y `Cabeza` (0006),
-   nombre de la ruta (R-15).

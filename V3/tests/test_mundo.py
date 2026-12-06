@@ -98,7 +98,7 @@ def test_la_deceleracion_se_filtra_y_es_positiva_al_frenar() -> None:
     assert mundo.tren.decel_ms2 == 0.0
     mundo, mem = actualizar(normalizar(0.1, CICLO, CAMPOS), mem, PERFIL)
     assert mundo.tren.decel_ms2 == pytest.approx(0.5 / 6)
-    assert mem == MemoriaMundo(0.1, mundo.tren.decel_ms2)
+    assert (mem.t_s, mem.decel_ms2) == (0.1, mundo.tren.decel_ms2)
 
 
 def test_distancia_a_la_parada_segun_0006() -> None:
@@ -158,3 +158,67 @@ def test_una_regla_sobre_un_campo_que_no_llega_no_frena() -> None:
     assert not ReglaSeguridad("X", "no_existe", 1).frena(Medidas(0), None)
     assert not ReglaSeguridad("X", "hora", 1).frena(Medidas(0, otros={"hora": "06:00"}), None)
     assert math.isfinite(CERCA_PARADA_M)
+
+
+# ---------------------------------------------------------------- parada sin distancia (Fase 5)
+
+
+def _llegar(*muestras: Medidas) -> list[tuple[float | None, str | None, bool | None]]:
+    """Pasa las muestras por el mundo y devuelve (distancia, fuente, parar_aqui) de cada una."""
+    memoria = MemoriaMundo()
+    salida: list[tuple[float | None, str | None, bool | None]] = []
+    for m in muestras:
+        mundo, memoria = actualizar(m, memoria, PERFIL)
+        p = mundo.parada
+        salida.append((p.dist_m, p.fuente, p.parar_aqui))
+    return salida
+
+
+def _cerca(t: float, v: float, d: float) -> Medidas:
+    return Medidas(t, velocidad_ms=v, dist_parada_cabeza_m=d, parar_aqui=True, estacion="Botanic")
+
+
+def test_al_parar_sin_distancia_se_estima_desde_la_ultima() -> None:
+    """El juego quita la distancia y ``parar_aqui`` por debajo de ~0,1 m/s (NOTAS de la M3A)."""
+    salida = _llegar(
+        _cerca(0.0, 0.5, 1.0),
+        _cerca(0.1, 0.12, 0.35),
+        Medidas(0.2, velocidad_ms=0.05, embarque_ok=False),  # 0,005 m más
+        Medidas(0.3, velocidad_ms=0.0, embarque_ok=False),
+        Medidas(30.0, velocidad_ms=0.0, embarque_ok=False),  # parado mucho rato
+    )
+    assert salida[1] == (0.35, "cabeza", True)
+    for dist, fuente, parar in salida[2:]:
+        assert fuente == "estimada" and parar is True
+        assert dist == pytest.approx(0.345)
+
+
+def test_la_estimada_lleva_la_estacion() -> None:
+    m = MemoriaMundo()
+    _, m = actualizar(_cerca(0.0, 0.12, 0.35), m, PERFIL)
+    mundo, _ = actualizar(Medidas(0.1, velocidad_ms=0.0), m, PERFIL)
+    assert mundo.parada.estacion == "Botanic"
+
+
+@pytest.mark.parametrize(
+    "despues",
+    [
+        Medidas(0.2, velocidad_ms=0.0, embarque_ok=True),  # embarque hecho: no frenar al arrancar
+        Medidas(0.2, velocidad_ms=1.5),  # ha arrancado
+        Medidas(0.2, velocidad_ms=0.0, parar_aqui=False),  # el objetivo ya no es parar aquí
+    ],
+)
+def test_se_olvida_la_parada(despues: Medidas) -> None:
+    salida = _llegar(_cerca(0.0, 0.12, 0.35), despues, Medidas(0.3, velocidad_ms=0.0))
+    assert salida[1][0] is None and salida[2][0] is None
+
+
+def test_sin_velocidad_no_estima_pero_no_olvida() -> None:
+    salida = _llegar(_cerca(0.0, 0.12, 0.35), Medidas(0.1), Medidas(0.2, velocidad_ms=0.0))
+    assert salida[1][0] is None
+    assert salida[2] == (0.35, "estimada", True)
+
+
+def test_sin_parar_aqui_no_se_recuerda() -> None:
+    pasar = Medidas(0.0, velocidad_ms=0.5, dist_parada_cabeza_m=3.0, parar_aqui=False)
+    assert _llegar(pasar, Medidas(0.1, velocidad_ms=0.0))[1][0] is None

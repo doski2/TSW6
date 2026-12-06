@@ -176,6 +176,12 @@ Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A
   3. **Mandar el freno:** el agente escribe órdenes. Guardas: si falta un dato o la orden se pierde,
      «suelto» y aviso; una tecla o un fichero para pararlo. Con juego: primeras frenadas en un andén
      conocido, el usuario con la mano en la palanca.
+     **Hecho sin juego (2026-12-06):** `agente --mandar` (`agente/vivo.py`, `agente/parar.py`:
+     **F8** con el juego en primer plano, fichero `PARAR`, Ctrl+C; suelta también si la orden se
+     pierde y al terminar, y luego solo mira) y retener en el andén sin distancia
+     (`nucleo/mundo.seguir_parada`, fuente `estimada`; el simulador quita ya la distancia al parar,
+     como el juego). Si el jugador mueve la palanca, nada hasta el paso 4 (usuario). **Falta:** la
+     prueba en el juego.
   4. **El jugador y la seguridad:** si el jugador mueve la palanca, el agente cede (y lo anota);
      detectar la emergencia y la recarga del aire (no arrancar sin aire); el ACSES, con lo que se
      sepa. Con juego: provocarlos.

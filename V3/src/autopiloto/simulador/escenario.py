@@ -12,6 +12,9 @@ from autopiloto.nucleo.medidas import Medidas
 
 DESPUES_DEL_CARTEL_M = 400.0
 """Hasta dónde sigue la ruta tras el último cartel: lo bastante para ver si se pasa."""
+V_SIN_DISTANCIA_MS = 0.1
+"""Como el juego (NOTAS de la M3A, Fase 5 paso 1): por debajo deja de dar la distancia a la parada
+y ``parar_aqui``."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,12 +96,8 @@ def genericos(
     if sig is not None:
         d["dist_limite_m"], d["limite_siguiente_ms"] = sig
     if esc.parada is not None:
-        dist = esc.parada.x_m - x_m
-        d |= {
-            "dist_parada_m": dist,
-            "dist_parada_cabeza_m": dist,
-            "parar_aqui": True,
-            "embarque_ok": embarque_ok,
-            "estacion": esc.parada.estacion,
-        }
+        d |= {"embarque_ok": embarque_ok, "estacion": esc.parada.estacion}
+        if v_ms >= V_SIN_DISTANCIA_MS:
+            dist = esc.parada.x_m - x_m
+            d |= {"dist_parada_m": dist, "dist_parada_cabeza_m": dist, "parar_aqui": True}
     return d

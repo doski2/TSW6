@@ -4,6 +4,9 @@ Junta las medidas y añade lo que necesita memoria o reglas del tren:
 
 - **Deceleración filtrada** (la del HUD tiene ruido), positiva al frenar.
 - **Distancia a la parada** según 0006: ``dist_parada_m`` desde lejos; cerca, la de la cabeza.
+  Al parar, el juego deja de dar la distancia y ``parar_aqui`` (por debajo de ~0,1 m/s; NOTAS de la
+  M3A, Fase 5 paso 1): despacio y sin ellas, se sigue con la última vista menos lo que avanza el
+  tren (``fuente`` ``estimada``), para que el andén pueda retener hasta el embarque.
 - **Seguridad**: las reglas de ``tren.json`` → ``seguridad`` dicen qué sistemas están frenando
   solos (0005 I.5). Puede haber varios a la vez.
 - **Calidad**: qué falta de lo que usa el núcleo.
@@ -24,6 +27,9 @@ CERCA_PARADA_M = 150.0
 """INFERENCE (0006: «dónde se cambia es UNKNOWN»): por debajo se usa la distancia desde la cabeza.
 Cerca de la parada las dos se diferencian en medio coche; desde lejos, la de la cabeza crece en
 las curvas. Por medir con capturas (R-14 § Falta)."""
+V_ESTIMAR_PARADA_MS = 1.0
+"""INFERENCE: por debajo, si el juego quita la distancia a la parada, se estima desde la última
+vista. Por encima (el tren ha arrancado) se olvida la parada."""
 TOLERANCIA_REGLA = 0.01
 TOLERANCIA_MANDO = 0.01
 
@@ -56,7 +62,8 @@ class Parada:
     dist_m: float | None
     """La que se usa para frenar: ``fuente`` dice cuál es."""
     fuente: str | None
-    """``cabeza`` (cerca) o ``lejos`` (``DistanciaParada``, centro del primer coche)."""
+    """``cabeza`` (cerca), ``lejos`` (``DistanciaParada``, centro del primer coche) o ``estimada``
+    (el juego la ha quitado al parar: la última vista menos lo avanzado)."""
     parar_aqui: bool | None
     embarque_ok: bool | None
     estacion: str | None
@@ -128,9 +135,40 @@ class PerfilMundo:
 
 
 @dataclass(frozen=True, slots=True)
+class ParadaVista:
+    """La última parada vista con ``parar_aqui``: distancia (o la estimada) y estación."""
+
+    dist_m: float
+    estacion: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class MemoriaMundo:
     t_s: float | None = None
     decel_ms2: float | None = None
+    parada: ParadaVista | None = None
+
+
+def seguir_parada(
+    m: Medidas, dt_s: float | None, vista: ParadaVista | None
+) -> tuple[Parada, ParadaVista | None]:
+    """La parada de este ciclo y la que se recuerda (ver el docstring del módulo)."""
+    dist, fuente = elegir_distancia(m)
+    actual = Parada(dist, fuente, m.parar_aqui, m.embarque_ok, m.estacion)
+    v = m.velocidad_ms
+    if dist is not None:
+        nueva = ParadaVista(dist, m.estacion) if m.parar_aqui is True else None
+        return actual, nueva
+    if vista is None or m.parar_aqui is False or m.embarque_ok is True:
+        return actual, None  # con el embarque hecho no se retiene: no frenar al arrancar
+    if v is None:
+        return actual, vista  # sin velocidad no se estima, pero no se olvida
+    if abs(v) >= V_ESTIMAR_PARADA_MS:
+        return actual, None
+    avance = abs(v) * dt_s if dt_s is not None and dt_s > 0 else 0.0
+    nueva = ParadaVista(vista.dist_m - avance, vista.estacion)
+    estacion = m.estacion if m.estacion is not None else vista.estacion
+    return Parada(nueva.dist_m, "estimada", True, m.embarque_ok, estacion), nueva
 
 
 def filtrar(previo: float | None, nuevo: float | None, dt_s: float | None) -> float | None:
@@ -159,7 +197,7 @@ def actualizar(
     dt = None if memoria.t_s is None else m.t_s - memoria.t_s
     crudo = None if m.aceleracion_ms2 is None else -m.aceleracion_ms2
     decel = filtrar(memoria.decel_ms2, crudo, dt)
-    dist, fuente = elegir_distancia(m)
+    parada, vista = seguir_parada(m, dt, memoria.parada)
     activos = frozenset(r.sistema for r in perfil.reglas if r.frena(m, perfil.fondo))
     faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))
     mundo = EstadoMundo(
@@ -173,12 +211,12 @@ def actualizar(
             m.senal_roja,
             m.dist_senal_m,
         ),
-        parada=Parada(dist, fuente, m.parar_aqui, m.embarque_ok, m.estacion),
+        parada=parada,
         seguridad=Seguridad(activos),
         calidad=Calidad(faltan),
         medidas=m,
     )
-    return mundo, MemoriaMundo(m.t_s, decel)
+    return mundo, MemoriaMundo(m.t_s, decel, vista)
 
 
 def _mapa(x: object) -> Mapping[str, object]:

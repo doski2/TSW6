@@ -95,6 +95,17 @@ def test_llegada_al_anden_a_2_m_sin_emergencia() -> None:
     assert r.decel_max_ms2 < FISICA.puntos[0][1]
 
 
+def test_retiene_en_el_anden_aunque_el_juego_quite_la_distancia() -> None:
+    """Fase 5, paso 3: parado, el simulador (como el juego) no da distancia ni ``parar_aqui``."""
+    esc = Escenario("andén", 20.0, ((0.0, 22.35),), 3000.0, Parada(2000.0, embarque_s=20.0))
+    parado = [m for m in simular(esc, PIEZAS, FISICA).muestras if m.v_ms == 0.0]
+    assert parado and parado[-1].t_s - parado[0].t_s >= 19.0  # hasta el embarque
+    antes_del_embarque = [m for m in parado if m.t_s - parado[0].t_s < 19.0]
+    assert {m.modo for m in antes_del_embarque} == {"parado"}
+    assert all(m.palanca < 0.72 for m in antes_del_embarque)  # con freno puesto
+    assert all(m.x_m == parado[0].x_m for m in parado)  # no se mueve
+
+
 def test_cartel_con_el_conductor_acelerando() -> None:
     esc = Escenario("cartel", 15.0, ((0.0, 22.35), (700.0, 15.65)), 1100.0)
     r = simular(esc, PIEZAS, FISICA)
