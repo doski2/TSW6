@@ -6,7 +6,7 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## 2026-12-06 (7) — En el juego: humo ×2 y F8; arreglo de los ids de las órdenes
+## 2026-12-06 (7) — En el juego: humo ×2, F8 y primera frenada; arreglo de los ids
 
 **Probado en el juego** (build `20261206m2e`):
 
@@ -30,29 +30,47 @@ replay sigue igual). 451 tests de Python, 125 de Lua; A.5 igual.
   el «suelto» entra con el `id` nuevo (`generación + 1`, «aplicada»); al relanzar, «config
   aplicada» otra vez y el «suelto» del final también entra.
 
+- **Primera frenada de V3 en el juego** (sesión `20261206T103235Z`, el usuario conduce hacia el andén
+  a ~4 m/s, 9 mph): V3 frena desde 22 m, pide 0,40–0,45 m/s² y el tren da 0,38–0,40; todas las
+  órdenes confirmadas, **sin reenvíos** (ids nuevos). Dos cosas a mirar:
+  1. **Suelta el freno a 1,85 m del punto, aún a 0,9 m/s** (`anden` pasa a `vigilar`): el freno se
+     va (cilindro de 2,7 a 1 bar en ~2 s) y el tren llega al punto a 0,58 m/s. Habría pasado de
+     largo: al final hay que **sostener el freno hasta parar**, no soltarlo (paso 5).
+  2. **Desde el ciclo 19629 (cabeza 5 cm pasada, 0,58 m/s) todos los datos de física se congelan**
+     25 s, idénticos al último decimal (velocidad, aceleración, cilindro, fuerzas); la palanca sí se
+     lee (0,64 → 0,37). Parece el **juego en pausa** (o un mensaje de la estación), no el tren
+     andando. El agente no lo ve: la parada `estimada` sigue contando hasta 15 m «pasado» y no hay
+     evento `parada`. **Pregunta al usuario:** ¿pausaste o salió algo en pantalla al llegar?
+
 **Siguiente — empezar por aquí:**
 
-**Sin juego, ya:** `python -m autopiloto.panel` y mirar la sección «Sesiones» con tus 3 sesiones
-(todas «mira»: las paradas son tuyas). Decir qué sobra o qué falta.
+**Sin juego:**
 
-**Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente ya
-abre el panel en `http://localhost:8765/`: tenlo en la segunda pantalla.
+1. **Detectar el juego en pausa:** varios ciclos con la física idéntica (velocidad, aceleración,
+   cilindro) mientras el reloj del mod avanza → `pausa` en el mundo: no estimar la parada ni
+   integrar recorrido, y avisar en la consola y el panel. Test con el ciclo 19629 de `103235Z`.
+2. **La parada sostiene el freno hasta parar** (`politicas/anden`): no pasar a `vigilar` en los
+   últimos metros con el tren en marcha; simulador con el retardo de la M3A (el cilindro tarda ~2 s
+   en vaciarse) y repetir la llegada de `103235Z` con el informe (contrafactual).
+3. **Paso 5, medir y ajustar** con las sesiones que salgan (curva, corrección y ritmo del mando,
+   ciclos para confirmar, `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador).
+4. Panel: el usuario aún no ha mirado «Sesiones» con sesiones de V3 mandando.
 
-1. ~~Humo ×2~~, ~~F8 y `PARAR` con el tren parado~~ y ~~relanzar el agente~~ hechos (sesión 7).
-   Falta: mover la palanca a mano tras F8 (que no vuelva).
-2. **Primeras frenadas** (`agente --mandar`): un andén conocido con la mano en la palanca. Mirar
-   que la primera orden se confirma sin reenvío (técnico) y que retiene hasta el embarque.
+**Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente
+(`.venv\Scripts\python -m autopiloto.agente --mandar`, F8 suelta) abre el panel en
+`http://localhost:8765/`.
+
+1. ~~Humo ×2~~, ~~F8 y `PARAR` con el tren parado~~, ~~relanzar el agente~~ y ~~primera frenada~~
+   hechos (sesión 7). Falta: **mover la palanca a mano tras F8** (que no vuelva).
+2. **Más llegadas** cuando estén 1 y 2 de «sin juego»: andenes conocidos, a velocidad normal (no
+   solo a 9 mph), mano en la palanca. Mirar que para y retiene hasta el embarque; si se pausa el
+   juego, decirlo.
 3. **Tomar la palanca a media frenada** (paso 4): «toma» y «devuelve» en la consola y en el panel;
    tomas falsas en el técnico. En «Sesiones», esa parada debe salir hueca («los dos»).
 4. Emergencia y aire (¿mueve la palanca? ¿se toma por el jugador?); ACSES con la información del
    usuario (tren-nuevo T4).
 5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
    `Cabeza` (0006), nombre de la ruta (R-15).
-
-**Sin juego, después:**
-
-1. **Paso 5, medir y ajustar** con las sesiones que salgan (curva, corrección y ritmo del mando,
-   ciclos para confirmar, `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador).
 
 ---
 
