@@ -6,6 +6,23 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (9) — Conductor del simulador y llegadas lentas en A.5 (sin juego)
+
+**Usuario:** la pausa de la sesión 7 fue suya; sí a las dudas 2 y 3 de la sesión 8; `TSW6Lab` se queda.
+
+- **Conductor:** tracciona hasta que V3 frena para la parada (antes, hasta 400 m); después ya no.
+- **A.5:** 54 llegadas lentas (4, 6 y 8 m/s). Se cumplía (198/198), pero en 26 V3 soltaba a 4–10 m del
+  punto, rodaba a ~1 m/s, se pasaba y frenaba al máximo: suelto no volvía a frenar a tiempo.
+- **Arreglo (árbitro):** «vuelve a frenar para parar»: `_sostener` vale también sin estar frenando
+  (umbral × `FACTOR_VOLVER` 1,2), salvo que lo que ya decelera el tren baste (lo para el jugador).
+  **198/198**, error −1,67 / −0,89 / −0,25 m (nunca se pasa), **0 frenazos**, deceleración máx 0,62. La
+  herramienta cuenta los frenazos (máximo pedido por debajo de 2 m/s); no entran en A.5.
+- Test de llegada lenta: tope pedido de 0,6 a 0,7; soltar por debajo de 0,9 m/s, solo con factor ≤ 1.
+
+**Siguiente (con juego):** las llegadas de la sesión 8; mirar además «vuelve a frenar para parar».
+
+---
+
 ## 2026-12-06 (8) — Pausa del juego y sostener el freno hasta parar (sin juego)
 
 **Corrección a la sesión 7:** el 0,64 → 0,37 de la palanca durante la pausa **no fue el jugador**:

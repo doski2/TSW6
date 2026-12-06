@@ -156,9 +156,17 @@ def test_frenando_no_suelta_en_los_ultimos_metros() -> None:
     assert d.a_pedida_ms2 == pytest.approx(1.036**2 / (2 * 1.25))
 
 
-def test_sin_estar_frenando_no_sostiene() -> None:
-    d, _ = decidir(1.036, [_anden(2.25)], Seguridad(), M3A, NADA, 0.41)
-    assert d.modo is Modo.VIGILAR
+def test_suelto_vuelve_a_frenar_si_no_para_solo() -> None:
+    """Rodando a 0,9 m/s, el plan pide menos de ``a_inicio`` hasta pasarse: no volvía a frenar."""
+    d, m = decidir(0.9, [_anden(2.25)], Seguridad(), M3A, NADA, 0.03)
+    assert d.modo is Modo.FRENAR and "vuelve a frenar" in d.motivo and m.frenando
+    lejos, _ = decidir(0.9, [_anden(10.0)], Seguridad(), M3A, NADA, 0.03)
+    assert lejos.modo is Modo.VIGILAR
+
+
+def test_si_el_jugador_ya_lo_para_no_le_quita_la_palanca() -> None:
+    d, _ = decidir(0.9, [_anden(2.25)], Seguridad(), M3A, NADA, 0.5)
+    assert d.modo is not Modo.FRENAR
 
 
 def test_suelta_si_aun_sobra_distancia_o_va_rapido() -> None:

@@ -25,8 +25,7 @@ TOLERANCIA_CARTEL_MS = MPH_A_MS
 CERCA_PARADA_M = 10.0
 """Parado a menos de esto, el juego da el embarque."""
 PASADO_FIN_M = 50.0
-CONDUCTOR_PARADA_M = 400.0
-"""El conductor no acelera con la parada a menos de esto: deja que V3 la haga."""
+V_FRENAZO_MS = 2.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +54,8 @@ class Resultado:
     """Positivo: se ha pasado del punto. ``None`` si no hay parada o no paró."""
     modos: Mapping[str, int] = field(default_factory=dict[str, int])
     perdida: bool = False
+    frenazo: bool = False
+    """Con la parada, pide el máximo de servicio por debajo de ``V_FRENAZO_MS``: llega mal."""
 
     @property
     def pasa_cartel(self) -> bool:
@@ -92,7 +93,11 @@ def simular(
     semilla: int = 0,
     al_ciclo: Callable[[Traza], None] | None = None,
 ) -> Resultado:
-    """``al_ciclo``: se llama con la traza de cada ciclo (la demo del panel la enseña en vivo)."""
+    """``al_ciclo``: se llama con la traza de cada ciclo (la demo del panel la enseña en vivo).
+
+    El conductor acelera hasta que V3 empieza a frenar para la parada; desde ahí ya no tracciona,
+    aunque V3 suelte (si suelta antes de tiempo, se ve). Frenar por un cartel o la zona no cuenta.
+    """
     azar = random.Random(semilla)
     tren = TrenSim(fisica, 0.0, esc.v0_ms, esc.palanca0, esc.factor_real)
     memoria = MemoriaNucleo()
@@ -104,6 +109,7 @@ def simular(
     cartel = esc.cartel_que_baja()
     v_cartel: float | None = None
     tomada = False
+    llegando = False
     t, seq = 0.0, 0
     while t < esc.duracion_max_s and tren.x_m < esc.fin_m:
         seq += 1
@@ -137,16 +143,14 @@ def simular(
         elif orden.id != 0:
             respuesta = RespuestaOrden(orden.id, "aplicada", {})  # «suelto»
         x_antes = tren.x_m
-        conductor = (
-            pedido is None
-            and not tomada
-            and (parada is None or parada.x_m - tren.x_m > CONDUCTOR_PARADA_M)
-        )
+        ganador = traza.decision.ganador
+        if pedido is not None and ganador is not None and ganador.objetivo.v_obj_ms == 0.0:
+            llegando = True
+        conductor = pedido is None and not tomada and not llegando
         tren.avanzar(t, DT_S, esc.limite(tren.x_m), conductor, esc.pendiente_pct)
         t += DT_S
         if cartel is not None and v_cartel is None and x_antes < cartel[0] <= tren.x_m:
             v_cartel = tren.v_ms
-        ganador = traza.decision.ganador
         muestras.append(
             Muestra(
                 t,
@@ -184,4 +188,9 @@ def simular(
         error_parada_m=error,
         modos=dict(modos),
         perdida=perdida,
+        frenazo=esc.parada is not None
+        and any(
+            m.v_ms < V_FRENAZO_MS and (m.a_pedida_ms2 or 0.0) >= piezas.perfil_arbitro.a_max_ms2
+            for m in en_marcha
+        ),
     )

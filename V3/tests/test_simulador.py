@@ -150,6 +150,18 @@ def test_cartel_con_el_conductor_acelerando() -> None:
     assert max(m.v_ms for m in r.muestras) > 20.0  # el conductor sí ha acelerado antes
 
 
+@pytest.mark.parametrize("v0", [4.0, 6.0, 8.0])
+def test_en_subida_el_conductor_acelera_hasta_que_v3_frena(v0: float) -> None:
+    """Antes dejaba de acelerar a 400 m: en subida y despacio el tren se paraba solo, lejos."""
+    punto = 500.0
+    esc = Escenario("subida", v0, ((0.0, v0 + 0.47),), 1500.0, Parada(punto), pendiente_pct=1.5)
+    r = simular(esc, PIEZAS, FISICA)
+    assert r.error_parada_m is not None and abs(r.error_parada_m) <= PRECISION_PARADA_M
+    i = next(k for k, m in enumerate(r.muestras) if m.modo == "frenar")
+    assert any(m.palanca > 0.72 for m in r.muestras[:i] if m.x_m > punto - 400.0)
+    assert all(m.palanca <= 0.72 for m in r.muestras[i:])  # desde que V3 frena, ya no tracciona
+
+
 def test_mismo_escenario_y_semilla_dan_lo_mismo() -> None:
     esc = Escenario("andén", 15.0, ((0.0, 22.35),), 1500.0, Parada(1000.0))
     a = simular(esc, PIEZAS, FISICA, ruido_ms2=0.05, semilla=3)
@@ -159,8 +171,17 @@ def test_mismo_escenario_y_semilla_dan_lo_mismo() -> None:
 
 def test_bateria_reducida_cumple_a5() -> None:
     resumen = correr(PIEZAS, FISICA, list(andenes(completa=False)))
-    assert len(resumen.paradas) == 18
+    assert len(resumen.paradas) == 18 + 9  # 9 lentas
     assert resumen.cumple(), resumen.a_json()
+    assert not resumen.frenazos
+
+
+def test_si_suelta_antes_de_tiempo_vuelve_a_frenar_sin_pasarse() -> None:
+    """Con el freno un 15 % más fuerte soltaba a 8 m, rodaba a 1 m/s y frenaba pasado el punto."""
+    esc = Escenario("8", 8.0, ((0.0, 8.47),), 1500.0, Parada(500.0), factor_real=1.15)
+    r = simular(esc, PIEZAS, FISICA)
+    assert r.error_parada_m is not None and -PRECISION_PARADA_M <= r.error_parada_m <= 0.0
+    assert not r.frenazo
 
 
 def test_la_herramienta_sale_con_0_si_cumple(capsys: pytest.CaptureFixture[str]) -> None:
@@ -185,13 +206,14 @@ def test_al_soltar_el_freno_se_va_mas_despacio_que_llega() -> None:
 def test_llegada_lenta_sostiene_el_freno_hasta_parar(factor: float) -> None:
     """La primera frenada en el juego: a 9 mph, V3 soltaba a 2 m del punto aún a 1 m/s, llegaba al
     punto a 0,4–0,6 m/s y frenaba al máximo. Ahora no suelta deprisa ni se pasa del punto (con el
-    freno más fuerte que el modelo puede soltar al final, despacio: el mínimo lo pararía antes)."""
+    freno más fuerte que el modelo puede soltar, porque el mínimo lo pararía antes, y volver)."""
     esc = Escenario("lenta", 4.0, ((0.0, 4.47),), 3000.0, Parada(2000.0), factor_real=factor)
     r = simular(esc, PIEZAS, FISICA)
     assert r.error_parada_m is not None and abs(r.error_parada_m) <= PRECISION_PARADA_M
     frenada = [m for m in r.muestras if m.modo == "frenar"]
     assert frenada
     llegada = [m for m in r.muestras if m.t_s >= frenada[0].t_s and m.v_ms > 0]
-    assert all(m.v_ms < 0.9 for m in llegada if m.modo in ("vigilar", "libre"))
+    if factor <= 1.0:
+        assert all(m.v_ms < 0.9 for m in llegada if m.modo in ("vigilar", "libre"))
     assert all(m.x_m <= esc.parada.x_m for m in llegada if esc.parada is not None)
-    assert all(m.a_pedida_ms2 is None or m.a_pedida_ms2 < 0.6 for m in llegada)  # sin frenazo
+    assert all(m.a_pedida_ms2 is None or m.a_pedida_ms2 < 0.7 for m in llegada)  # sin frenazo

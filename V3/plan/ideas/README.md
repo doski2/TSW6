@@ -8,7 +8,7 @@ pasa al [plan de trabajo](../PLAN_DE_TRABAJO.md). Formato: título, una o dos fr
 - **Modo asistente.** Mostrar la recomendación (frena ahora, B2 en 300 m) sin tocar mandos. Útil para
   validar el motor y para jugadores que quieren conducir ellos.
 - **Conducción por horario.** Ajustar la velocidad para llegar a la hora exacta, no solo "lo antes
-  posible".
+  posible". Usuario (2026-12-06): con pasajeros hay que respetarlo; con mercancías, no tanto.
 - **Conducción ecológica.** Minimizar consumo/frenadas usando deriva (coast) antes de cartel.
 - **Perfiles de estilo.** Conservador / normal / agresivo (márgenes y deceleración objetivo).
 - **Informe post-servicio.** Puntuación de la sesión: precisión de parada, excesos, puntualidad.

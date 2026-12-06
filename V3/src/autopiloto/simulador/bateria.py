@@ -1,7 +1,9 @@
 """Las baterías del simulador y su resumen frente a A.5 y la línea base de V2 (0008).
 
 - **Andenes**: llegadas sintéticas cruzando velocidad de entrada, límite, pendiente, un tren real
-  que frena distinto del modelo (``factor_real``) y ruido en la deceleración medida.
+  que frena distinto del modelo (``factor_real``) y ruido en la deceleración medida. También
+  **lentas** (4–8 m/s), con el límite justo por encima para que el conductor no acelere: la primera
+  frenada en el juego falló a 4 m/s y la batería, que empezaba en 10, no lo veía.
 - **Episodios de V2**: cada episodio arranca como su primera muestra (velocidad, límite, cartel
   siguiente y su distancia, pendiente) y el conductor simulado acelera hasta el límite vigente.
 """
@@ -21,6 +23,8 @@ from autopiloto.simulador.tren import FisicaSim
 PRECISION_PARADA_M = 2.0
 """A.5: parar a ±2 m el 95 % de las veces."""
 OBJETIVO_PARADAS = 0.95
+MARGEN_LIMITE_LENTA_MS = 0.47
+"""En las llegadas lentas, el límite por encima de la velocidad de entrada (9 → 10 mph)."""
 
 
 def andenes(completa: bool = True) -> Iterator[tuple[Escenario, float]]:
@@ -36,6 +40,15 @@ def andenes(completa: bool = True) -> Iterator[tuple[Escenario, float]]:
         nombre = f"andén v0={v0:g} lím={lim:g} pend={pend:+g}% factor={fac:g} ruido={ruido:g}"
         esc = Escenario(
             nombre, v0, ((0.0, lim),), 3000.0, Parada(2000.0), pendiente_pct=pend, factor_real=fac
+        )
+        yield esc, ruido
+    for v0, pend, fac, ruido in itertools.product(
+        (4.0, 6.0, 8.0) if completa else (4.0,), (-1.5, 0.0, 1.5), (0.85, 1.0, 1.15), ruidos
+    ):
+        lim = v0 + MARGEN_LIMITE_LENTA_MS
+        nombre = f"andén lenta v0={v0:g} pend={pend:+g}% factor={fac:g} ruido={ruido:g}"
+        esc = Escenario(
+            nombre, v0, ((0.0, lim),), 1500.0, Parada(500.0), pendiente_pct=pend, factor_real=fac
         )
         yield esc, ruido
 
@@ -77,6 +90,11 @@ class Resumen:
         return [r for r in self.resultados if r.modos.get("emergencia", 0) > 0]
 
     @property
+    def frenazos(self) -> list[Resultado]:
+        """Llegadas que acaban pidiendo el máximo: se informa, no entra en ``cumple`` (A.5)."""
+        return [r for r in self.paradas if r.frenazo]
+
+    @property
     def decel_max_ms2(self) -> float:
         return max((r.decel_max_ms2 for r in self.resultados), default=0.0)
 
@@ -109,6 +127,7 @@ class Resumen:
             "exceso_max_ms": self.exceso_max_ms,
             "tolerancia_ms": TOLERANCIA_CARTEL_MS,
             "emergencias": [r.escenario for r in self.emergencias],
+            "frenazos": [r.escenario for r in self.frenazos],
             "decel_max_ms2": self.decel_max_ms2,
             "cumple": self.cumple(),
         }

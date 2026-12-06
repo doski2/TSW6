@@ -42,6 +42,7 @@ def texto(resumen: Resumen, base: dict[str, float] | None) -> list[str]:
         f"Lo más por encima del límite: {resumen.exceso_max_ms:+.2f} m/s "
         f"(excesos de más de 1 mph: {len(resumen.excesos)})",
         f"Emergencias: {len(resumen.emergencias)}",
+        f"Frenazos al llegar (no cuenta en A.5): {len(resumen.frenazos)}",
         f"Deceleración máxima: {resumen.decel_max_ms2:.2f} m/s²",
     ]
     if base is not None:
@@ -53,7 +54,7 @@ def texto(resumen: Resumen, base: dict[str, float] | None) -> list[str]:
             f"servicio), emergencias propias {base['emergencias_v2']:.0f}",
         ]
     lineas += ["", "Cumple A.5 en el simulador." if resumen.cumple() else "NO cumple A.5."]
-    for clave in ("carteles_pasados", "excesos", "emergencias"):
+    for clave in ("carteles_pasados", "excesos", "emergencias", "frenazos"):
         for nombre in cast("list[str]", r[clave]):
             lineas.append(f"  {clave}: {nombre}")
     return lineas

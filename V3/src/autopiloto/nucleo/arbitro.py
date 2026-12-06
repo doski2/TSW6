@@ -16,6 +16,11 @@ debajo de ``V_SOSTENER_MS`` no se suelta si, descontando lo que frena la pendien
 menos ``a_soltar`` para parar antes del punto: se pide lo necesario sin el retardo. Sin descontar
 la pendiente, en subida el freno mínimo (0,64 en la M3A) y la gravedad paraban 2 m antes.
 
+**Volver a frenar**: si ya se soltó (o no se frenaba), con el retardo y ``D_MIN_M`` lo necesario no
+llegaba a ``a_inicio`` por debajo de ~0,95 m/s y el tren rodaba hasta pasarse. Por eso la misma
+regla vale sin estar frenando, con un umbral algo mayor (``FACTOR_VOLVER``) y solo si lo que el tren
+ya decelera no basta: si el jugador está parando el tren con su freno, no se le quita la palanca.
+
 Función pura: la histéresis va en ``MemoriaArbitro`` y vuelve con la decisión.
 """
 
@@ -40,6 +45,9 @@ por centímetros, no un fallo de planificación: ``frenar`` al máximo, no ``eme
 V_SOSTENER_MS = 3.0
 """INFERENCE (simulador con ``fisica.soltar``, llegadas a 4–8 m/s): por debajo se sostiene el freno
 hasta parar. Se soltaba a 1–2 m/s; por encima no cambia nada."""
+FACTOR_VOLVER = 1.2
+"""INFERENCE (simulador: de 1 a 1,5 da casi lo mismo; con 2 vuelve tarde): ya suelto, se vuelve a
+frenar para parar cuando hace falta ``FACTOR_VOLVER · a_soltar``."""
 G_MS2 = 9.81
 TOLERANCIA_TECHO = 0.02
 """Pasarse del máximo de servicio menos de esto todavía es ``frenar`` (ruido de la medida)."""
@@ -183,21 +191,25 @@ def decidir(
     if a >= umbral:
         pedida = min(a, perfil.a_max_ms2)
         return decision(Modo.FRENAR, pedida, quien), MemoriaArbitro(frenando=True)
-    if memoria.frenando:
-        sostener = _sostener(v_ms, evaluados, perfil, pendiente_pct or 0.0)
-        if sostener is not None:
-            e, pedida = sostener
-            motivo = (
-                f"{e.objetivo.politica} {e.objetivo.motivo}".rstrip() + ": sostiene hasta parar"
-            )
-            return decision(Modo.FRENAR, pedida, motivo), MemoriaArbitro(frenando=True)
+    sostener_desde = perfil.a_soltar_ms2 * (1.0 if memoria.frenando else FACTOR_VOLVER)
+    sostener = _sostener(v_ms, evaluados, perfil, pendiente_pct or 0.0, sostener_desde)
+    # Sin frenar V3, solo si lo que ya decelera el tren no basta (puede frenar el jugador).
+    if sostener is not None and (memoria.frenando or a_ahora < sostener[1]):
+        e, pedida = sostener
+        que = "sostiene hasta parar" if memoria.frenando else "vuelve a frenar para parar"
+        motivo = f"{e.objetivo.politica} {e.objetivo.motivo}".rstrip() + f": {que}"
+        return decision(Modo.FRENAR, pedida, motivo), MemoriaArbitro(frenando=True)
     if a > 0:
         return decision(Modo.VIGILAR, 0.0, quien), MemoriaArbitro()
     return decision(Modo.LIBRE, 0.0, "ningún objetivo pide frenar"), MemoriaArbitro()
 
 
 def _sostener(
-    v_ms: float, evaluados: Sequence[Evaluado], perfil: PerfilArbitro, pendiente_pct: float
+    v_ms: float,
+    evaluados: Sequence[Evaluado],
+    perfil: PerfilArbitro,
+    pendiente_pct: float,
+    umbral_ms2: float,
 ) -> tuple[Evaluado, float] | None:
     """El objetivo de parar que no deja soltar y lo que pide (ver el docstring del módulo)."""
     if not V_PARADO_MS <= v_ms < V_SOSTENER_MS:
@@ -208,7 +220,7 @@ def _sostener(
             continue
         queda = o.distancia_m - o.margen_m
         a = v_ms**2 / (2 * max(queda, D_MIN_M))
-        if queda > D_MIN_M and a - G_MS2 * pendiente_pct / 100 < perfil.a_soltar_ms2:
+        if queda > D_MIN_M and a - G_MS2 * pendiente_pct / 100 < umbral_ms2:
             continue  # con poco freno (o la subida sola) aún para antes: se puede soltar
         return e, min(max(a, perfil.a_soltar_ms2), perfil.a_max_ms2)
     return None

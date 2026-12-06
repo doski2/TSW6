@@ -163,7 +163,8 @@ a_nec = (v'² − v_obj²) / (2 · (d − margen − recorrido))      (0 si ya v
   soltar para parar antes del punto (sin el retardo), ni a menos de 1 m del margen. En la primera
   frenada en el juego, contar con la deceleración de ahora durante el retardo hacía soltar a 2 m del
   punto yendo a 1 m/s; el freno de la M3A tarda ~1,5 s en irse (`fisica.soltar`) y el tren llegaba
-  al punto en marcha.
+  al punto en marcha. Si ya se soltó, **vuelve a frenar** con la misma regla (umbral × 1,2), salvo
+  que lo que el tren ya decelera baste (p. ej. lo está parando el jugador).
 
 ### 3.5 Mando
 
