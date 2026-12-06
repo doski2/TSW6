@@ -6,6 +6,66 @@
   "lento_cada": 10,
   "suscripcion": [
     {
+      "nombre": "Acknowledge.Property.CurrentInputValue"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_MAS_mps"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ACSES_TimeToPenalty"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_Aspect"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.ATC_MAS_mps"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.MAS_mps"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_IsActive"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bACSES_IsOverspeed"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_Alarm"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AlarmAspect"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_AlarmOverspeed"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_HasValidSignal"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsAboveMAS"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bATC_IsActive"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsAcknowledgeRequired"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsAcknowledged"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsBrakingRequired"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsDecelerationRateValid"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsInSuppresion"
+    },
+    {
+      "nombre": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsTemporaryBrakingEnforced"
+    },
+    {
       "nombre": "Clima.Lluvia",
       "lento": true
     },

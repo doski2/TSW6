@@ -130,7 +130,7 @@ def test_la_calidad_dice_lo_que_falta() -> None:
 
 
 def test_el_perfil_de_la_m3a_trae_el_acses_y_el_fondo() -> None:
-    assert PerfilMundo((ACSES,), 0.27) == PERFIL
+    assert PerfilMundo((ACSES,), 0.27, 0.72) == PERFIL
 
 
 @pytest.mark.parametrize(
@@ -145,6 +145,28 @@ def test_el_perfil_de_la_m3a_trae_el_acses_y_el_fondo() -> None:
 )
 def test_regla_del_acses(demanda: float, mando: float | None, frena: bool) -> None:
     assert ACSES.frena(Medidas(0, demanda_freno=demanda, mando_freno=mando), 0.27) is frena
+
+
+@pytest.mark.parametrize(
+    ("mando", "frena"),
+    [
+        (0.0, False),  # preparando o apagando el tren (sesión 211346Z, t = 32 y 2632 s)
+        (0.07, False),
+        (0.2629, False),  # el jugador, un poco más allá del fondo (t = 1152,9 s)
+        (0.27, False),
+        (0.42, True),  # ACSES de verdad (t = 683,6 s)
+        (0.72, True),
+    ],
+)
+def test_mas_alla_del_fondo_tambien_lo_pide_la_palanca(mando: float, frena: bool) -> None:
+    assert ACSES.frena(Medidas(0, demanda_freno=-4, mando_freno=mando), 0.27, 0.72) is frena
+
+
+def test_mas_alla_del_fondo_con_la_palanca_al_reves() -> None:
+    def frena(mando: float) -> bool:
+        return ACSES.frena(Medidas(0, demanda_freno=-4, mando_freno=mando), 0.8, 0.2)
+
+    assert not frena(0.9) and not frena(0.8) and frena(0.6)
 
 
 def test_varios_sistemas_a_la_vez() -> None:

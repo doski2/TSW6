@@ -106,7 +106,8 @@ class EstadoMundo:
 class ReglaSeguridad:
     """``tren.json`` → ``seguridad[i]``: el sistema frena cuando ``campo`` vale ``igual``.
 
-    ``sin_mando``: solo cuenta si el mando de freno no lo explica (no está a fondo).
+    ``sin_mando``: solo cuenta si el mando de freno no lo explica (no está a fondo ni más allá: en
+    la M3A, por debajo de 0,27 está la emergencia, y con el tren apagado la palanca va a 0).
     """
 
     sistema: str
@@ -114,14 +115,18 @@ class ReglaSeguridad:
     igual: float
     sin_mando: bool = False
 
-    def frena(self, m: Medidas, fondo: float | None) -> bool:
+    def frena(self, m: Medidas, fondo: float | None, neutro: float | None = None) -> bool:
         v = m.valor(self.campo)
         if not isinstance(v, float | int) or isinstance(v, bool):
             return False
         if abs(float(v) - self.igual) > TOLERANCIA_REGLA:
             return False
         if self.sin_mando and m.mando_freno is not None and fondo is not None:
-            return abs(m.mando_freno - fondo) > TOLERANCIA_MANDO
+            # Con el neutro se sabe hacia qué lado se frena; sin él, solo vale el fondo justo.
+            if neutro is None:
+                return abs(m.mando_freno - fondo) > TOLERANCIA_MANDO
+            falta = m.mando_freno - fondo if fondo < neutro else fondo - m.mando_freno
+            return falta > TOLERANCIA_MANDO
         return True
 
 
@@ -130,6 +135,8 @@ class PerfilMundo:
     reglas: tuple[ReglaSeguridad, ...] = ()
     fondo: float | None = None
     """Posición del mando a fondo (``tren.json``), para ``sin_mando``."""
+    neutro: float | None = None
+    """Posición sin freno: dice hacia qué lado está el freno."""
 
     @staticmethod
     def de_config(config: ConfigResuelta) -> "PerfilMundo":
@@ -146,8 +153,11 @@ class PerfilMundo:
                     sin_mando=d.get("sin_mando") is True,
                 )
             )
-        fondo = config.numero("tren.mandos.freno.fondo") if config.tiene("tren.mandos") else None
-        return PerfilMundo(tuple(reglas), fondo)
+        if not config.tiene("tren.mandos"):
+            return PerfilMundo(tuple(reglas))
+        fondo = config.numero("tren.mandos.freno.fondo")
+        neutro = config.numero("tren.mandos.freno.neutro")
+        return PerfilMundo(tuple(reglas), fondo, neutro)
 
 
 @dataclass(frozen=True, slots=True)
@@ -257,7 +267,7 @@ def actualizar(
     crudo = None if m.aceleracion_ms2 is None else -m.aceleracion_ms2
     decel = memoria.decel_ms2 if p.pausa else filtrar(memoria.decel_ms2, crudo, dt)
     parada, vista = seguir_parada(m, dt, memoria.parada)
-    activos = frozenset(r.sistema for r in perfil.reglas if r.frena(m, perfil.fondo))
+    activos = frozenset(r.sistema for r in perfil.reglas if r.frena(m, perfil.fondo, perfil.neutro))
     faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))
     mundo = EstadoMundo(
         t_s=m.t_s,

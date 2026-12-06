@@ -6,6 +6,46 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (12) — 44 min en el juego, en seco: 10 paradas a 0,2–0,8 m
+
+**Sesión `20261206T211346Z`** (V3 mandando; replay igual en 25 765 ciclos, antes del arreglo de abajo).
+
+- **10 paradas de 10, de 0,2 a 0,8 m antes.** En la de 22:26 el jugador y el ACSES frenaron casi todo
+  el tren antes de que V3 acabara.
+- **Palanca a neutro tras un cartel: probada**, bien en los tres casos (arreglo de la sesión 11).
+- **Final de servicio:** V3 lo vio y paró a 0,8 m. `bCheckForStoppingOnTrackMarker` era verdadero
+  (`ConditionTest` 3), como en cualquier parada. No explica el falso de la sesión 11.
+- **Campos nuevos:** llegan (clima, adherencia, velocidad de la caja, objetivo). Sin nieve ni bloqueos.
+
+**En observación (usuario: no tocar, a ver si vuelve a salir):**
+
+1. **Cartel fantasma.** Desde el arranque el juego daba «35 mph a 441 m» sin que la distancia bajara
+   con el tren en marcha, hasta t = 496 s. V3 frenó por él de 22:21:17 a 22:21:43 (de 54 a 38 mph, límite
+   60). Si vuelve: ignorar el cartel cuando el tren avanza y la distancia no cambia.
+2. **Cartel de 10 mph:** suelta, vuelve a frenar menos de 1 s y suelta. Entra a 8,4 mph.
+
+**ACSES falso, arreglado sin juego** (3 de las 8 detecciones de la sesión): con la palanca más allá del
+fondo (emergencia, o a 0 con el tren apagado) la regla `sin_mando` creía que frenaba el ACSES. Ahora
+cuenta «a fondo o más allá» (`nucleo/mundo`). Con los logs: 8 → 5 aquí, 5 → 5 en `172702Z`. El replay de
+`211346Z` ya no sale igual (399 ciclos, por el arreglo).
+
+**Qué dispara el «ACSES» (las 10 actuaciones de `172702Z` y `211346Z`):** salta **8,0–9,0 s después de
+pasar una señal**; en 7 de 10 el HUD la daba despejada. INFERENCE: es el **ATC** (código de cabina que
+baja al entrar en el cantón), no la curva del ACSES; sin contar las tres con ruedas bloqueadas, suelta
+a 25,7–28,5 mph (cinco), 14,6 y 43,6 (¿códigos de 30, 15 y 45?). No se puede anticipar; hay ~8 s para reaccionar.
+El tren tiene `BP_NYH_MNR_M3A_ACSES_ATC_V5` (cabeceras del SDK) con `ATC_MAS_mps`, `ATC_Aspect`,
+`bATC_AlarmOverspeed`, `bIsAcknowledgeRequired`, `bIsInSuppresion`, `bIsTemporaryBrakingEnforced`. `campos.json`
+los pide ya, solo para el log (sin build nueva); **por probar en el juego**.
+
+**Siguiente — empezar por aquí:**
+
+- **Con juego:** mirar si llegan los campos del ATC y, al sonar el aviso, qué marca la cabina y si se
+  pulsa Acknowledge; más sesiones normales (Fase 5, paso 7) y mirar si vuelve el cartel fantasma. De paso:
+  tomar la palanca a media frenada, emergencia y aire.
+- **Sin juego:** debatir las seguridades; paso 5 (medir y ajustar) con las sesiones 11 y 12.
+
+---
+
 ## 2026-12-06 (11) — 46 min en el juego con nieve: 4 paradas de V3, suelta arreglada
 
 **Sesión `20261206T172702Z`:** F8 dos veces, bien. **V3 hizo 4 paradas: 0,7, 0,4, 0,3 y 0,5 m antes.**
@@ -210,77 +250,3 @@ replay sigue igual). 451 tests de Python, 125 de Lua; A.5 igual.
    usuario (tren-nuevo T4).
 5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
    `Cabeza` (0006), nombre de la ruta (R-15).
-
----
-
-## 2026-12-06 (6) — Generación de la config en cada arranque (deuda, sin juego)
-
-**Hecho** (deuda «la generación es siempre 1»):
-
-- **`contrato.generacion_nueva`**: los milisegundos Unix del arranque (o la anterior + 1). El agente
-  pone una con cada tren (`saludo`) y `humo_puente` con cada prueba. Su primera orden trae una
-  generación que el mod no tiene: relee `config.json` y la aplica (el mod ya lo hacía, **no cambia
-  la build**). Antes, reiniciar el agente con el tren cargado dejaba la config vieja (con los
-  ficheros del tren cambiados, el mod no se enteraba). Milisegundos para que dos arranques en el
-  mismo segundo no la repitan; un spec de Lua comprueba que `comun_json` la lee entera (1,8·10¹²).
-- **Arreglado de paso:** el agente y el humo leen `mod.jsonl` desde el principio y hacían caso a un
-  `config_aplicada` o `config_rechazada` de un arranque anterior (un rechazo viejo daba error al
-  nuevo). Ahora solo cuentan los de su generación.
-- El `ModFalso` de los tests relee la config como el mod (con la primera orden de otra generación):
-  el agente empieza a mandar una vuelta más tarde (un test ajustado). Tests nuevos: dos agentes
-  seguidos contra el puente Lua simulado, dos trenes en un arranque, eventos de otro arranque. Con
-  la generación fija, los tres primeros fallan. 449 tests de Python, 125 de Lua; A.5 igual.
-- `docs/contrato-mod.md` § 5 lo explica; la fila sale de `deuda.md`.
-
----
-
-## 2026-12-06 (5) — Fase 5, paso 6: comparación entre sesiones en el panel (sin juego)
-
-**Hecho** (0007 pedía «la comparación entre sesiones»; el usuario vio el panel y le gustó):
-
-- **`panel/sesiones.py`**: un resumen de cada log de conducción de `trenes/<tren>/logs/` (solo el de
-  conducción: `sesion.leer_conduccion`, sin descomprimir el técnico). Por sesión: inicio, mira o
-  manda, duración, km, paradas con su error y **quién paró** (`jugador` si miraba, había soltado o
-  el jugador tenía la palanca; `agente`; `los_dos` si el jugador la tomó y la devolvió en la
-  llegada), emergencias, tomas, sueltas y órdenes perdidas. Y, sumando las 30 más recientes, el
-  error por quién paró (medio, peor, dentro de ±2 m de A.5 y de ±10 m del juego). Cada resumen se
-  guarda mientras el fichero no cambie; la sesión en curso es la de un log escrito hace < 10 s.
-- **`GET /sesiones`** en el servidor; la carpeta la da el agente con el tren (`empezar(..., logs)`)
-  y se queda al terminar. La demo enseña los **logs reales** de la M3A (`--logs` para otros).
-- **`panel.html`**: sección «Sesiones» (la pide cada 5 s): una tarjeta por quién paró, una gráfica
-  de puntos (cada sesión una columna, cada parada un punto en su error, banda de ±2 m y líneas de
-  ±10 m; azul el agente, naranja el jugador, hueco «los dos»; paleta validada en claro y oscuro,
-  con la herramienta de la guía) y la tabla. Mirada en una captura de Chrome con tus 3 sesiones.
-- 9 tests nuevos (quién paró en cada caso, recorrido con huecos, máximo y orden, caché, log
-  ilegible, el servidor). 444 tests de Python, 124 de Lua; A.5 igual.
-
----
-
-## 2026-12-06 (4) — Fase 5, paso 6: el panel en vivo (sin juego)
-
-**Hecho** (0007 § Enmienda: solo lectura, en otro hilo, la página pide el estado cada 0,5 s):
-
-- **`panel/estado.py`** (`EstadoPanel`): la foto que enseña el panel, hecha en el hilo del agente y
-  leída por el del servidor con un candado. Lleva: los datos del juego con unidades y **el campo
-  del que salen** (`campos.json`, con `en_si`: `dist_limite_cm` → `dist_limite_m`); lo que decide el
-  agente y por qué (modo, motivo, objetivo, deceleración necesaria, notas de las políticas, lo que
-  falla o falta, la orden); la **frenada** en curso o la última (un punto por ciclo frente a lo
-  recorrido: velocidad, objetivo, deceleración medida y pedida, palanca); las **paradas** con su
-  error; los **eventos**; y la **configuración** que más se mira con su **capa y fichero**.
-- **`panel/servidor.py`**: `http.server` en un hilo *daemon*; solo `GET /` y `GET /estado` (un
-  `POST` da 501). Escucha en `127.0.0.1`; `--panel-red` para verlo desde el móvil. **Arreglado:**
-  `http.server` deja reutilizar la dirección y en Windows un segundo agente se colaba en el mismo
-  puerto sin error; ahora da `OSError` y el agente sigue sin panel.
-- **`panel/panel.html`**: sin dependencias, con el estilo del panel del lab (claro/oscuro): tiles
-  (velocidad, límite y cartel siguiente, parada, palanca leída/pedida, deceleración, ciclo), la
-  decisión, dos gráficas de la frenada, paradas, eventos, datos del juego y configuración. Dice
-  «en vivo», «sin ciclos hace N s» o «sin conexión».
-- **El agente** lo arranca solo (`http://localhost:8765/`; `--panel PUERTO`, `--sin-panel`,
-  `--panel-red`). Cada llamada al panel va protegida (`_al_panel`): si el panel falla, se apaga,
-  avisa una vez y **el agente sigue frenando** (test con un panel roto).
-- **Demo sin juego:** `python -m autopiloto.panel [--rapido N] [--jugador]`: el simulador conduce
-  una llegada (cartel de 35 mph y parada) y el panel la enseña; abre el navegador. El simulador
-  tiene `al_ciclo` para eso.
-- Comprobado: el JavaScript de la página ejecutado en node con fotos reales del simulador (sin
-  sesión, frenando, cediendo al jugador, al final); la demo y el agente servidos de verdad (página
-  y `/estado`); el puerto ocupado. 435 tests de Python, 124 de Lua; A.5 igual.
