@@ -7,16 +7,19 @@ Uso, desde V3/::
     .venv/Scripts/python -m autopiloto.panel --jugador      # el jugador toma la palanca (paso 4)
 
 Una llegada: en marcha a 50 mph, un cartel de 35 mph y una parada; se repite hasta Ctrl+C. Es lo
-mismo que verás con ``agente --panel`` en el juego, pero con datos del simulador.
+mismo que verás con ``agente --panel`` en el juego, pero con datos del simulador. La comparación
+entre sesiones sí es de verdad: la de los logs de ``trenes/m3a_mnr/logs/`` (``--logs`` para otra).
 """
 
 import argparse
 import time
 import webbrowser
 from datetime import datetime
+from pathlib import Path
 
 from autopiloto.adaptadores.ficheros.conduccion import MemoriaConduccion, observar
 from autopiloto.config.carga import cargar
+from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.muescas import cargar_muescas
 from autopiloto.herramientas.consola import salida_utf8
 from autopiloto.montaje import montar
@@ -48,6 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rapido", type=float, default=1.0, help="veces el tiempo real")
     ap.add_argument("--jugador", action="store_true", help="el jugador toma la palanca")
     ap.add_argument("--no-abrir", action="store_true", help="no abrir el navegador")
+    ap.add_argument("--logs", type=Path, default=RAIZ_V3 / "trenes" / TREN / "logs")
     a = ap.parse_args(argv)
 
     cfg = cargar(TREN)
@@ -63,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     cabecera = {"tren": TREN, "clase": "simulador", "contrato": "—", "build": "demo"}
     try:
         while True:
-            estado.empezar(cabecera, cfg, piezas.campos, "demo: conduce el simulador")
+            estado.empezar(cabecera, cfg, piezas.campos, "demo: conduce el simulador", a.logs)
             memoria = MemoriaConduccion()
 
             def al_ciclo(t: Traza) -> None:

@@ -66,6 +66,10 @@ code { font-size: 11.5px; color: var(--text-muted); word-break: break-all; }
 .vacio { color: var(--text-muted); font-size: 13px; }
 .eventos { max-height: 320px; overflow-y: auto; }
 .eventos td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
+.leyenda b { width: 9px; height: 9px; border-radius: 50%; display: inline-block; border: 2px solid; }
+.quien { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.quien .v { font-size: 20px; }
+tr.actual td { font-weight: 600; }
 </style>
 </head>
 <body>
@@ -108,6 +112,19 @@ code { font-size: 11.5px; color: var(--text-muted); word-break: break-all; }
       <div class="card eventos" id="eventos"><span class="vacio">Ninguno todavía.</span></div>
     </div>
   </div>
+
+  <h2>Sesiones</h2>
+  <p class="sub" id="sesiones-sub">Las sesiones de este tren, de su carpeta de logs.</p>
+  <div class="quien" id="quien"></div>
+  <div class="card">
+    <div class="leyenda"><span><b style="background:var(--s1);border-color:var(--s1)"></b>paró el agente</span>
+      <span><b style="background:var(--s2);border-color:var(--s2)"></b>paró el jugador</span>
+      <span><b style="border-color:var(--s2)"></b>el agente, con el jugador en medio</span>
+      <span><i style="border-color:var(--grid);border-top-width:8px"></i><span id="ley-precision">±2 m</span></span>
+      <span><i class="dash" style="border-color:var(--text-muted)"></i><span id="ley-juego">±10 m (juego)</span></span></div>
+    <div id="g-sesiones"><span class="vacio">Ninguna sesión con paradas todavía.</span></div>
+  </div>
+  <div class="card" id="sesiones"><span class="vacio">Sin carpeta de logs todavía (llega con el tren).</span></div>
 
   <div class="dos">
     <div>
@@ -259,6 +276,80 @@ function pintarConfig(cfg) {
     `<td>${esc(c.capa)}${c.fichero ? ` <code>${esc(c.fichero)}</code>` : ""}</td></tr>`).join("") + "</table>";
 }
 
+const QUIEN = { agente: "Paró el agente", jugador: "Paró el jugador", los_dos: "El agente, con el jugador en medio" };
+const hhmm = (iso) => (iso ? String(iso).slice(8, 10) + "/" + String(iso).slice(5, 7) + " " + String(iso).slice(11, 16) : "—");
+const duracion = (s) => (num(s) === null ? "—" : s >= 3600 ? f(s / 3600, 1, "h") : f(s / 60, 0, "min"));
+const errorTexto = (e) => (num(e) === null ? "—" : `${f(Math.abs(e), 1, "m")} ${e > 0 ? "pasado" : "antes"}`);
+
+// Una sesión por columna (la más antigua a la izquierda); cada parada, un punto a su error.
+function graficaSesiones(ss, precision, juego) {
+  const W = 1120, H = 240, L = 44, R = 12, T = 10, B = 30;
+  const errores = ss.flatMap((s) => s.paradas.map((p) => Math.abs(p.error_m)));
+  if (!errores.length) return '<span class="vacio">Ninguna sesión con paradas todavía.</span>';
+  const yMax = Math.max(juego + 2, Math.ceil(Math.max(...errores) + 1));
+  const ancho = (W - L - R) / ss.length;
+  const sx = (i) => L + ancho * (i + 0.5);
+  const sy = (y) => T + (1 - (y + yMax) / (2 * yMax)) * (H - T - B);
+  let g = `<rect x="${L}" width="${W - L - R}" y="${sy(precision)}" height="${sy(-precision) - sy(precision)}" fill="var(--grid)"/>`;
+  g += '<g class="grid">';
+  for (const y of [-juego, 0, juego]) {
+    const py = sy(y);
+    const estilo = Math.abs(y) === juego ? 'stroke="var(--text-muted)" stroke-dasharray="4 3"' : "";
+    g += `<line x1="${L}" x2="${W - R}" y1="${py}" y2="${py}" ${estilo}/><text x="${L - 6}" y="${py + 4}" text-anchor="end">${f(y, 0)}</text>`;
+  }
+  const cada = Math.ceil(ss.length / 6);
+  ss.forEach((s, i) => { if (i % cada === 0 || i === ss.length - 1)
+    g += `<text x="${sx(i)}" y="${H - 10}" text-anchor="middle">${esc(hhmm(s.inicio_local))}</text>`; });
+  g += "</g>";
+  g += `<text x="${L + 4}" y="${sy(yMax) + 12}">pasado ↑</text><text x="${L + 4}" y="${sy(-yMax) - 6}">antes ↓</text>`;
+  ss.forEach((s, i) => {
+    const n = s.paradas.length;
+    s.paradas.forEach((p, j) => {
+      const x = sx(i) + (n > 1 ? (j / (n - 1) - 0.5) * Math.min(ancho * 0.6, 40) : 0);
+      const y = sy(Math.max(-yMax, Math.min(yMax, p.error_m)));
+      const color = p.quien === "agente" ? "var(--s1)" : "var(--s2)";
+      const relleno = p.quien === "los_dos" ? "var(--surface-1)" : color;
+      const titulo = `${hhmm(s.inicio_local)} · ${p.hora ?? ""} · ${p.estacion ?? "parada"}: ${errorTexto(p.error_m)} (${QUIEN[p.quien] ?? p.quien})`;
+      g += `<g><title>${esc(titulo)}</title><circle cx="${x}" cy="${y}" r="10" fill="transparent"/>` +
+        `<circle cx="${x}" cy="${y}" r="5" fill="${relleno}" stroke="${p.quien === "los_dos" ? color : "var(--surface-1)"}" stroke-width="2"/></g>`;
+    });
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="error de cada parada (m) por sesión">${g}</svg>`;
+}
+
+function pintarSesiones(d) {
+  const ss = d.sesiones;
+  $("sesiones-sub").textContent = d.carpeta
+    ? `Las ${ss.length} sesiones más recientes de ${d.carpeta}. Error positivo: pasado del punto.`
+    : "Sin carpeta de logs todavía (llega con el tren).";
+  $("ley-precision").textContent = `±${f(d.precision_m, 0)} m (A.5)`;
+  $("ley-juego").textContent = `±${f(d.tolerancia_juego_m, 0)} m (juego)`;
+  $("quien").innerHTML = Object.entries(d.por_quien).filter(([q, r]) => r.n > 0 || q !== "los_dos").map(([q, r]) =>
+    tile(QUIEN[q] ?? q, r.n ? `${f(r.media_abs_m, 1, "m")}` : "—",
+      r.n ? `error medio de ${r.n} · ${r.dentro_precision}/${r.n} dentro de ±${f(d.precision_m, 0)} m · peor ${f(r.max_abs_m, 1, "m")}` : "ninguna parada")).join("");
+  $("g-sesiones").innerHTML = graficaSesiones([...ss].reverse(), d.precision_m, d.tolerancia_juego_m);
+  if (!ss.length) { $("sesiones").innerHTML = '<span class="vacio">Ninguna sesión en la carpeta.</span>'; return; }
+  const filas = ss.map((s) => {
+    const r = s.errores_parada;
+    const actual = s.en_curso === true;
+    return `<tr class="${actual ? "actual" : ""}"><td>${esc(hhmm(s.inicio_local))}${actual ? " (en curso)" : ""}</td>` +
+      `<td>${s.modo_agente === "mandar" ? "manda" : "mira"}</td><td class="n">${duracion(s.duracion_s)}</td>` +
+      `<td class="n">${f(s.recorrido_km, 1, "km")}</td><td class="n">${r.n}</td><td class="n">${r.n ? f(r.media_abs_m, 1, "m") : "—"}</td>` +
+      `<td class="n">${r.n ? `${r.dentro_precision}/${r.n}` : "—"}</td><td class="n">${s.emergencias}</td>` +
+      `<td class="n">${s.tomas}</td><td class="n">${s.sueltas + s.perdidas}</td><td><code>${esc(s.build ?? "—")}</code></td></tr>`;
+  }).join("");
+  $("sesiones").innerHTML = "<table><tr><th>inicio</th><th>agente</th><th>duración</th><th>recorrido</th><th>paradas</th>" +
+    `<th>error medio</th><th>±${f(d.precision_m, 0)} m</th><th>emergencias</th><th>tomas del jugador</th><th>sueltas</th><th>build</th></tr>${filas}</table>`;
+}
+
+async function pedirSesiones() {
+  try {
+    const r = await fetch("/sesiones", { cache: "no-store" });
+    pintarSesiones(await r.json());
+  } catch (err) { /* el chip de conexión ya lo dice */ }
+  setTimeout(pedirSesiones, 5000);
+}
+
 function pintar(e) {
   const s = e.sesion;
   $("titulo").textContent = s ? `V3 · ${s.tren}` : "V3 · panel";
@@ -292,6 +383,7 @@ async function pedir() {
   setTimeout(pedir, 500);
 }
 pedir();
+pedirSesiones();
 </script>
 </body>
 </html>

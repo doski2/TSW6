@@ -14,6 +14,9 @@ Qué lleva:
   última hasta que empieza otra.
 - **Paradas** con su error y los **eventos** del log de conducción.
 - **Configuración**: los valores que más se miran, con la capa y el fichero de donde salen.
+
+La comparación entre sesiones no está aquí: la hace ``sesiones.py`` con los logs de la carpeta
+``carpeta_logs()``, cuando la página la pide.
 """
 
 import threading
@@ -89,6 +92,7 @@ class EstadoPanel:
     def __init__(self, reloj: Callable[[], float] = time.monotonic) -> None:
         self._candado = threading.Lock()
         self._reloj = reloj
+        self._logs: Path | None = None
         self._vaciar()
 
     def _vaciar(self) -> None:
@@ -113,8 +117,9 @@ class EstadoPanel:
         config: ConfigResuelta,
         campos: Mapping[str, object],
         modo_agente: str,
+        logs: Path | None = None,
     ) -> None:
-        """Un tren nuevo (``saludo``): se olvida lo de antes."""
+        """Un tren nuevo (``saludo``): se olvida lo de antes. ``logs``: su carpeta de logs."""
         filas = [f for c in CONFIG if (f := _fila_config(config, c)) is not None]
         with self._candado:
             self._vaciar()
@@ -122,6 +127,7 @@ class EstadoPanel:
             self._config = filas
             self._campos = _campos_del_juego(campos)
             self._modo_agente = modo_agente
+            self._logs = logs
 
     def modo_agente(self, texto: str) -> None:
         """``mira``, ``manda``, ``soltada (tecla F8)``…"""
@@ -209,6 +215,11 @@ class EstadoPanel:
             )
 
     # ---------------------------------------------------------------- desde el servidor
+
+    def carpeta_logs(self) -> Path | None:
+        """La del último tren (se queda al terminar: el panel sigue comparando sus sesiones)."""
+        with self._candado:
+            return self._logs
 
     def foto(self) -> dict[str, object]:
         """Todo lo que enseña el panel, copiado y listo para ``json.dumps``."""

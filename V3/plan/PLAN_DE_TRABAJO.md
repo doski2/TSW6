@@ -195,8 +195,8 @@ Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A
   6. **Panel HTML en vivo**, solo de lectura (0007 § Enmienda).
      **Hecho sin juego (2026-12-06):** `panel/` (`estado.py`, `servidor.py`, `panel.html`); el
      agente lo arranca en `http://localhost:8765/` y un fallo del panel no lo para; demo con el
-     simulador (`python -m autopiloto.panel`). Falta: verlo con el juego y la comparación entre
-     sesiones.
+     simulador (`python -m autopiloto.panel`). Comparación entre sesiones (`panel/sesiones.py`,
+     `GET /sesiones`): error de cada parada por sesión y por quién paró. Falta: verlo con el juego.
   7. **Sesiones de salida:** 10 sesiones reales con A.5 cumplido.
 - **Salida:** métricas de A.5 cumplidas en sesiones reales (p. ej. 10 sesiones, parada ±2 m ≥ 95 %).
 

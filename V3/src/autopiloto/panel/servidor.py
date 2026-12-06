@@ -1,8 +1,9 @@
 """Servidor del panel: ``http.server`` de la librería estándar en un hilo aparte (0007 § Enmienda).
 
-Solo ``GET``: ``/`` da la página (``panel.html``) y ``/estado`` la foto en JSON. No escribe nada ni
-habla con el mod. El hilo es *daemon*: si el agente termina, el panel se va con él; si el panel
-falla, el agente no se entera.
+Solo ``GET``: ``/`` da la página (``panel.html``), ``/estado`` la foto en JSON y ``/sesiones`` la
+comparación de las sesiones del tren (``sesiones.py``). No escribe nada ni habla con el mod. El
+hilo es *daemon*: si el agente termina, el panel se va con él; si el panel falla, el agente no se
+entera.
 
 Por defecto escucha solo en este equipo (``127.0.0.1``). Para verlo desde el móvil, ``red=True``
 escucha en todas las interfaces (``0.0.0.0``): cualquiera de la red local podría verlo (solo leer).
@@ -14,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from autopiloto.panel.estado import EstadoPanel
+from autopiloto.panel.sesiones import Sesiones
 
 PAGINA = Path(__file__).with_name("panel.html")
 PUERTO = 8765
@@ -28,6 +30,7 @@ class _Http(ThreadingHTTPServer):
 class Servidor:
     def __init__(self, estado: EstadoPanel, puerto: int = PUERTO, red: bool = False) -> None:
         self.estado = estado
+        self.sesiones = Sesiones()
         self.host = "0.0.0.0" if red else "127.0.0.1"
         self.puerto = puerto
         self._http: ThreadingHTTPServer | None = None
@@ -35,7 +38,7 @@ class Servidor:
 
     def arrancar(self) -> str:
         """Arranca el hilo y devuelve la dirección. ``OSError`` si el puerto está ocupado."""
-        estado, pagina = self.estado, PAGINA.read_bytes()
+        estado, sesiones, pagina = self.estado, self.sesiones, PAGINA.read_bytes()
 
         class Manejador(BaseHTTPRequestHandler):
             def do_GET(self) -> None:
@@ -43,10 +46,15 @@ class Servidor:
                 if ruta == "/":
                     self._enviar(200, "text/html; charset=utf-8", pagina)
                 elif ruta == "/estado":
-                    cuerpo = json.dumps(estado.foto(), ensure_ascii=False).encode("utf-8")
-                    self._enviar(200, "application/json; charset=utf-8", cuerpo)
+                    self._json(estado.foto())
+                elif ruta == "/sesiones":
+                    self._json(sesiones.foto(estado.carpeta_logs()))
                 else:
                     self._enviar(404, "text/plain; charset=utf-8", b"no existe")
+
+            def _json(self, d: object) -> None:
+                cuerpo = json.dumps(d, ensure_ascii=False).encode("utf-8")
+                self._enviar(200, "application/json; charset=utf-8", cuerpo)
 
             def _enviar(self, codigo: int, tipo: str, cuerpo: bytes) -> None:
                 self.send_response(codigo)

@@ -80,6 +80,16 @@ def _lineas(texto: Iterator[str]) -> Iterator[Linea]:
             yield cast("Linea", d)
 
 
+def leer_conduccion(ruta: Path) -> SesionLeida:
+    """Solo el log de conducción (el panel compara sesiones sin descomprimir el técnico)."""
+    carpeta, nombre = prefijo(ruta)
+    conduccion = carpeta / f"{nombre}{SUFIJOS[0]}"
+    if not conduccion.exists():
+        raise ErrorDeSesion(f"no hay log de conducción de la sesión {nombre} en {carpeta}")
+    with conduccion.open(encoding="utf-8") as f:
+        return SesionLeida(nombre, list(_lineas(f)))
+
+
 def leer(ruta: Path) -> SesionLeida:
     carpeta, nombre = prefijo(ruta)
     s = SesionLeida(nombre)

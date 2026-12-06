@@ -153,7 +153,7 @@ class Agente:
         registro.tecnico(linea_config(cfg.valores, muescas))
         self.sesion = Sesion(s, tren, piezas, registro)
         modo = "manda en cuanto el mod lea la config" if self.mandar else "solo mira"
-        self._al_panel(lambda p: p.empezar(cabecera, cfg, piezas.campos, modo))
+        self._al_panel(lambda p: p.empezar(cabecera, cfg, piezas.campos, modo, carpeta))
         self.t.escribir_config(config_para(cfg, GENERACION))
         modo = (
             "MANDA EL FRENO cuando el mod aplique la config"

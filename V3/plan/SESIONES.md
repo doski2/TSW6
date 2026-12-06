@@ -6,6 +6,52 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (5) — Fase 5, paso 6: comparación entre sesiones en el panel (sin juego)
+
+**Hecho** (0007 pedía «la comparación entre sesiones»; el usuario vio el panel y le gustó):
+
+- **`panel/sesiones.py`**: un resumen de cada log de conducción de `trenes/<tren>/logs/` (solo el de
+  conducción: `sesion.leer_conduccion`, sin descomprimir el técnico). Por sesión: inicio, mira o
+  manda, duración, km, paradas con su error y **quién paró** (`jugador` si miraba, había soltado o
+  el jugador tenía la palanca; `agente`; `los_dos` si el jugador la tomó y la devolvió en la
+  llegada), emergencias, tomas, sueltas y órdenes perdidas. Y, sumando las 30 más recientes, el
+  error por quién paró (medio, peor, dentro de ±2 m de A.5 y de ±10 m del juego). Cada resumen se
+  guarda mientras el fichero no cambie; la sesión en curso es la de un log escrito hace < 10 s.
+- **`GET /sesiones`** en el servidor; la carpeta la da el agente con el tren (`empezar(..., logs)`)
+  y se queda al terminar. La demo enseña los **logs reales** de la M3A (`--logs` para otros).
+- **`panel.html`**: sección «Sesiones» (la pide cada 5 s): una tarjeta por quién paró, una gráfica
+  de puntos (cada sesión una columna, cada parada un punto en su error, banda de ±2 m y líneas de
+  ±10 m; azul el agente, naranja el jugador, hueco «los dos»; paleta validada en claro y oscuro,
+  con la herramienta de la guía) y la tabla. Mirada en una captura de Chrome con tus 3 sesiones.
+- 9 tests nuevos (quién paró en cada caso, recorrido con huecos, máximo y orden, caché, log
+  ilegible, el servidor). 444 tests de Python, 124 de Lua; A.5 igual.
+
+**Siguiente — empezar por aquí:**
+
+**Sin juego, ya:** `python -m autopiloto.panel` y mirar la sección «Sesiones» con tus 3 sesiones
+(todas «mira»: las paradas son tuyas). Decir qué sobra o qué falta.
+
+**Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente ya
+abre el panel en `http://localhost:8765/`: tenlo en la segunda pantalla.
+
+1. **Humo de la build nueva** (`humo_puente --segundos 30`): contrato 3.2 y `antes` en el ciclo.
+2. **Primeras frenadas** (`agente --mandar`): primero **F8** con el tren parado; luego un andén
+   conocido con la mano en la palanca. Mirar que retiene hasta el embarque.
+3. **Tomar la palanca a media frenada** (paso 4): «toma» y «devuelve» en la consola y en el panel;
+   tomas falsas en el técnico. En «Sesiones», esa parada debe salir hueca («los dos»).
+4. Emergencia y aire (¿mueve la palanca? ¿se toma por el jugador?); ACSES con la información del
+   usuario (tren-nuevo T4).
+5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
+   `Cabeza` (0006), nombre de la ruta (R-15).
+
+**Sin juego, después:**
+
+1. **Paso 5, medir y ajustar** con las sesiones que salgan (curva, corrección y ritmo del mando,
+   ciclos para confirmar, `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador).
+2. Generación de la config distinta en cada arranque del agente (deuda).
+
+---
+
 ## 2026-12-06 (4) — Fase 5, paso 6: el panel en vivo (sin juego)
 
 **Hecho** (0007 § Enmienda: solo lectura, en otro hilo, la página pide el estado cada 0,5 s):
@@ -34,31 +80,6 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 - Comprobado: el JavaScript de la página ejecutado en node con fotos reales del simulador (sin
   sesión, frenando, cediendo al jugador, al final); la demo y el agente servidos de verdad (página
   y `/estado`); el puerto ocupado. 435 tests de Python, 124 de Lua; A.5 igual.
-
-**Siguiente — empezar por aquí:**
-
-**Sin juego, ya:** `python -m autopiloto.panel` (y con `--jugador`) para ver el panel y decir qué
-sobra, qué falta o qué se lee mal. Es la primera versión: se ajusta con lo que digas.
-
-**Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente ya
-abre el panel en `http://localhost:8765/`: tenlo en la segunda pantalla.
-
-1. **Humo de la build nueva** (`humo_puente --segundos 30`): contrato 3.2 y `antes` en el ciclo.
-2. **Primeras frenadas** (`agente --mandar`): primero **F8** con el tren parado; luego un andén
-   conocido con la mano en la palanca. Mirar que retiene hasta el embarque.
-3. **Tomar la palanca a media frenada** (paso 4): «toma» y «devuelve» en la consola y en el panel;
-   tomas falsas en el técnico.
-4. Emergencia y aire (¿mueve la palanca? ¿se toma por el jugador?); ACSES con la información del
-   usuario (tren-nuevo T4).
-5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
-   `Cabeza` (0006), nombre de la ruta (R-15).
-
-**Sin juego, después:**
-
-1. **Paso 5, medir y ajustar** con las sesiones que salgan (curva, corrección y ritmo del mando,
-   ciclos para confirmar, `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador).
-2. El panel: comparación entre sesiones (0007 lo pedía) con los logs de conducción.
-3. Generación de la config distinta en cada arranque del agente (deuda).
 
 ---
 
