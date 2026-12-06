@@ -6,6 +6,75 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (8) — Pausa del juego y sostener el freno hasta parar (sin juego)
+
+**Corrección a la sesión 7:** el 0,64 → 0,37 de la palanca durante la pausa **no fue el jugador**:
+fueron órdenes de V3 (0,621 y 0,3687, «al máximo a paso de hombre» al pasarse 5 cm). El mod aplica
+órdenes también con el juego en pausa.
+
+**Hecho:**
+
+- **Pausa** (commit 41abba6): en los logs, con la pausa también se para la **hora del juego**
+  (`hora`, `Juego.Hora`). `EstadoMundo.pausa`: física idéntica (velocidad y aceleración) y la hora
+  sin avanzar 1,5 s, o 3 ciclos idénticos con el tren en marcha. Sin `hora` no hay pausa: los datos
+  sintéticos repiten la física (con la regla solo de física, el primer intento, fallaba un test del
+  agente). En pausa la parada `estimada` no avanza, la deceleración filtrada se queda y `paso` da
+  **`Modo.PAUSA`** con la orden de antes, sin tocar árbitro, mando ni jugador. Línea `modo` «PAUSA»
+  en el log de conducción (consola y panel); el panel lo pinta en ámbar y no corta la frenada.
+  Barrido de **todos los logs de la M3A: cuatro pausas** (33 s a 3,3 m/s; 104 s a 13 m/s; 60 s
+  parado; la de 103235Z) y **ningún falso positivo**. En 103235Z la estimada se queda en −0,23 m
+  (antes llegaba a −15 m). Fixture `trenes/m3a_mnr/tests/fixtures/pausa_20261206T103235Z.json`.
+- **Sostener el freno hasta parar** (commit b29aae6):
+  - **Causa:** en el ciclo 19596 (1,04 m/s, 2,25 m) el árbitro contaba con los 0,41 m/s² de ahora
+    durante el retardo: lo necesario bajaba a 0,223 < 0,2235 (umbral de soltar) → `vigilar`. Suelto,
+    el retardo sube a 1,45 s y lo necesario cae a 0,08: no vuelve a frenar hasta pasarse.
+  - **Medido:** al soltar, el freno de la M3A se va con ~0,1 s de tiempo muerto y **τ ≈ 1,5 s**
+    (0,385 → 0,15 m/s² en 1,54 s; cilindro de 2,4 a 1,0 bar en ~2,7 s). En `fisica.json` →
+    `soltar` (con su esquema y una fila en `tren-nuevo.md`). El simulador lo usa y **ya reproduce el
+    fallo** (llegada a 4 m/s: suelta a 2,3 m yendo a 1 m/s, llega al punto a 0,38 m/s y frena al
+    máximo; el error queda en +0,5 m gracias al frenazo).
+  - **Arreglo en el árbitro** (`_sostener`): frenando para parar (`v_obj` = 0), por debajo de
+    `V_SOSTENER_MS` (3 m/s, INFERENCE) no se suelta si, **descontando la pendiente**, hace falta al
+    menos `a_soltar` para parar antes del punto; ni dentro del último metro del margen. Pide
+    `v²/(2·(d − margen))` sin retardo. Sin descontar la pendiente, en subida el freno mínimo y la
+    gravedad paraban 2 m antes (139/144); con un factor más bajo (0,5) se quedaba corto hasta −2,25.
+  - **A.5 en el simulador: 144/144**, mediana **−0,83 m** (antes +0,55: más allá del plan, que apunta
+    a 1 m antes), máx +1,74, deceleración máxima 0,75 (antes 0,78). Llegadas lentas (4–10 m/s,
+    llano y bajada): todas en ±2 m y sin frenazo. Replay de 103235Z: desde el 19596 «sostiene hasta
+    parar» (palanca 0,61 → 0,64) y en el 19631 «pausa».
+- `arquitectura.md` § 3.2 (pausa) y § 3.4 (modo `pausa`, sostener). 468 tests de Python; Lua sin
+  cambios.
+
+**Pendiente / dudas para el usuario:**
+
+1. **¿Pausaste tú al llegar** (sesión 7) o salió algo del juego? Los datos dicen pausa (la hora del
+   juego parada). Las otras tres pausas son de las sesiones de mirar de las 00:33–00:39.
+2. **Llegadas lentas en la batería A.5:** la batería empieza en 10 m/s; el fallo de la sesión 7 era
+   a 4 m/s. ¿Se añaden llegadas de 4–8 m/s a A.5? Cambia la definición de A.5: decide el usuario.
+   Por ahora solo hay un test (`test_llegada_lenta_sostiene_el_freno_hasta_parar`).
+3. **Limitación del simulador:** el conductor deja de traccionar a 400 m de la parada; en subida
+   (+1,5 %) y por debajo de ~8 m/s el tren se para solo, lejos (−100 a −330 m), con y sin V3. No
+   afecta a la batería (10 m/s o más). ¿Conductor que siga traccionando hasta que V3 frene?
+4. **`margen_parada_m` (1 m):** ahora V3 cumple el plan y para ~0,8 m antes del punto. Bajarlo es del
+   paso 5, con llegadas del juego.
+5. `soltar` sale de **una** suelta (de 0,64 a 1 m/s): confirmar con más (desde más freno, a más
+   velocidad).
+
+**Siguiente — empezar por aquí:**
+
+**Sin juego:** el paso 5 (medir y ajustar) espera sesiones nuevas; mientras, lo que decida el usuario
+de 2 y 3. El panel «Sesiones» con sesiones de V3 mandando sigue sin mirar.
+
+**Con juego** (`-Modo puente`; build `20261206m2e`, sin cambios en el mod):
+
+1. **Llegadas** a andenes conocidos, primero a 9 mph como la sesión 7, luego a velocidad normal:
+   mirar que en los últimos metros **sostiene** («sostiene hasta parar» en el técnico) y para sin
+   frenazo. Si pausas a propósito a media frenada, la consola debe decir «PAUSA» y al volver seguir.
+2. Lo que quedaba de la sesión 7: mover la palanca a mano tras F8, tomar la palanca a media frenada
+   (paso 4), emergencia y aire, ACSES, y el lab cuando toque.
+
+---
+
 ## 2026-12-06 (7) — En el juego: humo ×2, F8 y primera frenada; arreglo de los ids
 
 **Probado en el juego** (build `20261206m2e`):
@@ -42,7 +111,7 @@ replay sigue igual). 451 tests de Python, 125 de Lua; A.5 igual.
      andando. El agente no lo ve: la parada `estimada` sigue contando hasta 15 m «pasado» y no hay
      evento `parada`. **Pregunta al usuario:** ¿pausaste o salió algo en pantalla al llegar?
 
-**Siguiente — empezar por aquí:**
+**Siguiente** (hecho 1 y 2 en la sesión 8):
 
 **Sin juego:**
 
