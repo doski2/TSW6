@@ -108,13 +108,16 @@ espera a los datos del juego. CI en verde (run 47583633005).
 - **[tren-nuevo.md](../docs/tren-nuevo.md):** procedimiento T0–T9 para un tren nuevo (qué traer,
   cómo medir, herramienta, dónde se guarda, cuándo está hecho) y la lista de lo que hay que saber.
 - **ACSES:** el usuario busca cómo funciona; con eso se decide si y cómo simularlo (deuda).
+- **Orden de fases cambiado** (usuario: «saltaremos la fase 4, quiero ver que funciona y cómo»):
+  la **Fase 5** (juego real con la M3A) va antes que la 4 (la 323).
 
 **Fase 2 cerrada** (PLAN_DE_TRABAJO): el arnés de V2 ya estaba (línea base y 46 episodios); faltaba
 el humo de M2 en el juego, hecho hoy. El usuario volvió a `-Modo v2`.
 
 **Siguiente — empezar por aquí:**
 
-0. **Fase 4** (la 323, más adelante): seguir [tren-nuevo.md](../docs/tren-nuevo.md) desde T0.
+0. **Fase 5** (juego real con la M3A): el usuario revisa la fase en PLAN_DE_TRABAJO; después,
+   pasos con sus tests y su commit, como en la Fase 3. La Fase 4 (la 323) va después.
 1. Con juego, cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar
    el aire (para que el agente la detecte y no arranque sin aire).
 2. Con juego, cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, frenadas con 6 y 8 coches,

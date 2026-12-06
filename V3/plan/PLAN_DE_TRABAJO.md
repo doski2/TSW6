@@ -15,10 +15,10 @@ la Fase 1 y el mod mínimo entra en la Fase 2. Pasos M0–M7 en
 Fase L  Laboratorio primero (lab Lua + panel de datos)   ✅ 2026-12-05
 Fase 0  Debate y decisiones                              ✅ 2026-12-05 (PREGUNTAS § J)
 Fase 1  Arquitectura escrita (estructura, contrato, config) ✅ 2026-12-05
-Fase 2  Cimientos (repo, CI, arnés de replay, mod mínimo)  ← estamos aquí
-Fase 3  Núcleo + M3A (iguala o mejora a V2 en A.5)
+Fase 2  Cimientos (repo, CI, arnés de replay, mod mínimo)  ✅ 2026-12-05
+Fase 3  Núcleo + M3A (iguala o mejora a V2 en A.5)        ✅ 2026-12-06
+Fase 5  Juego real: bucle cerrado y panel                 ← estamos aquí (antes que la 4)
 Fase 4  Segundo tren (Class 323) sin tocar el núcleo
-Fase 5  Juego real: bucle cerrado y panel
 Fase 6  Retirada de V2 y legacy
 Fase 7+ Ampliaciones (hoja de ruta)
 ```
@@ -132,6 +132,10 @@ es de ella.
 
 ## Fase 4 — Segundo tren sin tocar el núcleo
 
+Va **después de la Fase 5** (usuario, 2026-12-06: «quiero ver que funciona y cómo, porque con este
+tren tendremos más info que si hacemos otro sin probar nada aún»). Lo que se aprenda con la M3A en
+el juego entra en [tren-nuevo.md](../docs/tren-nuevo.md) antes de empezar la 323.
+
 - **Entregables:** paquete Class 323 (con su lab: catálogo, `campos.json`, `fisica.json`) + adaptador
   si hace falta. Se sigue [tren-nuevo.md](../docs/tren-nuevo.md) fase a fase (T0–T9; usuario,
   2026-12-06: «recopilar todo para no tener que improvisar»).
@@ -139,6 +143,8 @@ es de ella.
   vuelve a la Fase 1 para corregir la abstracción.
 
 ## Fase 5 — Juego real
+
+Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A en el juego.
 
 - **Entregables:** adaptadores IPC/HTTP, mod Lua versionado, panel (según D.4). La v1 solo frena
   (A.3): el modo asistente pasa a la Fase 7+.
