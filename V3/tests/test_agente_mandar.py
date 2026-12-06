@@ -7,6 +7,7 @@ from typing import cast
 
 import pytest
 
+from autopiloto.adaptadores.ficheros.sesion import leer
 from autopiloto.adaptadores.mod.contrato import (
     Ciclo,
     EjeOrden,
@@ -17,6 +18,7 @@ from autopiloto.adaptadores.mod.contrato import (
 )
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
 from autopiloto.agente.parar import Parar, codigo_tecla
+from autopiloto.agente.replay import repetir
 from autopiloto.agente.vivo import Agente
 from autopiloto.config.carga import cargar
 from autopiloto.config.muescas import cargar_muescas
@@ -328,3 +330,39 @@ def test_los_eventos_de_config_de_otro_arranque_no_cuentan(tmp_path: Path) -> No
     agente.vuelta()
     assert agente.errores == ["el mod rechazó la config: ['x']"]
     agente.cerrar()
+
+
+# ---------------------------------------------------------------- ids de las órdenes
+
+
+def test_el_mod_ya_vio_el_id_1_y_la_primera_orden_no_se_pierde(tmp_path: Path) -> None:
+    """Como en el juego (2026-12-06): tras ``humo_puente`` o un agente anterior, el mod tiene el
+    ``id`` 1 y no aplica otra orden con ese ``id``."""
+    mod = ModFalso(tmp_path / "puente")
+    mod.ultimo_id = 1
+    mod.estado = EstadoOrden(1, "aplicada", {})
+    mod.pedido = 0.72  # lo que pidió el humo
+    agente, consola = _agente(tmp_path, mod)
+    for _ in range(30):
+        agente.vuelta()
+    assert mod.palanca < 0.72  # la primera orden de freno se aplica
+    assert not any("suelta" in x for x in consola) and not agente.errores
+    ids = [cast("int", o["id"]) for o in mod.ordenes if o["id"] != 0]
+    assert ids and min(ids) > agente.generacion  # ids de este arranque
+    agente.cerrar()
+    ciclos = leer(next((tmp_path / "logs").glob("*_conduccion.jsonl"))).ciclos
+    envios = [c["envio"] for c in ciclos]
+    assert "confirmada" in envios and "reenviada" not in envios  # sin el id 2 de rescate, ~1 s
+
+
+def test_los_logs_llevan_los_ids_del_nucleo(tmp_path: Path) -> None:
+    """El técnico guarda lo que entra en ``paso()``: el replay no sabe de la base."""
+    mod = ModFalso(tmp_path / "puente")
+    agente, _ = _agente(tmp_path, mod)
+    for _ in range(30):
+        agente.vuelta()
+    agente.cerrar()
+    sesion = leer(next((tmp_path / "logs").glob("*_conduccion.jsonl")))
+    respuestas = [c["respuesta"] for c in sesion.ciclos if c.get("respuesta")]
+    assert respuestas and all(0 < r["id"] < 100 for r in respuestas)  # type: ignore[index]
+    assert repetir(sesion).igual

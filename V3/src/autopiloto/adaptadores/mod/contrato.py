@@ -211,6 +211,22 @@ def generacion_nueva(anterior: int = 0, ahora: float | None = None) -> int:
     return max(anterior + 1, int(t * 1000))
 
 
+def id_al_mod(id_orden: int, base: int) -> int:
+    """El ``id`` de una orden en ``orden.json``: el del núcleo más la base del arranque.
+
+    El mod no aplica una orden con el mismo ``id`` que la última que vio (§ 7.1) y solo lo olvida
+    con otro tren. Un agente nuevo (o tras ``humo_puente``) empezaría otra vez en 1 y su primera
+    orden se ignoraría. Con la base (la generación, en milisegundos) los ``id`` de un arranque son
+    mayores que todos los del anterior. El 0 sigue siendo «todavía nada que pedir».
+    """
+    return 0 if id_orden == 0 else base + id_orden
+
+
+def id_del_mod(id_mod: int, base: int) -> int:
+    """Al revés, para ``ciclo.orden``: un ``id`` de otro arranque da -1, que el núcleo no usa."""
+    return id_mod - base if id_mod > base else -1
+
+
 def config_para(
     cfg: ConfigResuelta,
     generacion: int,

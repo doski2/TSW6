@@ -227,7 +227,10 @@ Python la reescribe en cada vuelta de su bucle, aunque no cambie nada (así sirv
 ### 7.1 Reglas
 
 - `latido` sube en cada escritura. `id` sube **solo cuando cambia lo que se pide**. El mod aplica una
-  orden cuando ve un `id` nuevo; con el mismo `id`, solo anota el latido.
+  orden cuando ve un `id` nuevo; con el mismo `id`, solo anota el latido. El último `id` solo se
+  olvida con otro tren: por eso el agente y `humo_puente` suman a sus `id` una base por arranque (la
+  generación, `contrato.id_al_mod`), y un arranque nuevo no repite los del anterior (medido en el
+  juego el 2026-12-06: el «suelto» de la F8 llevaba el mismo `id` 1 que la orden del humo).
 - `config`: la generación con la que Python ha calculado la orden. Si no es la que tiene el mod, el
   mod primero relee `config.json` (§ 5) y después aplica.
 - Un eje que no está en `config.mandos`, o un valor fuera de `rango`, **rechaza la orden** (estado

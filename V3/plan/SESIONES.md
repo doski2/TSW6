@@ -6,6 +6,52 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (7) — En el juego: humo ×2 y F8; arreglo de los ids de las órdenes
+
+**Probado en el juego** (build `20261206m2e`):
+
+- **Humo dos veces seguidas:** HUMO OK las dos, 9,1 y 9,4 Hz, 3 ms por ciclo; la segunda también
+  «config aplicada» con su generación: el arreglo de la sesión (6) funciona en el juego.
+  `HUD.Objetivo.Carga.Property.bIsConditionMet` sigue «ausente» (ya lo estaba).
+- **`agente --mandar` y F8** (sesión `20261206T100502Z`, tren parado a 530 m del andén): generación
+  nueva aplicada, «manda» al empezar, nada que pedir (vigila) y F8 suelta a los 18 s. En el técnico
+  se ven los `config_aplicada` de los humos y de la generación 1: el agente los ignora, bien.
+
+**Encontrado y arreglado (sin build nueva):** el mod no aplica una orden con el mismo `id` que la
+última que vio, y no lo olvida hasta otro tren. El «suelto» de la F8 llevaba el `id` 1, igual que
+la orden del humo: el mod lo ignoró (aquí sin efecto: no había nada que soltar). Al frenar, la
+primera orden de un agente nuevo se habría ignorado y reenviado a los 8 ciclos: **~1 s tarde** y un
+reenvío gastado. Ahora `contrato.id_al_mod`/`id_del_mod`: el agente y el humo suman la generación a
+los `id` al escribir y la restan al leer (un `id` de otro arranque da -1). El núcleo, los logs y el
+replay siguen con los suyos (desde 1). 2 tests nuevos (el mod ya vio el `id` 1: sin reenvío; el
+replay sigue igual). 451 tests de Python, 125 de Lua; A.5 igual.
+
+**Siguiente — empezar por aquí:**
+
+**Sin juego, ya:** `python -m autopiloto.panel` y mirar la sección «Sesiones» con tus 3 sesiones
+(todas «mira»: las paradas son tuyas). Decir qué sobra o qué falta.
+
+**Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente ya
+abre el panel en `http://localhost:8765/`: tenlo en la segunda pantalla.
+
+1. ~~Humo ×2~~ y ~~F8 con el tren parado~~ hechos (sesión 7). Falta: reiniciar el agente con el
+   tren cargado y ver «config aplicada» otra vez; mover la palanca tras F8 (que no vuelva).
+2. **Primeras frenadas** (`agente --mandar`): un andén conocido con la mano en la palanca. Mirar
+   que la primera orden se confirma sin reenvío (técnico) y que retiene hasta el embarque.
+3. **Tomar la palanca a media frenada** (paso 4): «toma» y «devuelve» en la consola y en el panel;
+   tomas falsas en el técnico. En «Sesiones», esa parada debe salir hueca («los dos»).
+4. Emergencia y aire (¿mueve la palanca? ¿se toma por el jugador?); ACSES con la información del
+   usuario (tren-nuevo T4).
+5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
+   `Cabeza` (0006), nombre de la ruta (R-15).
+
+**Sin juego, después:**
+
+1. **Paso 5, medir y ajustar** con las sesiones que salgan (curva, corrección y ritmo del mando,
+   ciclos para confirmar, `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador).
+
+---
+
 ## 2026-12-06 (6) — Generación de la config en cada arranque (deuda, sin juego)
 
 **Hecho** (deuda «la generación es siempre 1»):
@@ -24,31 +70,6 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   seguidos contra el puente Lua simulado, dos trenes en un arranque, eventos de otro arranque. Con
   la generación fija, los tres primeros fallan. 449 tests de Python, 125 de Lua; A.5 igual.
 - `docs/contrato-mod.md` § 5 lo explica; la fila sale de `deuda.md`.
-
-**Siguiente — empezar por aquí:**
-
-**Sin juego, ya:** `python -m autopiloto.panel` y mirar la sección «Sesiones» con tus 3 sesiones
-(todas «mira»: las paradas son tuyas). Decir qué sobra o qué falta.
-
-**Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente ya
-abre el panel en `http://localhost:8765/`: tenlo en la segunda pantalla.
-
-1. **Humo de la build nueva** (`humo_puente --segundos 30`): contrato 3.2 y `antes` en el ciclo.
-   Pasarlo **dos veces seguidas**: la segunda también debe decir «config aplicada» (generación
-   nueva). Lo mismo al reiniciar el agente con el tren cargado.
-2. **Primeras frenadas** (`agente --mandar`): primero **F8** con el tren parado; luego un andén
-   conocido con la mano en la palanca. Mirar que retiene hasta el embarque.
-3. **Tomar la palanca a media frenada** (paso 4): «toma» y «devuelve» en la consola y en el panel;
-   tomas falsas en el técnico. En «Sesiones», esa parada debe salir hueca («los dos»).
-4. Emergencia y aire (¿mueve la palanca? ¿se toma por el jugador?); ACSES con la información del
-   usuario (tren-nuevo T4).
-5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
-   `Cabeza` (0006), nombre de la ruta (R-15).
-
-**Sin juego, después:**
-
-1. **Paso 5, medir y ajustar** con las sesiones que salgan (curva, corrección y ritmo del mando,
-   ciclos para confirmar, `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador).
 
 ---
 

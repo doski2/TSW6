@@ -21,7 +21,9 @@ Si falta la velocidad, el núcleo ya manda «suelto» él solo (``sin_datos``) y
 
 **Config:** con cada tren (``saludo``), una generación nueva (``generacion_nueva``): la primera
 orden hace que el mod relea ``config.json`` aunque ya tuviera la de otro arranque del agente. Los
-ciclos, y los eventos de config, cuentan desde que el mod lee con ella.
+ciclos, y los eventos de config, cuentan desde que el mod lee con ella. La generación es también la
+base de los ``id`` de las órdenes (``id_al_mod``): el núcleo cuenta desde 0 y el mod ve ids mayores
+que los de cualquier arranque anterior. Los logs y el replay llevan los del núcleo.
 """
 
 import time
@@ -38,6 +40,8 @@ from autopiloto.adaptadores.mod.contrato import (
     Saludo,
     config_para,
     generacion_nueva,
+    id_al_mod,
+    id_del_mod,
     orden,
 )
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
@@ -249,6 +253,10 @@ class Agente:
             self._al_panel(lambda p: p.modo_agente("manda el freno"))
             self._aviso("manda", "el agente manda el freno")
         real = lectura_de(c)
+        if real.orden is not None:
+            real = replace(
+                real, orden=replace(real.orden, id=id_del_mod(real.orden.id, s.generacion))
+            )
         lectura = real if s.mandando else replace(real, orden=respuesta_sombra(s.previa))
         s.memoria, s.previa, traza = paso(s.memoria, lectura, s.piezas)
         s.ciclos += 1
@@ -288,7 +296,9 @@ class Agente:
             return
         self.latido += 1
         o = s.orden_mod
-        self.t.escribir_orden(orden(self.latido, s.generacion, o.id, o.ejes))
+        self.t.escribir_orden(
+            orden(self.latido, s.generacion, id_al_mod(o.id, s.generacion), o.ejes)
+        )
 
     def cerrar(self) -> Path | None:
         """Suelta la palanca si la llevaba y cierra los logs (el técnico queda comprimido)."""

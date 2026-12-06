@@ -34,6 +34,7 @@ from autopiloto.adaptadores.mod.contrato import (
     Saludo,
     config_para,
     generacion_nueva,
+    id_al_mod,
     orden,
 )
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros, carpeta_por_defecto
@@ -253,7 +254,7 @@ class Humo:
             self._tras_suelto(c, actual)
             return
         o = c.orden
-        if o is not None and o.id == self.id:
+        if o is not None and o.id == id_al_mod(self.id, self.generacion):
             if o.estado in ("rechazada", "fallo"):
                 inf.motivo_orden = f"{o.estado}: {o.motivo}"
                 inf.errores.append(f"orden {inf.motivo_orden}")
@@ -288,7 +289,7 @@ class Humo:
         inf = self.informe
         if not inf.suelto_confirmado:
             o = c.orden
-            if o is not None and o.id == self.id:
+            if o is not None and o.id == id_al_mod(self.id, self.generacion):
                 if o.estado == "aplicada" and not o.ejes:
                     inf.suelto_confirmado = True
                 else:
@@ -322,7 +323,8 @@ class Humo:
             self._ciclo(c, ahora)
         if self.informe.saludo is not None and self.informe.tren is not None:
             self.latido += 1
-            self.t.escribir_orden(orden(self.latido, self.generacion, self.id, self.ejes))
+            id_mod = id_al_mod(self.id, self.generacion)  # el mod ignora un id que ya vio (§ 7.1)
+            self.t.escribir_orden(orden(self.latido, self.generacion, id_mod, self.ejes))
 
     def restaurar(self) -> None:
         """Si se movió la palanca, se pide el valor de antes (con «suelto», no: es del jugador)."""
