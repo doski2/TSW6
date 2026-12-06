@@ -37,6 +37,9 @@ class Escenario:
     factor_real: float = 1.0
     palanca0: float = 0.72
     duracion_max_s: float = 600.0
+    jugador: tuple[float, float] | None = None
+    """(x en m, posición): ahí el jugador pone la palanca en esa posición y no la suelta (paso 4).
+    Desde ese momento el conductor del simulador no acelera."""
 
     def limite(self, x_m: float) -> float:
         actual = self.limites[0][1]

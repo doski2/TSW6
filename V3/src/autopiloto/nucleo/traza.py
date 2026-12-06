@@ -30,6 +30,8 @@ class Traza:
     motivo_envio: str = ""
     fallos: Mapping[str, str] = dataclasses.field(default_factory=dict[str, str])
     """Los campos que el mod no pudo leer este ciclo (``ciclo.fallos``)."""
+    jugador: str = ""
+    """``toma: …`` o ``devuelve: …`` el ciclo en que el jugador toma o devuelve la palanca."""
 
 
 def a_json(x: object) -> object:

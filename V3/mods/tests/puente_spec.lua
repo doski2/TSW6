@@ -103,7 +103,7 @@ describe("puente: al cargar el tren", function()
         local l = d.lineas("mod.jsonl")
         assert.are.equal(1, #l)
         local s = l[1]
-        assert.are.same({ "saludo", "3.1", "RVM_NYH_MNR_M3a-B_C", "20261205T091138Z" }, { s.tipo, s.contrato, s.clase, s.sesion })
+        assert.are.same({ "saludo", "3.2", "RVM_NYH_MNR_M3a-B_C", "20261205T091138Z" }, { s.tipo, s.contrato, s.clase, s.sesion })
         assert.are.same({ "entrada" }, s.capacidades.modos_escritura)
         assert.are.equal(9, #s.capacidades.familias)
     end)
@@ -194,10 +194,11 @@ describe("puente: ciclo", function()
         con_config_y_orden(d) -- 0,45
         p:ciclo()
         assert.are.equal(0.64, ue.actor.MasterController.CurrentInputValue)
+        -- sin «antes»: la config llegó en este mismo ciclo
         assert.are.same({ pedido = 0.45, leido = 0.64 }, d.json("ciclo.json").orden.ejes.freno)
         p:ciclo()
         assert.are.equal(0.45, ue.actor.MasterController.CurrentInputValue)
-        assert.are.same({ pedido = 0.45, leido = 0.45, reaplicada = 1 }, d.json("ciclo.json").orden.ejes.freno)
+        assert.are.same({ pedido = 0.45, leido = 0.45, reaplicada = 1, antes = 0.64 }, d.json("ciclo.json").orden.ejes.freno)
         p:ciclo()
         assert.are.equal(2, #escritas) -- ya llegó: no se escribe más
         assert.are.equal("aplicada", d.json("ciclo.json").orden.estado)
@@ -209,7 +210,7 @@ describe("puente: ciclo", function()
         con_config_y_orden(d)
         for _ = 1, 10 do p:ciclo() end
         assert.are.equal(1 + 5, #escritas)
-        assert.are.same({ pedido = 0.45, leido = 0.72, reaplicada = 5 }, d.json("ciclo.json").orden.ejes.freno)
+        assert.are.same({ pedido = 0.45, leido = 0.72, reaplicada = 5, antes = 0.72 }, d.json("ciclo.json").orden.ejes.freno)
     end)
 
     it("una orden nueva empieza la cuenta de nuevo", function()
@@ -225,7 +226,21 @@ describe("puente: ciclo", function()
         p:ciclo()
         assert.are.equal(0.72, ue.actor.MasterController.CurrentInputValue)
         assert.are.equal(4, #escritas)
-        assert.are.same({ pedido = 0.72, leido = 0.72, reaplicada = 1 }, d.json("ciclo.json").orden.ejes.freno)
+        assert.are.same({ pedido = 0.72, leido = 0.72, reaplicada = 1, antes = 0.64 }, d.json("ciclo.json").orden.ejes.freno)
+    end)
+
+    it("antes (3.2): lo que tenía la palanca al empezar el ciclo, aunque la orden nueva la mueva", function()
+        local p, d, ue = montar()
+        p:empezar("S")
+        con_config_y_orden(d) -- 0,45
+        p:ciclo()
+        p:ciclo()
+        assert.are.same({ pedido = 0.45, leido = 0.45, antes = 0.45 }, d.json("ciclo.json").orden.ejes.freno)
+        ue.actor.MasterController.CurrentInputValue = 0.9 -- el jugador, entre dos ciclos
+        con_config_y_orden(d, function(o) o.id, o.latido, o.ejes.freno = 43, 1202, 0.5 end)
+        p:ciclo()
+        local e = d.json("ciclo.json").orden.ejes.freno
+        assert.are.same({ pedido = 0.5, leido = 0.5, antes = 0.9 }, e) -- sin «antes» no se vería
     end)
 
     it("orden «suelto» (ejes vacíos): no escribe y deja de reaplicar la anterior", function()

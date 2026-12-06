@@ -48,4 +48,5 @@ reintentos de Python (C4), medio segundo por reintento.
   (`Notches`, `bBlocker`), con `config.muescas.Muescas` (`valida`, `ajustar`, `bloqueos_entre`).
   La carga rechaza una curva con puntos entre muescas (el 0,66 de la M3A pasó a 0,64).
 - Si el jugador o ACSES mueven la palanca justo después de una orden, el mod podría devolverla a lo
-  pedido durante como mucho 5 ciclos (0,5 s).
+  pedido durante como mucho 5 ciclos (0,5 s). Desde [0011](0011-el-jugador-toma-la-palanca.md)
+  (contrato 3.2) Python lo nota con `antes` y manda «suelto» en uno o dos ciclos.

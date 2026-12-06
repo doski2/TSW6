@@ -79,6 +79,8 @@ def _texto_modo(t: Traza, previo: Modo | None) -> str:
             return f"EMERGENCIA: {d.motivo}"
         case Modo.PARADO:
             return "retiene el tren parado"
+        case Modo.CEDER if not t.mundo.seguridad.activos:
+            return "cede: la palanca es del jugador"
         case Modo.CEDER:
             return f"cede: frena {', '.join(sorted(t.mundo.seguridad.activos))}"
         case Modo.SIN_DATOS:
@@ -163,6 +165,10 @@ def observar(
         lineas.append(
             _evento(t, hora, "objetivo", f"objetivo: {_objetivo_texto(t)}", objetivo=objetivo[0])
         )
+
+    if t.jugador:
+        que, _, texto = t.jugador.partition(": ")
+        lineas.append(_evento(t, hora, "jugador", texto, cambio=que))
 
     if d.modo is not memoria.modo:
         texto = _texto_modo(t, memoria.modo)

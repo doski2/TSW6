@@ -147,10 +147,11 @@ def _corregir(
 def mandar(
     decision: Decision, mundo: EstadoMundo, perfil: PerfilCurva, memoria: MemoriaCurva
 ) -> tuple[Orden, MemoriaCurva]:
-    """Una orden por ciclo; en ``ceder`` sin ejes (manda la seguridad del tren)."""
+    """Una orden por ciclo; en ``ceder`` sin ejes (manda la seguridad del tren o el jugador)."""
     t = mundo.t_s
     if decision.a_pedida_ms2 is None:
-        return Orden(acciones=decision.acciones), MemoriaCurva(t, memoria.posicion)
+        # La palanca deja de ser nuestra: al volver se parte de lo que se lea, no de lo mandado.
+        return Orden(acciones=decision.acciones), MemoriaCurva(t)
     a = decision.a_pedida_ms2
     frenando = a > 0
     desde = (

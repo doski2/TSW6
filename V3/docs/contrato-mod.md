@@ -36,8 +36,10 @@ falla. No dice cómo está hecho el mod por dentro: eso irá en `docs/mod-lua.md
 
 ## 2. Versiones
 
-- La versión del contrato es `MAYOR.MENOR`. Esta es la **3.1** (la 1 y la 2 son las de V2).
+- La versión del contrato es `MAYOR.MENOR`. Esta es la **3.2** (la 1 y la 2 son las de V2).
   **3.1** (2026-12-06, build `20261206m2d`): orden «suelto» (§ 7.1), probada en el juego.
+  **3.2** (2026-12-06, build `20261206m2e`): `ciclo.orden.ejes.<eje>.antes` (§ 7.3,
+  [0011](../plan/decisiones/0011-el-jugador-toma-la-palanca.md)), por probar en el juego.
 - **MENOR** sube al añadir algo opcional (un campo en un mensaje, un modo de escritura nuevo). Quien
   lee ignora las claves que no conoce.
 - **MAYOR** sube al cambiar o quitar algo. Python **se niega a conducir** si la versión MAYOR del mod
@@ -193,7 +195,7 @@ captura `092942`):
     "Simulation/A-23 Braking Computer.BrakePos": -1.8
   },
   "fallos": { "HUD.Objetivo.DistanciaParada": "ausente" },
-  "orden": { "id": 42, "estado": "aplicada", "ejes": { "freno": { "pedido": 0.45, "leido": 0.45 } } },
+  "orden": { "id": 42, "estado": "aplicada", "ejes": { "freno": { "pedido": 0.45, "leido": 0.45, "antes": 0.45 } } },
   "latido": { "ultimo": 1201, "edad_s": 0.1 }
 }
 ```
@@ -258,10 +260,15 @@ En `ciclo.orden`:
 
 | `estado` | Significa |
 | --- | --- |
-| `aplicada` | El mod la ha escrito; `ejes.<eje>.leido` es lo que lee el componente después; `reaplicada`, las veces que la ha vuelto a escribir (§ 7.2) |
+| `aplicada` | El mod la ha escrito; `ejes.<eje>.leido` es lo que lee el componente después; `reaplicada`, las veces que la ha vuelto a escribir (§ 7.2); `antes` (3.2), lo que tenía el componente al empezar el ciclo, antes de escribir nada |
 | `en_curso` | Modo `peldaño`: va camino de la muesca pedida |
 | `rechazada` | No se ha aplicado; `motivo` dice por qué |
 | `fallo` | El juego ha dado error al escribir; `motivo` lleva el error del `pcall` |
+
+`antes` (3.2) sirve para saber que **otro ha movido el mando** entre dos ciclos (el jugador): el mod
+lo sobrescribe al aplicar o reaplicar, así que `leido` no lo muestra. El mod no decide nada; Python
+lo compara con el `leido` del ciclo anterior ([0011](../plan/decisiones/0011-el-jugador-toma-la-palanca.md)).
+Falta en el primer ciclo con config (aún no la tenía al empezar).
 
 Python considera una orden **confirmada** cuando `leido` coincide con `pedido` (con la tolerancia
 del eje, que está en `tren.json`). Si no se confirma en N ciclos, la reenvía con un `id` nuevo. N y

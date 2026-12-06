@@ -33,6 +33,8 @@ class RespuestaOrden:
     estado: str
     leidos: Mapping[str, float | None] = field(default_factory=dict[str, float | None])
     motivo: str | None = None
+    antes: Mapping[str, float | None] = field(default_factory=dict[str, float | None])
+    """Contrato 3.2: cada eje al empezar el ciclo del mod, antes de escribir (ver ``jugador``)."""
 
 
 class EstadoEnvio(StrEnum):

@@ -1,4 +1,4 @@
--- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.1: V3/docs/contrato-mod.md).
+-- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.2: V3/docs/contrato-mod.md).
 -- Lee y aplica: no decide nada. No sabe de UE4SS ni de discos: todo le llega en `deps`, así se
 -- prueba con el UE falso (mods/tests/puente_spec.lua). main.lua lo engancha al juego.
 --
@@ -170,6 +170,25 @@ function Puente:reaplicar()
     end
 end
 
+-- Contrato 3.2 (§ 7.3): lo que tienen los mandos de la config al empezar el ciclo, antes de
+-- escribir nada. Si no es lo leído al final del ciclo anterior, alguien la ha movido entre medias
+-- (el jugador): Python lo decide. Sin esto no se ve, porque el mod la reescribe antes de leerla.
+function Puente:leer_antes()
+    if not self.config then return nil end
+    local antes = {}
+    for eje, m in pairs(self.config.mandos) do
+        local comp = self.deps.ue.componente(self.actor, m.componente)
+        antes[eje] = comp and self.deps.ue.leer_prop(comp, PROPIEDAD_LEIDA[m.modo]) or nil
+    end
+    return antes
+end
+
+function Puente:anotar_antes(antes)
+    local o = self.estado_orden
+    if not (antes and o and o.estado == "aplicada" and o.ejes) then return end
+    for eje, e in pairs(o.ejes) do e.antes = antes[eje] end
+end
+
 -- Lo que leen ahora los mandos de la última orden aplicada (confirmación, § 7.3).
 function Puente:releer_mandos()
     local o = self.estado_orden
@@ -217,11 +236,13 @@ function Puente:ciclo()
         return false
     end
     local a = d.reloj()
+    local antes = self:leer_antes()
     local id_antes = self.ultimo_id
     self:atender_orden()
     if self.ultimo_id == id_antes then self:reaplicar() end
     local valores, _, fallidos = d.lectura.leer(d.ue, self.ctx, self.plan, -1)
     self:releer_mandos()
+    self:anotar_antes(antes)
     local fallos = {}
     for _, n in ipairs(fallidos or {}) do fallos[n] = "ausente" end
     self.seq = self.seq + 1

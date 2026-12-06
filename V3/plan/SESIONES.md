@@ -6,6 +6,63 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (3) — Fase 5, paso 4: el jugador toma la palanca (sin juego)
+
+**Decisiones del usuario →** [0011](decisiones/0011-el-jugador-toma-la-palanca.md): contrato 3.2
+(el mod dice `antes`) y V3 vuelve **al acabar la frenada** que el jugador tomó.
+
+**Hecho:**
+
+- **Por qué hace falta el mod:** en cada ciclo el mod aplica o reaplica y después lee; mientras V3
+  frena manda una orden casi en cada ciclo, así que un movimiento con el teclado se sobrescribe
+  antes de leerlo y Python no lo ve.
+- **Contrato 3.2, build `20261206m2e`:** al empezar el ciclo, antes de escribir, el mod lee los
+  mandos de la config y lo pone en `ciclo.orden.ejes.<eje>.antes` (`puente.lua`: `leer_antes`,
+  `anotar_antes`). Esquema, `EjeOrden.antes`, `RespuestaOrden.antes`, `lectura_de` y el replay.
+  Spec nueva: el jugador mueve la palanca entre dos ciclos y `antes` lo muestra aunque la orden
+  nueva la mueva. Fixtures y versiones a 3.2.
+- **`nucleo/jugador.py`** (en `paso()`, tras el árbitro): si `antes` se aleja más de 0,01 de lo
+  leído el ciclo anterior y no es la palanca acabando la orden de V3, el jugador la ha tomado →
+  `ceder` (el mando suelta con «suelto») mientras siga ese objetivo (política y velocidad) y pida
+  algo o retenga. Al acabar, V3 vuelve; el siguiente cartel o andén ya es suyo. `Traza.jugador` y
+  evento `jugador` (`toma`/`devuelve`) en el log de conducción; el modo dice «cede: la palanca es
+  del jugador». `ceder` hace olvidar al mando su última posición (al volver parte de lo leído).
+- **Simulador:** `Escenario.jugador = (x, posición)`: un jugador que pone la palanca ahí e insiste;
+  el mod simulado da `antes`. Con la parada a 2000 m y el jugador en 1650 m con 0,45: V3 cede en 2
+  ciclos, no la toca más y devuelve tras el embarque.
+- **La zona y la tracción:** tests nuevos en bucle cerrado: en llano el conductor tracciona y V3 no
+  toca la palanca nunca; en bajada la zona solo empieza a frenar con el tren por encima de límite +
+  margen. A.5 en el simulador igual (144/144, 0 carteles, 0 emergencias).
+- El agente: con el mod falso, el jugador pone 0,45 y el agente manda «suelto», lo anota y **sigue
+  mandando** (no es F8). 424 tests de Python, 124 de Lua.
+- No se ha hecho (necesita juego): qué campo dice que la emergencia está activa y la recarga del
+  aire; el ACSES.
+
+**Siguiente — empezar por aquí:**
+
+**Con juego** (`-Modo puente` instala ya la build `20261206m2e`; al terminar, `-Modo v2`):
+
+1. **Humo de la build nueva** (`humo_puente --segundos 30`): contrato 3.2 y `antes` en el ciclo.
+2. **Primeras frenadas** (`agente --mandar`), como en el paso 3: primero **F8** con el tren parado;
+   luego un andén conocido con la mano en la palanca. Mirar que retiene hasta el embarque.
+3. **Tomar la palanca a media frenada** (paso 4): mover la palanca con el teclado; la consola tiene
+   que decir «toma: el jugador ha movido la palanca» y no pelearse; al acabar esa frenada,
+   «devuelve». Mirar en el técnico si hay tomas falsas (sin tocarla) y cuántos ciclos tarda.
+4. Emergencia y aire: qué campo dice que está activa y cuánto tarda en cargar; si mueve la palanca,
+   ¿se toma por el jugador? ACSES con la información del usuario (tren-nuevo T4).
+5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
+   `Cabeza` (0006), nombre de la ruta (R-15).
+
+**Sin juego:**
+
+1. **Paso 5, medir y ajustar** (con las sesiones que vayan saliendo): la curva frena algo menos que
+   el tren real (0,53 → 0,46–0,52 m/s²; NOTAS), corrección y ritmo del mando, ciclos para confirmar,
+   `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador.
+2. **Paso 6, el panel HTML en vivo** (solo lectura, 0007 § Enmienda): se puede empezar sin juego.
+3. Generación de la config distinta en cada arranque del agente (deuda).
+
+---
+
 ## 2026-12-06 (2) — Fase 5, paso 3: el agente manda el freno (sin juego)
 
 **Decisiones del usuario:** la tecla para soltar es **F8**; si el jugador mueve la palanca, en el
@@ -33,29 +90,6 @@ paso 3 **no se hace nada** (lo afina el paso 4: ceder y volver).
   `test_mundo.py`. 406 tests, busted 123. SESIONES.md archivada hasta 300 líneas.
 - Deuda: la generación de la config es siempre 1; si cambian los ficheros del tren sin recargarlo,
   el mod no vuelve a leer la config.
-
-**Siguiente — empezar por aquí:**
-
-**Con juego** (`-Modo puente`, la M3A cargada; al terminar, `-Modo v2`):
-
-1. **Primeras frenadas** (`python -m autopiloto.agente --mandar`): un andén conocido, el usuario con
-   la mano en la palanca. Antes de nada, probar **F8** con el agente mandando y el tren parado (la
-   consola dice «suelta la palanca (tecla F8)»). Mirar: que retiene en el andén hasta el embarque
-   (fuente `estimada` en el técnico), el error de parada y `herramientas.informe` («Replay: igual»).
-   Si algo va mal: F8 y conducir a mano.
-2. Si no se hizo: una sesión corta solo mirando para comparar con el contrafactual.
-3. Cuando toque: qué campo dice que la emergencia está activa y cuánto tarda en cargar el aire; lab
-   con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, dónde se separan `DistanciaParada` y
-   `Cabeza` (0006), nombre de la ruta (R-15).
-4. ACSES: con la información del usuario, provocarlo y medirlo (tren-nuevo T4).
-
-**Sin juego:**
-
-1. **Paso 4, el jugador y la seguridad:** si el jugador mueve la palanca, el agente cede (y lo
-   anota) y vuelve; la zona no debe quitarle la tracción al jugador sin motivo; no arrancar sin aire.
-2. La curva frena algo menos que el tren real (0,53 → 0,46–0,52 m/s²; NOTAS): mirar con más
-   sesiones antes de tocar `fisica.json` (paso 5).
-3. Generación de la config distinta en cada arranque del agente (deuda de arriba).
 
 ---
 

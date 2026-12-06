@@ -77,7 +77,7 @@ def test_ceder_no_manda_ejes_pero_pasan_las_acciones() -> None:
     d = Decision(Modo.CEDER, None, "ACSES", acciones=(reconocer,))
     orden, memoria = mandar(d, _mundo(), PERFIL, MemoriaCurva(0.0, 0.5))
     assert dict(orden.ejes) == {} and orden.acciones == (reconocer,)
-    assert memoria.posicion == 0.5
+    assert memoria.posicion is None  # paso 4: al volver se parte de lo leído (el jugador la movió)
 
 
 # ------------------------------------------------------------------ ritmo

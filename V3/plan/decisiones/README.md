@@ -18,3 +18,4 @@ Estados: `Propuesta` → `Aceptada` | `Rechazada` → (`Sustituida por NNNN`).
 | 0008 | [V2 como oráculo: resultados y episodios, no paridad tick a tick](0008-oraculo-por-resultados-y-episodios.md) | Aceptada  |
 | 0009 | [El mod cruza las muescas reaplicando la orden](0009-el-mod-cruza-las-muescas.md) | Aceptada  |
 | 0010 | [Árbitro, zona y mando corregidos con el simulador](0010-arbitro-y-mando-tras-el-simulador.md) | Aceptada  |
+| 0011 | [El jugador toma la palanca: el mod dice `antes` y V3 cede la frenada](0011-el-jugador-toma-la-palanca.md) | Aceptada  |

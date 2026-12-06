@@ -12,6 +12,7 @@ from typing import Protocol
 
 from autopiloto.nucleo.arbitro import MemoriaArbitro, PerfilArbitro, decidir
 from autopiloto.nucleo.envio import Envio, EstadoEnvio, RespuestaOrden, enviar
+from autopiloto.nucleo.jugador import MemoriaJugador, ceder_al_jugador
 from autopiloto.nucleo.mundo import EstadoMundo, MemoriaMundo, PerfilMundo, actualizar
 from autopiloto.nucleo.normalizar import normalizar
 from autopiloto.nucleo.politica import Politica
@@ -55,6 +56,7 @@ class MemoriaNucleo:
     mando: object = None
     """La de la familia de mando: el núcleo la guarda sin mirarla."""
     envio: Envio = field(default_factory=Envio)
+    jugador: MemoriaJugador = field(default_factory=MemoriaJugador)
 
 
 def paso(
@@ -78,6 +80,9 @@ def paso(
             mundo.tren.decel_ms2,
         )
 
+    decision, m_jugador, aviso = ceder_al_jugador(
+        decision, lectura.orden, memoria.envio.ejes, memoria.jugador
+    )
     orden, m_mando = piezas.mando.mandar(decision, mundo, memoria.mando)
     envio, estado, motivo = enviar(orden.ejes, lectura.orden, memoria.envio)
     if estado is EstadoEnvio.PERDIDA:
@@ -86,6 +91,15 @@ def paso(
         orden = dataclasses.replace(orden, id=envio.id)
 
     traza = Traza(
-        lectura.seq, lectura.t_s, mundo, propuestas, decision, orden, estado, motivo, lectura.fallos
+        lectura.seq,
+        lectura.t_s,
+        mundo,
+        propuestas,
+        decision,
+        orden,
+        estado,
+        motivo,
+        lectura.fallos,
+        aviso,
     )
-    return MemoriaNucleo(m_mundo, m_arbitro, m_mando, envio), orden, traza
+    return MemoriaNucleo(m_mundo, m_arbitro, m_mando, envio, m_jugador), orden, traza

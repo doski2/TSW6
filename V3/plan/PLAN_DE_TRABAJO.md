@@ -185,6 +185,10 @@ Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A
   4. **El jugador y la seguridad:** si el jugador mueve la palanca, el agente cede (y lo anota);
      detectar la emergencia y la recarga del aire (no arrancar sin aire); el ACSES, con lo que se
      sepa. Con juego: provocarlos.
+     **Hecho sin juego (2026-12-06):** [0011](decisiones/0011-el-jugador-toma-la-palanca.md):
+     contrato 3.2 (`antes`, build `20261206m2e`) y `nucleo/jugador.py` (cede la frenada que el
+     jugador tomó y vuelve al acabarla); la zona solo quita la tracción con motivo (tests en bucle
+     cerrado). **Falta, con juego:** probarlo, la emergencia y el aire, el ACSES.
   5. **Medir y ajustar:** pagar las deudas que dicen «Fase 5» (corrección y ritmo del mando, ciclos
      para confirmar, `CERCA_PARADA_M`, modelo de conductor) comparando sesiones reales con el
      simulador; el simulador se corrige con lo medido.

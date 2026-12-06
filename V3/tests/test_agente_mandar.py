@@ -36,7 +36,7 @@ CARTEL = {
     "dist_limite_cm": 30000,
 }
 """Un cartel de 22 mph a 300 m yendo a 45 mph: hay que frenar ya."""
-SALUDO = Saludo("3.1", "falso", "s1", "RVM_NYH_MNR_M3a-B_C", (), ("entrada",), 200)
+SALUDO = Saludo("3.2", "falso", "s1", "RVM_NYH_MNR_M3a-B_C", (), ("entrada",), 200)
 
 
 class ModFalso(TransporteFicheros):
@@ -54,6 +54,9 @@ class ModFalso(TransporteFicheros):
         self.seq = 0
         self.valores: Mapping[str, object] = CARTEL
         self.config = 0
+        self.pedido: float | None = None
+        self.antes: float | None = None
+        self.leido: float | None = None
 
     def mensajes_nuevos(self) -> list[Mensaje]:
         salida, self.pendientes = self.pendientes, []
@@ -64,27 +67,34 @@ class ModFalso(TransporteFicheros):
         self.pendientes.append(Evento("config_aplicada", 0.0, {"generacion": GENERACION}))
 
     def escribir_orden(self, orden: dict[str, object]) -> None:
+        """Hace de un ciclo del mod: primero lee la palanca (``antes``, 3.2), luego aplica."""
         self.ordenes.append(orden)
+        self.antes = self.palanca
         id_orden, ejes = orden["id"], orden["ejes"]
         assert isinstance(id_orden, int) and isinstance(ejes, Mapping)
         ejes = cast("Mapping[str, float]", ejes)
         if id_orden == self.ultimo_id:
+            self.leido = self.palanca
             return
         self.ultimo_id = id_orden
         if ejes:
-            pedido = float(ejes["freno"])
+            self.pedido = float(ejes["freno"])
             if self.mueve:
-                self.palanca = pedido
-            self.estado = EstadoOrden(
-                id_orden, "aplicada", {"freno": EjeOrden(pedido, self.palanca)}
-            )
-        elif id_orden != 0:
+                self.palanca = self.pedido
             self.estado = EstadoOrden(id_orden, "aplicada", {})
+        elif id_orden != 0:
+            self.pedido = None
+            self.estado = EstadoOrden(id_orden, "aplicada", {})
+        self.leido = self.palanca  # el mod lee después de escribir
 
     def leer_ciclo(self) -> Ciclo | None:
         self.seq += 1
         v = {CAMPOS[k]: x for k, x in self.valores.items()} | {PALANCA: self.palanca}
-        return Ciclo(self.seq, self.seq * 0.1, self.config, v, {}, orden=self.estado)
+        estado = self.estado
+        if estado is not None and self.pedido is not None:
+            eje = EjeOrden(self.pedido, self.leido, antes=self.antes)
+            estado = EstadoOrden(estado.id, estado.estado, {"freno": eje})
+        return Ciclo(self.seq, self.seq * 0.1, self.config, v, {}, orden=estado)
 
     @property
     def ultima(self) -> dict[str, object]:
@@ -159,6 +169,23 @@ def test_la_tecla_suelta_y_ya_solo_mira(tmp_path: Path) -> None:
     assert any("tecla F8" in x and "solo mirando" in x for x in consola)
     sueltas = [x for x in _conduccion(tmp_path) if x.get("evento") == "suelta"]
     assert len(sueltas) == 1 and sueltas[0]["seq"] is not None
+
+
+def test_si_el_jugador_mueve_la_palanca_cede_sin_dejar_de_mandar(tmp_path: Path) -> None:
+    """Paso 4: el núcleo cede (orden «suelto») y anota; el agente no se apaga como con F8."""
+    mod = ModFalso(tmp_path / "puente")
+    agente, consola = _agente(tmp_path, mod)
+    for _ in range(20):
+        agente.vuelta()
+    assert mod.palanca < 0.72
+    for _ in range(10):  # el jugador la pone en 0,45 y la mantiene
+        mod.palanca = 0.45
+        agente.vuelta()
+    assert mod.ultima["ejes"] == {} and mod.palanca == 0.45
+    assert agente.sesion is not None and agente.sesion.mandando  # sigue: volverá al acabar
+    assert any("el jugador ha movido la palanca" in x for x in consola)
+    eventos = [x for x in _conduccion(tmp_path) if x.get("evento") == "jugador"]
+    assert eventos and eventos[0]["cambio"] == "toma"
 
 
 def test_si_la_orden_no_se_confirma_suelta(tmp_path: Path) -> None:

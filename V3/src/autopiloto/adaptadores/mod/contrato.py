@@ -1,4 +1,4 @@
-"""Mensajes del contrato 3.1 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
+"""Mensajes del contrato 3.2 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
 
 - Lo que manda el mod (``saludo``, ``evento``, ``ciclo``) se valida con ``esquemas/contrato/`` y se
   convierte en tipos de Python con :func:`leer_mensaje`.
@@ -16,7 +16,7 @@ from typing import cast
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.esquemas import RAIZ_V3, como_dict, validar_con
 
-VERSION = "3.1"
+VERSION = "3.2"
 MAYOR = 3
 
 BASICOS = ("Function.HUD_GetSpeed.Speed (ms)", "DriverAid.Data.SpeedLimit", "Juego.Hora")
@@ -85,6 +85,8 @@ class EjeOrden:
     leido: float | None
     reaplicada: int = 0
     """Veces que el mod la ha vuelto a escribir porque una muesca paró la palanca (§ 7.2)."""
+    antes: float | None = None
+    """Contrato 3.2: lo que tenía el mando al empezar el ciclo, antes de escribir (§ 7.3)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,7 +158,12 @@ def leer_mensaje(datos: object, fichero: Path | str = "?", raiz: Path = RAIZ_V3)
         estado = None
         if o is not None:
             ejes = {
-                k: EjeOrden(_f(e.get("pedido")), _f(e.get("leido")), _entero(e.get("reaplicada")))
+                k: EjeOrden(
+                    _f(e.get("pedido")),
+                    _f(e.get("leido")),
+                    _entero(e.get("reaplicada")),
+                    _f(e.get("antes")),
+                )
                 for k, x in (como_dict(o.get("ejes")) or {}).items()
                 if (e := como_dict(x)) is not None
             }

@@ -69,6 +69,7 @@ def lectura_de(x: Linea) -> Lectura:
             str(d["estado"]),
             cast("Mapping[str, float]", d.get("leidos") or {}),
             cast("str | None", d.get("motivo")),
+            cast("Mapping[str, float]", d.get("antes") or {}),
         )
     return Lectura(
         int(cast("int", x["seq"])),

@@ -100,6 +100,7 @@ def simular(
     perdida = False
     cartel = esc.cartel_que_baja()
     v_cartel: float | None = None
+    tomada = False
     t, seq = 0.0, 0
     while t < esc.duracion_max_s and tren.x_m < esc.fin_m:
         seq += 1
@@ -117,16 +118,24 @@ def simular(
         memoria, orden, traza = paso(memoria, lectura, piezas)
         modos[traza.decision.modo.value] += 1
         perdida = perdida or traza.envio is EstadoEnvio.PERDIDA
+        if esc.jugador is not None and (tomada or tren.x_m >= esc.jugador[0]):
+            tomada = True
+            if tren.palanca != esc.jugador[1]:  # entre dos ciclos del mod; insiste si se la quitan
+                tren.mover_palanca(t, esc.jugador[1])
+        antes = tren.palanca  # contrato 3.2: el mod la lee antes de escribir
         pedido = orden.ejes.get("freno")
         if pedido is not None:
             if pedido != tren.palanca:
                 tren.mover_palanca(t, pedido)
-            respuesta = RespuestaOrden(orden.id, "aplicada", {"freno": tren.palanca})
+            leidos = {"freno": tren.palanca}
+            respuesta = RespuestaOrden(orden.id, "aplicada", leidos, None, {"freno": antes})
         elif orden.id != 0:
             respuesta = RespuestaOrden(orden.id, "aplicada", {})  # «suelto»
         x_antes = tren.x_m
-        conductor = pedido is None and (
-            parada is None or parada.x_m - tren.x_m > CONDUCTOR_PARADA_M
+        conductor = (
+            pedido is None
+            and not tomada
+            and (parada is None or parada.x_m - tren.x_m > CONDUCTOR_PARADA_M)
         )
         tren.avanzar(t, DT_S, esc.limite(tren.x_m), conductor, esc.pendiente_pct)
         t += DT_S

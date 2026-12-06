@@ -10,6 +10,12 @@ def lectura_de(ciclo: Ciclo) -> Lectura:
     respuesta = (
         None
         if o is None
-        else RespuestaOrden(o.id, o.estado, {k: e.leido for k, e in o.ejes.items()}, o.motivo)
+        else RespuestaOrden(
+            o.id,
+            o.estado,
+            {k: e.leido for k, e in o.ejes.items()},
+            o.motivo,
+            {k: e.antes for k, e in o.ejes.items() if e.antes is not None},
+        )
     )
     return Lectura(ciclo.seq, ciclo.t, ciclo.v, ciclo.fallos, respuesta)

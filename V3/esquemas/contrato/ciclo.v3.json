@@ -26,7 +26,8 @@
             "properties": {
               "pedido": { "type": "number" },
               "leido": { "type": "number" },
-              "reaplicada": { "type": "integer", "minimum": 1 }
+              "reaplicada": { "type": "integer", "minimum": 1 },
+              "antes": { "type": "number", "description": "3.2: el mando al empezar el ciclo, antes de escribir" }
             }
           }
         }

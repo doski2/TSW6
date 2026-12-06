@@ -106,6 +106,41 @@ def test_retiene_en_el_anden_aunque_el_juego_quite_la_distancia() -> None:
     assert all(m.x_m == parado[0].x_m for m in parado)  # no se mueve
 
 
+def test_el_jugador_toma_la_palanca_y_v3_no_se_la_disputa() -> None:
+    """Fase 5, paso 4: a media frenada el jugador pone 0,45; V3 cede hasta acabar esa frenada."""
+    esc = Escenario("andén", 20.0, ((0.0, 22.35),), 3000.0, Parada(2000.0), jugador=(1650.0, 0.45))
+    r = simular(esc, PIEZAS, FISICA)
+    modos = [m.modo for m in r.muestras]
+    i = next(i for i, m in enumerate(r.muestras) if m.x_m >= 1650.0)
+    assert "frenar" in modos[:i]  # V3 frenaba antes
+    cede = [k for k, m in enumerate(modos) if m == "ceder"]
+    assert cede and cede[0] <= i + 2  # lo nota enseguida
+    assert all(r.muestras[k].palanca == 0.45 for k in cede[1:])  # y no se la disputa
+    assert modos[cede[-1] + 1 :] and "ceder" not in modos[cede[-1] + 1 :]  # devuelve al acabar
+    assert r.muestras[-1].palanca == 0.45  # sin nada que frenar, V3 no la toca
+
+
+def test_en_llano_la_traccion_es_del_jugador() -> None:
+    """Paso 4: sin carteles ni parada, V3 no toca la palanca aunque el conductor acelere."""
+    esc = Escenario("llano", 10.0, ((0.0, 22.35),), 4000.0)
+    r = simular(esc, PIEZAS, FISICA)
+    assert {m.modo for m in r.muestras} <= {"libre", "vigilar"}
+    assert any(m.palanca > 0.72 for m in r.muestras)  # el conductor ha traccionado
+    assert all(m.palanca >= 0.72 for m in r.muestras)  # y nadie ha frenado
+
+
+def test_en_bajada_la_zona_solo_frena_si_se_pasa() -> None:
+    """Paso 4: la zona quita la tracción solo con el tren por encima de límite + margen."""
+    margen = CONFIG.numero("frenado.margen_zona_ms")
+    esc = Escenario("bajada", 20.0, ((0.0, 22.35),), 6000.0, pendiente_pct=-2.0)
+    r = simular(esc, PIEZAS, FISICA)
+    m = r.muestras
+    empieza = [k for k in range(1, len(m)) if m[k].modo == "frenar" and m[k - 1].modo != "frenar"]
+    assert empieza  # la bajada lo pasa del límite: hay motivo
+    assert all(m[k - 1].v_ms > m[k - 1].limite_ms + margen for k in empieza)
+    assert not r.excede
+
+
 def test_cartel_con_el_conductor_acelerando() -> None:
     esc = Escenario("cartel", 15.0, ((0.0, 22.35), (700.0, 15.65)), 1100.0)
     r = simular(esc, PIEZAS, FISICA)

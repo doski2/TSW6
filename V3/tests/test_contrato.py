@@ -1,4 +1,4 @@
-"""Contrato 3.1 con el mod (adaptadores/mod/contrato.py) y sus fixtures compartidos con Lua (M1)."""
+"""Contrato 3.2 con el mod (adaptadores/mod/contrato.py) y sus fixtures compartidos con Lua (M1)."""
 
 import json
 from pathlib import Path
@@ -39,13 +39,13 @@ def test_los_fixtures_de_python_estan_al_dia() -> None:
 def test_saludo() -> None:
     s = leer_mensaje(_fx("saludo.json"))
     assert isinstance(s, Saludo)
-    assert (s.contrato, s.build, s.clase) == ("3.1", "20261205a", "RVM_NYH_MNR_M3a-A_C")
+    assert (s.contrato, s.build, s.clase) == ("3.2", "20261205a", "RVM_NYH_MNR_M3a-A_C")
     assert s.modos_escritura == ("entrada",) and s.max_campos == 200
     assert "HUD.Objetivo" in s.familias
 
 
 def test_saludo_de_otra_version_mayor_no_conduce() -> None:
-    with pytest.raises(ErrorDeContrato, match=r"contrato 4\.0 y V3 el 3\.1"):
+    with pytest.raises(ErrorDeContrato, match=r"contrato 4\.0 y V3 el 3\.2"):
         leer_mensaje({**_fx("saludo.json"), "contrato": "4.0"})
 
 
@@ -58,6 +58,15 @@ def test_ciclo_con_orden_aplicada() -> None:
     assert c.orden is not None and c.orden.estado == "aplicada"
     assert c.orden.ejes["freno"].leido == pytest.approx(0.45)
     assert c.orden.ejes["freno"].reaplicada == 0
+
+
+def test_ciclo_con_antes_contrato_3_2() -> None:
+    d = _fx("ciclo.json")
+    d = json.loads(json.dumps(d).replace('"leido"', '"antes": 0.9, "leido"', 1))
+    c = leer_mensaje(d)
+    assert isinstance(c, Ciclo) and c.orden is not None
+    assert c.orden.ejes["freno"].antes == 0.9
+    assert leer_mensaje(_fx("ciclo.json")).orden.ejes["freno"].antes is None  # type: ignore[union-attr]
 
 
 def test_ciclo_con_orden_reaplicada_por_una_muesca() -> None:
