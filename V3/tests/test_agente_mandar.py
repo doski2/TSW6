@@ -21,6 +21,7 @@ from autopiloto.agente.vivo import GENERACION, Agente
 from autopiloto.config.carga import cargar
 from autopiloto.config.muescas import cargar_muescas
 from autopiloto.montaje import montar
+from autopiloto.panel.estado import EstadoPanel
 
 CAMPOS = {
     k: v
@@ -204,6 +205,45 @@ def test_sin_mandar_nunca_escribe_un_id(tmp_path: Path) -> None:
         agente.vuelta()
     agente.cerrar()
     assert {o["id"] for o in mod.ordenes} == {0} and mod.palanca == 0.72
+
+
+# ---------------------------------------------------------------- panel (paso 6)
+
+
+def test_el_agente_alimenta_el_panel(tmp_path: Path) -> None:
+    panel = EstadoPanel()
+    agente = Agente(
+        ModFalso(tmp_path / "puente"),
+        logs=tmp_path / "logs",
+        consola=lambda _: None,
+        mandar=True,
+        panel=panel,
+    )
+    for _ in range(20):
+        agente.vuelta()
+    foto = panel.foto()
+    assert foto["modo_agente"] == "manda el freno"
+    assert isinstance(foto["ahora"], dict) and foto["ahora"]["modo"] == "frenar"
+    assert isinstance(foto["sesion"], dict) and foto["sesion"]["modo_agente"] == "mandar"
+    agente.cerrar()
+    assert panel.foto()["sesion"] is None
+
+
+class PanelRoto(EstadoPanel):
+    def ciclo(self, *args: object, **kwargs: object) -> None:
+        raise RuntimeError("roto")
+
+
+def test_si_el_panel_falla_el_agente_sigue_frenando(tmp_path: Path) -> None:
+    mod = ModFalso(tmp_path / "puente")
+    consola: list[str] = []
+    agente = Agente(
+        mod, logs=tmp_path / "logs", consola=consola.append, mandar=True, panel=PanelRoto()
+    )
+    for _ in range(30):
+        agente.vuelta()
+    assert agente.panel is None and mod.palanca < 0.72
+    assert sum("el panel ha fallado" in x for x in consola) == 1
 
 
 # ---------------------------------------------------------------- parar

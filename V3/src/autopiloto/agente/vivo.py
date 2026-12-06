@@ -40,6 +40,7 @@ from autopiloto.nucleo.envio import EstadoEnvio, RespuestaOrden
 from autopiloto.nucleo.paso import Lectura, MemoriaNucleo, Piezas, paso
 from autopiloto.nucleo.tipos import Orden
 from autopiloto.nucleo.traza import Traza, linea
+from autopiloto.panel.estado import EstadoPanel
 
 GENERACION = 1
 
@@ -109,6 +110,7 @@ class Agente:
         ahora: Callable[[], datetime] = lambda: datetime.now().astimezone(),
         mandar: bool = False,
         parar: Callable[[], str | None] = lambda: None,
+        panel: EstadoPanel | None = None,
     ) -> None:
         self.t = transporte
         self.raiz = raiz
@@ -118,6 +120,8 @@ class Agente:
         self.ahora = ahora
         self.mandar = mandar
         self.parar = parar
+        self.panel = panel
+        """Lo que enseña el panel (paso 6); ``None`` sin panel."""
         """Se mira en cada vuelta: por qué hay que soltar la palanca, o ``None`` (``parar.py``)."""
         self.sesion: Sesion | None = None
         self.latido = 0
@@ -148,6 +152,8 @@ class Agente:
         registro = Registro(carpeta, self.ahora(), cabecera)
         registro.tecnico(linea_config(cfg.valores, muescas))
         self.sesion = Sesion(s, tren, piezas, registro)
+        modo = "manda en cuanto el mod lea la config" if self.mandar else "solo mira"
+        self._al_panel(lambda p: p.empezar(cabecera, cfg, piezas.campos, modo))
         self.t.escribir_config(config_para(cfg, GENERACION))
         modo = (
             "MANDA EL FRENO cuando el mod aplique la config"
@@ -169,6 +175,16 @@ class Agente:
             self.consola("config aplicada por el mod")
         elif e.evento == "config_rechazada":
             self._error(f"el mod rechazó la config: {e.datos.get('motivos')}")
+
+    def _al_panel(self, accion: Callable[[EstadoPanel], None]) -> None:
+        """Un fallo del panel no para al agente: se avisa y se sigue sin panel."""
+        if self.panel is None:
+            return
+        try:
+            accion(self.panel)
+        except Exception as e:
+            self.panel = None
+            self.consola(f"AVISO: el panel ha fallado y se apaga ({e!r}); el agente sigue")
 
     def _error(self, texto: str) -> None:
         self.errores.append(texto)
@@ -192,6 +208,7 @@ class Agente:
             "texto": texto,
         }
         s.registro.conduccion(linea_evento)
+        self._al_panel(lambda p: p.evento(str(linea_evento["hora"]), texto, evento))
 
     def _soltar(self, motivo: str) -> None:
         """Orden «suelto» con un ``id`` nuevo y, desde aquí, solo mirar (ver el docstring)."""
@@ -199,6 +216,7 @@ class Agente:
         if s is None or not s.mandando:
             return
         s.mandando, s.soltada = False, True
+        self._al_panel(lambda p: p.modo_agente(f"solo mira (soltó: {motivo})"))
         s.orden_mod = Orden(id=s.orden_mod.id + 1)
         self._aviso("suelta", f"suelta la palanca ({motivo}): sigue solo mirando")
 
@@ -213,6 +231,7 @@ class Agente:
             # El mod ya lee con nuestra config (aunque sea de una vez anterior: con la misma
             # generación no vuelve a decir config_aplicada).
             s.mandando = True
+            self._al_panel(lambda p: p.modo_agente("manda el freno"))
             self._aviso("manda", "el agente manda el freno")
         real = lectura_de(c)
         lectura = real if s.mandando else replace(real, orden=respuesta_sombra(s.previa))
@@ -230,6 +249,7 @@ class Agente:
             s.registro.conduccion(x)
             prefijo = "  · " if x["tipo"] == "evento" else ""
             self.consola(f"{hora} {prefijo}{x['texto']}")
+        self._al_panel(lambda p: p.ciclo(traza, lineas, c.ms, c.latido_edad_s))
 
     # ---------------------------------------------------------------- bucle
 
@@ -264,6 +284,7 @@ class Agente:
         if s is None:
             return None
         gz = s.registro.cerrar()
+        self._al_panel(lambda p: p.terminar())
         self.consola(f"sesión cerrada: {s.ciclos} ciclos; {s.registro.ruta_conduccion}")
         return gz
 

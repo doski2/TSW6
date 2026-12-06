@@ -6,6 +6,62 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-06 (4) — Fase 5, paso 6: el panel en vivo (sin juego)
+
+**Hecho** (0007 § Enmienda: solo lectura, en otro hilo, la página pide el estado cada 0,5 s):
+
+- **`panel/estado.py`** (`EstadoPanel`): la foto que enseña el panel, hecha en el hilo del agente y
+  leída por el del servidor con un candado. Lleva: los datos del juego con unidades y **el campo
+  del que salen** (`campos.json`, con `en_si`: `dist_limite_cm` → `dist_limite_m`); lo que decide el
+  agente y por qué (modo, motivo, objetivo, deceleración necesaria, notas de las políticas, lo que
+  falla o falta, la orden); la **frenada** en curso o la última (un punto por ciclo frente a lo
+  recorrido: velocidad, objetivo, deceleración medida y pedida, palanca); las **paradas** con su
+  error; los **eventos**; y la **configuración** que más se mira con su **capa y fichero**.
+- **`panel/servidor.py`**: `http.server` en un hilo *daemon*; solo `GET /` y `GET /estado` (un
+  `POST` da 501). Escucha en `127.0.0.1`; `--panel-red` para verlo desde el móvil. **Arreglado:**
+  `http.server` deja reutilizar la dirección y en Windows un segundo agente se colaba en el mismo
+  puerto sin error; ahora da `OSError` y el agente sigue sin panel.
+- **`panel/panel.html`**: sin dependencias, con el estilo del panel del lab (claro/oscuro): tiles
+  (velocidad, límite y cartel siguiente, parada, palanca leída/pedida, deceleración, ciclo), la
+  decisión, dos gráficas de la frenada, paradas, eventos, datos del juego y configuración. Dice
+  «en vivo», «sin ciclos hace N s» o «sin conexión».
+- **El agente** lo arranca solo (`http://localhost:8765/`; `--panel PUERTO`, `--sin-panel`,
+  `--panel-red`). Cada llamada al panel va protegida (`_al_panel`): si el panel falla, se apaga,
+  avisa una vez y **el agente sigue frenando** (test con un panel roto).
+- **Demo sin juego:** `python -m autopiloto.panel [--rapido N] [--jugador]`: el simulador conduce
+  una llegada (cartel de 35 mph y parada) y el panel la enseña; abre el navegador. El simulador
+  tiene `al_ciclo` para eso.
+- Comprobado: el JavaScript de la página ejecutado en node con fotos reales del simulador (sin
+  sesión, frenando, cediendo al jugador, al final); la demo y el agente servidos de verdad (página
+  y `/estado`); el puerto ocupado. 435 tests de Python, 124 de Lua; A.5 igual.
+
+**Siguiente — empezar por aquí:**
+
+**Sin juego, ya:** `python -m autopiloto.panel` (y con `--jugador`) para ver el panel y decir qué
+sobra, qué falta o qué se lee mal. Es la primera versión: se ajusta con lo que digas.
+
+**Con juego** (`-Modo puente` instala la build `20261206m2e`; al terminar, `-Modo v2`). El agente ya
+abre el panel en `http://localhost:8765/`: tenlo en la segunda pantalla.
+
+1. **Humo de la build nueva** (`humo_puente --segundos 30`): contrato 3.2 y `antes` en el ciclo.
+2. **Primeras frenadas** (`agente --mandar`): primero **F8** con el tren parado; luego un andén
+   conocido con la mano en la palanca. Mirar que retiene hasta el embarque.
+3. **Tomar la palanca a media frenada** (paso 4): «toma» y «devuelve» en la consola y en el panel;
+   tomas falsas en el técnico.
+4. Emergencia y aire (¿mueve la palanca? ¿se toma por el jugador?); ACSES con la información del
+   usuario (tren-nuevo T4).
+5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
+   `Cabeza` (0006), nombre de la ruta (R-15).
+
+**Sin juego, después:**
+
+1. **Paso 5, medir y ajustar** con las sesiones que salgan (curva, corrección y ritmo del mando,
+   ciclos para confirmar, `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador).
+2. El panel: comparación entre sesiones (0007 lo pedía) con los logs de conducción.
+3. Generación de la config distinta en cada arranque del agente (deuda).
+
+---
+
 ## 2026-12-06 (3) — Fase 5, paso 4: el jugador toma la palanca (sin juego)
 
 **Decisiones del usuario →** [0011](decisiones/0011-el-jugador-toma-la-palanca.md): contrato 3.2
@@ -37,29 +93,6 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
   mandando** (no es F8). 424 tests de Python, 124 de Lua.
 - No se ha hecho (necesita juego): qué campo dice que la emergencia está activa y la recarga del
   aire; el ACSES.
-
-**Siguiente — empezar por aquí:**
-
-**Con juego** (`-Modo puente` instala ya la build `20261206m2e`; al terminar, `-Modo v2`):
-
-1. **Humo de la build nueva** (`humo_puente --segundos 30`): contrato 3.2 y `antes` en el ciclo.
-2. **Primeras frenadas** (`agente --mandar`), como en el paso 3: primero **F8** con el tren parado;
-   luego un andén conocido con la mano en la palanca. Mirar que retiene hasta el embarque.
-3. **Tomar la palanca a media frenada** (paso 4): mover la palanca con el teclado; la consola tiene
-   que decir «toma: el jugador ha movido la palanca» y no pelearse; al acabar esa frenada,
-   «devuelve». Mirar en el técnico si hay tomas falsas (sin tocarla) y cuántos ciclos tarda.
-4. Emergencia y aire: qué campo dice que está activa y cuánto tarda en cargar; si mueve la palanca,
-   ¿se toma por el jugador? ACSES con la información del usuario (tren-nuevo T4).
-5. Cuando toque: lab con `LoopInGameThreadWithDelay`, lluvia, 6 y 8 coches, `DistanciaParada` y
-   `Cabeza` (0006), nombre de la ruta (R-15).
-
-**Sin juego:**
-
-1. **Paso 5, medir y ajustar** (con las sesiones que vayan saliendo): la curva frena algo menos que
-   el tren real (0,53 → 0,46–0,52 m/s²; NOTAS), corrección y ritmo del mando, ciclos para confirmar,
-   `CERCA_PARADA_M`, `V_ESTIMAR_PARADA_MS`, la tolerancia del jugador.
-2. **Paso 6, el panel HTML en vivo** (solo lectura, 0007 § Enmienda): se puede empezar sin juego.
-3. Generación de la config distinta en cada arranque del agente (deuda).
 
 ---
 

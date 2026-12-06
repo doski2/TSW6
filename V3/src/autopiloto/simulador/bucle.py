@@ -7,13 +7,14 @@ Las métricas son las de A.5 que se pueden medir sin juego.
 
 import random
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
 from autopiloto.nucleo.envio import EstadoEnvio, RespuestaOrden
 from autopiloto.nucleo.medidas import MPH_A_MS
 from autopiloto.nucleo.normalizar import en_si
 from autopiloto.nucleo.paso import Lectura, MemoriaNucleo, Piezas, paso
+from autopiloto.nucleo.traza import Traza
 from autopiloto.simulador.escenario import Escenario, genericos
 from autopiloto.simulador.tren import FisicaSim, TrenSim
 
@@ -89,7 +90,9 @@ def simular(
     fisica: FisicaSim,
     ruido_ms2: float = 0.0,
     semilla: int = 0,
+    al_ciclo: Callable[[Traza], None] | None = None,
 ) -> Resultado:
+    """``al_ciclo``: se llama con la traza de cada ciclo (la demo del panel la enseña en vivo)."""
     azar = random.Random(semilla)
     tren = TrenSim(fisica, 0.0, esc.v0_ms, esc.palanca0, esc.factor_real)
     memoria = MemoriaNucleo()
@@ -116,6 +119,8 @@ def simular(
         gen = genericos(esc, tren.x_m, tren.v_ms, a_medida, tren.palanca, embarque)
         lectura = Lectura(seq, t, a_canonicos(gen, piezas.campos), {}, respuesta)
         memoria, orden, traza = paso(memoria, lectura, piezas)
+        if al_ciclo is not None:
+            al_ciclo(traza)
         modos[traza.decision.modo.value] += 1
         perdida = perdida or traza.envio is EstadoEnvio.PERDIDA
         if esc.jugador is not None and (tomada or tren.x_m >= esc.jugador[0]):

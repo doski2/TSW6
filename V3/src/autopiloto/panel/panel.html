@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V3 · panel</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f5f4f1; --surface-1: #fcfcfb; --border: #e2e0da; --grid: #ecebe7;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #77756f;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #6250d6;
+  --critical: #d03b3b; --ok: #1baf7a; --warn: #c98a12;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111110; --surface-1: #1a1a19; --border: #2e2e2b; --grid: #262624;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #96958c;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9;
+    --critical: #e66767; --ok: #199e70; --warn: #d9a03a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 40px; }
+header { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 15px; margin: 22px 0 8px; }
+.chip { border: 1px solid var(--border); border-radius: 999px; padding: 1px 10px; font-size: 12.5px;
+  background: var(--surface-1); color: var(--text-secondary); }
+.chip.ok { color: var(--ok); border-color: var(--ok); }
+.chip.mal { color: var(--critical); border-color: var(--critical); }
+.chip.manda { color: var(--s2); border-color: var(--s2); font-weight: 600; }
+.sub { color: var(--text-secondary); font-size: 12.5px; margin: 4px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 14px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.tile .k { color: var(--text-secondary); font-size: 12px; }
+.tile .v { font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tile .d { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.3em; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+.decision .modo { font-size: 18px; font-weight: 600; }
+.modo.frenar, .modo.parado { color: var(--s2); }
+.modo.emergencia { color: var(--critical); }
+.modo.ceder, .modo.sin_datos { color: var(--warn); }
+.modo.libre, .modo.vigilar { color: var(--s1); }
+.decision .motivo { color: var(--text-secondary); }
+.avisos { margin: 8px 0 0; padding: 0; list-style: none; }
+.avisos li { color: var(--warn); font-size: 13px; }
+.avisos li.mal { color: var(--critical); }
+.leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); margin: 2px 0 4px; }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda i { width: 14px; height: 0; border-top: 2px solid; display: inline-block; }
+.leyenda i.dash { border-top-style: dashed; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.grid line { stroke: var(--grid); }
+.eje line { stroke: var(--border); }
+.dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+td.n { text-align: right; }
+th { color: var(--text-secondary); font-weight: 600; }
+code { font-size: 11.5px; color: var(--text-muted); word-break: break-all; }
+.vacio { color: var(--text-muted); font-size: 13px; }
+.eventos { max-height: 320px; overflow-y: auto; }
+.eventos td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="titulo">V3 · panel</h1>
+    <span class="chip" id="agente">—</span>
+    <span class="chip" id="conexion">conectando…</span>
+  </header>
+  <p class="sub" id="sesion">Solo lectura: la configuración se cambia en los ficheros de cada capa.</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Qué decide el agente</h2>
+  <div class="card decision" id="decision"><span class="vacio">Sin datos todavía.</span></div>
+
+  <h2 id="titulo-frenada">Frenada</h2>
+  <div class="dos">
+    <div class="card">
+      <div class="leyenda"><span><i style="border-color:var(--s1)"></i>velocidad</span>
+        <span><i class="dash" style="border-color:var(--s2)"></i>velocidad objetivo</span>
+        <span><i class="dash" style="border-color:var(--text-muted)"></i>punto objetivo</span></div>
+      <div id="g-velocidad"><span class="vacio">Todavía no ha frenado.</span></div>
+    </div>
+    <div class="card">
+      <div class="leyenda"><span><i style="border-color:var(--s3)"></i>deceleración medida</span>
+        <span><i class="dash" style="border-color:var(--s2)"></i>pedida</span>
+        <span><i style="border-color:var(--s4)"></i>palanca (eje derecho)</span></div>
+      <div id="g-decel"><span class="vacio">Todavía no ha frenado.</span></div>
+    </div>
+  </div>
+
+  <div class="dos">
+    <div>
+      <h2>Paradas</h2>
+      <div class="card" id="paradas"><span class="vacio">Ninguna todavía.</span></div>
+    </div>
+    <div>
+      <h2>Eventos</h2>
+      <div class="card eventos" id="eventos"><span class="vacio">Ninguno todavía.</span></div>
+    </div>
+  </div>
+
+  <div class="dos">
+    <div>
+      <h2>Datos del juego</h2>
+      <div class="card" id="datos"></div>
+    </div>
+    <div>
+      <h2>Configuración</h2>
+      <div class="card" id="config"></div>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+const MPH = 0.44704;
+const $ = (id) => document.getElementById(id);
+const num = (x) => (typeof x === "number" && isFinite(x) ? x : null);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f = (x, dec = 1, unidad = "") => (num(x) === null ? "—" : x.toFixed(dec).replace(".", ",") + (unidad ? " " + unidad : ""));
+const mph = (ms, dec = 0) => (num(ms) === null ? "—" : f(ms / MPH, dec, "mph"));
+const metros = (m) => (num(m) === null ? "—" : Math.abs(m) >= 1000 ? f(m / 1000, 2, "km") : f(m, Math.abs(m) < 10 ? 1 : 0, "m"));
+const NOMBRES = {
+  velocidad_ms: ["velocidad", (x) => mph(x, 1)], aceleracion_ms2: ["aceleración", (x) => f(x, 2, "m/s²")],
+  limite_ms: ["límite", (x) => mph(x)], limite_siguiente_ms: ["límite siguiente", (x) => mph(x)],
+  dist_limite_m: ["al cartel siguiente", metros], dist_parada_m: ["a la parada (lejos)", metros],
+  dist_parada_cabeza_m: ["a la parada (cabeza)", metros], parar_aqui: ["parar aquí", (x) => (x === null ? "—" : x ? "sí" : "no")],
+  embarque_ok: ["embarque hecho", (x) => (x === null ? "—" : x ? "sí" : "no")], estacion: ["estación", (x) => esc(x ?? "—")],
+  mando_freno: ["palanca", (x) => f(x, 3)], pendiente_pct: ["pendiente", (x) => f(x, 1, "%")],
+};
+const MODOS = { libre: "libre", vigilar: "vigila", frenar: "frena", parado: "retiene parado", ceder: "cede",
+  emergencia: "EMERGENCIA", sin_datos: "sin datos" };
+
+function tile(k, v, d = "") {
+  return `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+}
+
+function pintarTiles(a) {
+  const d = a.datos, p = a.parada;
+  const sig = num(d.limite_siguiente_ms) !== null && num(d.limite_siguiente_ms) > 0
+    ? `siguiente ${mph(d.limite_siguiente_ms)} a ${metros(d.dist_limite_m)}` : "sin cartel siguiente";
+  const parada = num(p.dist_m) !== null ? metros(p.dist_m) : "—";
+  const dParada = [d.estacion, p.fuente].filter(Boolean).map(esc).join(" · ")
+    + (d.embarque_ok === true ? " · embarque hecho" : "");
+  $("tiles").innerHTML =
+    tile("Velocidad", mph(d.velocidad_ms, 1), f(d.velocidad_ms, 2, "m/s")) +
+    tile("Límite", mph(d.limite_ms), sig) +
+    tile("Parada", parada, dParada) +
+    tile("Palanca", f(a.palanca, 3), "pedida " + f(a.palanca_pedida, 3)) +
+    tile("Deceleración", f(a.decel_filtrada_ms2, 2, "m/s²"), "pedida " + f(a.a_pedida_ms2, 2, "m/s²")) +
+    tile("Ciclo", "#" + a.seq, `${f(a.ms, 1, "ms")} · latido ${f(a.latido_edad_s, 1, "s")}`);
+}
+
+function pintarDecision(a) {
+  const o = a.objetivo;
+  let obj = '<span class="vacio">Ningún objetivo.</span>';
+  if (o) {
+    obj = `<b>${esc(o.politica)}</b> ${esc(o.motivo)} — ir a ${mph(o.v_obj_ms)} en ${metros(o.distancia_m)}; ` +
+      `necesita ${num(o.a_nec_ms2) === null ? "∞" : f(o.a_nec_ms2, 2, "m/s²")}`;
+  }
+  const avisos = [];
+  for (const s of a.seguridad) avisos.push(["mal", `frena el sistema de seguridad: ${s}`]);
+  if (a.faltan.length) avisos.push(["", `falta para conducir: ${a.faltan.join(", ")}`]);
+  const fallos = Object.keys(a.fallos);
+  if (fallos.length) avisos.push(["", `campos que no llegan: ${fallos.join(", ")}`]);
+  if (a.envio === "perdida") avisos.push(["mal", `la orden no se confirma: ${a.motivo_envio}`]);
+  for (const p of a.propuestas) avisos.push(["", `${p.politica}: ${p.nota}`]);
+  $("decision").innerHTML =
+    `<div class="modo ${esc(a.modo)}">${esc(MODOS[a.modo] ?? a.modo)}</div>` +
+    `<div class="motivo">${esc(a.motivo)}</div><div>${obj}</div>` +
+    `<div class="sub">orden: ${esc(a.envio)}${a.motivo_envio ? " (" + esc(a.motivo_envio) + ")" : ""}</div>` +
+    (avisos.length ? `<ul class="avisos">${avisos.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("")}</ul>` : "");
+}
+
+// Una gráfica de líneas en SVG. series: [{xy: [[x, y]...], color, dash, derecha}]
+function grafica(series, o) {
+  const W = 560, H = 210, L = 44, R = o.yDer ? 40 : 12, T = 8, B = 26;
+  const xs = series.flatMap((s) => s.xy.map((p) => p[0]));
+  if (!xs.length) return '<span class="vacio">Sin puntos.</span>';
+  const xMax = Math.max(1, ...xs, ...(o.xMarca !== undefined ? [o.xMarca] : []));
+  const sx = (x) => L + (x / xMax) * (W - L - R);
+  const sy = (y, d) => { const [a, b] = d ? o.yDer : o.y; return T + (1 - (y - a) / (b - a)) * (H - T - B); };
+  let g = '<g class="grid">';
+  for (let i = 0; i <= 4; i++) {
+    const y = o.y[0] + ((o.y[1] - o.y[0]) * i) / 4, py = sy(y);
+    g += `<line x1="${L}" x2="${W - R}" y1="${py}" y2="${py}"/><text x="${L - 6}" y="${py + 4}" text-anchor="end">${f(y, o.decY ?? 0)}</text>`;
+    if (o.yDer) { const yd = o.yDer[0] + ((o.yDer[1] - o.yDer[0]) * i) / 4;
+      g += `<text x="${W - R + 6}" y="${py + 4}">${f(yd, 2)}</text>`; }
+  }
+  for (let i = 0; i <= 5; i++) {
+    const x = (xMax * i) / 5;
+    g += `<text x="${sx(x)}" y="${H - 8}" text-anchor="middle">${metros(x)}</text>`;
+  }
+  g += "</g>";
+  if (o.xMarca !== undefined) {
+    const px = sx(o.xMarca);
+    g += `<line x1="${px}" x2="${px}" y1="${T}" y2="${H - B}" stroke="var(--text-muted)" stroke-dasharray="4 3"/>`;
+  }
+  for (const s of series) {
+    const pts = s.xy.filter((p) => num(p[1]) !== null).map((p) => `${sx(p[0]).toFixed(1)},${sy(p[1], s.derecha).toFixed(1)}`);
+    if (pts.length) g += `<polyline fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="6 4"' : ""} points="${pts.join(" ")}"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.titulo)}">${g}</svg>`;
+}
+
+function pintarFrenada(fr) {
+  if (!fr || !fr.puntos.length) return;
+  const p = fr.puntos;
+  $("titulo-frenada").textContent = `Frenada ${fr.activa ? "en curso" : "anterior"}: ${fr.objetivo ?? "—"} (${fr.motivo})`;
+  const vMax = Math.max(5, ...p.map((q) => (num(q.v_ms) ?? 0) / MPH)) * 1.1;
+  const ultimo = p[p.length - 1];
+  $("g-velocidad").innerHTML = grafica([
+    { xy: p.map((q) => [q.x_m, num(q.v_ms) === null ? null : q.v_ms / MPH]), color: "var(--s1)" },
+    { xy: p.map((q) => [q.x_m, num(q.v_obj_ms) === null ? null : q.v_obj_ms / MPH]), color: "var(--s2)", dash: true },
+  ], { y: [0, Math.ceil(vMax / 10) * 10], titulo: "velocidad (mph) frente a lo recorrido",
+    xMarca: num(ultimo.x_obj_m) ?? undefined });
+  const aMax = Math.max(1, ...p.map((q) => Math.max(num(q.a_ms2) ?? 0, num(q.a_pedida_ms2) ?? 0))) * 1.1;
+  $("g-decel").innerHTML = grafica([
+    { xy: p.map((q) => [q.x_m, q.a_ms2]), color: "var(--s3)" },
+    { xy: p.map((q) => [q.x_m, q.a_pedida_ms2]), color: "var(--s2)", dash: true },
+    { xy: p.map((q) => [q.x_m, q.palanca]), color: "var(--s4)", derecha: true },
+  ], { y: [0, Math.ceil(aMax * 10) / 10], decY: 1, yDer: [0, 1], titulo: "deceleración (m/s²) y palanca" });
+}
+
+function pintarParadas(ps) {
+  if (!ps.length) return;
+  const filas = ps.map((p) => {
+    const e = num(p.error_m);
+    const lado = e === null ? "—" : `${f(Math.abs(e), 1, "m")} ${e > 0 ? "pasado" : "antes"}`;
+    return `<tr><td>${esc(p.hora)}</td><td>${esc(p.estacion ?? "—")}</td><td class="n">${lado}</td><td>${esc(p.conduce)}</td></tr>`;
+  }).join("");
+  $("paradas").innerHTML = `<table><tr><th>hora</th><th>estación</th><th>error</th><th>agente</th></tr>${filas}</table>`;
+}
+
+function pintarEventos(ev) {
+  if (!ev.length) return;
+  $("eventos").innerHTML = "<table>" + ev.map((e) => `<tr><td>${esc(e.hora)}</td><td>${esc(e.texto)}</td></tr>`).join("") + "</table>";
+}
+
+function pintarDatos(a, campos) {
+  const filas = Object.entries(NOMBRES).map(([n, [nombre, fmt]]) =>
+    `<tr><td>${nombre}</td><td class="n">${fmt(a ? a.datos[n] ?? null : null)}</td><td><code>${esc(campos[n] ?? "—")}</code></td></tr>`).join("");
+  $("datos").innerHTML = `<table><tr><th>dato</th><th>valor</th><th>campo del juego</th></tr>${filas}</table>`;
+}
+
+function pintarConfig(cfg) {
+  if (!cfg.length) { $("config").innerHTML = '<span class="vacio">Sin tren cargado.</span>'; return; }
+  $("config").innerHTML = "<table><tr><th>clave</th><th>valor</th><th>capa</th></tr>" + cfg.map((c) =>
+    `<tr><td>${esc(c.clave)}</td><td class="n">${esc(typeof c.valor === "number" ? f(c.valor, 3) : JSON.stringify(c.valor))}</td>` +
+    `<td>${esc(c.capa)}${c.fichero ? ` <code>${esc(c.fichero)}</code>` : ""}</td></tr>`).join("") + "</table>";
+}
+
+function pintar(e) {
+  const s = e.sesion;
+  $("titulo").textContent = s ? `V3 · ${s.tren}` : "V3 · panel";
+  $("sesion").textContent = s
+    ? `${s.clase} · contrato ${s.contrato} · build ${s.build}. Solo lectura: la configuración se cambia en los ficheros de cada capa.`
+    : "Esperando al tren (saludo del mod).";
+  const ag = $("agente");
+  ag.textContent = e.modo_agente || "—";
+  ag.className = "chip" + (e.modo_agente.startsWith("manda") ? " manda" : "");
+  const c = $("conexion"), edad = num(e.edad_s);
+  if (edad === null) { c.textContent = "sin ciclos todavía"; c.className = "chip"; }
+  else if (edad > 2) { c.textContent = `sin ciclos hace ${f(edad, 0, "s")}`; c.className = "chip mal"; }
+  else { c.textContent = "en vivo"; c.className = "chip ok"; }
+  if (e.ahora) { pintarTiles(e.ahora); pintarDecision(e.ahora); }
+  pintarFrenada(e.frenada);
+  pintarParadas(e.paradas);
+  pintarEventos(e.eventos);
+  pintarDatos(e.ahora, e.campos);
+  pintarConfig(e.config);
+}
+
+async function pedir() {
+  try {
+    const r = await fetch("/estado", { cache: "no-store" });
+    pintar(await r.json());
+  } catch (err) {
+    const c = $("conexion");
+    c.textContent = "sin conexión con el agente";
+    c.className = "chip mal";
+  }
+  setTimeout(pedir, 500);
+}
+pedir();
+</script>
+</body>
+</html>
