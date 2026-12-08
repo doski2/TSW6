@@ -26,6 +26,7 @@ corrige, el tren vuelve a coger velocidad, y vuelve a sonar.
 - Opciones: (1) dejarlo como está · (2) que V3 mantenga también la velocidad del ATC, con una política
   aparte del cartel y del ACSES.
 - *Recomendación:* probar antes el ATC en el juego; si en bajada el aviso se repite, la 2.
+- ✅ **Respondida (2026-12-09):** la 2 ([0012](decisiones/0012-seguridades-atc.md), enmienda). Por probar en el juego.
 
 ### L.2 Lo aplazado de [0012](decisiones/0012-seguridades-atc.md)
 

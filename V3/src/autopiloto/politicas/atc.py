@@ -1,10 +1,16 @@
-"""ATC: bajar a la velocidad que pide la cabina antes de que frene el sistema (ADR 0012).
+"""ATC: no pasar de la velocidad que pide la cabina y, si la baja, llegar a tiempo (ADR 0012).
 
 Es aparte del cartel y de la zona: la señal cambia lo que permite la cabina al pasarla, sin aviso
-previo en el HUD. Cuando el sistema dice que hay exceso, hay ``plazo_s`` para corregirlo. Pide una
-deceleración (no un punto): la que hace falta para llegar a ``límite − bajar_ms`` en lo que queda
-del plazo, entre la de confort y el máximo de servicio. Deja de proponer cuando el sistema da el
-exceso por corregido (M3A: 1 mph por debajo); el árbitro sigue con el andén o el cartel.
+previo en el HUD.
+
+**Mantener**, sin exceso: como la zona con el cartel. Por encima de ``límite + margen`` (0,5 mph)
+frena con la deceleración de confort hasta el límite, antes de que suene el aviso (M3A: a +1 mph).
+Entre el límite y el margen sigue la frenada, pero no la empieza.
+
+**Corregir**, con exceso: cuando el sistema dice que hay exceso, hay ``plazo_s`` para corregirlo.
+Pide una deceleración (no un punto): la que hace falta para llegar a ``límite − bajar_ms`` en lo que
+queda del plazo, entre la de confort y el máximo de servicio. Deja de proponer cuando el sistema
+da el exceso por corregido (M3A: 1 mph por debajo); el árbitro sigue con el andén o el cartel.
 
 No pulsa el reconocimiento (lo hace el jugador) y no para ante una señal en rojo.
 """
@@ -25,6 +31,8 @@ QUEDA_MIN_S = 0.5
 class PoliticaAtc:
     plazo_s: float
     bajar_ms: float
+    margen_ms: float
+    """Cuánto se deja pasar del límite antes de frenar para mantenerlo: menos que el aviso."""
     a_min_ms2: float
     a_max_ms2: float
     retardo_s: float
@@ -37,6 +45,7 @@ class PoliticaAtc:
         return PoliticaAtc(
             plazo_s=config.numero("tren.atc.plazo_s"),
             bajar_ms=config.numero("tren.atc.bajar_ms"),
+            margen_ms=config.numero("frenado.margen_zona_ms"),
             a_min_ms2=config.numero("fisica.decel_confort_juego_ms2"),
             a_max_ms2=config.numero("fisica.decel_max_servicio_ms2"),
             retardo_s=config.numero("fisica.tiempo_muerto_s") + config.numero("fisica.tau_s"),
@@ -49,7 +58,7 @@ class PoliticaAtc:
         if atc is None or v is None:
             return Propuesta(self.nombre, nota="sin velocidad de cabina")
         if not atc.exceso:
-            return Propuesta(self.nombre, nota="dentro de lo que permite el ATC")
+            return self._mantener(v, atc.limite_ms)
         v_obj = max(0.0, atc.limite_ms - self.bajar_ms)
         queda = self.plazo_s - RESERVA_S - max(atc.exceso_s, self.retardo_s)
         a = (v - v_obj) / max(queda, QUEDA_MIN_S)
@@ -61,5 +70,18 @@ class PoliticaAtc:
             motivo=f"la cabina pide {atc.limite_ms:.1f} m/s",
             holgura_ms=atc.limite_ms - v_obj,
             a_ms2=a,
+        )
+        return Propuesta(self.nombre, (objetivo,))
+
+    def _mantener(self, v: float, limite: float) -> Propuesta:
+        if v <= limite:
+            return Propuesta(self.nombre, nota="dentro de lo que permite el ATC")
+        objetivo = Objetivo(
+            self.nombre,
+            v_obj_ms=limite,
+            distancia_m=(v * v - limite * limite) / (2 * self.a_min_ms2),
+            motivo=f"mantener {limite:.1f} m/s de la cabina",
+            a_ms2=self.a_min_ms2,
+            mantener=v <= limite + self.margen_ms,
         )
         return Propuesta(self.nombre, (objetivo,))

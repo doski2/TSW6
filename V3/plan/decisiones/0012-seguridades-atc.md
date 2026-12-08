@@ -24,6 +24,8 @@
 2. **Frenar por el ATC** (`politicas/atc.py`), aparte del cartel y la zona: con exceso, baja a 2 mph menos
    de lo que pide dentro del plazo y suelta al corregirse. Si el andén o el cartel piden más, ganan ellos.
    El reconocimiento lo pulsa el jugador.
+   **Enmienda (2026-12-09, usuario; L.1):** sin exceso, V3 **mantiene** la velocidad de la cabina como la zona
+   el cartel: a +0,5 mph frena con la de confort hasta el límite, antes del aviso (+1 mph).
 3. **Cuando frena el sistema, V3 no manda nada.** Al soltar, si la palanca sigue donde la dejó V3 y el tren
    anda, V3 quita su freno; si la movió el jugador, es suya.
 

@@ -125,8 +125,17 @@ def _atc(v: float, limite: float = 20.0, exceso: bool = True, **medidas: object)
     return _mundo(velocidad_ms=v, otros=otros, **medidas)
 
 
-def test_atc_solo_frena_con_exceso_y_apunta_por_debajo() -> None:
-    assert ATC.proponer(_atc(20.3, exceso=False)).objetivos == ()
+def test_atc_sin_exceso_mantiene_la_velocidad_de_la_cabina() -> None:
+    assert ATC.proponer(_atc(20.0, exceso=False)).objetivos == ()
+    (o,) = ATC.proponer(_atc(20.1, exceso=False)).objetivos
+    assert o.mantener  # dentro del margen: alarga la frenada, no la empieza
+    (o,) = ATC.proponer(_atc(20.3, exceso=False)).objetivos
+    assert (o.v_obj_ms, o.a_ms2, o.mantener) == (20.0, pytest.approx(0.447), False)
+    sin_cabina = _mundo(velocidad_ms=20.3, otros={"atc_limite_ms": -1.0, "atc_exceso": False})
+    assert ATC.proponer(sin_cabina).objetivos == ()
+
+
+def test_atc_con_exceso_apunta_por_debajo() -> None:
     assert ATC.proponer(_mundo(velocidad_ms=25)).nota == "faltan atc_exceso, atc_limite_ms"
     (o,) = ATC.proponer(_atc(20.5)).objetivos
     assert o.v_obj_ms == pytest.approx(20 - 0.894) and o.a_ms2 == pytest.approx(0.447)

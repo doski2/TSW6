@@ -7,6 +7,21 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-09 (18) — V3 mantiene la velocidad del ATC (sin juego)
+
+**Hecho** (usuario; [0012](decisiones/0012-seguridades-atc.md), enmienda; cierra L.1): sin esperar al aviso, V3
+frena a +0,5 mph de lo que pide la cabina, hasta el límite. Aparte del cartel y del ACSES.
+
+**Simulador, 5 min:** en neutro y bajada (96 casos), de 1273 avisos a 2; con el conductor acelerando siempre
+(120), de 5403 a 22, pero frenando cada ~3 s: es lo peor, un jugador no insiste así. En bajada, de ~13 a ~22
+frenadas en 5 min, ninguna de menos de 1 s. En los logs, sin exceso, el tren nunca pasó de +1,3 mph: no
+habría frenadas falsas.
+
+**Siguiente — con juego:** bajada con el ATC por debajo del cartel, en neutro: no debe sonar. La consola dice
+«ATC: mantener …». Lo demás, en la sesión 17.
+
+---
+
 ## 2026-12-08 (17) — Cambio de cabina y freno de nieve en el log; sesiones `212448Z` y `215110Z`
 
 **En el juego, con nieve:**
@@ -27,6 +42,13 @@ y vuelve a empezar con el nuevo; la orden vieja no se aplica en la cabina nueva 
 
 **Siguiente — con juego** (reinstalar el puente y reiniciar el juego): cambio de cabina (la consola debe
 anunciar el coche nuevo) y nieve con el interruptor puesto: ¿se bloquean las ruedas con el freno a fondo?
+
+**Nieve y lluvia:** FACT: con nieve el juego da también `lluvia` = 1, y la adherencia del eje baja de 1,0 a 0,01;
+con −9 °C sin nieve sigue en 1,0. Falta una sesión solo con lluvia para saber si es igual.
+
+**Usuario (2026-12-08):** paradas muy bien, ±2 m basta; segundo tren, la **M7A** (T0 hecha:
+`trenes/m7a_mnr/NOTAS.md`); revisar uno a uno los documentos viejos antes de archivar (Fase 6); Fase 7,
+aplazada. `main` está al día con V3 (`3c086bb`).
 
 ---
 

@@ -224,6 +224,37 @@ def test_atc_baja_a_tiempo_y_suelta(v: float, atc: float, pendiente: float) -> N
     assert min(m.v_ms for m in r.muestras) > (atc - 3.5) * mph  # suelta, no sigue frenando
 
 
+@pytest.mark.parametrize("pendiente", [-0.8, -2.0])
+def test_atc_en_bajada_se_mantiene_sin_avisos(
+    monkeypatch: pytest.MonkeyPatch, pendiente: float
+) -> None:
+    """Sesión 20261208T212448Z: en neutro y bajada volvía a subir hasta el siguiente aviso."""
+
+    def sin_traccion(_v_ms: float) -> float:
+        return 0.0
+
+    monkeypatch.setattr("autopiloto.simulador.tren.traccion", sin_traccion)
+    mph = 0.44704
+    esc = Escenario(
+        "atc",
+        43 * mph,
+        ((0.0, 60 * mph),),
+        1e6,
+        pendiente_pct=pendiente,
+        duracion_max_s=200.0,
+        atc=((0.0, 45 * mph),),
+    )
+    excesos: list[bool] = []
+
+    def ver(traza: Traza) -> None:
+        assert traza.mundo.atc is not None
+        excesos.append(traza.mundo.atc.exceso)
+
+    r = simular(esc, PIEZAS, FISICA, al_ciclo=ver)
+    assert not any(excesos) and r.modos.get("frenar", 0) > 0
+    assert min(m.v_ms for m in r.muestras) > 42 * mph
+
+
 def test_atc_con_una_senal_antes_del_anden_para_en_el_punto() -> None:
     mph = 0.44704
     atc = ((0.0, 90 * mph), (1600.0, 30 * mph))

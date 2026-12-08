@@ -18,7 +18,7 @@ Fase 1  Arquitectura escrita (estructura, contrato, config) ✅ 2026-12-05
 Fase 2  Cimientos (repo, CI, arnés de replay, mod mínimo)  ✅ 2026-12-05
 Fase 3  Núcleo + M3A (iguala o mejora a V2 en A.5)        ✅ 2026-12-06
 Fase 5  Juego real: bucle cerrado y panel                 ← estamos aquí (antes que la 4)
-Fase 4  Segundo tren (Class 323) sin tocar el núcleo
+Fase 4  Segundo tren (M7A; después la Class 323) sin tocar el núcleo
 Fase 6  Retirada de V2 y legacy
 Fase 7+ Ampliaciones (hoja de ruta)
 ```
@@ -132,6 +132,9 @@ es de ella.
 
 ## Fase 4 — Segundo tren sin tocar el núcleo
 
+**Cambio (usuario, 2026-12-08):** el segundo tren es la **M7A**, de la misma ruta (para completar la Harlem
+Line); la 323, después. Lo que se sabe sin juego: [trenes/m7a_mnr/NOTAS.md](../trenes/m7a_mnr/NOTAS.md).
+
 Va **después de la Fase 5** (usuario, 2026-12-06: «quiero ver que funciona y cómo, porque con este
 tren tendremos más info que si hacemos otro sin probar nada aún»). Lo que se aprenda con la M3A en
 el juego entra en [tren-nuevo.md](../docs/tren-nuevo.md) antes de empezar la 323.
@@ -197,7 +200,8 @@ Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A
      agente lo arranca en `http://localhost:8765/` y un fallo del panel no lo para; demo con el
      simulador (`python -m autopiloto.panel`). Comparación entre sesiones (`panel/sesiones.py`,
      `GET /sesiones`): error de cada parada por sesión y por quién paró. Falta: verlo con el juego.
-  7. **Sesiones de salida:** 10 sesiones reales con A.5 cumplido.
+  7. **Sesiones de salida:** 10 sesiones reales con A.5 cumplido. Se cuentan todas las que tengan paradas,
+     buenas o malas, desde la 12 (`20261206T211346Z`; el usuario lo dejó a elección, 2026-12-08).
 - **Salida:** métricas de A.5 cumplidas en sesiones reales (p. ej. 10 sesiones, parada ±2 m ≥ 95 %).
 
 ## Fase 6 — Retirada
@@ -207,6 +211,8 @@ Se adelanta a la Fase 4 (usuario, 2026-12-06): primero ver V3 conduciendo la M3A
 - **Salida:** el repo contiene solo la base nueva (`V3/`, o en la raíz si se decide subirla).
 
 ## Fase 7+ — Hoja de ruta (ampliaciones)
+
+**Aplazada (usuario, 2026-12-08):** «dejarlas de lado por ahora».
 
 Orden tentativo. B.1 (2026-12-05): muchos trenes y rutas a largo plazo; cada uno entra como datos
 (0007). Por A.3, la v1 **solo frena**: todo lo de

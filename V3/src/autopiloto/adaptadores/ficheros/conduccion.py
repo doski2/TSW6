@@ -65,7 +65,8 @@ def _objetivo_texto(t: Traza) -> str:
     if o.politica == "zona":
         return f"zona: bajar a {mph(o.v_obj_ms)}"
     if o.politica == "atc":
-        return f"ATC: bajar a {mph(o.v_obj_ms + o.holgura_ms)}"
+        que = "bajar a" if o.holgura_ms > 0 else "mantener"
+        return f"ATC: {que} {mph(o.v_obj_ms + o.holgura_ms)}"
     # El del cartel, no el objetivo con su margen debajo (``holgura_ms``).
     return f"{o.politica} {mph(o.v_obj_ms + o.holgura_ms)} a {metros(o.distancia_m)}"
 
