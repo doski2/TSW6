@@ -13,7 +13,7 @@ el plan esté aprobado.
 > **Por dónde empezamos:** por el **mod Lua y su contrato**
 > ([decisiones/0002](decisiones/0002-empezar-por-el-mod-lua.md)). Revisión de lo que se hizo en V2:
 > [R-10](investigaciones/R-10-revision-mod-lua.md). Visión a largo plazo:
-> [documentacion/mod-lua.md](documentacion/mod-lua.md). Preguntas: [§ H](PREGUNTAS.md#h-mod-lua).
+> [documentacion/mod-lua.md](documentacion/mod-lua.md). Preguntas: [§ H](preguntas/h-k.md#h-mod-lua).
 
 ## Cómo está organizado
 

@@ -51,6 +51,9 @@ FACT (simulador, M3A, conductor que acelera hasta el límite vigente):
    no `emergencia`.
 5. **Zona**: por encima de `límite + margen`, volver **al límite** con la deceleración de confort
    (la distancia lleva sumado el retardo). Fuera `frenado.horizonte_zona_s`.
+   **Enmienda (2026-12-08):** pide la deceleración (`Objetivo.a_ms2`), no un punto: la distancia con el
+   retardo hacía alternar la palanca en cada ciclo (sesión `224017Z`). Ya frenando, sigue hasta el
+   límite (`Objetivo.mantener`).
 
 INFERENCE: los valores (`D_MIN_M`, `V_ARRASTRE_MS`, el modelo de conductor y su tracción) salen del
 simulador; se confirman en el juego (Fase 5).

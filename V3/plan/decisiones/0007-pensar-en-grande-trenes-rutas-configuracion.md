@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada (2026-12-05); punto 3 enmendado el 2026-12-06 (ver [Enmienda](#enmienda-2026-12-06-panel-solo-de-lectura-y-dos-logs))
 - **Fecha:** 2026-12-05
-- **Pregunta de origen:** [PREGUNTAS § J.1](../PREGUNTAS.md#j1-pensar-en-grande), A.4, B.1, D.4, D.5
+- **Pregunta de origen:** [PREGUNTAS § J.1](../preguntas/h-k.md#j1-pensar-en-grande), A.4, B.1, D.4, D.5
 - **Investigaciones relacionadas:** R-05, R-14
 - **Revisa:** [0003](0003-estructura-por-tren-y-familia.md) (añade las rutas y la configuración por
   capas; no la sustituye)

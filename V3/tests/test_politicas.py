@@ -28,7 +28,6 @@ def test_construir_da_las_cuatro_con_los_margenes_por_defecto() -> None:
     assert [p.nombre for p in construir(CONFIG)] == ["cartel", "zona", "anden", "atc"]
     assert (CARTEL.margen_ms, CARTEL.margen_m) == (0.447, 10.0)
     assert (ZONA.margen_ms, ZONA.a_ms2) == (0.22, 0.447)
-    assert ZONA.retardo_s == pytest.approx(1.45)
     assert (ANDEN.margen_m, ANDEN.retener_m) == (1.0, 10.0)
 
 
@@ -61,12 +60,15 @@ def test_cartel_con_limite_siguiente_0_no_es_un_cartel() -> None:
 def test_zona_pide_volver_al_limite_con_la_deceleracion_de_confort() -> None:
     (o,) = ZONA.proponer(_mundo(limite_ms=20, velocidad_ms=22)).objetivos
     assert o.v_obj_ms == 20
-    assert o.distancia_m == pytest.approx((22**2 - 20**2) / (2 * 0.447) + 22 * 1.45)
-    assert a_necesaria(22, o, 1.45) == pytest.approx(0.447)
+    assert not o.mantener
+    for retardo in (1.45, 0.9):  # suelto y ya frenando: pide lo mismo (sesión 224017Z)
+        assert a_necesaria(22, o, retardo) == pytest.approx(0.447)
 
 
-def test_zona_dentro_del_margen_no_propone() -> None:
-    p = ZONA.proponer(_mundo(limite_ms=20, velocidad_ms=20.2))
+def test_zona_dentro_del_margen_solo_mantiene_y_en_el_limite_no_propone() -> None:
+    (o,) = ZONA.proponer(_mundo(limite_ms=20, velocidad_ms=20.2)).objetivos
+    assert o.mantener
+    p = ZONA.proponer(_mundo(limite_ms=20, velocidad_ms=20.0))
     assert p.objetivos == () and p.nota == "dentro del límite"
 
 
@@ -148,10 +150,11 @@ PERFIL = PerfilArbitro.de_config(CONFIG)
 POLITICAS = construir(CONFIG)
 
 
-def _decidir(mundo: EstadoMundo) -> Modo:
+def _decidir(mundo: EstadoMundo, frenando: bool = False, cedida: bool = False) -> Modo:
     assert mundo.tren.v_ms is not None
     propuestas = [p.proponer(mundo) for p in POLITICAS]
-    d, _ = decidir(mundo.tren.v_ms, propuestas, Seguridad(), PERFIL, MemoriaArbitro())
+    memoria = MemoriaArbitro(frenando)
+    d, _ = decidir(mundo.tren.v_ms, propuestas, Seguridad(), PERFIL, memoria, cedida=cedida)
     return d.modo
 
 
@@ -171,3 +174,10 @@ def test_pasado_de_velocidad_en_la_zona_frena_en_cuanto_sale_del_margen() -> Non
     assert _decidir(_mundo(velocidad_ms=20.2, limite_ms=20.0)) is Modo.LIBRE
     assert _decidir(_mundo(velocidad_ms=20.3, limite_ms=20.0)) is Modo.FRENAR
     assert _decidir(_mundo(velocidad_ms=24.0, limite_ms=20.0)) is Modo.FRENAR
+
+
+def test_la_zona_ya_frenando_sigue_hasta_el_limite_salvo_si_la_lleva_el_jugador() -> None:
+    dentro = _mundo(velocidad_ms=20.1, limite_ms=20.0)
+    assert _decidir(dentro, frenando=True) is Modo.FRENAR
+    assert _decidir(dentro, frenando=True, cedida=True) is Modo.LIBRE
+    assert _decidir(_mundo(velocidad_ms=20.0, limite_ms=20.0), frenando=True) is Modo.LIBRE

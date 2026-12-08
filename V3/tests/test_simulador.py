@@ -143,6 +143,25 @@ def test_en_bajada_la_zona_solo_frena_si_se_pasa() -> None:
     assert not r.excede
 
 
+@pytest.mark.parametrize("mph", [10, 35, 60])
+@pytest.mark.parametrize("pendiente", [-0.8, -2.0, -3.0])
+def test_en_bajada_la_zona_no_da_tirones(mph: int, pendiente: float) -> None:
+    """Sesión 224017Z: a 10 mph frenaba y soltaba cada 0,1 s (en el simulador, 175 frenadas)."""
+    limite = mph * 0.44704
+    esc = Escenario(
+        "bajada", limite, ((0.0, limite),), 1e5, pendiente_pct=pendiente, duracion_max_s=120.0
+    )
+    r = simular(esc, PIEZAS, FISICA)
+    m = r.muestras
+    cambios = [
+        k for k in range(1, len(m)) if (m[k].modo == "frenar") != (m[k - 1].modo == "frenar")
+    ]
+    assert cambios and m[cambios[0]].modo == "frenar"
+    frenadas = [m[b].t_s - m[a].t_s for a, b in zip(cambios[::2], cambios[1::2], strict=False)]
+    assert frenadas and min(frenadas) > 1.5
+    assert not r.excede  # menos de 1 mph: ni el juego ni el ATC dan exceso
+
+
 def test_cartel_con_el_conductor_acelerando() -> None:
     esc = Escenario("cartel", 15.0, ((0.0, 22.35), (700.0, 15.65)), 1100.0)
     r = simular(esc, PIEZAS, FISICA)

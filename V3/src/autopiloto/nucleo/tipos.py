@@ -32,6 +32,8 @@ class Objetivo:
     a_ms2: float | None = None
     """Pide esta deceleración hasta ``v_obj_ms``, sin punto donde llegar (el plazo del ATC).
     Con ella ``distancia_m`` solo informa."""
+    mantener: bool = False
+    """Solo cuenta si V3 ya está frenando: alarga la frenada, no la empieza (histéresis)."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -130,6 +130,7 @@ def decidir(
     memoria: MemoriaArbitro,
     a_actual_ms2: float | None = None,
     pendiente_pct: float | None = None,
+    cedida: bool = False,
 ) -> tuple[Decision, MemoriaArbitro]:
     """La decisión de este ciclo y la memoria para el siguiente.
 
@@ -138,9 +139,13 @@ def decidir(
     entre frenar y soltar en cada ciclo). Si acelera, cuenta 0.
 
     ``pendiente_pct`` (+ sube): solo para sostener hasta parar; sin ella, llano.
+
+    ``cedida``: la palanca la lleva el jugador; un objetivo ``mantener`` no cuenta, porque no hay
+    frenada de V3 que alargar.
     """
     acciones = tuple(a for p in propuestas for a in p.acciones)
-    objetivos = [o for p in propuestas for o in p.objetivos]
+    sigue = memoria.frenando and not cedida
+    objetivos = [o for p in propuestas for o in p.objetivos if sigue or not o.mantener]
     if seguridad.frenando:
         quien = ", ".join(sorted(seguridad.activos))
         return Decision(Modo.CEDER, None, f"frena {quien}", acciones=acciones), MemoriaArbitro()
@@ -199,7 +204,8 @@ def decidir(
     if sostener is not None and (memoria.frenando or a_ahora < sostener[1]):
         e, pedida = sostener
         que = "sostiene hasta parar" if memoria.frenando else "vuelve a frenar para parar"
-        motivo = f"{e.objetivo.politica} {e.objetivo.motivo}".rstrip() + f": {que}"
+        quien = f"{e.objetivo.politica} {e.objetivo.motivo}".rstrip()
+        motivo = f"{quien}: {que}"
         return decision(Modo.FRENAR, pedida, motivo), MemoriaArbitro(frenando=True)
     if a > 0:
         return decision(Modo.VIGILAR, 0.0, quien), MemoriaArbitro()

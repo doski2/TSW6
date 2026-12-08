@@ -13,5 +13,13 @@
     "tsw_monitor.py"
   ],
   "extraPaths": [".", "V2", "scripts/tools"],
+  "executionEnvironments": [
+    {
+      "root": "V3",
+      "pythonVersion": "3.12",
+      "extraPaths": ["V3/src", "V3/.venv/Lib/site-packages"]
+    },
+    { "root": ".", "extraPaths": [".", "V2", "scripts/tools"] }
+  ],
   "exclude": [".venv", "__pycache__", "*.pyc", "**/node_modules", "**/.*", "archive"]
 }

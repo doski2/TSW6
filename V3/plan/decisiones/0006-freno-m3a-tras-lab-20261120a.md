@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada (2026-12-05)
 - **Fecha:** 2026-12-05
-- **Pregunta de origen:** [PREGUNTAS § J.2](../PREGUNTAS.md#j2-correcciones-a-la-0005-con-lo-medido-el-2026-12-05)
+- **Pregunta de origen:** [PREGUNTAS § J.2](../preguntas/h-k.md#j2-correcciones-a-la-0005-con-lo-medido-el-2026-12-05)
 - **Investigaciones relacionadas:** R-14
 - **Revisa:** [0005](0005-organizacion-tras-fase-l.md) I.2 e I.5 (no la sustituye: corrige tres
   valores con lo medido)

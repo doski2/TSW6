@@ -95,7 +95,7 @@ decidirlo.
 | Módulo Python (`src/`) | 400 líneas | 600 | partir el módulo (p. ej. métricas / CLI) |
 | Test Python | 400 líneas | 800 | partir por tema |
 | Fichero Lua del mod | 400 líneas | 800 | partir el módulo |
-| `plan/SESIONES.md` | 300 líneas | 600 | archivar los meses anteriores en `plan/sesiones/AAAA-MM.md` |
+| `plan/SESIONES.md` | 300 líneas | 600 | archivar los meses anteriores en `plan/sesiones/AAAA-MM.md` (si se llena, `AAAA-MM-b.md`) |
 | Otros `.md` (docs, plan, notas) | 400 líneas | 800 | archivar lo cerrado o partir el documento |
 | Episodios y fixtures de un tren (M5) | 20 MB | — (solo aviso) | recortar ventanas o quitar episodios repetidos |
 

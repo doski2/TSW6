@@ -41,7 +41,7 @@ Lo aprendido en la Fase L (2026-11-13/14 en el juego, 2026-11-20 analizando sin 
 
 ## Decisión
 
-**Aceptada (2026-11-20): opción 2**, los siete puntos. Cada punto se corresponde con una pregunta de [PREGUNTAS § I](../PREGUNTAS.md#i-organización-tras-la-fase-l):
+**Aceptada (2026-11-20): opción 2**, los siete puntos. Cada punto se corresponde con una pregunta de [PREGUNTAS § I](../preguntas/h-k.md#i-organización-tras-la-fase-l):
 
 1. **I.1 — Una sola familia de freno: la «curva de mando».** En lugar de `mando/muescas/` y
    `mando/analogico/` como código separado, un único modelo: **lista de puntos (posición del mando →

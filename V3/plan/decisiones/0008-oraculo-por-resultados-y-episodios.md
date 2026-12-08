@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada (2026-12-05)
 - **Fecha:** 2026-12-05
-- **Pregunta de origen:** [PREGUNTAS § K](../PREGUNTAS.md#k-el-oráculo-tras-r-02) (K.1–K.3)
+- **Pregunta de origen:** [PREGUNTAS § K](../preguntas/h-k.md#k-el-oráculo-tras-r-02) (K.1–K.3)
 - **Investigaciones relacionadas:** [R-02](../investigaciones/R-02-calidad-del-oraculo.md)
 - **Revisa:** [0001](0001-desde-cero-con-oraculo.md) (se mantiene «desde cero con V2 como oráculo»;
   cambia **cómo** se usa el oráculo)

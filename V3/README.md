@@ -1,10 +1,9 @@
 # TSW6 V3 — base nueva desde cero
 
-Aquí vive la versión nueva del proyecto, empezada desde cero. Estado: **Fase 2** (cimientos). Hay
-paquete Python (`src/autopiloto/`, aún vacío por capas), el lab Lua (`mods/TSW6Lab`) y la
-planificación (`plan/`).
+Aquí vive la versión nueva del proyecto, empezada desde cero. Estado: **Fase 5** (juego real con la
+M3A): V3 ya frena en el juego. Se arranca con `iniciar_v3.bat`.
 
-- [plan/](plan/README.md): planificación. Se empieza por [plan/PREGUNTAS.md](plan/PREGUNTAS.md).
+- [plan/](plan/README.md): planificación. Se empieza por [plan/SESIONES.md](plan/SESIONES.md).
 - V2 (`V2/tsw6v2/`) es el **oráculo**: la V3 tiene que reproducir sus decisiones sobre los mismos
   logs antes de mejorarlas ([decisión 0001](plan/decisiones/0001-desde-cero-con-oraculo.md)).
 

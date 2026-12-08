@@ -3,7 +3,7 @@
 - **Estado:** **aprobado** por el usuario (2026-12-05), con C1–C5 como se recomendaban (§ 11). Fase 1,
   segundo documento; cierra el paso **M0** de la hoja de ruta del mod.
 - **Fecha:** 2026-12-05
-- **Sale de:** [PREGUNTAS § H](../plan/PREGUNTAS.md#h-mod-lua) (H.1–H.12), [0002](../plan/decisiones/0002-empezar-por-el-mod-lua.md),
+- **Sale de:** [PREGUNTAS § H](../plan/preguntas/h-k.md#h-mod-lua) (H.1–H.12), [0002](../plan/decisiones/0002-empezar-por-el-mod-lua.md),
   [0004](../plan/decisiones/0004-el-mod-lee-todo-python-elige.md), [0005](../plan/decisiones/0005-organizacion-tras-fase-l.md)
   I.2–I.6, [estructura.md](estructura.md) (E1: identificadores en español) y el borrador
   [plan/documentacion/mod-lua.md](../plan/documentacion/mod-lua.md), que este documento sustituye en

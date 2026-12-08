@@ -55,7 +55,7 @@ lo que salga, se **vuelve a revisar la organización de V3** (0003/0004 pueden c
 - **Entregables:** respuestas a [PREGUNTAS.md](PREGUNTAS.md); ADR `Aceptada` para A.1–A.5, B.1–B.2,
   C.1, D.1–D.3, D.6 y H.1–H.4; investigaciones R-01, R-02 y R-10 cerradas (R-10 ✅ 2026-11-13).
 - **Salida:** sabemos qué producto hacemos, para qué trenes y con qué métricas de "sólido".
-- **Estado (2026-12-05): cerrada.** Resumen en [PREGUNTAS § J](PREGUNTAS.md#j-cierre-de-la-fase-0):
+- **Estado (2026-12-05): cerrada.** Resumen en [PREGUNTAS § J](preguntas/h-k.md#j-cierre-de-la-fase-0):
   0001 `Aceptada`; v1 solo frena con la base pensada en grande ([0007](decisiones/0007-pensar-en-grande-trenes-rutas-configuracion.md));
   uso personal; métricas de A.5; **M3A primero**. Solo queda G.1 sin respuesta (no bloquea).
 

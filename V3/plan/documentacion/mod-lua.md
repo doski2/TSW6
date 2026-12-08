@@ -6,7 +6,7 @@
 >
 > **Borrador para debate** (2026-11-13). Sale de la revisión
 > [R-10](../investigaciones/R-10-revision-mod-lua.md). Las preguntas abiertas están en
-> [PREGUNTAS § H](../PREGUNTAS.md#h-mod-lua). Cuando se cierren, este documento pasa a ser
+> [PREGUNTAS § H](../preguntas/h-k.md#h-mod-lua). Cuando se cierren, este documento pasa a ser
 > `V3/docs/contrato-mod.md` + `V3/docs/mod-lua.md`.
 
 ## Para qué existe el mod
