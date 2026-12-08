@@ -31,9 +31,9 @@ from autopiloto.nucleo.tipos import Seguridad
 TAU_FILTRO_S = 0.5
 """Filtro de primer orden de la deceleración: quita el ruido del HUD sin retrasarla mucho."""
 CERCA_PARADA_M = 150.0
-"""INFERENCE (0006: «dónde se cambia es UNKNOWN»): por debajo se usa la distancia desde la cabeza.
-Cerca de la parada las dos se diferencian en medio coche; desde lejos, la de la cabeza crece en
-las curvas. Por medir con capturas (R-14 § Falta)."""
+"""Por debajo se usa la distancia desde la cabeza. Medido (sesiones 11–13 de la M3A): a menos de
+200 m las dos se diferencian siempre en lo mismo (``centro_a_cabeza_m``); más lejos, la de la cabeza
+se desvía en las curvas (hasta 2 m a 300, decenas a partir de 500)."""
 V_ESTIMAR_PARADA_MS = 1.0
 """INFERENCE: por debajo, si el juego quita la distancia a la parada, se estima desde la última
 vista. Por encima (el tren ha arrancado) se olvida la parada."""
@@ -158,6 +158,8 @@ class PerfilMundo:
     """Posición del mando a fondo (``tren.json``), para ``sin_mando``."""
     neutro: float | None = None
     """Posición sin freno: dice hacia qué lado está el freno."""
+    centro_a_cabeza_m: float = 0.0
+    """``tren.json`` → ``parada``: lo que ``dist_parada_m`` mide de más que desde la cabeza."""
 
     @staticmethod
     def de_config(config: ConfigResuelta) -> "PerfilMundo":
@@ -166,11 +168,13 @@ class PerfilMundo:
         for x in cast("Sequence[object]", seguridad):
             s = _mapa(x)
             reglas.append(_regla(str(s["sistema"]), _mapa(s.get("detectar"))))
+        clave = "tren.parada.centro_a_cabeza_m"
+        centro = config.numero(clave) if config.tiene(clave) else 0.0
         if not config.tiene("tren.mandos"):
-            return PerfilMundo(tuple(reglas))
+            return PerfilMundo(tuple(reglas), centro_a_cabeza_m=centro)
         fondo = config.numero("tren.mandos.freno.fondo")
         neutro = config.numero("tren.mandos.freno.neutro")
-        return PerfilMundo(tuple(reglas), fondo, neutro)
+        return PerfilMundo(tuple(reglas), fondo, neutro, centro)
 
 
 @dataclass(frozen=True, slots=True)
@@ -231,10 +235,10 @@ def ver_pausa(m: Medidas, memoria: MemoriaMundo) -> Pausa:
 
 
 def seguir_parada(
-    m: Medidas, dt_s: float | None, vista: ParadaVista | None
+    m: Medidas, dt_s: float | None, vista: ParadaVista | None, centro_a_cabeza_m: float = 0.0
 ) -> tuple[Parada, ParadaVista | None]:
     """La parada de este ciclo y la que se recuerda (ver el docstring del módulo)."""
-    dist, fuente = elegir_distancia(m)
+    dist, fuente = elegir_distancia(m, centro_a_cabeza_m)
     actual = Parada(dist, fuente, m.parar_aqui, m.embarque_ok, m.estacion)
     v = m.velocidad_ms
     if dist is not None:
@@ -262,13 +266,17 @@ def filtrar(previo: float | None, nuevo: float | None, dt_s: float | None) -> fl
     return previo + alfa * (nuevo - previo)
 
 
-def elegir_distancia(m: Medidas) -> tuple[float | None, str | None]:
-    """0006: desde lejos ``dist_parada_m``; cerca, la de la cabeza si está."""
+def elegir_distancia(m: Medidas, centro_a_cabeza_m: float = 0.0) -> tuple[float | None, str | None]:
+    """0006: desde lejos ``dist_parada_m``; cerca, la de la cabeza si está.
+
+    A la de lejos se le quita ``centro_a_cabeza_m``: sin ello, al cambiar de una a otra faltaban de
+    golpe 12,75 m y V3 pedía un 10 % más de freno en cada parada (sesiones 11–13).
+    """
     lejos, cabeza = m.dist_parada_m, m.dist_parada_cabeza_m
     if cabeza is not None and (lejos is None or lejos <= CERCA_PARADA_M):
         return cabeza, "cabeza"
     if lejos is not None:
-        return lejos, "lejos"
+        return lejos - centro_a_cabeza_m, "lejos"
     return None, None
 
 
@@ -291,7 +299,7 @@ def actualizar(
         dt = 0.0  # el tren no avanza ni cambia su deceleración
     crudo = None if m.aceleracion_ms2 is None else -m.aceleracion_ms2
     decel = memoria.decel_ms2 if p.pausa else filtrar(memoria.decel_ms2, crudo, dt)
-    parada, vista = seguir_parada(m, dt, memoria.parada)
+    parada, vista = seguir_parada(m, dt, memoria.parada, perfil.centro_a_cabeza_m)
     atc, exceso_s = ver_atc(m, dt, memoria.exceso_s)
     activos = frozenset(r.sistema for r in perfil.reglas if r.frena(m, perfil.fondo, perfil.neutro))
     faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))

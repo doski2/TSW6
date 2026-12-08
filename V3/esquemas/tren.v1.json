@@ -85,6 +85,14 @@
         "bajar_ms": { "type": "number", "minimum": 0, "description": "cuánto por debajo de lo que pide" }
       }
     },
+    "parada": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^_": {} },
+      "properties": {
+        "centro_a_cabeza_m": { "type": "number", "minimum": 0, "maximum": 50, "description": "del punto desde el que el juego mide dist_parada_m a la cabeza del tren; por defecto 0" }
+      }
+    },
     "puertas": {
       "type": "object",
       "additionalProperties": false,

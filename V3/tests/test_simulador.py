@@ -1,6 +1,7 @@
 """Simulador de bucle cerrado (arquitectura.md § 7, A6) con la física de la M3A."""
 
 import math
+from itertools import pairwise
 
 import pytest
 
@@ -10,6 +11,7 @@ from autopiloto.herramientas.simulador import main
 from autopiloto.montaje import montar
 from autopiloto.nucleo.medidas import Medidas
 from autopiloto.nucleo.normalizar import normalizar
+from autopiloto.nucleo.traza import Traza
 from autopiloto.simulador.bateria import PRECISION_PARADA_M, andenes, correr
 from autopiloto.simulador.bucle import a_canonicos, simular
 from autopiloto.simulador.escenario import Escenario, Parada, desde_episodio, genericos
@@ -141,6 +143,20 @@ def test_en_bajada_la_zona_solo_frena_si_se_pasa() -> None:
     assert empieza  # la bajada lo pasa del límite: hay motivo
     assert all(m[k - 1].v_ms > m[k - 1].limite_ms + margen for k in empieza)
     assert not r.excede
+
+
+def test_al_cambiar_de_distancia_no_pide_mas_freno_de_golpe() -> None:
+    """Sesiones 11–13: a 150 m del andén lo pedido saltaba de 0,43 a 0,48 m/s²."""
+    trazas: list[Traza] = []
+    esc = Escenario("andén", 22.0, ((0.0, 22.5),), 900.0, Parada(800.0))
+    simular(esc, PIEZAS, FISICA, al_ciclo=trazas.append)
+    (salto,) = [
+        (a.decision.a_pedida_ms2, b.decision.a_pedida_ms2)
+        for a, b in pairwise(trazas)
+        if (a.mundo.parada.fuente, b.mundo.parada.fuente) == ("lejos", "cabeza")
+    ]
+    assert salto[0] is not None and salto[0] > 0.4
+    assert salto[1] == pytest.approx(salto[0], abs=0.01)
 
 
 @pytest.mark.parametrize("mph", [10, 35, 60])

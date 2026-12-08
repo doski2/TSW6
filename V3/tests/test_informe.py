@@ -45,7 +45,7 @@ def _llegada(carpeta: Path, v0: float = 15.0, a: float = 0.5, pasa_m: float = 1.
             "aceleracion_ms2": -a if frena and v > 0 else 0.0,
             "limite_ms": 26.8,
             "mando_freno": 0.55 if frena else 0.72,
-            "dist_parada_m": punto - x,
+            "dist_parada_m": punto - x + PIEZAS.perfil_mundo.centro_a_cabeza_m,
             "dist_parada_cabeza_m": punto - x,
             "parar_aqui": True,
         }

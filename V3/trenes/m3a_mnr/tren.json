@@ -24,5 +24,9 @@
     "bajar_ms": 0.894,
     "_doc": "0012: frena 8,0 s después del aviso (sesiones 172702Z, 211346Z y 224017Z); da el exceso por corregido 1 mph por debajo: se apunta a 2"
   },
+  "parada": {
+    "centro_a_cabeza_m": 12.75,
+    "_doc": "lo que dist_parada_m (centro del primer coche) pasa de dist_parada_cabeza_m: 12,75 m en todos los ciclos a menos de 200 m (sesiones 172702Z, 211346Z y 224017Z; 6 y 8 coches)"
+  },
   "puertas": { "lado": { "1": "izquierda", "2": "derecha" } }
 }

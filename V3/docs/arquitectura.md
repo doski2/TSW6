@@ -90,7 +90,8 @@ Junta las medidas en un `EstadoMundo` y añade lo que necesita memoria:
 
 - **Deceleración filtrada** (la del HUD tiene ruido) y velocidad con signo.
 - **Distancia a la parada** según 0006: `dist_parada_m` desde lejos y `dist_parada_cabeza_m`
-  cerca. El punto de cambio es un dato (por medir).
+  cerca (150 m). A la primera se le quita `tren.json` → `parada.centro_a_cabeza_m`: se mide desde el
+  centro del primer coche.
 - **Seguridad**: si un sistema del tren está frenando (regla de `tren.json` → `seguridad`, 0005 I.5),
   `seguridad.activa = "ATC/ACSES"`.
 - **Calidad**: campos ausentes o con error y antigüedad del ciclo. Si falta lo que necesita una

@@ -130,6 +130,9 @@ def simular(
             **genericos(esc, tren.x_m, tren.v_ms, a_medida, tren.palanca, embarque),
             **atc.genericos(t, tren.x_m, tren.v_ms),
         }
+        dist = gen.get("dist_parada_m")
+        if isinstance(dist, float):  # como el juego: desde el centro del primer coche
+            gen["dist_parada_m"] = dist + piezas.perfil_mundo.centro_a_cabeza_m
         lectura = Lectura(seq, t, a_canonicos(gen, piezas.campos), {}, respuesta)
         memoria, orden, traza = paso(memoria, lectura, piezas)
         if al_ciclo is not None:

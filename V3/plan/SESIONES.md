@@ -7,6 +7,31 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-08 (15) — Paso 5: medir y ajustar con las sesiones 11–13 (sin juego)
+
+**Arreglado: el salto de los 150 m.** En las 12 frenadas para un andén que cruzan esa distancia, V3 pedía
+de golpe un 10 % más (0,43 → 0,48 m/s²): pasaba de la distancia al centro del primer coche a la de la
+cabeza, 12,75 m menos. Ahora se descuenta desde lejos (enmienda de
+[0006](decisiones/0006-freno-m3a-tras-lab-20261120a.md)); en el simulador, 0,436 → 0,436. A.5: 198/198.
+
+**Medido y sin cambios** (la deuda que se paga, fuera de `deuda.md`):
+
+- **Órdenes:** 957 confirmadas en 1–2 ciclos, ningún reenvío.
+- **Corrección y ritmo del mando:** error medio por frenada casi siempre por debajo de 0,02 m/s²; rms
+  0,03–0,11 (simulador, 0,04–0,09).
+- **Respuesta del freno:** 10 % a 0,6–0,7 s y 63 % a 1,3–1,8 s (simulador, 0,7–0,8 y 1,4).
+- **Soltar:** τ ~1,5 s despacio; a más de 10 m/s, ~1 s. Se deja en 1,5.
+- **Parada `estimada`:** empieza a 0,10–0,14 m/s y solo avanza de 1 a 4 cm.
+
+**Medido y apuntado en la deuda:** a baja velocidad el tren frena menos que en `fisica.json` (por eso para a
+0,5 m y no a 0,9), y la palanca baila en los 2 últimos metros. No se tocan: V3 para a 0,2–0,8 m.
+
+El replay de las sesiones viejas ya no sale igual: el código ha cambiado desde entonces.
+
+**Siguiente:** lo de la sesión 14; además, mirar que la frenada no da un tirón a 150 m del andén.
+
+---
+
 ## 2026-12-08 (14) — Tirones de la zona y limpieza (sin juego)
 
 **Revisión de mantenimiento:** todo en verde, dependencias al día.
@@ -31,7 +56,7 @@ ya no choca en el simulador. Con el ATC por debajo, el aviso se repite → [PREG
 
 - **Con juego:** lo de la sesión 13 y, además, **bajar una cuesta en el límite sin tocar la palanca**: V3
   debe frenar unos segundos, soltar y repetir, sin tirones. Mirar si suena el ATC.
-- **Sin juego:** de la sesión 13, los puntos 2 (preguntar antes), 3 y 4; y responder L.1.
+- **Sin juego:** de la sesión 13, los puntos 2 (preguntar antes) y 4; y responder L.1.
 - **Falta un dato del usuario:** la versión del juego, para `trenes/m3a_mnr/NOTAS.md`.
 
 ---

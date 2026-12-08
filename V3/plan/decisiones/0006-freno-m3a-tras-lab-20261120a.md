@@ -48,6 +48,8 @@ servicios 508 y 308, 6 y 8 coches). Detalle en
      Solo vale cerca de la parada.
    - La política de andén usa `dist_parada_m` desde lejos y pasa a `dist_parada_cabeza_m` cerca de la
      parada. **Dónde se cambia es UNKNOWN**: se mide en la próxima captura (R-14 § Falta).
+     **Enmienda (2026-12-08):** medido en las sesiones 11–13. Por debajo de 200 m la diferencia es siempre
+     12,75 m: se cambia a 150 m y a `dist_parada_m` se le quitan (`tren.json` → `parada`).
    - `dist_parada_centro_m` desaparece (ya está en `campos.json` y `analisis_parada.py`).
 3. **Curva de mando (0005 I.1) con dos datos más**, ya en `trenes/m3a_mnr/fisica.json`:
    - `refuerzo_baja_v`: por debajo de `v_ms` (4 m/s), la deceleración se multiplica por `factor`

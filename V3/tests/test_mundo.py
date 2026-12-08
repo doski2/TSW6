@@ -111,12 +111,15 @@ def test_distancia_a_la_parada_segun_0006() -> None:
     assert elegir_distancia(pasado) == (-3, "cabeza")
     assert elegir_distancia(Medidas(0, dist_parada_m=80)) == (80, "lejos")
     assert elegir_distancia(Medidas(0)) == (None, None)
+    # La de lejos, desde el centro del primer coche: se pasa a la cabeza. La de la cabeza, tal cual.
+    assert elegir_distancia(lejos, 12.75) == (1987.25, "lejos")
+    assert elegir_distancia(cerca, 12.75) == (120, "cabeza")
 
 
 def test_mundo_completo_de_un_ciclo() -> None:
     mundo, _ = actualizar(normalizar(5, CICLO, CAMPOS), MemoriaMundo(), PERFIL)
     assert mundo.via.limite_siguiente_ms == 17.9 and mundo.via.senal_roja is True
-    assert mundo.parada.dist_m == 300.0 and mundo.parada.fuente == "lejos"
+    assert mundo.parada.dist_m == 300.0 - 12.75 and mundo.parada.fuente == "lejos"
     assert mundo.seguridad.activos == frozenset()
     assert mundo.calidad.faltan == frozenset()
 
@@ -132,7 +135,7 @@ def test_la_calidad_dice_lo_que_falta() -> None:
 def test_el_perfil_de_la_m3a_trae_el_acses_y_el_fondo() -> None:
     respaldo = ReglaSeguridad("ATC/ACSES", "demanda_freno", -4, sin_mando=True)
     regla = ReglaSeguridad("ATC/ACSES", "cabina_frena", True, respaldo=respaldo)
-    assert PerfilMundo((regla,), 0.27, 0.72) == PERFIL
+    assert PerfilMundo((regla,), 0.27, 0.72, 12.75) == PERFIL
 
 
 @pytest.mark.parametrize(
