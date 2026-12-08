@@ -70,6 +70,14 @@ function M.actor()
     return a, nil, pc
 end
 
+-- ¿Son el mismo objeto? UE4SS puede dar otra envoltura Lua del mismo UObject, así que «==» no vale.
+-- Si no se puede saber, true: mejor seguir con lo que hay que cambiar sin motivo.
+function M.mismo(a, b)
+    local ok, x, y = pcall(function() return a:GetAddress(), b:GetAddress() end)
+    if not ok or x == nil or y == nil then return true end
+    return x == y
+end
+
 -- Llama a una función con un único parámetro de salida (struct) y devuelve la tabla rellena.
 -- Es la forma que V2 usaba con GetDriverAidData y funcionaba.
 local function con_salida(obj, funcion)

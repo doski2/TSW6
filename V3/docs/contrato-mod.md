@@ -88,7 +88,7 @@ Cuando el jugador ya tiene tren (después de `InitGameState` y con el actor vál
 {
   "tipo": "saludo",
   "contrato": "3.2",
-  "build": "20261206m2e",
+  "build": "20261208m2f",
   "ue4ss": "4.0.0",
   "sesion": "20261205T091138Z",
   "clase": "RVM_NYH_MNR_M3a-A_C",
@@ -289,8 +289,8 @@ confirman en 1–2 ciclos.
 | --- | --- | --- |
 | Python deja de escribir `orden.json` | **Nada**: el último mando se queda; `latido.edad_s` crece (H.7, opción a) | Al volver, sigue; si `edad_s` > 2 s, lo anota |
 | Versión MAYOR distinta | Rechaza la `config` (evento `config_rechazada`) | No conduce; avisa con las dos versiones |
-| Cambio de partida o de tren | Evento `fin_partida`; nuevo `saludo` y catálogo con el tren nuevo; config vacía | Vuelve a empezar desde § 4 |
-| El actor deja de ser válido | Deja de leer y de escribir; evento `actor_invalido` | Deja de mandar órdenes |
+| Cambio de partida, de tren o de **cabina** (mira el coche del jugador cada 10 ciclos; con dos vistazos seguidos a otro, cambia) | Evento `fin_partida`; nuevo `saludo` y catálogo con el coche nuevo; config vacía: la que había en el disco no vale | Vuelve a empezar desde § 4; si había soltado, sigue suelto |
+| El actor deja de ser válido | Deja de leer y de escribir; evento `actor_invalido`; vuelve a esperar al tren | Deja de mandar órdenes |
 | `ciclo.json` ilegible o `seq` sin avanzar | — | Descarta y espera; si pasan más de 1 s, avisa |
 | Un campo da `error` en cada ciclo | Sigue leyendo los demás | Si un campo de una política activa falla, esa política se apaga y lo dice |
 
@@ -307,7 +307,7 @@ Una línea por evento, con `tipo: "evento"`, `evento`, `t` y lo propio de cada u
 | `catalogo` | Catálogo escrito (§ 4.2) |
 | `config_aplicada` / `config_rechazada` | Al leer una `config` (con `generacion` y `motivos`) |
 | `actor_invalido` | El tren ya no es válido |
-| `fin_partida` | `InitGameState` de una partida nueva |
+| `fin_partida` | `InitGameState` de una partida nueva, o cambio de cabina |
 | `error` | Excepción fuera de un campo concreto (con el texto del `pcall`) |
 
 Pocos por sesión: no van en el ciclo, para que `ciclo.json` siga siendo pequeño.

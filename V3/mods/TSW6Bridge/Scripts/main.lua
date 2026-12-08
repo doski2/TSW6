@@ -35,7 +35,7 @@ local puente = Puente.nuevo({
     reloj = os.clock,
     hora_utc = function() return os.date("!%Y-%m-%dT%H:%M:%SZ") end,
     info = {
-        build = cfg.BUILD, ue4ss = nil, max_campos = cfg.MAX_CAMPOS,
+        build = cfg.BUILD, ue4ss = nil, max_campos = cfg.MAX_CAMPOS, mirar_cabina = cfg.MIRAR_CABINA_CICLOS,
         reaplicar_max = cfg.REAPLICAR_MAX, reaplicar_tolerancia = cfg.REAPLICAR_TOLERANCIA,
     },
     catalogo = cfg.CATALOGO and function(u, actor, pc) return catalogo.construir(u, actor, {}, lab, pc) end or nil,
@@ -57,11 +57,17 @@ local function en_juego(fn, nombre)
     end)
 end
 
--- Bucle del ciclo: se rehace si la config cambia el periodo.
+local esperar_tren
+
+-- Bucle del ciclo: se rehace si la config cambia el periodo. Si el puente se para (cambio de cabina
+-- o el coche deja de existir), se vuelve a esperar al tren.
 local function arrancar_ciclo()
     local periodo = puente:periodo_ms()
     LoopAsync(periodo, function()
-        if not puente.activo then return true end
+        if not puente.activo then
+            esperar_tren()
+            return true
+        end
         if puente:periodo_ms() ~= periodo then
             arrancar_ciclo()
             return true
@@ -73,7 +79,7 @@ end
 
 -- Espera a que haya tren; entonces saludo, catálogo y ciclo.
 local esperando = false
-local function esperar_tren()
+function esperar_tren()
     if esperando then return end
     esperando = true
     local sesion = sesion_id()

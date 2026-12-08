@@ -63,6 +63,19 @@ describe("main.lua del puente (UE4SS de mentira)", function()
         assert.are.equal(1, json.decode(disco["ciclo.json"]).seq)
     end)
 
+    it("cambio de cabina: vuelve a esperar y saluda con el coche nuevo", function()
+        local g, disco, ue = cargar_main()
+        g.bucles[1].fn()
+        ue.actor_falso = setmetatable({ clase = "RVM_NYH_MNR_M3a-A_C" }, { __index = ue.actor })
+        local i = 0
+        while not g.bucles[2].fn() and i < 50 do i = i + 1 end
+        assert.are.equal(3, #g.bucles) -- la espera nueva
+        assert.is_true(g.bucles[3].fn())
+        assert.matches("M3a%-A_C", disco["mod.jsonl"])
+        assert.are.equal(4, #g.bucles) -- un solo ciclo nuevo
+        assert.is_false(g.bucles[4].fn())
+    end)
+
     it("cambio de partida: fin_partida y vuelta a esperar el tren", function()
         local g, disco = cargar_main()
         g.bucles[1].fn()

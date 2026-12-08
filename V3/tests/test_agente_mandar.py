@@ -209,6 +209,36 @@ def test_otra_f8_le_devuelve_el_mando(tmp_path: Path) -> None:
     assert sum(x.get("evento") == "manda" for x in _conduccion(tmp_path)) == 2
 
 
+@pytest.mark.parametrize("pide", [F8, FICHERO])
+def test_al_cambiar_de_cabina_lo_soltado_sigue_suelto(tmp_path: Path, pide: Peticion) -> None:
+    mod = ModFalso(tmp_path / "puente")
+    agente, _ = _agente(tmp_path, mod, [None] * 20 + [pide] + [None] * 30 + [F8])
+    for _ in range(21):
+        agente.vuelta()
+    mod.pendientes.append(SALUDO)  # el mod vuelve a empezar con la otra cabina
+    mod.palanca = 0.72
+    for _ in range(30):
+        agente.vuelta()
+    assert agente.sesion is not None and not agente.sesion.mandando and mod.palanca == 0.72
+    for _ in range(30):
+        agente.vuelta()
+    assert agente.sesion.mandando is (pide is F8)  # solo la tecla tiene vuelta
+    assert (mod.palanca < 0.72) is (pide is F8)
+    agente.cerrar()
+
+
+def test_al_cambiar_de_cabina_mandando_sigue_mandando(tmp_path: Path) -> None:
+    mod = ModFalso(tmp_path / "puente")
+    agente, _ = _agente(tmp_path, mod)
+    for _ in range(20):
+        agente.vuelta()
+    mod.pendientes.append(SALUDO)
+    for _ in range(20):
+        agente.vuelta()
+    assert agente.sesion is not None and agente.sesion.mandando
+    agente.cerrar()
+
+
 def test_tras_el_fichero_la_f8_no_devuelve_el_mando(tmp_path: Path) -> None:
     for i, pide in enumerate(([FICHERO, F8], [F8, FICHERO, F8])):  # también ya soltada por F8
         mod = ModFalso(tmp_path / f"puente{i}")

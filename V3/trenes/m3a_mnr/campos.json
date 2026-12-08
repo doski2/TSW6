@@ -60,5 +60,8 @@
   "cabina_supresion": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsInSuppresion",
   "cabina_decel_valida": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsDecelerationRateValid",
   "cabina_frena": "BP_NYH_MNR_M3A_ACSES_ATC_V5.Property.bIsTemporaryBrakingEnforced",
-  "boton_reconocer": "Acknowledge.Property.CurrentInputValue"
+  "boton_reconocer": "Acknowledge.Property.CurrentInputValue",
+  "_nieve": "Solo para el log: el interruptor de freno de nieve y lo que hace en la simulación (sesión 17)",
+  "freno_nieve": "SnowBrake.Property.CurrentOutputValue",
+  "freno_nieve_sim": "Simulation/SnowBrake.Result"
 }

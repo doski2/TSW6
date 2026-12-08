@@ -7,6 +7,29 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-08 (17) — Cambio de cabina y freno de nieve en el log; sesiones `212448Z` y `215110Z`
+
+**En el juego, con nieve:**
+
+- **Cartel sin doble frenada: confirmado** en los dos en que frenó V3 (35 y 60: entra a 34,2 y 58,9 mph).
+- **ATC:** bien los avisos de 45 y 15. En el de **30** (22:39:05) V3 pidió el máximo (0,91), las ruedas se
+  bloquearon, la velocidad del HUD cayó a 0 y V3 soltó con el tren a 40 mph; el sistema frenó 11 s después
+  del aviso y se volvieron a bloquear. Con `velocidad_caja_ms` se veía bien.
+- **Cabina:** al cambiar, el mod seguía leyendo el coche del principio (0 mph, palanca 0, ATC apagado).
+- Andén a 4 mph: 1,1 m antes. Sin probar: zona en bajada y andén a velocidad normal.
+
+**Usuario:** no usar la velocidad de la caja por ahora (hay que pensar en los demás trenes); antes, probar
+si el interruptor de nieve de la M3A evita el bloqueo.
+
+**Hecho sin juego:** build `20261208m2f` (contrato 3.2, igual): mira cada ~1 s en qué coche está el jugador
+y vuelve a empezar con el nuevo; la orden vieja no se aplica en la cabina nueva y lo soltado sigue suelto.
+`campos.json` registra `freno_nieve` y `freno_nieve_sim`, solo para el log.
+
+**Siguiente — con juego** (reinstalar el puente y reiniciar el juego): cambio de cabina (la consola debe
+anunciar el coche nuevo) y nieve con el interruptor puesto: ¿se bloquean las ruedas con el freno a fondo?
+
+---
+
 ## 2026-12-08 (16) — Cartel: no vuelve a apretar al final; sesión corta con nieve
 
 **Sesión `20261208T204210Z`** (5,8 min, nieve, una frenada: cartel de 50 a 35): 14 s bien y entra a 33,6 mph,

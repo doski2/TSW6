@@ -62,7 +62,7 @@ local function montar(opts)
         lectura = lectura,
         actor = function()
             if opts.sin_tren then return nil, "sin controlador" end
-            return ue.actor, nil, {}
+            return ue.actor_actual or ue.actor, nil, {}
         end,
         escribir = function(comp, modo, v)
             if opts.falla_escritura then return nil, "SetCurrentInputValue: acceso denegado" end
@@ -351,6 +351,50 @@ describe("puente: config mala y casos raros", function()
         assert.is_true(p:empezar("S2"))
         p:ciclo()
         assert.are.equal(1, d.json("ciclo.json").seq)
+    end)
+
+    it("cambio de cabina: para, y empieza con el coche nuevo sin la orden del viejo", function()
+        local p, d, ue, _, escritas = montar()
+        p:empezar("S")
+        con_config_y_orden(d)
+        p:ciclo()
+        local n = #escritas
+        assert.is_true(n > 0)
+        ue.actor_actual = { clase = "RVM_NYH_MNR_M3a-A_C", MasterController = { CurrentInputValue = 0.72 },
+                            hud = { HUD_GetSpeed = { ["Speed (ms)"] = 3 } } }
+        local vueltas = 0
+        while p:ciclo() and vueltas < 50 do vueltas = vueltas + 1 end
+        assert.is_true(vueltas <= 20) -- ~2 s
+        assert.is_false(p.activo)
+        assert.are.equal(1, #d.eventos("fin_partida"))
+
+        assert.is_true(p:empezar("S2"))
+        assert.are.equal("RVM_NYH_MNR_M3a-A_C", p.clase)
+        n = #escritas
+        p:ciclo()
+        assert.are.equal(n, #escritas) -- config.json y orden.json siguen en el disco: no valen
+        assert.are.equal(0.72, ue.actor_actual.MasterController.CurrentInputValue)
+
+        local c, o = json.decode(fixture_texto("config_m3a.json")), json.decode(fixture_texto("orden.json"))
+        c.generacion, o.config, o.id = 2, 2, o.id + 1
+        d.fs.escribir("config.json", json.encode(c))
+        d.fs.escribir("orden.json", json.encode(o))
+        p:ciclo()
+        assert.are.equal(0.45, ue.actor_actual.MasterController.CurrentInputValue)
+    end)
+
+    it("fuera de cabina o un solo vistazo a otro coche: sigue con el suyo", function()
+        local opts = {}
+        local p, d, ue = montar(opts)
+        p:empezar("S")
+        opts.sin_tren = true
+        for _ = 1, 50 do assert.is_true(p:ciclo()) end
+        opts.sin_tren = nil
+        ue.actor_actual = {}
+        for _ = 1, 10 do assert.is_true(p:ciclo()) end
+        ue.actor_actual = nil
+        for _ = 1, 50 do assert.is_true(p:ciclo()) end
+        assert.are.equal(0, #d.eventos("fin_partida"))
     end)
 
     it("el periodo sale de la config", function()

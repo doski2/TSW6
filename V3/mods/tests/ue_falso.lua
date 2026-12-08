@@ -28,6 +28,7 @@ function M.nuevo(opts)
     local ue = { llamadas_sim = 0, actor = actor }
 
     function ue.valido(obj) return obj ~= nil end
+    function ue.mismo(a, b) return a == b end
     function ue.clase(a) return a and a.clase end
     function ue.componentes_mando(_)
         if opts.sin_mandos then return {}, "no encuentro la clase VirtualHIDComponent" end

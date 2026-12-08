@@ -31,6 +31,7 @@ end
 function Puente.nuevo(deps)
     local p = setmetatable({ deps = deps, activo = false }, Puente)
     p.capacidades = { familias = familias(), modos_escritura = MODOS, max_campos = deps.info.max_campos or 200 }
+    p.mirar_cabina = deps.info.mirar_cabina or 10
     p.reaplicar_max = deps.info.reaplicar_max or 5
     p.reaplicar_tolerancia = deps.info.reaplicar_tolerancia or 0.005
     return p
@@ -68,7 +69,13 @@ function Puente:empezar(sesion)
     if not actor or not d.ue.valido(actor) then return nil, err or "sin tren" end
     self.actor, self.pc, self.clase = actor, pc, d.ue.clase(actor)
     self.t0, self.seq, self.activo = d.reloj(), 0, true
-    self.config, self.gen_vista, self.ultimo_id, self.estado_orden, self.latido = nil, nil, nil, nil, nil
+    self.config, self.ultimo_id, self.estado_orden, self.latido = nil, nil, nil, nil
+    self.otra_cabina = 0
+    -- La config que ya estaba en el disco es de antes de este saludo: no vale. Si no, la orden de la
+    -- cabina vieja se aplicaría en la nueva. Python manda una generación nueva con cada saludo.
+    local texto = d.fs.leer("config.json")
+    local vieja = texto and json.decode(texto)
+    self.gen_vista = type(vieja) == "table" and vieja.generacion or nil
     self.ctx = { actor = actor, pc = pc, rt = d.ue.runtime(actor), comps = {}, tren = {} }
     self:planificar()
 
@@ -91,10 +98,24 @@ function Puente:empezar(sesion)
     return true
 end
 
--- Cambio de partida (InitGameState): se deja de leer y de escribir hasta el próximo empezar().
+-- Cambio de partida (InitGameState) o de cabina: se deja de leer y de escribir hasta el próximo empezar().
 function Puente:fin_partida()
     if self.activo then self:evento("fin_partida") end
     self.activo = false
+end
+
+-- ¿El jugador conduce ahora desde otro coche? Se exige verlo dos veces seguidas. Fuera de cabina
+-- (andando por el tren) no hay actor: se sigue con el de antes.
+function Puente:cambio_de_cabina()
+    if self.seq % self.mirar_cabina ~= 0 then return false end
+    local d = self.deps
+    local actor = d.actor()
+    if actor and d.ue.valido(actor) and not d.ue.mismo(actor, self.actor) then
+        self.otra_cabina = self.otra_cabina + 1
+    else
+        self.otra_cabina = 0
+    end
+    return self.otra_cabina >= 2
 end
 
 -- Lee config.json una vez. Una config mala se rechaza entera; la de antes sigue (o ninguna).
@@ -233,6 +254,10 @@ function Puente:ciclo()
     if not d.ue.valido(self.actor) then
         self.activo = false
         self:evento("actor_invalido")
+        return false
+    end
+    if self:cambio_de_cabina() then
+        self:fin_partida() -- contrato § 8: main.lua vuelve a empezar() con el coche nuevo
         return false
     end
     local a = d.reloj()

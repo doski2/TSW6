@@ -7,7 +7,7 @@ Carpeta ``%TEMP%\\TSW6BridgeV3\\``:
 - ``ciclo.json`` lo reescribe el mod en cada vuelta: si está a medias o ``seq`` no ha avanzado, se
   descarta y se espera al siguiente (regla 2).
 - ``mod.jsonl`` (saludo y eventos) crece; el mod lo vacía al empezar partida. Se lee desde donde se
-  quedó la última vez; si encoge, se vuelve al principio.
+  quedó la última vez; si encoge o cambia la primera línea (otro saludo), se vuelve al principio.
 """
 
 import json
@@ -60,6 +60,7 @@ class TransporteFicheros:
     recuento: Recuento = field(default_factory=Recuento)
     _ultimo_seq: int | None = None
     _pos_mod: int = 0
+    _primera: bytes = b""
 
     def __post_init__(self) -> None:
         self.carpeta.mkdir(parents=True, exist_ok=True)
@@ -113,7 +114,9 @@ class TransporteFicheros:
             datos = ruta.read_bytes()
         except (FileNotFoundError, PermissionError):
             return []
-        if len(datos) < self._pos_mod:  # el mod lo ha vaciado: partida nueva
+        # El mod lo ha vaciado: partida o cabina nueva. Solo con el tamaño no basta: puede haber
+        # vuelto a crecer igual entre dos lecturas.
+        if len(datos) < self._pos_mod or not datos.startswith(self._primera):
             self._pos_mod = 0
             self._ultimo_seq = None
         nuevo = datos[self._pos_mod :]
@@ -121,6 +124,7 @@ class TransporteFicheros:
         if fin < 0:
             return []
         self._pos_mod += fin + 1
+        self._primera = datos[: datos.index(b"\n") + 1]
         salida: list[Mensaje] = []
         for linea in nuevo[: fin + 1].decode("utf-8", errors="replace").splitlines():
             if not linea.strip():

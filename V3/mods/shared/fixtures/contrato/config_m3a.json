@@ -172,6 +172,12 @@
       "nombre": "Simulation/BrakePad_1_1.BrakeMoisture"
     },
     {
+      "nombre": "Simulation/SnowBrake.Result"
+    },
+    {
+      "nombre": "SnowBrake.Property.CurrentOutputValue"
+    },
+    {
       "nombre": "Tren.Coches",
       "lento": true
     },

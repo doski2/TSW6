@@ -154,6 +154,10 @@ class Agente:
     # ---------------------------------------------------------------- mensajes
 
     def _empezar(self, s: Saludo) -> None:
+        # Si ya había soltado, sigue suelto en la cabina nueva. Antes de cerrar, que también suelta.
+        previa = self.sesion
+        suelto = previa is not None and previa.soltada and not previa.retomar
+        con_vuelta = previa is not None and previa.con_vuelta
         self.cerrar()
         tren = tren_de_clase(s.clase, self.raiz)
         if tren is None:
@@ -177,13 +181,16 @@ class Agente:
         registro = Registro(carpeta, self.ahora(), cabecera)
         registro.tecnico(linea_config(cfg.valores, muescas))
         self.sesion = Sesion(s, tren, piezas, registro, self.generacion)
-        modo = "manda en cuanto el mod lea la config" if self.mandar else "solo mira"
+        if suelto:
+            self.sesion.soltada, self.sesion.con_vuelta = True, con_vuelta
+        manda = self.mandar and not suelto
+        modo = "manda en cuanto el mod lea la config" if manda else "solo mira"
         self._al_panel(lambda p: p.empezar(cabecera, cfg, piezas.campos, modo, carpeta))
         self.t.escribir_config(config_para(cfg, self.generacion))
         modo = (
             "MANDA EL FRENO cuando el mod aplique la config"
-            if self.mandar
-            else "SOLO MIRA: no toca la palanca"
+            if manda
+            else "SOLO MIRA: no toca la palanca" + (" (había soltado)" if suelto else "")
         )
         self.consola(
             f"{s.clase} → {tren} (contrato {s.contrato}, build {s.build}). {modo}. "

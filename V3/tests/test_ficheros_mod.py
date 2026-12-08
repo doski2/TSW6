@@ -87,6 +87,18 @@ def test_mod_jsonl_vaciado_por_partida_nueva(tmp_path: Path) -> None:
     assert t.leer_ciclo() is not None  # el seq vuelve a empezar: el mismo seq vale
 
 
+def test_mod_jsonl_de_otro_saludo_con_el_mismo_tamano(tmp_path: Path) -> None:
+    t = TransporteFicheros(tmp_path)
+    ruta = tmp_path / "mod.jsonl"
+    saludo = _fx("saludo.json")
+    ruta.write_text(_linea({**saludo, "sesion": "A"}), encoding="utf-8")
+    assert len(t.mensajes_nuevos()) == 1
+    ruta.write_text(_linea({**saludo, "sesion": "B"}), encoding="utf-8")
+    m = t.mensajes_nuevos()
+    assert len(m) == 1 and isinstance(m[0], Saludo) and m[0].sesion == "B"
+    assert t.mensajes_nuevos() == []
+
+
 def test_linea_invalida_se_cuenta_y_otra_version_para(tmp_path: Path) -> None:
     t = TransporteFicheros(tmp_path)
     ruta = tmp_path / "mod.jsonl"
