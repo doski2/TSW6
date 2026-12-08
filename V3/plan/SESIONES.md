@@ -7,6 +7,33 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-09 (19) — Panel universal y segundo cartel: acordado, sin código
+
+**Siguiente — empezar por aquí** (usuario, 2026-12-09), en este orden:
+
+1. **Panel, sin juego** (`src/autopiloto/panel/`): **sin pestañas, todo en una pantalla** (usuario), solo de lectura.
+   **Primero un borrador** para decidir con el usuario dónde va cada cosa; después, el código.
+   - **Base.** Para todos los trenes: velocidad y límite, próximos carteles (uno hoy,
+     con hueco para el segundo), semáforo, próxima parada, una frase grande con lo que hace V3 y una barra con
+     lo que viene (cartel, andén, dónde empieza a frenar). Avisos solo si el usuario tiene que actuar.
+   - **Seguridades según el tren,** con espacio reservado para las que vengan: el ATC sale solo si `tren.json` tiene la sección `atc`
+     (`config.tiene("tren.atc")`); las que vengan, igual. El ATC no se mezcla con los carteles.
+   - El semáforo solo informa: **V3 no frena ante un rojo**, y el panel debe decirlo.
+   - Lo que hay hoy (ciclo, campos del juego, configuración, sesiones): decidir en el borrador qué se queda.
+     **La aceleración (m/s²) se queda** (usuario): con ella ve cuánta velocidad coge cada tren en una bajada.
+   - Fluidez: ~5 lecturas por segundo (hoy 2), números suaves y redibujar solo lo que cambia.
+   - Se prueba con `python -m autopiloto.panel [--jugador]` y después en el juego.
+2. **Leer el segundo cartel y semáforo:** [R-16](investigaciones/README.md). Preparar sin juego la prueba, de
+   solo lectura; el usuario la hace en una zona con dos carteles seguidos.
+3. **Frenar con el segundo cartel:** hoy V3 solo ve el próximo, y con 60→45→20 no sabe del 20 hasta pasar el
+   45 (al usuario le suele pasar en la 323). INFERENCE: basta otro objetivo, porque el árbitro elige el que más
+   freno pide. Primero un 60→45→20 en el simulador. **Preguntar al usuario antes de tocar los carteles.**
+
+Lo pendiente con juego sigue en las sesiones 17 y 18. Otro día: los documentos viejos (empezar por `docs/v1`)
+y la M7A (que el usuario avise antes de cargar otro tren, para guardar `catalogo.json`).
+
+---
+
 ## 2026-12-09 (18) — V3 mantiene la velocidad del ATC (sin juego)
 
 **Hecho** (usuario; [0012](decisiones/0012-seguridades-atc.md), enmienda; cierra L.1): sin esperar al aviso, V3
