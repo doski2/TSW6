@@ -28,7 +28,37 @@ cabeza, 12,75 m menos. Ahora se descuenta desde lejos (enmienda de
 
 El replay de las sesiones viejas ya no sale igual: el código ha cambiado desde entonces.
 
-**Siguiente:** lo de la sesión 14; además, mirar que la frenada no da un tirón a 150 m del andén.
+**Docs:** `docs/` revisada contra el código y al día.
+
+**Siguiente — empezar por aquí** (junta lo pendiente de las sesiones 13–15):
+
+**Con juego** (`V3\iniciar_v3.bat`; el mod no cambia, no hay que reinstalarlo). Una sesión normal de
+30–45 min con la M3A, en seco, con andenes, alguna cuesta y señales. Anotar la hora de lo raro y pasar
+después los dos logs. En orden:
+
+1. **Antes de empezar:** apuntar la versión del juego (para `trenes/m3a_mnr/NOTAS.md`).
+2. **Andén a velocidad normal** (nuevo): a 150 m la frenada debe ser continua, sin apretar de golpe, y
+   parar a menos de 1 m. ¿Se nota algún tirón en los 2 últimos metros?
+3. **Cuesta abajo en el límite, sin tocar la palanca** (nuevo): frena unos segundos, suelta y repite; nada de
+   frenar y soltar seguido. ¿Suena el ATC?
+4. **ATC:** al sonar el aviso, pulsar Acknowledge y dejar la palanca. La consola dice «ATC: bajar a …» y V3
+   frena y suelta 1–2 mph por debajo. Mirar si el aviso se repite (PREGUNTAS L.1). Si hay un andén detrás,
+   sigue hasta parar en el punto.
+5. **Si frena el sistema:** V3 no manda; al soltar, con el tren en marcha, su palanca vuelve a neutro.
+6. **Si sobra tiempo:** tomar la palanca a media frenada, emergencia y recarga de aire.
+
+Solo mirar, sin tocar: el cartel fantasma (sesión 12) y el ACSES en un cartel con mucha bajada. F8 suelta.
+
+**Al volver con los logs** (sin juego): `herramientas.informe`; pedido antes y después de los 150 m; frenadas
+de la zona de menos de 1 s (no debe haber); excesos del ATC y qué hizo V3. Si todo va bien, cuenta
+para las 10 sesiones de salida (paso 7; propuesta: contar desde la 12, **a confirmar por el usuario**).
+
+**Sin juego:**
+
+1. **Debatir** L.1 (mantener o no la velocidad del ATC) y lo aplazado de 0012: ruedas bloqueadas, señal en
+   rojo, ACSES y hombre muerto. Con nieve, no probar hasta debatir las ruedas.
+2. **Carteles con poco que bajar y el jugador traccionando** (sesión 13): **preguntar antes de tocarlos.**
+3. **Deuda:** el baile de la palanca en los 2 últimos metros, solo si el usuario lo nota.
 
 ---
 
@@ -52,12 +82,7 @@ ya no choca en el simulador. Con el ATC por debajo, el aviso se repite → [PREG
 
 **Limpieza:** SESIONES y PREGUNTAS archivadas, `deuda.md` y README al día.
 
-**Siguiente — empezar por aquí:**
-
-- **Con juego:** lo de la sesión 13 y, además, **bajar una cuesta en el límite sin tocar la palanca**: V3
-  debe frenar unos segundos, soltar y repetir, sin tirones. Mirar si suena el ATC.
-- **Sin juego:** de la sesión 13, los puntos 2 (preguntar antes) y 4; y responder L.1.
-- **Falta un dato del usuario:** la versión del juego, para `trenes/m3a_mnr/NOTAS.md`.
+**Siguiente:** en la sesión 15.
 
 ---
 
@@ -73,29 +98,7 @@ política `atc` y ceder sin dejar el freno puesto. El simulador tiene ATC (`Esce
 
 **Usuario:** no mezclar los límites de velocidad con el ACSES; los carteles se quedan como están.
 
-**Siguiente — empezar por aquí:**
-
-**Con juego** (`V3\iniciar_v3.bat`; el mod no cambia, no hay que reinstalarlo). Pasar después los dos logs.
-
-1. **ATC** (lo primero, sin probar): al sonar el aviso, pulsar Acknowledge y dejar la palanca. La consola debe
-   decir «ATC: bajar a …», V3 frenar y soltar 1–2 mph por debajo. En llano llega si hay que bajar ≤ 12 mph.
-2. **Señal antes del andén:** frena por el ATC y sigue hasta parar en el punto.
-3. **Si frena el sistema:** V3 no manda; al soltar, con el tren en marcha, su palanca vuelve a neutro.
-4. **Tomar la palanca a media frenada** (paso 4), emergencia y recarga de aire.
-5. **En observación:** el cartel fantasma (sesión 12) y el ACSES en un cartel con mucha bajada (23:59).
-6. **Con nieve, solo tras debatir las ruedas bloqueadas:** comparar `velocidad_caja_ms` con la del HUD.
-7. **Sesiones normales:** hacen falta 10 con A.5 cumplido (paso 7); propuesta: contar desde la 12.
-
-**Sin juego:**
-
-1. **Tirones de la zona** (23:43, a 10 mph frena y suelta cada 0,1 s): `zona` cuenta el retardo con el freno
-   suelto y el árbitro, ya frenando, otro menor. `Objetivo.a_ms2` lo arreglaría.
-2. **Carteles con poco que bajar y el jugador traccionando** (479 y 971 s): V3 llega al fondo (0,27) y suelta
-   de golpe. Mirar si es del mismo tipo la doble frenada del cartel de 10 mph (sesión 12). El usuario dijo
-   que los carteles se quedan como están: **preguntar antes de tocarlos.**
-3. **Paso 5, medir y ajustar** con las sesiones 11–13 y repasar `deuda.md`.
-4. **Debatir lo aplazado de 0012:** ruedas bloqueadas, señal en rojo, ACSES y hombre muerto.
-5. **Limpieza:** archivar las secciones cerradas de `PREGUNTAS.md`.
+**Siguiente:** en la sesión 15.
 
 **Ramas (revisadas el 2026-12-07):** el trabajo está en `v3/plan-mod-y-m3a`, sin nada atrasado respecto a
 `main` y con ~95 commits por delante. Las tres `copilot/*` de GitHub ya están en `main`.

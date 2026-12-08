@@ -109,16 +109,15 @@ Datos:
 | Episodios (5,1 MB, M3A)            | `trenes/<tren>/tests/episodios_v2/`   | en git; límite de arriba                          |
 | Línea base                         | `trenes/<tren>/linea_base_v2.json`    | se regenera solo con logs nuevos de V2            |
 | Capturas de lab                    | `trenes/<tren>/lab/`                  | en git solo las que respaldan un dato usado       |
-| Logs del agente V3 (desde la F3)   | `trenes/<tren>/logs/` (fuera de git)  | ver abajo                                         |
+| Logs del agente V3                 | `trenes/<tren>/logs/` (fuera de git)  | ver abajo                                         |
 
 - Los episodios y la línea base **se regeneran con las herramientas, nunca a mano**, en un commit
   aparte que diga por qué.
 - Cuando V2 deje de usarse, la línea base y los episodios se congelan como referencia histórica.
-- **Logs del agente:** con todos los campos del lab serían ~165 MB por hora (contrato-mod.md § 3).
-  Fuera de git no molestan al repositorio, pero sí al disco: cuando exista el registro (Fase 3) se
-  decide cuánto se guarda y si se comprime. Está apuntado en la deuda. Son **dos logs** (0007 §
-  Enmienda): el de conducción (pequeño, se guarda siempre) y el técnico (la `Traza` de cada ciclo,
-  grande: solo las últimas N sesiones).
+- **Logs del agente:** son **dos** (0007 § Enmienda). El de conducción (~2,4 MB por hora) se guarda
+  siempre; del técnico (la `Traza` de cada ciclo, comprimido, ~5–10 MB por hora) se guardan los 20
+  últimos (`registro.MANTENER_TECNICOS`). Los que sirvan para medir, copiarlos aparte antes de que
+  se borren.
 - **Ficheros del contrato en `%TEMP%`:** `ciclo.json` y `orden.json` se sobrescriben; `mod.jsonl`
   crece, pero el mod lo vacía al empezar partida (contrato-mod.md § 3).
 

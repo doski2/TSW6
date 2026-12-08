@@ -1,4 +1,4 @@
-# Contrato con el mod (versión 3.1)
+# Contrato con el mod (versión 3.2)
 
 - **Estado:** **aprobado** por el usuario (2026-12-05), con C1–C5 como se recomendaban (§ 11). Fase 1,
   segundo documento; cierra el paso **M0** de la hoja de ruta del mod.
@@ -13,7 +13,7 @@
   [R-14](../plan/investigaciones/R-14-datos-para-frenar.md).
 
 Qué se dicen el mod Lua (`TSW6Bridge`) y Python, en qué orden, por dónde y qué pasa cuando algo
-falla. No dice cómo está hecho el mod por dentro: eso irá en `docs/mod-lua.md`.
+falla. Cómo está hecho el mod por dentro: [TSW6Bridge](../mods/TSW6Bridge/README.md).
 
 ---
 
@@ -39,7 +39,8 @@ falla. No dice cómo está hecho el mod por dentro: eso irá en `docs/mod-lua.md
 - La versión del contrato es `MAYOR.MENOR`. Esta es la **3.2** (la 1 y la 2 son las de V2).
   **3.1** (2026-12-06, build `20261206m2d`): orden «suelto» (§ 7.1), probada en el juego.
   **3.2** (2026-12-06, build `20261206m2e`): `ciclo.orden.ejes.<eje>.antes` (§ 7.3,
-  [0011](../plan/decisiones/0011-el-jugador-toma-la-palanca.md)), por probar en el juego.
+  [0011](../plan/decisiones/0011-el-jugador-toma-la-palanca.md)), probada en el juego (sesiones 11 y
+  12: detecta al jugador al coger la palanca).
 - **MENOR** sube al añadir algo opcional (un campo en un mensaje, un modo de escritura nuevo). Quien
   lee ignora las claves que no conoce.
 - **MAYOR** sube al cambiar o quitar algo. Python **se niega a conducir** si la versión MAYOR del mod
@@ -86,8 +87,8 @@ Cuando el jugador ya tiene tren (después de `InitGameState` y con el actor vál
 ```json
 {
   "tipo": "saludo",
-  "contrato": "3.1",
-  "build": "20261205a",
+  "contrato": "3.2",
+  "build": "20261206m2e",
   "ue4ss": "4.0.0",
   "sesion": "20261205T091138Z",
   "clase": "RVM_NYH_MNR_M3a-A_C",
@@ -144,7 +145,7 @@ Python la escribe al recibir el `saludo`, con los datos del tren y de la configu
 ```json
 {
   "tipo": "config",
-  "contrato": "3.1",
+  "contrato": "3.2",
   "generacion": 1,
   "periodo_ms": 100,
   "lento_cada": 10,
@@ -277,9 +278,10 @@ lo sobrescribe al aplicar o reaplicar, así que `leido` no lo muestra. El mod no
 lo compara con el `leido` del ciclo anterior ([0011](../plan/decisiones/0011-el-jugador-toma-la-palanca.md)).
 Falta en el primer ciclo con config (aún no la tenía al empezar).
 
-Python considera una orden **confirmada** cuando `leido` coincide con `pedido` (con la tolerancia
-del eje, que está en `tren.json`). Si no se confirma en N ciclos, la reenvía con un `id` nuevo. N y
-la tolerancia son datos del tren (V2: ~120 ms y 3 reintentos, `AsyncCommandWriter`).
+Python considera una orden **confirmada** cuando `leido` coincide con `pedido` (con una
+tolerancia de 0,005). Si no se confirma en 8 ciclos, la reenvía con un `id` nuevo, 3 veces como mucho
+(`nucleo/envio.py`; C4 los preveía como datos del tren). Medido en las sesiones 11–13: todas se
+confirman en 1–2 ciclos.
 
 ## 8. Fallos y casos raros
 

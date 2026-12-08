@@ -4,7 +4,8 @@ Procedimiento por fases para añadir un tren a V3 sin improvisar. Sale de lo que
 (Fases L, 2 y 3; ADR [0005](../plan/decisiones/0005-organizacion-tras-fase-l.md),
 [0006](../plan/decisiones/0006-freno-m3a-tras-lab-20261120a.md),
 [0009](../plan/decisiones/0009-el-mod-cruza-las-muescas.md),
-[0010](../plan/decisiones/0010-arbitro-y-mando-tras-el-simulador.md)). La carpeta del tren está en
+[0010](../plan/decisiones/0010-arbitro-y-mando-tras-el-simulador.md),
+[0012](../plan/decisiones/0012-seguridades-atc.md)). La carpeta del tren está en
 [estructura.md § 3](estructura.md#3-carpeta-de-un-tren-trenesid).
 
 **Regla de oro:** un tren nuevo son **datos** (`trenes/<id>/`) y, como mucho, una **familia de
@@ -74,7 +75,8 @@ Lo que el árbitro, el mando y el simulador necesitan. Cada medida con **al meno
   (`embarque_ok`) y cuánto tarda.
 - **Herramientas:** `herramientas.analisis_parada`, `herramientas.horario` (si el servicio está en
   la base de V2).
-- **Guardar:** `campos.json` (los de parada), `NOTAS.md § Paradas`; lo que sea de la ruta (vías,
+- **Guardar:** `campos.json` (los de parada), `tren.json` → `parada.centro_a_cabeza_m` (lo que se llevan
+  las dos distancias cerca del punto; M3A, 12,75 m: sin él, V3 frena de más al cambiar de una a otra), `NOTAS.md § Paradas`; lo que sea de la ruta (vías,
   andenes raros), en `rutas/<id>/`.
 - **Hecha cuando:** la política `anden` tiene todos sus `necesita` y se sabe qué distancia usar cerca
   del punto.
@@ -84,18 +86,19 @@ Lo que el árbitro, el mando y el simulador necesitan. Cada medida con **al meno
 Para cada sistema (ACSES, AWS, TPWS, PZB, LZB, DSD, …), arquitectura.md § 6:
 
 - **Qué tipo es:** frena solo (→ `ceder`), impone un límite (→ política) o pide reconocer (→ acción).
-- **Cómo se detecta:** qué campo y qué valor, y cómo se distingue de que frene V3 (la M3A:
-  `BrakePos` −4 sin la palanca al fondo).
+- **Cómo se detecta:** qué campo y qué valor, y cómo se distingue de que frene V3. Mejor un
+  dato del propio sistema que deducirlo (la M3A: `cabina_frena`; con `BrakePos` había falsos, 0012).
 - **Cuándo salta:** provocarlo a propósito (por velocidad, por no reconocer) y medir el umbral, para
   poder simularlo.
-- **Guardar:** `tren.json § seguridad`, `NOTAS.md § Seguridad`; si pide reconocer, la acción y su
+- **Guardar:** `tren.json § seguridad` (y `atc`, si tiene señal de cabina), `NOTAS.md § Seguridad`; si pide reconocer, la acción y su
   mando.
 - **Hecha cuando:** cada sistema tiene regla de detección y una captura de cuando salta.
 
 ## T5. Paquete y familia (sin juego)
 
 - `tren.json`: identidad, `familias` (`mando`, `servicio`), `mandos` (control, modo `entrada` o
-  `peldaño`, neutro, fondo, `ritmo_por_s`), `seguridad`.
+  `peldaño`, neutro, fondo, `ritmo_por_s`), `seguridad`, `atc`,
+  `parada`.
 - **Familia de mando:** si el tren encaja en `curva`, nada que programar. Si no (escalones sin zona
   continua, freno de tren + independiente, dinámico separado), una familia nueva en
   `mando/<familia>/` con su `de_config`, su entrada en `montaje.FAMILIAS` y en el `enum` de

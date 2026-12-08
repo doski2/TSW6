@@ -28,8 +28,8 @@ configuración. Las dudas que salieron al escribirlo y sus respuestas están al 
    (0003, regla 3).
 5. **Herramientas comunes**, con el tren y la ruta como parámetro. Una herramienta exclusiva de un
    tren es la excepción y lleva el motivo escrito (0003, regla 4).
-6. **Los ficheros son la fuente de la configuración.** El panel los lee y escribe; no guarda nada
-   aparte (0007).
+6. **Los ficheros son la fuente de la configuración.** El panel solo lee (0007 §
+   Enmienda).
 7. **Todo fichero de datos tiene esquema y versión** y se valida al cargar. Un error de datos para
    con un mensaje claro; nunca se sustituye por un valor por defecto en silencio (0007).
 8. **Identificadores en español** (E1): carpetas, claves JSON, módulos, funciones y tipos. Solo
@@ -39,17 +39,19 @@ configuración. Las dudas que salieron al escribirlo y sus respuestas están al 
 
 ## 2. El árbol
 
-Leyenda: **hoy** = ya existe · **F2** = se crea en la Fase 2 · *(fuera de git)*.
+Leyenda: **hoy** = ya existe · **falta** = previsto, sin crear.
 
 ```text
 V3/
   README.md                 qué es y por dónde empezar                         hoy
-  AGENTS.md                 instrucciones únicas para asistentes de IA (F.4)   F2
+  AGENTS.md                 instrucciones únicas para asistentes de IA (F.4)   falta
   pyproject.toml            paquete Python 3.12+, ruff, pyright, pytest        hoy
-  docs/                     documentación definitiva                           hoy (este fichero)
+  docs/                     documentación definitiva                           hoy
     estructura.md           este documento
-    contrato-mod.md         contrato 3.0 con el mod (Fase 1, segundo)
-    arquitectura.md         capas, flujo de un tick, tipos (Fase 1, tercero)
+    contrato-mod.md         contrato 3.2 con el mod
+    arquitectura.md         capas, flujo de un ciclo, tipos
+    tren-nuevo.md           cómo se mete un tren
+    mantenimiento.md        qué se revisa y cuándo
   plan/                     planificación: preguntas, ADR, investigaciones      hoy
   esquemas/                 JSON Schema de cada fichero de datos                hoy
   config/
@@ -57,26 +59,29 @@ V3/
   src/autopiloto/           el paquete Python (E6)                              hoy
     nucleo/                 bucle de etapas, árbitro, tipos; no sabe de trenes
     config/                 carga, valida y resuelve las capas de configuración
-    politicas/              cartel, andén, semáforo/señal, emergencia
+    politicas/              cartel, zona, andén, ATC
     mando/curva/            «quiero −0,8 m/s²» → posición del mando (0005 I.1)
-    servicio/cercanias/     perfil de servicio: márgenes, precisión, regla de salida
+    servicio/cercanias/     perfil de servicio (aún vacío)
     adaptadores/            mod/ (IPC con TSW6Bridge), ficheros/ (logs, replay)
     agente/                 el agente en vivo: puente + config + núcleo + logs (`python -m autopiloto.agente`)
-    panel/                  panel web local (D.4)
+    panel/                  panel web local, solo lee (D.4)
+    simulador/              tren simulado y batería de A.5
+    montaje.py              une núcleo, políticas y familia de mando
     herramientas/           análisis y utilidades, con el tren como parámetro  hoy
   tests/                    tests del núcleo y del código común (pytest)       hoy
   mods/                     mods Lua de UE4SS                                   hoy
     shared/                 código común de los mods (JSON, nombres, texto)    hoy
     TSW6Lab/                laboratorio: catálogo y captura                    hoy
-    TSW6Bridge/             el mod de producción (Fase 2, parte del lab: 0005 I.6)
+    TSW6Bridge/             el mod de producción: lee y aplica el freno         hoy
     tests/                  tests busted                                        hoy
-  herramientas/             lab_instalar.ps1 (instala los mods; E3)            hoy
+  herramientas/             lab_instalar.ps1 (mods; E3), iniciar_v3.ps1        hoy
+  iniciar_v3.bat            arranca V3: agente y panel                          hoy
   trenes/
     indice.txt              prefijo de clase UE → id del tren                  hoy
     <id>/                   un tren (§ 3)                                       hoy (m3a_mnr)
   rutas/
-    indice.txt              cómo se reconoce cada ruta → id (E2, R-15)          F2
-    <id>/                   una ruta (§ 4)                                      F2
+    indice.txt              cómo se reconoce cada ruta → id (E2, R-15)          falta
+    <id>/                   una ruta (§ 4)                                      hoy (gct_mnr)
 ```
 
 Fuera de V3 y sin tocar: `V2/` (el oráculo, 0001), `tsw6/` (legacy) y `tsw_hud.db` (horarios, solo
@@ -95,21 +100,23 @@ UE con el id (ya existe y lo usa el lab).
 
 | Fichero o carpeta | Qué es | Quién lo escribe | Git | Hoy |
 | --- | --- | --- | --- | --- |
-| `tren.json` | Identidad, familias, mandos, seguridad | A mano, desde el catálogo | sí | falta |
-| `fisica.json` | Curva de freno, tiempos, deriva, máximos | A mano, con las herramientas | sí | ✅ borrador |
+| `tren.json` | Identidad, familias, mandos, seguridad | A mano, desde el catálogo | sí | ✅ |
+| `fisica.json` | Curva de freno, tiempos, deriva, máximos | A mano, con las herramientas | sí | ✅ |
 | `campos.json` | Nombre genérico → nombre canónico | A mano, desde el catálogo | sí | ✅ |
 | `muescas.json` | Muescas de cada palanca: zonas, puntos y bloqueos (0009). La carga comprueba con ellas la curva de `fisica.json` | `herramientas.muescas`, desde el catálogo | sí | ✅ |
-| `formaciones.json` | Lo que cambia por formación (6 u 8 coches…) | A mano, con lo medido | sí | falta |
+| `formaciones.json` | Lo que cambia por formación (6 u 8 coches…) | A mano, con lo medido | sí | ✅ |
 | `NOTAS.md` | Qué se sabe del tren y problemas conocidos | Claude y el usuario | sí | ✅ |
 | `lab/` | Qué captura el lab en este tren (`captura.txt`, `candidatos.txt`) | A mano | sí | ✅ |
 | `catalogo/` | Resumen del catálogo por versión del juego (0004) | Herramienta | sí | falta |
-| `tests/` | Episodios de sus logs y casos propios | Claude | sí | falta |
-| `tests/fixtures/` | Recortes de logs para los tests | Herramienta | sí | falta |
+| `linea_base_v2.json` | Cómo lo hacía V2 (0008) | `herramientas.linea_base` | sí | ✅ |
+| `tests/` | Episodios de sus logs y casos propios | Claude | sí | ✅ |
+| `tests/fixtures/` | Recortes de logs para los tests | Herramienta | sí | ✅ |
 | `investigacion/` | Sesiones del lab (catálogo completo y capturas) | El lab | *no* | ✅ |
-| `logs/` | Sesiones reales del agente | El agente | *no* | falta |
+| `logs/` | Sesiones reales del agente | El agente | *no* | ✅ |
 | `herramientas/` | Solo si algo es exclusivo de este tren, con motivo | Claude | sí | no hace falta |
 
-**`tren.json`** (esquema `tsw6-tren/1`), lo mínimo de la v1:
+**`tren.json`** (esquema `tsw6-tren/1`), lo principal (el completo,
+en `trenes/m3a_mnr/tren.json`):
 
 ```json
 {
@@ -119,21 +126,23 @@ UE con el id (ya existe y lo usa el lab).
   "clase_ue": "RVM_NYH_MNR_M3a",
   "familias": { "mando": "curva", "servicio": "cercanias" },
   "mandos": {
-    "freno": { "control": "MasterController", "neutro": 0.72, "fondo": 0.27 }
+    "freno": { "control": "MasterController", "modo": "entrada", "neutro": 0.72, "fondo": 0.27 }
   },
   "seguridad": [
-    { "sistema": "ACSES", "detectar": { "campo": "demanda_freno", "igual": -4, "sin_mando": true } }
+    { "sistema": "ATC/ACSES", "detectar": { "campo": "cabina_frena", "igual": true } }
   ],
+  "atc": { "plazo_s": 8.0, "bajar_ms": 0.894 },
+  "parada": { "centro_a_cabeza_m": 12.75 },
   "puertas": { "lado": { "1": "izquierda", "2": "derecha" } }
 }
 ```
 
 - `mandos` dice qué eje se escribe y sus límites. La v1 solo escribe el freno (A.3); el contrato
   admite cualquier eje (H.8).
-- `seguridad` es la 0005 I.5. Si un sistema es de la línea y no del tren, pasa a la ruta cuando haya
+- `atc`: lo que usa la política del ATC (0012). `parada`: 0006 § Enmienda.
+- `seguridad` es la 0005 I.5, revisada en 0012. Si un sistema es de la línea y no del tren, pasa a la ruta cuando haya
   una segunda ruta que lo necesite (0007).
-- `fisica.json` y `campos.json` siguen como están hoy (0005, 0006). Su esquema se escribe en la
-  Fase 2 a partir de los ficheros actuales.
+- Todos tienen su esquema en `esquemas/`.
 
 **`formaciones.json`** (esquema `tsw6-formaciones/1`): solo lo que cambia respecto a `fisica.json`.
 La formación se reconoce por lo que lee el lab al empezar (`Tren.Coches`, `Tren.MasaFormacion`).
@@ -179,7 +188,7 @@ Nueva con la 0007. Mismas reglas que un tren: datos, notas e investigación; nad
 ```
 
 - Los nombres de estación y vía son los del objetivo del HUD («North White Plains, vía 3»).
-- `ajuste_parada_m` es un ejemplo del tipo de ajuste que el panel dejaría cambiar (0007). No hay
+- `ajuste_parada_m` es un ejemplo de ajuste por vía. No hay
   ninguno medido todavía.
 - Cómo se sabe en qué ruta estamos es **UNKNOWN**: se investiga en el lab
   ([R-15](../plan/investigaciones/README.md#tabla)). Mientras, `tsw_hud.db` con el servicio y la
@@ -237,9 +246,8 @@ margen_parada_m = 1.0
 puerto = 8765
 ```
 
-**Qué se puede cambiar desde el panel:** lo marca el esquema de cada clave (`"panel": true`). Al
-empezar, solo los ajustes de usuario y los de estación y vía de una ruta. La física del tren se
-cambia en el fichero (0007).
+**Desde el panel no se cambia nada** (0007 § Enmienda): la configuración se cambia en los ficheros. El
+`"panel"` de `claves.json` queda por si algún día se puede.
 
 ## 6. Código: `src/autopiloto/`
 
@@ -247,16 +255,16 @@ Un único paquete instalable (D.3), Python 3.12+ con tipado estricto (D.1). Las 
 una sola dirección:
 
 ```text
-panel, herramientas ─► core ◄─ politicas, mando, servicio
-                        ▲
-adaptadores ────────────┘        config ─► (lo usan todos; no depende de nadie)
+agente, panel, herramientas ─► nucleo ◄─ politicas, mando, servicio
+                                 ▲
+adaptadores, simulador ──────────┘        config ─► (lo usan todos; no depende de nadie)
 ```
 
 - `nucleo/` define los tipos (`EstadoMundo`, `Objetivo`, `Orden`…) y el bucle de etapas (D.2). No
   importa nada de `politicas/`, `mando/`, `servicio/` ni `adaptadores/`: los recibe ya construidos.
 - `politicas/`, `mando/` y `servicio/` reciben la configuración resuelta; no leen ficheros.
 - `adaptadores/` es lo único que habla con el exterior (mod, disco).
-- El detalle va en `docs/arquitectura.md`.
+- El detalle, en [arquitectura.md](arquitectura.md); lo comprueba `lint-imports` en la CI.
 
 ## 7. Tests
 
@@ -264,7 +272,7 @@ adaptadores ────────────┘        config ─► (lo usa
 | --- | --- | --- |
 | `tests/` | Núcleo, políticas, familias y resolución de capas | pytest |
 | `trenes/<id>/tests/` | Episodios de los logs del tren y casos propios (línea base de V2, 0008) | pytest |
-| `mods/tests/` | Mods Lua con objetos UE simulados | busted (ya existe: 70 tests) |
+| `mods/tests/` | Mods Lua con objetos UE simulados | busted (125 tests) |
 
 `pytest` recoge `tests/` y `trenes/*/tests/` en una sola pasada, así un cambio que rompe otro tren
 se ve en el mismo PR (regla 4).
