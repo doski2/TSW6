@@ -7,6 +7,25 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-08 (16) — Cartel: no vuelve a apretar al final; sesión corta con nieve
+
+**Sesión `20261208T204210Z`** (5,8 min, nieve, una frenada: cartel de 50 a 35): 14 s bien y entra a 33,6 mph,
+pero suelta a 24 m y **vuelve a apretar a 18 m** (palanca a 0,37, 0,8 s) ya por debajo de 35. Pasó en 8
+carteles de 4 sesiones (también el de 10 mph de la sesión 12).
+
+**Arreglado sin juego** (usuario: sí; enmienda de [0010](decisiones/0010-arbitro-y-mando-tras-el-simulador.md),
+punto 6): ya al límite del cartel o por debajo, no empieza a frenar. Simulador, 180 llegadas en neutro: de
+87 con doble frenada a 7; con el conductor acelerando, 157 → 146. A.5: 198/198.
+
+**Nieve:** frena casi como en seco y sin patinar a 0,5 m/s²; el freno tarda ~2,2 s (una sola medida, venía
+traccionando). Sin probar: andén, zona en bajada y ATC.
+
+**Siguiente:** el usuario vuelve a este escenario, sin paradas: carteles (una sola frenada), bajada en el
+límite y ATC. El andén queda para otro. Lo demás, en la sesión 15. El replay de las sesiones con doble
+frenada ya no saldrá igual.
+
+---
+
 ## 2026-12-08 (15) — Paso 5: medir y ajustar con las sesiones 11–13 (sin juego)
 
 **Arreglado: el salto de los 150 m.** En las 12 frenadas para un andén que cruzan esa distancia, V3 pedía

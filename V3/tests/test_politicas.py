@@ -41,6 +41,15 @@ def test_cartel_llega_al_limite_siguiente_menos_el_margen() -> None:
     assert o.holgura_ms == pytest.approx(0.447)
 
 
+@pytest.mark.parametrize(("v", "mantener"), [(18.0, False), (17.9, True), (17.6, True)])
+def test_cartel_ya_en_su_limite_alarga_la_frenada_pero_no_la_empieza(
+    v: float, mantener: bool
+) -> None:
+    mundo = _mundo(velocidad_ms=v, limite_ms=26.8, limite_siguiente_ms=17.9, dist_limite_m=18)
+    (o,) = CARTEL.proponer(mundo).objetivos
+    assert o.mantener is mantener
+
+
 def test_cartel_que_sube_o_sin_datos_no_propone() -> None:
     p = CARTEL.proponer(_mundo(limite_ms=17.9, limite_siguiente_ms=26.8, dist_limite_m=800))
     assert p.objetivos == () and p.nota == "el límite siguiente no baja"

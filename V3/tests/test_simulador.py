@@ -185,6 +185,21 @@ def test_cartel_con_el_conductor_acelerando() -> None:
     assert max(m.v_ms for m in r.muestras) > 20.0  # el conductor sí ha acelerado antes
 
 
+def test_cartel_en_neutro_frena_una_sola_vez(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sesión 20261208T204210Z: ya bajo el límite nuevo, soltaba y volvía a apretar a 18 m."""
+
+    def sin_traccion(_v_ms: float) -> float:
+        return 0.0
+
+    monkeypatch.setattr("autopiloto.simulador.tren.traccion", sin_traccion)
+    mph = 0.44704
+    esc = Escenario("cartel", 50 * mph, ((0.0, 50 * mph), (900.0, 35 * mph)), 1300.0)
+    r = simular(esc, PIEZAS, FISICA)
+    modos = [m.modo for m in r.muestras]
+    assert sum(a != "frenar" and b == "frenar" for a, b in pairwise(modos)) == 1
+    assert r.v_cartel_ms is not None and r.v_cartel_ms <= 35 * mph
+
+
 @pytest.mark.parametrize("v0", [4.0, 6.0, 8.0])
 def test_en_subida_el_conductor_acelera_hasta_que_v3_frena(v0: float) -> None:
     """Antes dejaba de acelerar a 400 m: en subida y despacio el tren se paraba solo, lejos."""

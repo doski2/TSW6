@@ -54,6 +54,9 @@ FACT (simulador, M3A, conductor que acelera hasta el límite vigente):
    **Enmienda (2026-12-08):** pide la deceleración (`Objetivo.a_ms2`), no un punto: la distancia con el
    retardo hacía alternar la palanca en cada ciclo (sesión `224017Z`). Ya frenando, sigue hasta el
    límite (`Objetivo.mantener`).
+6. **Cartel (enmienda, 2026-12-08, aprobada por el usuario):** con el tren ya al límite del cartel o por
+   debajo, el objetivo es `mantener`: no empieza una frenada. Al soltar, el freno aún quita ~1 mph y V3
+   volvía a apretar sin necesidad (8 carteles en 4 sesiones).
 
 INFERENCE: los valores (`D_MIN_M`, `V_ARRASTRE_MS`, el modelo de conductor y su tracción) salen del
 simulador; se confirman en el juego (Fase 5).

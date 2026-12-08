@@ -119,7 +119,7 @@ class Politica(Protocol):
 
 | Política | Objetivo que propone | Datos |
 | --- | --- | --- |
-| `cartel` | Llegar al cartel siguiente a su límite (menos margen) | `limite_siguiente_ms`, `dist_limite_m` |
+| `cartel` | Llegar al cartel siguiente a su límite (menos margen); ya por debajo de él, no empieza a frenar | `limite_siguiente_ms`, `dist_limite_m` |
 | `zona` | No pasar del límite vigente (también en bajada): frena a +0,5 mph y vuelve al límite (0010) | `limite_ms`, `velocidad_ms` |
 | `atc` | Bajar a lo que pide la cabina dentro del plazo (ADR 0012) | `atc_limite_ms`, `atc_exceso` |
 | `anden` | Parar en el punto (v = 0 en `dist_parada`) y no salir hasta la regla de salida | `dist_parada_m`, `parar_aqui`, `embarque_ok` |
