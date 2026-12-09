@@ -10,12 +10,14 @@ from typing import Any
 import pytest
 
 from autopiloto.adaptadores.ficheros.conduccion import MemoriaConduccion, observar
+from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.carga import cargar
 from autopiloto.config.muescas import cargar_muescas
 from autopiloto.montaje import montar
+from autopiloto.nucleo.tipos import Evaluado, Objetivo
 from autopiloto.nucleo.traza import Traza
 from autopiloto.panel.__main__ import escenario
-from autopiloto.panel.estado import EstadoPanel
+from autopiloto.panel.estado import VERSION, EstadoPanel, PerfilPanel, falta_para_frenar
 from autopiloto.panel.servidor import Servidor
 from autopiloto.simulador.bucle import simular
 from autopiloto.simulador.tren import FisicaSim
@@ -53,19 +55,38 @@ def test_la_foto_es_json_valido_para_el_navegador(foto: Any) -> None:
     json.dumps(foto, allow_nan=False)  # sin Infinity ni NaN
 
 
-def test_la_foto_lleva_sesion_ahora_y_origen_de_los_datos(foto: Any) -> None:
+def test_la_foto_lleva_version_sesion_y_ahora(foto: Any) -> None:
+    assert foto["version"] == VERSION
     assert foto["sesion"] == CABECERA and foto["modo_agente"] == "demo" and foto["edad_s"] == 0
     claves: set[str] = set(foto["ahora"])
-    assert {"datos", "modo", "motivo", "palanca", "palanca_pedida", "envio"} <= claves
-    assert foto["campos"]["velocidad_ms"] == "Function.HUD_GetSpeed.Speed (ms)"
-    assert foto["campos"]["dist_limite_m"] == "DriverAid.Data.DistanceToNextSpeedLimit"  # de _cm
+    assert {"datos", "modo", "motivo", "palanca", "palanca_pedida", "envio", "avisos"} <= claves
+    assert {"aspecto_senal", "dist_senal_m"} <= set(foto["ahora"]["datos"])
+    assert "config" not in foto and "campos" not in foto  # panel 2: fuera de la pantalla
 
 
-def test_la_configuracion_dice_de_que_capa_sale(foto: Any) -> None:
-    filas: dict[str, Any] = {f["clave"]: f for f in foto["config"]}
-    assert filas["frenado.margen_parada_m"]["capa"] == "usuario"
-    assert filas["frenado.margen_parada_m"]["fichero"] == "usuario.toml"
-    assert filas["fisica.decel_max_servicio_ms2"]["capa"] == "tren"
+def test_la_palanca_va_de_neutro_a_fondo_del_tren(foto: Any) -> None:
+    assert foto["palanca"] == {"neutro": 0.72, "fondo": 0.27}
+
+
+def test_las_seguridades_salen_segun_el_tren(foto: Any) -> None:
+    seg = foto["ahora"]["seguridades"]
+    assert seg["atc"] is not None  # la M3A tiene ``atc`` en tren.json
+    assert [s["sistema"] for s in seg["sistemas"]] == ["ATC/ACSES"]
+    assert seg["sistemas"][0]["frena"] is False
+
+
+def test_un_tren_sin_atc_ni_seguridades_no_los_enseña() -> None:
+    perfil = PerfilPanel.de_config(ConfigResuelta(valores={"tren": {}}, origenes={}))
+    assert perfil.atc is False and perfil.sistemas == () and perfil.neutro is None
+
+
+def test_dónde_empezaría_a_frenar() -> None:
+    o = Objetivo("cartel", v_obj_ms=10.0, distancia_m=1000.0, margen_m=20.0)
+    p = PerfilPanel(a_inicio_ms2=0.5, retardo_s=2.0)
+    # (20² − 10²) / (2·0,5) = 300 m de frenada + 20 de margen + 20·2 de retardo = 360
+    assert falta_para_frenar(20.0, Evaluado(o, 0.1), p) == pytest.approx(640.0)
+    assert falta_para_frenar(9.0, Evaluado(o, 0.0), p) is None  # ya va por debajo
+    assert falta_para_frenar(20.0, None, p) is None
 
 
 def test_la_frenada_y_la_parada(foto: Any) -> None:

@@ -7,6 +7,35 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-09 (20) — Panel 2: todo en una pantalla (sin juego)
+
+**Hecho** (usuario: «me gusta, pásalo al panel real»): borrador en [borradores/panel.html](borradores/panel.html);
+panel en `src/autopiloto/panel/` (versión `estado.VERSION` = 2; la 1, en la etiqueta git `panel-v1`).
+
+- Una pantalla de 1280×1000 que se **escala entera a la ventana** (la de `iniciar_v3.ps1`: Chrome en modo app,
+  perfil propio, a la derecha de la consola). El título de la ventana sigue siendo «V3 · panel» (el script la busca).
+- Fuera (usuario: sí a la propuesta): datos del juego con su campo, configuración y la gráfica de sesiones (`/sesiones`
+  se queda en el servidor). Ciclo y build, en un chip arriba. «Esta sesión»: resumen de paradas y eventos.
+- **Velocidad en colores** frente al límite que manda (el menor de cartel y ATC): ámbar a menos de 3 mph, rojo por
+  encima de +0,5 y además parpadea por encima de +1 (donde avisa el ATC). Constantes arriba del script.
+- **Avisos que parpadean**, solo si hay que actuar: `estado.AVISOS` (campo genérico verdadero → texto; sale en
+  cualquier tren cuyo `campos.json` tenga el campo), un sistema que frena solo y la orden perdida.
+- Seguridades según el tren: ATC si `tren.json` tiene `atc`; los sistemas de `tren.json` → `seguridad`.
+- «Frena desde aquí» (`estado.falta_para_frenar`): la regla del árbitro con la deceleración de inicio.
+- Semáforo: `aspecto_senal` y `dist_senal_m` ya van en la foto; el simulador no los da.
+- 5 lecturas por segundo, velocidad y aceleración suaves y solo se redibuja lo que cambia.
+
+**Probado sin juego:** demo `python -m autopiloto.panel` (capturas a 1280×1000), 528 tests, pyright y ruff.
+
+**Hombre muerto:** la M3A no tiene en el catálogo ningún campo que diga que suena (solo los interruptores
+`Alerter_Cut-out` y `DeadmansFootSwitch_Cut-out`). El aviso está preparado (`hombre_muerto_aviso`), pero falta el campo.
+
+**Siguiente — con juego:** ver el panel 2 en una sesión normal (semáforo, ATC, Acknowledge parpadeando, colores de la
+velocidad) y, cuando suene el hombre muerto, una captura con Shift+F9 para encontrar su campo. **Sin juego:** puntos 2 y
+3 de la sesión 19 (R-16 y el segundo cartel).
+
+---
+
 ## 2026-12-09 (19) — Panel universal y segundo cartel: acordado, sin código
 
 **Siguiente — empezar por aquí** (usuario, 2026-12-09), en este orden:

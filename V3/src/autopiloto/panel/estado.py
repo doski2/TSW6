@@ -1,19 +1,23 @@
 """Lo que enseña el panel (0007 § Enmienda): una foto del agente, solo de lectura.
 
+Versión ``VERSION`` (2: todo en una pantalla, sesión 19). La 1 está en la etiqueta git ``panel-v1``.
+
 El hilo del agente la actualiza en cada ciclo (``ciclo``); el del servidor la lee (``foto``). Las
 dos cosas pasan con el candado puesto y la foto sale copiada y lista para JSON: el servidor no toca
 nada del agente. Si el panel falla, el agente sigue (``Agente._al_panel`` lo apaga y avisa).
 
 Qué lleva:
 
-- **Ahora**: los datos con unidades y el campo del juego del que salen (``campos.json``), lo que
-  decide el agente y por qué (modo, motivo, objetivo y la deceleración que necesita), la palanca
-  leída y la pedida, lo que falla o falta.
+- **Ahora**: los datos con unidades, lo que decide el agente y por qué (modo, motivo, objetivo y la
+  deceleración que necesita), dónde empezaría a frenar, la palanca leída y la pedida, lo que falla.
+- **Seguridades según el tren**: el ATC solo si ``tren.json`` tiene ``atc``; los sistemas de
+  ``tren.json`` → ``seguridad``, cada uno con si está frenando.
+- **Avisos**: solo lo que pide actuar al jugador (``AVISOS``: por nombre genérico, así sale en
+  cualquier tren cuyo ``campos.json`` tenga el campo), un sistema que frena solo y la orden perdida.
 - **Frenada**: desde que empieza a frenar hasta que suelta, un punto por ciclo frente a lo
   recorrido (velocidad, velocidad objetivo, deceleración medida y pedida, palanca). Se queda la
   última hasta que empieza otra.
 - **Paradas** con su error y los **eventos** del log de conducción.
-- **Configuración**: los valores que más se miran, con la capa y el fichero de donde salen.
 
 La comparación entre sesiones no está aquí: la hace ``sesiones.py`` con los logs de la carpeta
 ``carpeta_logs()``, cuando la página la pide.
@@ -23,13 +27,16 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 from autopiloto.config.capas import ConfigResuelta
-from autopiloto.nucleo.normalizar import en_si
-from autopiloto.nucleo.tipos import Modo
+from autopiloto.nucleo.tipos import Evaluado, Modo
 from autopiloto.nucleo.traza import Traza, a_json
 
+VERSION = "2"
+"""La del panel (página y foto). Cambiarla al cambiar lo que se enseña."""
 MAX_PUNTOS = 3000
 """Unos 5 minutos de frenada a 10 Hz."""
 MAX_EVENTOS = 40
@@ -41,6 +48,8 @@ DATOS = (
     "limite_ms",
     "limite_siguiente_ms",
     "dist_limite_m",
+    "aspecto_senal",
+    "dist_senal_m",
     "dist_parada_m",
     "dist_parada_cabeza_m",
     "parar_aqui",
@@ -49,20 +58,15 @@ DATOS = (
     "mando_freno",
     "pendiente_pct",
 )
-"""Los datos del juego que se enseñan con su campo (el nombre genérico de ``campos.json``)."""
+"""Los datos del juego que se enseñan (nombres genéricos de ``campos.json``)."""
 
-CONFIG = (
-    "frenado.margen_parada_m",
-    "frenado.retener_m",
-    "frenado.margen_cartel_ms",
-    "frenado.margen_cartel_m",
-    "frenado.margen_zona_ms",
-    "fisica.decel_confort_juego_ms2",
-    "fisica.decel_max_servicio_ms2",
-    "fisica.tiempo_muerto_s",
-    "fisica.tau_s",
-    "fisica.factor_freno",
+AVISOS = (
+    ("cabina_pide_reconocer", "Pulsa Acknowledge: la cabina pide reconocer"),
+    ("acses_exceso", "ACSES: exceso de velocidad"),
+    ("hombre_muerto_aviso", "Hombre muerto: pulsa el pedal o el botón"),
 )
+"""Campo genérico verdadero → aviso que parpadea. Sale en los trenes que tienen el campo (la M3A,
+el hombre muerto todavía no: falta encontrar el campo que dice que suena)."""
 
 FRENANDO = (Modo.FRENAR, Modo.EMERGENCIA)
 """Una frenada empieza al entrar en uno de estos."""
@@ -71,22 +75,45 @@ SIGUE = (Modo.FRENAR, Modo.EMERGENCIA, Modo.PARADO, Modo.CEDER, Modo.PAUSA)
 ``pausa``: el juego se ha parado a media frenada)."""
 
 
-def _fila_config(config: ConfigResuelta, clave: str) -> dict[str, object] | None:
-    if not config.tiene(clave):
-        return None
-    o = config.origen(clave)
-    fichero = None if o.fichero is None else Path(o.fichero).name
-    return {"clave": clave, "valor": config.valor(clave), "capa": o.capa.value, "fichero": fichero}
+@dataclass(frozen=True, slots=True)
+class PerfilPanel:
+    """De la configuración, lo que el panel necesita para explicar la decisión."""
 
+    a_inicio_ms2: float | None = None
+    retardo_s: float = 0.0
+    margen_zona_ms: float = 0.0
+    atc: bool = False
+    sistemas: tuple[str, ...] = ()
+    neutro: float | None = None
+    fondo: float | None = None
+    """Del mando de freno (``tren.mandos.freno``): la barra de la palanca va de uno a otro."""
 
-def _campos_del_juego(campos: Mapping[str, object]) -> dict[str, str]:
-    """Nombre genérico → campo del juego, para los datos que se enseñan."""
-    salida: dict[str, str] = {}
-    for nombre, canonico in campos.items():
-        si, _ = en_si(nombre, 1.0)  # campos.json lleva la unidad del juego (``dist_limite_cm``)
-        if si in DATOS and isinstance(canonico, str):
-            salida[si] = canonico
-    return salida
+    @staticmethod
+    def de_config(config: ConfigResuelta) -> "PerfilPanel":
+        def numero(clave: str, defecto: float | None) -> float | None:
+            return config.numero(clave) if config.tiene(clave) else defecto
+
+        retardo = (numero("fisica.tiempo_muerto_s", 0.0) or 0.0) + (
+            numero("fisica.tau_s", 0.0) or 0.0
+        )
+        reglas = config.valor("tren.seguridad") if config.tiene("tren.seguridad") else ()
+        # la configuración resuelta congela las listas en tuplas y los objetos en mappings
+        sistemas = tuple(
+            str(cast("Mapping[str, object]", r)["sistema"])
+            for r in (
+                cast("tuple[object, ...]", reglas) if isinstance(reglas, tuple | list) else ()
+            )
+            if isinstance(r, Mapping) and "sistema" in r
+        )
+        return PerfilPanel(
+            a_inicio_ms2=numero("fisica.decel_confort_juego_ms2", None),
+            retardo_s=retardo,
+            margen_zona_ms=numero("frenado.margen_zona_ms", 0.0) or 0.0,
+            atc=config.tiene("tren.atc"),
+            sistemas=sistemas,
+            neutro=numero("tren.mandos.freno.neutro", None),
+            fondo=numero("tren.mandos.freno.fondo", None),
+        )
 
 
 class EstadoPanel:
@@ -98,8 +125,7 @@ class EstadoPanel:
 
     def _vaciar(self) -> None:
         self._sesion: dict[str, object] | None = None
-        self._config: list[dict[str, object]] = []
-        self._campos: dict[str, str] = {}
+        self._perfil = PerfilPanel()
         self._modo_agente = ""
         self._ahora: dict[str, object] | None = None
         self._t_ultimo: float | None = None
@@ -120,13 +146,14 @@ class EstadoPanel:
         modo_agente: str,
         logs: Path | None = None,
     ) -> None:
-        """Un tren nuevo (``saludo``): se olvida lo de antes. ``logs``: su carpeta de logs."""
-        filas = [f for c in CONFIG if (f := _fila_config(config, c)) is not None]
+        """Un tren nuevo (``saludo``): se olvida lo de antes. ``logs``: su carpeta de logs.
+
+        ``campos`` ya no se enseña (panel 2); se queda en la firma para no cambiar a quien llama."""
+        perfil = PerfilPanel.de_config(config)
         with self._candado:
             self._vaciar()
             self._sesion = dict(cabecera)
-            self._config = filas
-            self._campos = _campos_del_juego(campos)
+            self._perfil = perfil
             self._modo_agente = modo_agente
             self._logs = logs
 
@@ -152,8 +179,8 @@ class EstadoPanel:
         latido_edad_s: float | None = None,
     ) -> None:
         """Un ciclo del agente: la traza y las líneas que dio el log de conducción."""
-        ahora = _ahora(t, ms, latido_edad_s)
         with self._candado:
+            ahora = _ahora(t, ms, latido_edad_s, self._perfil)
             self._ahora = ahora
             self._t_ultimo = self._reloj()
             self._seguir_frenada(t)
@@ -230,26 +257,68 @@ class EstadoPanel:
             if self._frenada is not None:
                 frenada = {**self._frenada, "puntos": list(self._puntos)}
             d = {
+                "version": VERSION,
                 "sesion": self._sesion,
+                "palanca": {"neutro": self._perfil.neutro, "fondo": self._perfil.fondo},
                 "modo_agente": self._modo_agente,
                 "edad_s": edad,
                 "ahora": self._ahora,
-                "campos": dict(self._campos),
                 "frenada": frenada,
                 "paradas": list(self._paradas),
                 "eventos": list(self._eventos),
-                "config": list(self._config),
             }
         salida = a_json(d)  # inf → "inf": JSON válido para el navegador
         assert isinstance(salida, dict)
         return salida  # type: ignore[return-value]
 
 
-def _ahora(t: Traza, ms: float | None, latido_edad_s: float | None) -> dict[str, object]:
+def falta_para_frenar(v: float | None, g: Evaluado | None, p: PerfilPanel) -> float | None:
+    """Metros hasta donde V3 empezaría a frenar para el ganador, con la regla del árbitro.
+
+    ``a_nec`` llega a ``a_inicio`` cuando ``d − margen − v·retardo = (v² − v_obj²) / (2·a_inicio)``.
+    ``None`` si no aplica (sin objetivo, sin velocidad, ya por debajo o un objetivo sin punto)."""
+    if g is None or v is None or p.a_inicio_ms2 is None or p.a_inicio_ms2 <= 0:
+        return None
+    o = g.objetivo
+    if o.a_ms2 is not None or o.mantener or v <= o.v_obj_ms:
+        return None
+    necesita = (v * v - o.v_obj_ms**2) / (2 * p.a_inicio_ms2) + o.margen_m + v * p.retardo_s
+    return max(0.0, o.distancia_m - necesita)
+
+
+def _avisos(t: Traza) -> list[dict[str, str]]:
+    m = t.mundo
+    salida = [
+        {"nivel": "mal", "texto": f"Frena {s}: V3 no toca nada"}
+        for s in sorted(m.seguridad.activos)
+    ]
+    salida += [
+        {"nivel": "actuar", "texto": texto}
+        for campo, texto in AVISOS
+        if m.medidas.valor(campo) is True
+    ]
+    if t.envio.value == "perdida":
+        salida.append({"nivel": "mal", "texto": f"La orden no se confirma: {t.motivo_envio}"})
+    return salida
+
+
+def _ahora(
+    t: Traza, ms: float | None, latido_edad_s: float | None, p: PerfilPanel
+) -> dict[str, object]:
     m, d = t.mundo, t.decision
     g = d.ganador
     medidas = m.medidas
     pedida = next(iter(t.orden.ejes.values()), None)
+    atc = None
+    if p.atc:
+        atc = {"hay_datos": m.atc is not None}
+        if m.atc is not None:
+            atc |= {
+                "limite_ms": m.atc.limite_ms,
+                "exceso": m.atc.exceso,
+                "exceso_s": m.atc.exceso_s,
+                "mantener_ms": m.atc.limite_ms + p.margen_zona_ms,
+            }
     return {
         "seq": t.seq,
         "t_s": t.t_s,
@@ -272,10 +341,14 @@ def _ahora(t: Traza, ms: float | None, latido_edad_s: float | None) -> dict[str,
             "motivo": g.objetivo.motivo,
             "a_nec_ms2": g.a_nec_ms2,
         },
-        "seguridad": sorted(m.seguridad.activos),
+        "falta_frenar_m": falta_para_frenar(m.tren.v_ms, g, p),
+        "seguridades": {
+            "atc": atc,
+            "sistemas": [{"sistema": s, "frena": s in m.seguridad.activos} for s in p.sistemas],
+        },
+        "avisos": _avisos(t),
         "faltan": sorted(m.calidad.faltan),
         "fallos": dict(t.fallos),
         "envio": t.envio.value,
         "motivo_envio": t.motivo_envio,
-        "propuestas": [{"politica": p.politica, "nota": p.nota} for p in t.propuestas if p.nota],
     }

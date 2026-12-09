@@ -204,6 +204,8 @@ def test_el_servidor_da_las_sesiones_de_la_carpeta_del_tren(tmp_path: Path) -> N
         servidor.parar()
 
 
-def test_la_pagina_pide_las_sesiones() -> None:
+def test_la_pagina_ya_no_pide_las_sesiones() -> None:
+    """Panel 2 (sesión 19): la pantalla única enseña solo la sesión en curso; ``/sesiones`` se queda
+    en el servidor para comparar sesiones más adelante."""
     html = PAGINA.read_text(encoding="utf-8")
-    assert 'fetch("/sesiones"' in html and 'id="g-sesiones"' in html
+    assert 'fetch("/sesiones"' not in html
