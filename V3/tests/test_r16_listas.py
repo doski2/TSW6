@@ -67,3 +67,23 @@ def test_con_los_hijos_de_la_barra_deduce_las_unidades(tmp_path: Path) -> None:
     assert "HUD carteles (hijos)       1 llegan ·     0 con 1 ·     1 con 2+" in texto
     assert "07:37:48 ·   51 mph · 40 mph a 548 m · 35 mph a 1200 m | verde a 493 m" in texto
     assert "GetArrayNum), última muestra: {'carteles': 0" in texto
+
+
+def test_con_las_marcas_vivas_las_prefiere(tmp_path: Path) -> None:
+    ruta = tmp_path / "captura_000002.jsonl"
+    v = {
+        "Juego.Hora": "07:40:00",
+        "Function.HUD_GetSpeed.Speed (ms)": 40 * MPH,
+        "DriverAid.Data.NextSpeedLimit": 35 * MPH,
+        "DriverAid.Data.DistanceToNextSpeedLimit": 30000.0,
+        "HUD.Ruta.CartelesHUD": [],
+        "HUD.Ruta.MarcasCarteles": [
+            {"visible": True, "v_ms": 20 * MPH, "dist": 900.0},
+            {"visible": True, "v_ms": 35 * MPH, "dist": 300.0},
+        ],
+        "HUD.Ruta.Paneles": [{"nombre": "p1", "visible": False}, {"nombre": "p2", "visible": True}],
+    }
+    ruta.write_text(json.dumps({"tipo": "muestra", "t": 1, "v": v}), encoding="utf-8")
+    texto = "\n".join(analizar(ruta))
+    assert "07:40:00 ·   40 mph · 35 mph a 300 m · 20 mph a 900 m | ninguno" in texto
+    assert "Paneles de ruta, última muestra: [{'nombre': 'p1'" in texto

@@ -1,7 +1,7 @@
 # R-16 — Segundo cartel y segundo semáforo
 
-**Estado:** 1.ª prueba hecha (lab `20261209a`): las listas llegan vacías. 2.ª preparada (lab `20261209b`):
-los widgets hijos de la barra de ruta.
+**Estado:** 1.ª y 2.ª pruebas hechas (labs `20261209a` y `b`): nada todavía, pero hay pistas. 3.ª preparada
+(lab `20261209c`): todos los widgets de marca vivos y qué panel se ve.
 
 ## Por qué
 
@@ -63,6 +63,24 @@ Cabeceras: cada marca de la barra es un widget hijo con sus datos, dentro de las
 
 `r16_listas` deduce las unidades de la distancia de los hijos comparando con `DistanceToNextSpeedLimit`
 (cm) del DriverAid. Los pasos son los mismos de abajo.
+
+### Resultado de la 2.ª prueba (captura `20261209T223945Z/captura_224024`, 5911 muestras, 10 min)
+
+- FACT: `GetArrayNum` de las listas del panel = 0 siempre: están **vacías de verdad**, no es que no
+  se puedan recorrer.
+- FACT: los hijos del panel (`CartelesHUD`, `SemaforosHUD`) no llegan nunca (falla la lectura).
+- FACT: **hay 2 paneles de ruta vivos**; el lab usa el primero que encuentra. Los widgets de marca sí
+  viven y cambian con la marcha: 3–4 de cartel (`HUDRouteInfoSpeedLimitWidget_C`) y 5–8 de semáforo.
+- INFERENCE: el primer panel no es el de la pantalla (el otro sería el del HUD que se ve).
+
+## 3.ª prueba (lab `20261209c`)
+
+- `HUD.Ruta.MarcasCarteles` y `MarcasSemaforos`: **todos** los widgets de marca vivos (`FindAllOf`, 1 Hz),
+  cada uno con nombre, si se ve, padre, velocidad o aspecto, distancia y rango. No pasa por el panel.
+- `HUD.Ruta.Paneles`: por cada panel vivo, nombre, si se ve, tamaño de sus listas y cuántos hijos tiene
+  cada capa (o el error).
+
+`r16_listas` usa las marcas vivas y visibles si las hay. Los pasos son los mismos.
 
 ## La prueba en el juego (usuario)
 

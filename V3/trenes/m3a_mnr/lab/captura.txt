@@ -84,6 +84,10 @@ HUD.Ruta.CartelesHUD
 HUD.Ruta.SemaforosHUD
 HUD.Ruta.Tamanos
 HUD.Ruta.Instancias
+# 20261209c: hay dos paneles; todos los widgets de marca vivos y qué panel se ve (1 Hz)
+HUD.Ruta.MarcasCarteles
+HUD.Ruta.MarcasSemaforos
+HUD.Ruta.Paneles
 
 # Estaciones por delante (GetTrackData): nombre, distancia en cm, longitud de andén
 DriverAid.TrackData.Stations

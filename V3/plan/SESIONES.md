@@ -22,8 +22,13 @@ junto a las listas de `GetDriverAidData` (otra vez, ahora con UE4SS v4). Anális
 **Hecho sin juego:** lab **`20261209b`**: lee los **widgets hijos de la barra de ruta** (uno por marca: `CartelesHUD`,
 `SemaforosHUD`), `GetArrayNum` de las listas e instancias vivas. `r16_listas` deduce las unidades. busted 132, pytest 530.
 
-**Siguiente — con juego:** la misma prueba con la `20261209b` (reinstalar el lab y reiniciar el juego). Si tampoco,
-la vía 2 (`RegisterHook`). Lo demás con juego sigue en la sesión 20.
+**2.ª prueba (captura `20261209T223945Z`):** las listas del panel miden 0 de verdad y los hijos no se leen, pero hay
+**2 paneles vivos** (se usaba el primero) y los widgets de marca sí viven (3–4 carteles, 5–8 semáforos).
+**Hecho:** lab **`20261209c`**: todos los widgets de marca vivos (`HUD.Ruta.Marcas*`) y el diagnóstico de cada panel.
+busted 133, pytest 531.
+
+**Siguiente — con juego:** la misma prueba con la `20261209c`. Si tampoco, la vía 2 (`RegisterHook`). Lo demás con juego
+sigue en la sesión 20.
 
 ---
 

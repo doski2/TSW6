@@ -52,4 +52,18 @@ describe("lectura R-16", function()
         lectura.leer(ue, ctx, plan, -1) -- las instancias son lentas: no se buscan otra vez
         assert.are.equal(1, ue.llamadas_inst)
     end)
+
+    it("20261209c: lee todos los widgets de marca vivos y los paneles, a 1 Hz", function()
+        local ue = ue_falso.nuevo()
+        local plan = lectura.plan({ "HUD.Ruta.MarcasCarteles", "HUD.Ruta.MarcasSemaforos", "HUD.Ruta.Paneles" })
+        local ctx = { actor = ue.actor, pc = {}, lento_cada = 10 }
+        local v, fallos = lectura.leer(ue, ctx, plan, -1)
+        assert.are.equal(0, fallos)
+        assert.are.same({ nombre = "HUDRouteInfoSpeedLimitWidget_C_1", visible = true, padre = "Overlay",
+                          v_ms = 17.8816, dist = 54800, tipo = 1, rango = 1500 }, v["HUD.Ruta.MarcasCarteles"][1])
+        assert.are.equal(0, v["HUD.Ruta.MarcasSemaforos"][1].aspecto)
+        assert.are.equal(2, v["HUD.Ruta.Paneles"][1].hijos_NextSpeeds)
+        lectura.leer(ue, ctx, plan, -1)
+        assert.are.equal(2, ue.llamadas_marcas) -- una por clase en la 1.ª muestra; la 2.ª repite
+    end)
 end)

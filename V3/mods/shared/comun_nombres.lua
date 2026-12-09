@@ -31,7 +31,9 @@ M.DATOS_OBJETIVO = { Clase = true, Distancia = true, Cadena = true, Nombre = tru
 -- Semaforos = NextFoundSignals, Estaciones = Stations; Clase = qué widget se encontró.
 M.DATOS_RUTA = { Clase = true, Carteles = true, Semaforos = true, Estaciones = true,
                  -- 20261209b: los widgets hijos de la barra (uno por marca), tamaños e instancias
-                 CartelesHUD = true, SemaforosHUD = true, Tamanos = true, Instancias = true }
+                 CartelesHUD = true, SemaforosHUD = true, Tamanos = true, Instancias = true,
+                 -- 20261209c: todos los widgets de marca vivos y el diagnóstico de cada panel (1 Hz)
+                 MarcasCarteles = true, MarcasSemaforos = true, Paneles = true }
 
 -- HUD.Objetivo.Carga.<dato> | HUD.Objetivo.Carga.Property.<prop>: siguiente paso de carga de
 -- pasajeros del servicio (UObjectiveActionCargoComponent): bIsConditionMet, DoorSide, tiempos.

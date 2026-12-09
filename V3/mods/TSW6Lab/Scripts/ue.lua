@@ -695,4 +695,64 @@ function M.instancias(clases)
     return out
 end
 
+-- R-16, build 20261209c: hay DOS paneles de ruta vivos y el primero no es el de la pantalla (sus
+-- listas miden 0 y no tiene hijos; captura 20261209T223945Z). Los widgets de cada marca sí viven
+-- (3–4 carteles, 5–8 semáforos, cambian con la marcha): se leen todos, con su visibilidad y su
+-- padre, sin pasar por el panel. FindAllOf es caro: solo a 1 Hz.
+local function vivos(clase)
+    local ok, lista = pcall(function() return FindAllOf(clase) end)
+    local out = {}
+    if not ok or type(lista) ~= "table" then return out end
+    for _, o in ipairs(lista) do
+        if valido(o) and (M.nombre(o) or ""):sub(1, 9) ~= "Default__" then out[#out + 1] = o end
+    end
+    return out
+end
+
+local function visible(w)
+    local ok, v = pcall(function() return w:IsVisible() end)
+    if ok then return v end
+    return nil
+end
+
+local function padre(w)
+    local ok, p = pcall(function() return w:GetParent() end)
+    if ok and valido(p) then return M.nombre(p) end
+    return nil
+end
+
+function M.marcas_ruta(clase, campos, max)
+    local out = {}
+    for _, w in ipairs(vivos(clase)) do
+        if #out >= (max or 24) then break end
+        local fila = { nombre = M.nombre(w), visible = visible(w), padre = padre(w) }
+        for clave, ruta in pairs(campos) do fila[clave] = campo_ruta(w, ruta) end
+        out[#out + 1] = fila
+    end
+    return out
+end
+
+-- Por cada panel de ruta vivo: nombre, si se ve, tamaño de sus listas y cuántos hijos tiene cada capa
+-- (o el error, si no se pueden leer).
+function M.paneles_ruta()
+    local out = {}
+    for _, w in ipairs(vivos("HUDRouteInfoPanelWidget_C")) do
+        local fila = { nombre = M.nombre(w), visible = visible(w), padre = padre(w) }
+        for clave, prop in pairs({ carteles = "Next Speed Limits", semaforos = "NextFoundSignals" }) do
+            local ok, n = pcall(function() return w[prop]:GetArrayNum() end)
+            fila["n_" .. clave] = ok and n or ("error: " .. tostring(n))
+        end
+        for _, capa in ipairs({ "NextSpeeds", "NextSignals" }) do
+            local ok, n = pcall(function()
+                local c = 0
+                recorrer(w[capa]:GetAllChildren(), function() c = c + 1 end)
+                return c
+            end)
+            fila["hijos_" .. capa] = ok and n or ("error: " .. tostring(n))
+        end
+        out[#out + 1] = fila
+    end
+    return out
+end
+
 return M

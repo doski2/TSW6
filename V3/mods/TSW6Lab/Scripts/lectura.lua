@@ -34,7 +34,8 @@ end
 -- Lo lento (TrackData, objetivo del HUD) se lee 1 de cada `ctx.lento_cada` muestras y, entre medias,
 -- se repite el último valor. Clave de la caché → ¿es lenta?
 local LENTAS = { td = true, obj = true, dist = true, hora = true, tren_l = true, clima = true,
-                 pcarga = true, pasos = true, ruta_inst = true }
+                 pcarga = true, pasos = true, ruta_inst = true,
+                 ruta_mc = true, ruta_ms = true, ruta_pan = true }
 
 -- HUD.Objetivo.<dato> que salen de ue.geometria_parada → campo de su resultado.
 local GEO = { Longitudinal = "longitudinal", Lateral = "lateral", Cabeza = true, Precision = "precision",
@@ -197,6 +198,16 @@ function M.leer(ue, ctx, plan, pin)
                 elseif p.dato == "Tamanos" then
                     v = ue.tamanos_ruta(r.w, { carteles = "Next Speed Limits", semaforos = "NextFoundSignals",
                                                estaciones = "Stations" })
+                elseif p.dato == "MarcasCarteles" then
+                    v = una_vez(cache, "ruta_mc", function()
+                        return ue.marcas_ruta("HUDRouteInfoSpeedLimitWidget_C", HIJOS.CartelesHUD.campos)
+                    end)
+                elseif p.dato == "MarcasSemaforos" then
+                    v = una_vez(cache, "ruta_ms", function()
+                        return ue.marcas_ruta("HUDRouteInfoSignaleWidget_C", HIJOS.SemaforosHUD.campos)
+                    end)
+                elseif p.dato == "Paneles" then
+                    v = una_vez(cache, "ruta_pan", function() return ue.paneles_ruta() end)
                 elseif p.dato == "Instancias" then
                     v = una_vez(cache, "ruta_inst", function()
                         return ue.instancias({ panel = "HUDRouteInfoPanelWidget_C",

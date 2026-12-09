@@ -35,6 +35,8 @@ LISTAS = {
     "panel estaciones": "HUD.Ruta.Estaciones",
     "HUD carteles (hijos)": "HUD.Ruta.CartelesHUD",
     "HUD semáforos (hijos)": "HUD.Ruta.SemaforosHUD",
+    "marcas carteles": "HUD.Ruta.MarcasCarteles",
+    "marcas semáforos": "HUD.Ruta.MarcasSemaforos",
 }
 ASPECTOS = {0: "verde", 1: "anuncio", 2: "rojo"}
 
@@ -47,10 +49,18 @@ def _lista(v: Mapping[str, object], campo: str) -> list[Mapping[str, object]] | 
     lista = [
         cast("Mapping[str, object]", e) for e in cast("list[object]", x) if isinstance(e, Mapping)
     ]
-    if campo.endswith("HUD"):
+    if campo.endswith("HUD") or ".Marcas" in campo:
         lista = [e for e in lista if e.get("visible") is not False]
         lista.sort(key=lambda e: numero(e, "dist") or 0.0)
     return lista
+
+
+def _fuente(v: Mapping[str, object], que: str) -> str:
+    """De dónde sacar carteles o semáforos: marcas vivas (``c``), hijos (``b``) o el panel."""
+    for campo in (f"HUD.Ruta.Marcas{que}", f"HUD.Ruta.{que}HUD"):
+        if _lista(v, campo):
+            return campo
+    return f"HUD.Ruta.{que}"
 
 
 def _factor_cm(muestras: Sequence[Muestra]) -> float | None:
@@ -61,7 +71,7 @@ def _factor_cm(muestras: Sequence[Muestra]) -> float | None:
     for m in muestras:
         v_da = numero(m.v, "DriverAid.Data.NextSpeedLimit")
         d_da = numero(m.v, "DriverAid.Data.DistanceToNextSpeedLimit")
-        hijos = _lista(m.v, "HUD.Ruta.CartelesHUD") or []
+        hijos = _lista(m.v, _fuente(m.v, "Carteles")) or []
         if v_da is None or d_da is None or d_da <= 0:
             continue
         iguales = [h for h in hijos if abs((_num(h, "v_ms") or -1) - v_da) < 0.05]
@@ -147,7 +157,7 @@ def analizar(ruta: Path) -> list[str]:
     else:
         out.append("1.er cartel del panel frente al DriverAid: sin muestras con los dos")
 
-    hijos = any(_lista(m.v, "HUD.Ruta.CartelesHUD") for m in cap.muestras)
+    hijos = any(_fuente(m.v, "Carteles") != "HUD.Ruta.Carteles" for m in cap.muestras)
     factor = (_factor_cm(cap.muestras) or 1.0) if hijos else 1.0
     if hijos:
         out.append(
@@ -160,15 +170,16 @@ def analizar(ruta: Path) -> list[str]:
     inst = [m.v["HUD.Ruta.Instancias"] for m in cap.muestras if "HUD.Ruta.Instancias" in m.v]
     if inst:
         out.append(f"Instancias vivas (FindAllOf), última muestra: {inst[-1]}")
+    paneles = [m.v["HUD.Ruta.Paneles"] for m in cap.muestras if "HUD.Ruta.Paneles" in m.v]
+    if paneles:
+        out.append(f"Paneles de ruta, última muestra: {paneles[-1]}")
 
-    fuente_c = "HUD.Ruta.CartelesHUD" if hijos else "HUD.Ruta.Carteles"
-    fuente_s = "HUD.Ruta.SemaforosHUD" if hijos else "HUD.Ruta.Semaforos"
     out.append("")
-    out.append(f"Cambios ({fuente_c.split('.')[-1]}; hora · velocidad · carteles | semáforos):")
+    out.append("Cambios (hora · velocidad · carteles | semáforos; marcas vivas si las hay):")
     antes = None
     for m in cap.muestras:
-        c = _lista(m.v, fuente_c) or []
-        s = _lista(m.v, fuente_s) or []
+        c = _lista(m.v, _fuente(m.v, "Carteles")) or []
+        s = _lista(m.v, _fuente(m.v, "Semaforos")) or []
         # la firma ignora la distancia (cambia en cada muestra): velocidades y aspectos, y cuántos
         firma = (
             tuple(round((_num(e, "v_ms") or -1) / MPH) for e in c),

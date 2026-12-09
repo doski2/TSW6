@@ -195,6 +195,22 @@ function M.nuevo(opts)
         for k in pairs(props) do out[k] = 0 end
         return out
     end
+    ue.llamadas_marcas = 0
+    function ue.marcas_ruta(clase, campos)
+        ue.llamadas_marcas = ue.llamadas_marcas + 1
+        local capa = clase == "HUDRouteInfoSpeedLimitWidget_C" and w.NextSpeeds or w.NextSignals
+        local out = {}
+        for i, h in ipairs(capa.GetAllChildren()) do
+            local fila = { nombre = clase .. "_" .. i, visible = true, padre = "Overlay" }
+            for clave, ruta in pairs(campos) do fila[clave] = ue_real.campo_ruta(h, ruta) end
+            out[i] = fila
+        end
+        return out
+    end
+    function ue.paneles_ruta()
+        return { { nombre = "HUDRouteInfoPanelWidget_C_1", visible = true, n_carteles = 0, n_semaforos = 0,
+                   hijos_NextSpeeds = 2, hijos_NextSignals = 1 } }
+    end
     ue.llamadas_inst = 0
     function ue.instancias(clases)
         ue.llamadas_inst = ue.llamadas_inst + 1
