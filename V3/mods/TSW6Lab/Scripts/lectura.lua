@@ -41,6 +41,19 @@ local GEO = { Longitudinal = "longitudinal", Lateral = "lateral", Cabeza = true,
               Puntuacion = "puntuacion", EnMarcador = "en_marcador", LongitudFormacion = "longitud_formacion",
               RangoPrecision = "rango_precision" }
 
+-- HUD.Ruta.<lista>: propiedades del panel de ruta (los nombres, de la cabecera del SDK; el primero
+-- lleva espacios) y los campos de cada elemento. Velocidades en m/s, distancias en cm (INFERENCE:
+-- como DriverAid; la prueba lo confirma frente a DistanceToNextSpeedLimit).
+local RUTA = {
+    Carteles = { props = { "Next Speed Limits", "NextSpeedLimits", "Next_Speed_Limits" },
+                 campos = { v_ms = "Value.Value", dist_cm = "DistanceToNextSpeedLimit", tipo = "RestrictionType" } },
+    Semaforos = { props = { "NextFoundSignals" },
+                  campos = { aspecto = "Value", dist_cm = "DistanceToNextSignal" } },
+    Estaciones = { props = { "Stations" },
+                   campos = { nombre = "StationName", dist_cm = "DistanceToStationCM", anden_cm = "PlatformLength",
+                              marcador = "MarkerType", nombre_marcador = "MarkerName" } },
+}
+
 -- ctx = { actor, pc, rt = runtime o nil, comps = caché de componentes, lento_cada = n }
 -- Devuelve { nombre = valor }, cuántos fallaron y la lista de los que fallaron (para ciclo.fallos).
 function M.leer(ue, ctx, plan, pin)
@@ -156,6 +169,23 @@ function M.leer(ue, ctx, plan, pin)
                     elseif p.propiedad then
                         v = ue.leer_prop(o.obj, p.propiedad)
                     end
+                end
+            end
+        end
+        if p.tipo == "ruta" then
+            local r = una_vez(cache, "ruta", function()
+                local w, clase = ue.ruta_hud()
+                if w then return { w = w, clase = clase } end
+                return nil
+            end)
+            if r then
+                local lista = RUTA[p.dato]
+                if p.dato == "Clase" then
+                    v = r.clase
+                elseif lista then
+                    v = ue.lista_ruta(r.w, lista.props, lista.campos)
+                elseif p.propiedad then
+                    v = valor.aplanar(ue.leer_crudo(r.w, p.propiedad), 3)
                 end
             end
         end

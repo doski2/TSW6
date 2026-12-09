@@ -2,7 +2,8 @@
 -- se lee de V3\trenes\<id>\lab\.
 local M = {}
 
-M.BUILD = "20261120a" -- a: formación, distancia desde la cabeza con signo, pasos del servicio, clima (sin probar)
+M.BUILD = "20261209a" -- R-16: HUD.Ruta (listas de carteles y semáforos del panel de ruta del HUD), sin probar
+-- antes: 20261120a (formación, distancia desde la cabeza con signo, pasos del servicio, clima)
 M.ESQUEMA = "tsw6-lab/1"
 
 -- Teclas (libres: el probe de V2 usa F7/F8, el ApiExplorer de V2 F5–F7, F10 = consola).

@@ -66,6 +66,19 @@ DriverAid.Data.bSignalIsPermissive
 DriverAid.Data.Gradient
 DriverAid.Data.NextSignals
 DriverAid.Data.NextSpeedLimits
+DriverAid.Data.NextSpeedLimitPosition
+DriverAid.Data.NextSignalPosition
+
+# R-16 (build 20261209a): segundo cartel y segundo semáforo. Las listas de arriba llegaban vacías
+# (salida de una función); estas son propiedades del panel de ruta del HUD (UHUDRouteInfoPanelWidget_C).
+HUD.Ruta.Clase
+HUD.Ruta.Carteles
+HUD.Ruta.Semaforos
+HUD.Ruta.Estaciones
+HUD.Ruta.Property.MaxShown
+HUD.Ruta.Property.MaximumDistanceShown
+HUD.Ruta.Property.SpeedLimitVisible
+HUD.Ruta.Property.NextSignalVisible
 
 # Estaciones por delante (GetTrackData): nombre, distancia en cm, longitud de andén
 DriverAid.TrackData.Stations

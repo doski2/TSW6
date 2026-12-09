@@ -10,6 +10,7 @@
 --   HUD.Objetivo.Clase | .Distancia   objetivo actual del HUD (tipo y distancia que muestra)
 --   HUD.Objetivo.Property.<prop>      propiedad del objetivo (p. ej. bIsConditionMet)
 --   HUD.Objetivo.Carga.Property.<p>   propiedad del siguiente paso de carga de pasajeros
+--   HUD.Ruta.<dato> | .Property.<p>   panel de ruta del HUD: próximos carteles y semáforos (R-16)
 --   Tren.<dato>                       URailVehicleComponent del coche y su formación
 --   Clima.<dato>                      AWeatherManager2 (lluvia, humedad, temperatura…)
 local M = {}
@@ -25,6 +26,10 @@ M.DATOS_OBJETIVO = { Clase = true, Distancia = true, Cadena = true, Nombre = tru
                      EnMarcador = true, LongitudFormacion = true, RangoPrecision = true,
                      -- lista compacta de los pasos del servicio (para encontrar «cargar viajeros»)
                      Pasos = true }
+
+-- HUD.Ruta.<dato>: listas del panel de ruta del HUD (R-16). Carteles = «Next Speed Limits»,
+-- Semaforos = NextFoundSignals, Estaciones = Stations; Clase = qué widget se encontró.
+M.DATOS_RUTA = { Clase = true, Carteles = true, Semaforos = true, Estaciones = true }
 
 -- HUD.Objetivo.Carga.<dato> | HUD.Objetivo.Carga.Property.<prop>: siguiente paso de carga de
 -- pasajeros del servicio (UObjectiveActionCargoComponent): bIsConditionMet, DoorSide, tiempos.
@@ -82,6 +87,7 @@ function M.tipo(nombre)
     if nombre:sub(1, 11) == "Simulation/" then return "sim" end
     if nombre:sub(1, 10) == "DriverAid." then return "driveraid" end
     if nombre:sub(1, 13) == "HUD.Objetivo." then return "objetivo" end
+    if nombre:sub(1, 9) == "HUD.Ruta." then return "ruta" end
     if nombre:sub(1, 6) == "Carga." then return "carga" end
     if nombre:sub(1, 6) == "Juego." then return "juego" end
     if nombre:sub(1, 5) == "Tren." then return "tren" end
@@ -117,6 +123,12 @@ function M.partir(nombre)
             return nil
         end
         if M.DATOS_OBJETIVO[resto] then return { tipo = t, dato = resto } end
+        return nil
+    elseif t == "ruta" then
+        local resto = nombre:sub(10)
+        local prop = resto:match("^Property%.(.+)$")
+        if prop then return { tipo = t, propiedad = prop } end
+        if M.DATOS_RUTA[resto] then return { tipo = t, dato = resto } end
         return nil
     elseif t == "carga" or t == "juego" then
         local dato = nombre:sub(7)

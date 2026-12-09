@@ -7,6 +7,21 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## 2026-12-09 (21) — R-16: prueba del segundo cartel preparada (sin juego)
+
+**Hecho:** [R-16](investigaciones/R-16-segundo-cartel.md). El SDK enseña que el panel de ruta del HUD
+(`UHUDRouteInfoPanelWidget_C`) guarda en **propiedades** las listas de próximos carteles y semáforos
+(`Next Speed Limits`, con espacios; `NextFoundSignals`; `Stations`). Lab **`20261209a`**: prefijo
+nuevo `HUD.Ruta.*` (`Carteles`, `Semaforos`, `Estaciones`, `Clase`, `Property.<p>`), en la captura de la M3A
+junto a las listas de `GetDriverAidData` (otra vez, ahora con UE4SS v4). Análisis:
+`python -m autopiloto.herramientas.r16_listas`. Tests: busted 131, pytest 529.
+
+**Siguiente — con juego** (los pasos, en R-16): lab instalado, tramo con dos carteles seguidos, panel de ruta
+del HUD visible, Shift+F9, foto o nota de lo que enseña el HUD; después, `lab_instalar.ps1 -Modo puente`.
+Lo demás con juego sigue en la sesión 20.
+
+---
+
 ## 2026-12-09 (20) — Panel 2: todo en una pantalla (sin juego)
 
 **Hecho** (usuario: «me gusta, pásalo al panel real»): borrador en [borradores/panel.html](borradores/panel.html);

@@ -163,6 +163,26 @@ function M.nuevo(opts)
         if not obj then return nil, "sin objetivo" end
         return 250 - ue.llamadas_dpar -- el tren se acerca 1 m por muestra
     end
+    -- Panel de ruta del HUD (R-16): las listas como propiedades; se leen con el lector real.
+    local ue_real = require("ue")
+    local function arr(t) -- un TArray de UE4SS: userdata con :ForEach y elementos envueltos (:get())
+        return setmetatable({}, { __index = { ForEach = function(_, fn)
+            for i, e in ipairs(t) do fn(i, { get = function() return e end }) end
+        end } })
+    end
+    local w = { IsValid = function() return true end,
+                ["Next Speed Limits"] = arr({ { Value = { Value = 20.1168 }, DistanceToNextSpeedLimit = 41000, RestrictionType = 1 },
+                                              { Value = { Value = 8.9408 }, DistanceToNextSpeedLimit = 93000, RestrictionType = 1 } }),
+                NextFoundSignals = arr({ { Value = 1, DistanceToNextSignal = 60000 } }),
+                Stations = arr({ { StationName = texto("Scarsdale"), DistanceToStationCM = 166000, PlatformLength = 18000, MarkerType = 0 } }),
+                MaxShown = 3 }
+    ue.llamadas_ruta = 0
+    function ue.ruta_hud()
+        ue.llamadas_ruta = ue.llamadas_ruta + 1
+        if opts.sin_ruta then return nil, "sin widget de ruta en el HUD" end
+        return w, "HUDRouteInfoPanelWidget_C"
+    end
+    ue.lista_ruta = ue_real.lista_ruta
     function ue.hora() return "06:36:12" end
     function ue.carga(_, _)
         if opts.sin_carga then return nil, "sin PassengerCargoModelComponent" end

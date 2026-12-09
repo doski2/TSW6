@@ -596,4 +596,52 @@ function M.hud(actor, funcion)
     return out
 end
 
+-- R-16: el panel de ruta del HUD guarda en propiedades las listas que GetDriverAidData no rellena
+-- (cabecera UHUDRouteInfoPanelWidget_C: «Next Speed Limits», NextFoundSignals, Stations).
+-- Las propiedades TArray sí se recorren desde Lua (runtime.Nodes); las de salida llegaban vacías.
+M.WIDGETS_RUTA = { "HUDRouteInfoPanelWidget_C", "HUDRouteInfoWidget_C" }
+
+function M.ruta_hud()
+    for _, clase in ipairs(M.WIDGETS_RUTA) do
+        local w = primera(clase)
+        if w then return w, clase end
+    end
+    return nil, "sin widget de ruta en el HUD"
+end
+
+-- Un campo de un struct por ruta con puntos («Value.Value»): número, booleano o texto.
+local function campo_ruta(e, ruta)
+    local v = e
+    for parte in ruta:gmatch("[^%.]+") do
+        local ok, x = pcall(function() return v[parte] end)
+        if not ok or x == nil then return nil end
+        v = x
+    end
+    local n = numero_o_bool(v)
+    if n ~= nil then return n end
+    return texto(v)
+end
+M.campo_ruta = campo_ruta
+
+-- Una lista del panel de ruta: por elemento, los campos pedidos ({ clave = "ruta.del.campo" }).
+-- Prueba los nombres de la propiedad en orden (el de la cabecera lleva espacios).
+function M.lista_ruta(w, props, campos, max)
+    if not valido(w) then return nil, "widget no válido" end
+    local arr, usado
+    for _, prop in ipairs(props) do
+        local ok, a = pcall(function() return w[prop] end)
+        if ok and a ~= nil then arr, usado = a, prop; break end
+    end
+    if arr == nil then return nil, "sin " .. table.concat(props, " / ") end
+    local out = {}
+    local ok_r, err = pcall(recorrer, arr, function(_, e)
+        if #out >= (max or 16) then return end
+        local fila = {}
+        for clave, ruta in pairs(campos) do fila[clave] = campo_ruta(e, ruta) end
+        out[#out + 1] = fila
+    end)
+    if not ok_r then return nil, tostring(err) end
+    return out, usado
+end
+
 return M
