@@ -7,6 +7,19 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
+## Mañana — empezar por aquí (usuario, 2026-12-09, al cerrar)
+
+**Estado del juego:** está instalado el **lab `20261209c`** (modo lab), **no el puente**: con `iniciar_v3.bat`, V3 no
+conduce. Antes de una sesión con V3: `lab_instalar.ps1 -Modo puente` y reiniciar el juego.
+
+1. **Con juego, la 3.ª prueba de R-16** (ya instalada): tramo con dos carteles seguidos, panel de ruta del HUD a la
+   vista, Shift+F9, foto del HUD con la hora y Shift+F9 para parar. Pasar la ruta de la captura.
+2. **Sin juego:** `python -m autopiloto.herramientas.r16_listas <captura>` y decidir con la tabla de
+   [R-16](investigaciones/R-16-segundo-cartel.md). Si tampoco sale, la vía 2 (`RegisterHook` en `UpdateSpeedLimitInfo`).
+3. Después, volver al puente y ver el panel 2 en una sesión normal (sesión 20).
+
+---
+
 ## 2026-12-09 (21) — R-16: prueba del segundo cartel preparada (sin juego)
 
 **Hecho:** [R-16](investigaciones/R-16-segundo-cartel.md). El SDK enseña que el panel de ruta del HUD
