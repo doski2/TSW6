@@ -1,6 +1,7 @@
 # R-16 — Segundo cartel y segundo semáforo
 
-**Estado:** prueba preparada sin juego el 2026-12-09 (sesión 21, lab `20261209a`); falta hacerla en el juego.
+**Estado:** 1.ª prueba hecha (lab `20261209a`): las listas llegan vacías. 2.ª preparada (lab `20261209b`):
+los widgets hijos de la barra de ruta.
 
 ## Por qué
 
@@ -35,6 +36,34 @@ Si las dos fallan, la siguiente build prueba la vía 2: `RegisterHook` en
 `UpdateSpeedLimitInfo(Distance, Speed, SpeedLimits, CurrentSpeedLimit)` del mismo widget. La vía 3
 (HTTP) queda para el final, porque 0005 la deja fuera de la v1.
 
+## Resultado de la 1.ª prueba (lab `20261209a`, captura `20261209T222153Z/captura_222303`)
+
+5392 muestras (9 min), M3A, de día, hacia Crestwood. Foto del usuario a las 07:37:48: semáforo verde a
+1618 ft, cartel de 40 a 1799 ft y en la barra de ruta 40 y 35.
+
+- FACT: se encuentra el widget `HUDRouteInfoPanelWidget_C` y sus propiedades sueltas se leen:
+  `MaxShown` = 7, `MaximumDistanceShown` = 1500 (INFERENCE: m; la barra enseña «1 MI»),
+  `SpeedLimitVisible` y `NextSignalVisible` = true.
+- FACT: las tres listas del panel (`Next Speed Limits`, `NextFoundSignals`, `Stations`) llegan **vacías
+  siempre** (`{}`), y también las de `GetDriverAidData` con UE4SS v4. Los sueltos del DriverAid
+  sí: `NextSpeedLimit` 60 / 45 / 40 mph y `NextSpeedLimitPosition`.
+- INFERENCE: el blueprint usa esas listas solo mientras dibuja (variables de paso) o UE4SS no las
+  recorre. No se sabe cuál de las dos: lo dirá `GetArrayNum` en la 2.ª prueba.
+
+## 2.ª prueba (lab `20261209b`)
+
+Cabeceras: cada marca de la barra es un widget hijo con sus datos, dentro de las capas `NextSpeeds` y
+`NextSignals` del panel: `UHUDRouteInfoSpeedLimitWidget_C` (`Speed Quant`,
+`DistanceToNextSpeedLimit`, `RestrictionType`, `Range`) y `UHUDRouteInfoSignaleWidget_C`
+(`AspectClass`, `DistanceToNextSpeedLimit`). La build lee:
+
+- `HUD.Ruta.CartelesHUD` y `SemaforosHUD`: los hijos de cada capa (`GetAllChildren`), con si son visibles;
+- `HUD.Ruta.Tamanos`: `GetArrayNum` de las listas del panel (¿vacías de verdad?);
+- `HUD.Ruta.Instancias`: cuántos widgets vivos de cada clase (`FindAllOf`, a 1 Hz).
+
+`r16_listas` deduce las unidades de la distancia de los hijos comparando con `DistanceToNextSpeedLimit`
+(cm) del DriverAid. Los pasos son los mismos de abajo.
+
 ## La prueba en el juego (usuario)
 
 Durante la prueba, V3 no conduce: solo puede estar activo un mod.
@@ -57,5 +86,6 @@ Claude lo analiza con `python -m autopiloto.herramientas.r16_listas` (la captura
 | --- | --- |
 | El panel da 2+ carteles y coinciden con el HUD | Añadir `HUD.Ruta.Carteles` al puente (contrato) y a `campos.json`; después, el segundo objetivo (sesión 19, punto 3) |
 | Solo con el HUD visible | Preguntar al usuario si le vale llevar el panel de ruta siempre a la vista |
+| Los hijos de la barra dan los carteles | Leerlos en el puente (1 Hz basta para el 2.º cartel) |
 | Vacías o sin widget | Build con la vía 2 (`RegisterHook`) |
 | DriverAid ya llega con UE4SS v4 | Usar esa (no depende del HUD) |

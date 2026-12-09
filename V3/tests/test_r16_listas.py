@@ -38,9 +38,32 @@ def test_cuenta_las_listas_compara_unidades_y_da_los_cambios(tmp_path: Path) -> 
     texto = "\n".join(analizar(ruta))
     assert "Build del lab: 20261209a · 3 muestras" in texto
     assert "Widget de ruta: HUDRouteInfoPanelWidget_C" in texto
-    assert "panel carteles           3 llegan ·     1 con 1 ·     2 con 2+" in texto
-    assert "DriverAid carteles       3 llegan ·     0 con 1 ·     0 con 2+" in texto
+    assert "panel carteles             3 llegan ·     1 con 1 ·     2 con 2+" in texto
+    assert "DriverAid carteles         3 llegan ·     0 con 1 ·     0 con 2+" in texto
     assert "diferencia máxima 0.000 m/s; distancia, 0 cm" in texto
     assert "06:36:01 ·   60 mph · 45 mph a 420 m · 20 mph a 930 m | anuncio a 600 m" in texto
     assert "06:36:02" not in texto
     assert "06:36:03 ·   60 mph · 20 mph a 500 m | rojo a 200 m" in texto
+
+
+def test_con_los_hijos_de_la_barra_deduce_las_unidades(tmp_path: Path) -> None:
+    ruta = tmp_path / "captura_000001.jsonl"
+    v = {
+        "Juego.Hora": "07:37:48",
+        "Function.HUD_GetSpeed.Speed (ms)": 51 * MPH,
+        "DriverAid.Data.NextSpeedLimit": 40 * MPH,
+        "DriverAid.Data.DistanceToNextSpeedLimit": 54830.0,
+        "HUD.Ruta.CartelesHUD": [  # desordenados y uno oculto: se ordenan y se quita
+            {"visible": True, "v_ms": 35 * MPH, "dist": 1200.0},
+            {"visible": False, "v_ms": 60 * MPH, "dist": 10.0},
+            {"visible": True, "v_ms": 40 * MPH, "dist": 548.3},
+        ],
+        "HUD.Ruta.SemaforosHUD": [{"visible": True, "aspecto": 0, "dist": 493.2}],
+        "HUD.Ruta.Tamanos": {"carteles": 0, "semaforos": 0, "estaciones": 0},
+    }
+    ruta.write_text(json.dumps({"tipo": "muestra", "t": 1, "v": v}), encoding="utf-8")
+    texto = "\n".join(analizar(ruta))
+    assert "1 unidad de distancia = 100 cm del DriverAid" in texto
+    assert "HUD carteles (hijos)       1 llegan ·     0 con 1 ·     1 con 2+" in texto
+    assert "07:37:48 ·   51 mph · 40 mph a 548 m · 35 mph a 1200 m | verde a 493 m" in texto
+    assert "GetArrayNum), última muestra: {'carteles': 0" in texto

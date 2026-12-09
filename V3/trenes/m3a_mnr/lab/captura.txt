@@ -79,6 +79,11 @@ HUD.Ruta.Property.MaxShown
 HUD.Ruta.Property.MaximumDistanceShown
 HUD.Ruta.Property.SpeedLimitVisible
 HUD.Ruta.Property.NextSignalVisible
+# 20261209b: las listas de arriba llegan vacías; los widgets hijos de la barra (uno por marca)
+HUD.Ruta.CartelesHUD
+HUD.Ruta.SemaforosHUD
+HUD.Ruta.Tamanos
+HUD.Ruta.Instancias
 
 # Estaciones por delante (GetTrackData): nombre, distancia en cm, longitud de andén
 DriverAid.TrackData.Stations

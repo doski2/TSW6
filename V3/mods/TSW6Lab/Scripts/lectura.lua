@@ -34,7 +34,7 @@ end
 -- Lo lento (TrackData, objetivo del HUD) se lee 1 de cada `ctx.lento_cada` muestras y, entre medias,
 -- se repite el último valor. Clave de la caché → ¿es lenta?
 local LENTAS = { td = true, obj = true, dist = true, hora = true, tren_l = true, clima = true,
-                 pcarga = true, pasos = true }
+                 pcarga = true, pasos = true, ruta_inst = true }
 
 -- HUD.Objetivo.<dato> que salen de ue.geometria_parada → campo de su resultado.
 local GEO = { Longitudinal = "longitudinal", Lateral = "lateral", Cabeza = true, Precision = "precision",
@@ -52,6 +52,15 @@ local RUTA = {
     Estaciones = { props = { "Stations" },
                    campos = { nombre = "StationName", dist_cm = "DistanceToStationCM", anden_cm = "PlatformLength",
                               marcador = "MarkerType", nombre_marcador = "MarkerName" } },
+}
+
+-- HUD.Ruta.<…>HUD (20261209b): los widgets hijos de cada capa de la barra de ruta, uno por marca.
+local HIJOS = {
+    CartelesHUD = { capa = "NextSpeeds",
+                    campos = { v_ms = "Speed Quant.Value", dist = "DistanceToNextSpeedLimit", tipo = "RestrictionType",
+                               rango = "Range" } },
+    SemaforosHUD = { capa = "NextSignals",
+                     campos = { aspecto = "AspectClass", dist = "DistanceToNextSpeedLimit", rango = "Range" } },
 }
 
 -- ctx = { actor, pc, rt = runtime o nil, comps = caché de componentes, lento_cada = n }
@@ -180,8 +189,20 @@ function M.leer(ue, ctx, plan, pin)
             end)
             if r then
                 local lista = RUTA[p.dato]
+                local hijos = HIJOS[p.dato]
                 if p.dato == "Clase" then
                     v = r.clase
+                elseif hijos then
+                    v = ue.hijos_ruta(r.w, hijos.capa, hijos.campos)
+                elseif p.dato == "Tamanos" then
+                    v = ue.tamanos_ruta(r.w, { carteles = "Next Speed Limits", semaforos = "NextFoundSignals",
+                                               estaciones = "Stations" })
+                elseif p.dato == "Instancias" then
+                    v = una_vez(cache, "ruta_inst", function()
+                        return ue.instancias({ panel = "HUDRouteInfoPanelWidget_C",
+                                               cartel = "HUDRouteInfoSpeedLimitWidget_C",
+                                               semaforo = "HUDRouteInfoSignaleWidget_C" })
+                    end)
                 elseif lista then
                     v = ue.lista_ruta(r.w, lista.props, lista.campos)
                 elseif p.propiedad then

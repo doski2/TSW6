@@ -29,7 +29,9 @@ M.DATOS_OBJETIVO = { Clase = true, Distancia = true, Cadena = true, Nombre = tru
 
 -- HUD.Ruta.<dato>: listas del panel de ruta del HUD (R-16). Carteles = «Next Speed Limits»,
 -- Semaforos = NextFoundSignals, Estaciones = Stations; Clase = qué widget se encontró.
-M.DATOS_RUTA = { Clase = true, Carteles = true, Semaforos = true, Estaciones = true }
+M.DATOS_RUTA = { Clase = true, Carteles = true, Semaforos = true, Estaciones = true,
+                 -- 20261209b: los widgets hijos de la barra (uno por marca), tamaños e instancias
+                 CartelesHUD = true, SemaforosHUD = true, Tamanos = true, Instancias = true }
 
 -- HUD.Objetivo.Carga.<dato> | HUD.Objetivo.Carga.Property.<prop>: siguiente paso de carga de
 -- pasajeros del servicio (UObjectiveActionCargoComponent): bIsConditionMet, DoorSide, tiempos.

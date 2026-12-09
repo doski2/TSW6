@@ -176,6 +176,12 @@ function M.nuevo(opts)
                 NextFoundSignals = arr({ { Value = 1, DistanceToNextSignal = 60000 } }),
                 Stations = arr({ { StationName = texto("Scarsdale"), DistanceToStationCM = 166000, PlatformLength = 18000, MarkerType = 0 } }),
                 MaxShown = 3 }
+    -- 20261209b: un widget hijo por marca de la barra (las listas de arriba llegan vacías en el juego)
+    local function hijo(t) t.IsValid = function() return true end; t.IsVisible = function() return true end; return t end
+    local function capa(hijos) return { IsValid = function() return true end, GetAllChildren = function() return hijos end } end
+    w.NextSpeeds = capa({ hijo({ ["Speed Quant"] = { Value = 17.8816 }, DistanceToNextSpeedLimit = 54800, RestrictionType = 1, Range = 1500 }),
+                          hijo({ ["Speed Quant"] = { Value = 15.6464 }, DistanceToNextSpeedLimit = 120000, RestrictionType = 1, Range = 1500 }) })
+    w.NextSignals = capa({ hijo({ AspectClass = 0, DistanceToNextSpeedLimit = 49300, Range = 1500 }) })
     ue.llamadas_ruta = 0
     function ue.ruta_hud()
         ue.llamadas_ruta = ue.llamadas_ruta + 1
@@ -183,6 +189,19 @@ function M.nuevo(opts)
         return w, "HUDRouteInfoPanelWidget_C"
     end
     ue.lista_ruta = ue_real.lista_ruta
+    ue.hijos_ruta = ue_real.hijos_ruta
+    function ue.tamanos_ruta(_, props)
+        local out = {}
+        for k in pairs(props) do out[k] = 0 end
+        return out
+    end
+    ue.llamadas_inst = 0
+    function ue.instancias(clases)
+        ue.llamadas_inst = ue.llamadas_inst + 1
+        local out = {}
+        for k in pairs(clases) do out[k] = 2 end
+        return out
+    end
     function ue.hora() return "06:36:12" end
     function ue.carga(_, _)
         if opts.sin_carga then return nil, "sin PassengerCargoModelComponent" end

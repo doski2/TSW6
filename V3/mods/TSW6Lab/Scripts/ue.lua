@@ -644,4 +644,55 @@ function M.lista_ruta(w, props, campos, max)
     return out, usado
 end
 
+-- R-16, build 20261209b: las listas del panel llegan vacías (captura 20261209T222153Z), pero cada
+-- marca de la barra de ruta es un widget hijo con sus datos (UHUDRouteInfoSpeedLimitWidget_C:
+-- «Speed Quant», DistanceToNextSpeedLimit; UHUDRouteInfoSignaleWidget_C: AspectClass), dentro de
+-- las capas NextSpeeds y NextSignals del panel. Se leen los hijos con UPanelWidget:GetAllChildren().
+function M.hijos_ruta(w, capa, campos, max)
+    if not valido(w) then return nil, "widget no válido" end
+    local ok, ov = pcall(function() return w[capa] end)
+    if not ok or not valido(ov) then return nil, "sin " .. capa end
+    local ok_h, hijos = pcall(function() return ov:GetAllChildren() end)
+    if not ok_h or hijos == nil then return nil, "GetAllChildren: " .. tostring(hijos) end
+    local out = {}
+    local ok_r, err = pcall(recorrer, hijos, function(_, h)
+        if #out >= (max or 16) or not valido(h) then return end
+        local fila = { clase = M.clase(h) }
+        local ok_v, vis = pcall(function() return h:IsVisible() end)
+        if ok_v then fila.visible = vis end
+        for clave, ruta in pairs(campos) do fila[clave] = campo_ruta(h, ruta) end
+        out[#out + 1] = fila
+    end)
+    if not ok_r then return nil, tostring(err) end
+    return out
+end
+
+-- Tamaño de cada lista del panel (GetArrayNum): ¿vacías de verdad o no se pueden recorrer?
+function M.tamanos_ruta(w, props)
+    if not valido(w) then return nil, "widget no válido" end
+    local out, n = {}, 0
+    for clave, prop in pairs(props) do
+        local ok, num = pcall(function() return w[prop]:GetArrayNum() end)
+        if ok and type(num) == "number" then out[clave] = num; n = n + 1 end
+    end
+    if n == 0 then return nil, "GetArrayNum no responde" end
+    return out
+end
+
+-- Cuántos objetos vivos hay de cada clase de la barra de ruta (FindAllOf: caro, solo a 1 Hz).
+function M.instancias(clases)
+    local out = {}
+    for clave, clase in pairs(clases) do
+        local ok, lista = pcall(function() return FindAllOf(clase) end)
+        local n = 0
+        if ok and type(lista) == "table" then
+            for _, o in ipairs(lista) do
+                if valido(o) and (M.nombre(o) or ""):sub(1, 9) ~= "Default__" then n = n + 1 end
+            end
+        end
+        out[clave] = n
+    end
+    return out
+end
+
 return M

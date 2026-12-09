@@ -2,7 +2,8 @@
 -- se lee de V3\trenes\<id>\lab\.
 local M = {}
 
-M.BUILD = "20261209a" -- R-16: HUD.Ruta (listas de carteles y semáforos del panel de ruta del HUD), sin probar
+M.BUILD = "20261209b" -- R-16: HUD.Ruta.*HUD (widgets hijos de la barra de ruta), tamaños e instancias; sin probar
+-- 20261209a: HUD.Ruta (listas del panel de ruta): llegan vacías en el juego (captura 20261209T222153Z)
 -- antes: 20261120a (formación, distancia desde la cabeza con signo, pasos del servicio, clima)
 M.ESQUEMA = "tsw6-lab/1"
 

@@ -36,4 +36,20 @@ describe("lectura R-16", function()
         assert.are.same({}, v)
         assert.are.equal(#lista, fallos)
     end)
+
+    it("20261209b: lee los widgets hijos de la barra de ruta, uno por marca", function()
+        local ue = ue_falso.nuevo()
+        local plan = lectura.plan({ "HUD.Ruta.CartelesHUD", "HUD.Ruta.SemaforosHUD", "HUD.Ruta.Tamanos", "HUD.Ruta.Instancias" })
+        local ctx = { actor = ue.actor, pc = {}, lento_cada = 10 }
+        local v, fallos = lectura.leer(ue, ctx, plan, -1)
+        assert.are.equal(0, fallos)
+        assert.are.same({ { visible = true, v_ms = 17.8816, dist = 54800, tipo = 1, rango = 1500 },
+                          { visible = true, v_ms = 15.6464, dist = 120000, tipo = 1, rango = 1500 } },
+            v["HUD.Ruta.CartelesHUD"])
+        assert.are.same({ { visible = true, aspecto = 0, dist = 49300, rango = 1500 } }, v["HUD.Ruta.SemaforosHUD"])
+        assert.are.same({ carteles = 0, semaforos = 0, estaciones = 0 }, v["HUD.Ruta.Tamanos"])
+        assert.are.same({ panel = 2, cartel = 2, semaforo = 2 }, v["HUD.Ruta.Instancias"])
+        lectura.leer(ue, ctx, plan, -1) -- las instancias son lentas: no se buscan otra vez
+        assert.are.equal(1, ue.llamadas_inst)
+    end)
 end)

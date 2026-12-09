@@ -16,9 +16,14 @@ nuevo `HUD.Ruta.*` (`Carteles`, `Semaforos`, `Estaciones`, `Clase`, `Property.<p
 junto a las listas de `GetDriverAidData` (otra vez, ahora con UE4SS v4). Análisis:
 `python -m autopiloto.herramientas.r16_listas`. Tests: busted 131, pytest 529.
 
-**Siguiente — con juego** (los pasos, en R-16): lab instalado, tramo con dos carteles seguidos, panel de ruta
-del HUD visible, Shift+F9, foto o nota de lo que enseña el HUD; después, `lab_instalar.ps1 -Modo puente`.
-Lo demás con juego sigue en la sesión 20.
+**En el juego (captura `20261209T222153Z`):** el widget del panel de ruta se encuentra y sus sueltos se leen, pero
+**todas las listas llegan vacías** (las del panel y las de `GetDriverAidData`, también con UE4SS v4).
+
+**Hecho sin juego:** lab **`20261209b`**: lee los **widgets hijos de la barra de ruta** (uno por marca: `CartelesHUD`,
+`SemaforosHUD`), `GetArrayNum` de las listas e instancias vivas. `r16_listas` deduce las unidades. busted 132, pytest 530.
+
+**Siguiente — con juego:** la misma prueba con la `20261209b` (reinstalar el lab y reiniciar el juego). Si tampoco,
+la vía 2 (`RegisterHook`). Lo demás con juego sigue en la sesión 20.
 
 ---
 

@@ -21,9 +21,10 @@ import argparse
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import cast
 
 from autopiloto.herramientas.consola import salida_utf8
-from autopiloto.herramientas.tren import leer_captura, numero, ultima_captura
+from autopiloto.herramientas.tren import Muestra, leer_captura, numero, ultima_captura
 
 MPH = 0.44704
 LISTAS = {
@@ -32,35 +33,72 @@ LISTAS = {
     "panel carteles": "HUD.Ruta.Carteles",
     "panel semáforos": "HUD.Ruta.Semaforos",
     "panel estaciones": "HUD.Ruta.Estaciones",
+    "HUD carteles (hijos)": "HUD.Ruta.CartelesHUD",
+    "HUD semáforos (hijos)": "HUD.Ruta.SemaforosHUD",
 }
 ASPECTOS = {0: "verde", 1: "anuncio", 2: "rojo"}
 
 
 def _lista(v: Mapping[str, object], campo: str) -> list[Mapping[str, object]] | None:
+    """La lista de ``campo``; de los widgets hijos (``…HUD``), solo los visibles y por distancia."""
     x = v.get(campo)
     if not isinstance(x, list):
         return None
-    return [e for e in x if isinstance(e, Mapping)]  # type: ignore[misc]
+    lista = [
+        cast("Mapping[str, object]", e) for e in cast("list[object]", x) if isinstance(e, Mapping)
+    ]
+    if campo.endswith("HUD"):
+        lista = [e for e in lista if e.get("visible") is not False]
+        lista.sort(key=lambda e: numero(e, "dist") or 0.0)
+    return lista
+
+
+def _factor_cm(muestras: Sequence[Muestra]) -> float | None:
+    """Cuántos cm del DriverAid vale una unidad de ``dist`` de los hijos (mediana).
+
+    Se compara el cartel siguiente del DriverAid con el hijo de la misma velocidad más cercano."""
+    razones: list[float] = []
+    for m in muestras:
+        v_da = numero(m.v, "DriverAid.Data.NextSpeedLimit")
+        d_da = numero(m.v, "DriverAid.Data.DistanceToNextSpeedLimit")
+        hijos = _lista(m.v, "HUD.Ruta.CartelesHUD") or []
+        if v_da is None or d_da is None or d_da <= 0:
+            continue
+        iguales = [h for h in hijos if abs((_num(h, "v_ms") or -1) - v_da) < 0.05]
+        d = _num(iguales[0], "dist") if iguales else None
+        if d is not None and d > 0:
+            razones.append(d_da / d)
+    if not razones:
+        return None
+    razones.sort()
+    return razones[len(razones) // 2]
 
 
 def _num(e: Mapping[str, object], clave: str) -> float | None:
     return numero(e, clave)
 
 
-def _carteles(lista: Sequence[Mapping[str, object]]) -> str:
+def _dist_cm(e: Mapping[str, object], factor: float) -> float | None:
+    d = _num(e, "dist_cm")
+    if d is None and (x := _num(e, "dist")) is not None:
+        d = x * factor
+    return d
+
+
+def _carteles(lista: Sequence[Mapping[str, object]], factor: float = 1.0) -> str:
     partes: list[str] = []
     for e in lista:
-        v, d = _num(e, "v_ms"), _num(e, "dist_cm")
+        v, d = _num(e, "v_ms"), _dist_cm(e, factor)
         vel = "?" if v is None else f"{v / MPH:.0f} mph"
         dist = "?" if d is None else f"{d / 100:.0f} m"
         partes.append(f"{vel} a {dist}")
     return " · ".join(partes) or "ninguno"
 
 
-def _semaforos(lista: Sequence[Mapping[str, object]]) -> str:
+def _semaforos(lista: Sequence[Mapping[str, object]], factor: float = 1.0) -> str:
     partes: list[str] = []
     for e in lista:
-        a, d = _num(e, "aspecto"), _num(e, "dist_cm")
+        a, d = _num(e, "aspecto"), _dist_cm(e, factor)
         nombre = "?" if a is None else ASPECTOS.get(int(a), str(int(a)))
         partes.append(f"{nombre} a {'?' if d is None else f'{d / 100:.0f} m'}")
     return " · ".join(partes) or "ninguno"
@@ -83,7 +121,7 @@ def analizar(ruta: Path) -> list[str]:
         llegan = [x for m in cap.muestras if (x := _lista(m.v, campo)) is not None]
         uno = sum(1 for x in llegan if len(x) == 1)
         dos = sum(1 for x in llegan if len(x) >= 2)
-        out.append(f"  {nombre:20} {len(llegan):5} llegan · {uno:5} con 1 · {dos:5} con 2+")
+        out.append(f"  {nombre:22} {len(llegan):5} llegan · {uno:5} con 1 · {dos:5} con 2+")
 
     # Unidades: el primer cartel del panel frente al siguiente del DriverAid.
     difs_v: list[float] = []
@@ -109,14 +147,28 @@ def analizar(ruta: Path) -> list[str]:
     else:
         out.append("1.er cartel del panel frente al DriverAid: sin muestras con los dos")
 
+    hijos = any(_lista(m.v, "HUD.Ruta.CartelesHUD") for m in cap.muestras)
+    factor = (_factor_cm(cap.muestras) or 1.0) if hijos else 1.0
+    if hijos:
+        out.append(
+            f"Hijos de la barra: 1 unidad de distancia = {factor:.3g} cm del DriverAid "
+            "(mediana; 100 = metros, 1 = cm)"
+        )
+    tam = [m.v["HUD.Ruta.Tamanos"] for m in cap.muestras if "HUD.Ruta.Tamanos" in m.v]
+    if tam:
+        out.append(f"Tamaño de las listas del panel (GetArrayNum), última muestra: {tam[-1]}")
+    inst = [m.v["HUD.Ruta.Instancias"] for m in cap.muestras if "HUD.Ruta.Instancias" in m.v]
+    if inst:
+        out.append(f"Instancias vivas (FindAllOf), última muestra: {inst[-1]}")
+
+    fuente_c = "HUD.Ruta.CartelesHUD" if hijos else "HUD.Ruta.Carteles"
+    fuente_s = "HUD.Ruta.SemaforosHUD" if hijos else "HUD.Ruta.Semaforos"
     out.append("")
-    out.append(
-        "Cambios de las listas del panel (hora del juego · velocidad · carteles | semáforos):"
-    )
+    out.append(f"Cambios ({fuente_c.split('.')[-1]}; hora · velocidad · carteles | semáforos):")
     antes = None
     for m in cap.muestras:
-        c = _lista(m.v, "HUD.Ruta.Carteles") or []
-        s = _lista(m.v, "HUD.Ruta.Semaforos") or []
+        c = _lista(m.v, fuente_c) or []
+        s = _lista(m.v, fuente_s) or []
         # la firma ignora la distancia (cambia en cada muestra): velocidades y aspectos, y cuántos
         firma = (
             tuple(round((_num(e, "v_ms") or -1) / MPH) for e in c),
@@ -128,7 +180,7 @@ def analizar(ruta: Path) -> list[str]:
         hora = m.v.get("Juego.Hora", f"t={m.t:.1f} s")
         v = numero(m.v, "Function.HUD_GetSpeed.Speed (ms)")
         vel = "—" if v is None else f"{v / MPH:4.0f} mph"
-        out.append(f"  {hora} · {vel} · {_carteles(c)} | {_semaforos(s)}")
+        out.append(f"  {hora} · {vel} · {_carteles(c, factor)} | {_semaforos(s, factor)}")
     return out
 
 
