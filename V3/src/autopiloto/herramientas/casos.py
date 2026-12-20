@@ -258,7 +258,7 @@ def _seguridad(fichero: Path, casos: Mapping[str, Caso]) -> None:
         donde = f"{nombre}: {texto}"
         if "parado por ti" in texto and "F8" in texto:
             casos["F8 con tracción (medir o probar)"].bien.append(donde)
-        elif "has movido tú la palanca" in texto:
+        elif "has movido tú la palanca" in texto and "con tracción" in texto:
             casos["Mover la palanca con tracción (medir o probar)"].bien.append(donde)
         elif "ha frenado el mod" in texto:
             casos["Vigilante del mod"].bien.append(donde)

@@ -271,7 +271,8 @@ def test_nunca_pasa_un_rojo_y_sigue_cuando_se_abre(
 def test_si_mueves_la_palanca_el_tren_es_tuyo(tmp_path: Path) -> None:
     juego = _juego(mano=lambda t: 0.72 if 15 <= t <= 15.05 else None)  # type: ignore[arg-type]
     p = Prueba(juego, tmp_path)
-    assert "has movido tú la palanca" in p.correr()
+    motivo = p.correr()
+    assert "has movido tú la palanca" in motivo and "con tracción" in motivo  # iba acelerando
     antes = juego.tren.palanca
     assert not any("dando tracción" in d for d in p.dichos)
     juego.mano = lambda t: 0.9

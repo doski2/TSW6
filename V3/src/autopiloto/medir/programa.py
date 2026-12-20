@@ -277,7 +277,10 @@ class Medidor:
         if tocada is not None:
             for m in self.p.mensajes_nuevos():  # ¿o la ha movido el vigilante?
                 self._mensaje(m)
-            self._soltar(f"has movido tú la palanca (a {tocada[1]:.2f}): el tren es tuyo")
+            p = self.tren.palanca
+            tiraba = (self._pedidos.get("freno", p.neutro) - p.neutro) * (p.tope - p.neutro) > 0
+            con = ", con tracción" if tiraba else ""  # la lista de casos (0016) lo distingue
+            self._soltar(f"has movido tú la palanca (a {tocada[1]:.2f}{con}): el tren es tuyo")
             return
         self._pedidos = dict(ejes)
         self._leidos = (

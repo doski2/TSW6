@@ -185,7 +185,12 @@ def test_seguridad_sale_de_medir_y_probar(tmp_path: Path) -> None:
         return {"tipo": "texto", "texto": x}
 
     _log(tmp_path, "m", "medir", [dicho("paro: parado por ti (F8)")])
-    _log(tmp_path, "p", "probar", [dicho("has movido tú la palanca (a 0.50): el tren es tuyo")])
+    parado = dicho("has movido tú la palanca (a 0.30): el tren es tuyo")
+    tirando = dicho("has movido tú la palanca (a 0.50, con tracción): el tren es tuyo")
+    _log(tmp_path, "p", "probar", [parado])
+    lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
+    assert lista["Mover la palanca con tracción (medir o probar)"].estado == "FALTA"
+    _log(tmp_path, "p", "probar", [tirando])
     lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
     assert lista["F8 con tracción (medir o probar)"].estado == "BIEN"
     assert lista["Mover la palanca con tracción (medir o probar)"].estado == "BIEN"
