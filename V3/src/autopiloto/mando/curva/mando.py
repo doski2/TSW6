@@ -13,6 +13,12 @@ Cuatro pasos, en este orden:
    ``MC_IPC_FRACTION_STEP`` 0,05 por ciclo a 20 Hz = 1,0/s). Si el paso cae entre muescas, salta a
    la siguiente válida camino del objetivo.
 
+**Patinaje** (``EstadoTren.patina``): las ruedas bloqueadas frenan menos, no más. Mientras patina,
+la palanca va al freno mínimo de la curva (M3A: 0,64), como el antipatinaje de un tren real; al
+agarrar otra vez vuelve lo pedido. La corrección no cambia patinando: lo medido no es la curva.
+La emergencia no afloja nunca. Probado en el simulador: un tope tras patinar (no volver a pedir lo
+que lo hizo patinar) paraba peor en el andén (con adherencia de 0,5 m/s², de 0,9 m antes a pasarse).
+
 Sin nada que frenar (``libre``, ``vigilar``) la palanca es del jugador: en la M3A es la misma para
 la tracción (por encima del neutro). Si veníamos frenando, se suelta hasta el neutro con ritmo, se
 espera a **leerla** ahí (``SOLTAR_MAX_S`` como mucho) y después no se manda nada (A.3: la v1 solo
@@ -190,10 +196,17 @@ def mandar(
     if not frenando and memoria.posicion is None:
         # Nada que frenar y la palanca no es nuestra: no se toca (tracción del jugador, A.3).
         return Orden(acciones=decision.acciones), MemoriaCurva(t)
-    correccion = _corregir(decision, mundo, perfil, memoria, dt) if frenando else 1.0
+    patina = mundo.tren.patina
+    correccion = 1.0
+    if frenando:
+        correccion = (
+            memoria.correccion if patina else _corregir(decision, mundo, perfil, memoria, dt)
+        )
 
     if decision.modo is Modo.EMERGENCIA:
         objetivo = perfil.fondo
+    elif frenando and patina:
+        objetivo = perfil.puntos[1][0]  # el freno mínimo: afloja sin soltar
     else:
         objetivo = con_mas_freno(posicion_directa(a * correccion, mundo.tren.v_ms, perfil), perfil)
 

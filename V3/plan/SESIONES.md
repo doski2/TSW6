@@ -7,18 +7,48 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 29, 2026-12-20)
+## Empezar por aquí (al cerrar la sesión 30, 2026-12-21)
 
 **Estado del juego:** puente `20261220m2h` instalado: vale para V3, `Medir_Tren.bat` y `Probar_Tren.bat`. La lista de lo comprobado y lo
 pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr`.
 
-1. **Con juego, primero la seguridad de la tracción** (con `Medir_Tren.bat`, sesión 28): F8, mover la palanca y cerrar la ventana mientras
-   acelera (el vigilante). Y la frenada de 0,64 rápida que falta.
-2. **Después, estrenar `Probar_Tren.bat`** (sesión 29): un escenario con andenes y carteles, `--vmax 30` la primera vez; tú abres y cierras
-   las puertas. Al acabar enseña la lista.
-3. Con `iniciar_v3.bat`, lo de la sesión 26 (panel a pantalla completa, rojos en «Lo que viene», cartel falso, ocultar el HUD).
-4. El semáforo en rojo (sesión 27): primero medir desde dónde cuenta el juego, sin encenderlo.
-5. Lo pendiente con juego de las sesiones 17, 18 y 20 (archivadas: cabina, nieve).
+1. **Con juego, el patinaje** (sesión 30): con nieve, V3 frenando por el ATC o un andén. Mirar en el log los eventos `patina`: V3 tiene
+   que seguir frenando (palanca a 0,64) mientras la caja va rápida, no soltar.
+2. **Decidir (usuario):** la regla para la parada del final de línea que V3 no vio (sesión 30: `MoveToBP` sin la marca de parar, y al
+   llegar «DESCARGAR VIAJEROS»; p. ej. «al final de línea, parar siempre en el punto») y los números de nieve para la ficha (con
+   adherencia de 0,01 el tren no frena lo que planea V3; Claude los propone con los logs, decide el usuario).
+   Sin juego: el panel enseña el cartel falso de 45 a 203 m al empezar parado (el núcleo lo descarta al ver que no se mueve).
+3. Con juego, la seguridad de la tracción (F8, mover la palanca, el vigilante) con `Medir_Tren.bat --todo --vmax 30`.
+4. Con `iniciar_v3.bat`, lo de la sesión 26 (panel a pantalla completa, rojos en «Lo que viene», ocultar el HUD).
+5. El semáforo en rojo (sesión 27): primero medir desde dónde cuenta el juego, sin encenderlo.
+
+---
+
+## 2026-12-21 (30) — Patinaje con nieve, y la sesión larga con V3 (con los logs del usuario)
+
+**En el juego** (`20261220T222054Z`, 23:20–00:07, 8 coches, con V3): 10 paradas a 0,2–0,7 m (una con nieve y adherencia 0,01, a 0,7 m),
+carteles que bajan (de 60 a 10, dos seguidos de 40 a 35), una bajada del 1 % a 45 mph sin pasarse. Lista: 7 de 13 bien.
+
+- **Patinazos** (4): desde las 23:49 nieva y llueve; a las 23:54 la adherencia del juego es 0,01, también en el túnel, con el
+  freno de nieve puesto (`freno_nieve` 1). El ATC baja a 30 y a 15 mph, V3 frena a fondo (0,27) y las ruedas se bloquean: la velocidad del
+  juego (la de la rueda) cae a 0 con la caja a 37 mph. V3 creía que estaba parado y soltaba; frenó el ATC del juego (23:58:46).
+- **La última parada (00:05)** no la vio V3: el juego la daba como «ir hasta aquí» (`MoveToBP` sin `bCheckForStoppingOnTrackMarker`) y al
+  llegar pasó a «DESCARGAR VIAJEROS» (final de línea). Frenó el usuario. Sin arreglar: falta decidir la regla.
+- **El 45 a 203 m** al empezar: es el cartel quieto ya conocido (sesión 26); el de 1468 m de `probar/20261220T220357Z` sí era de verdad.
+
+**Hecho** (usuario: sí a los cuatro arreglos):
+
+- **Patinaje** (`nucleo/mundo.py`, `mando/curva`): si la rueda va más de 1 m/s por debajo de la caja (`velocidad_caja_ms`), V3 usa la de la
+  caja y `EstadoTren.patina`; el mando afloja al freno mínimo (0,64) sin soltar, y la corrección no cambia. Probado un tope tras patinar:
+  paraba peor, quitado. Simulador con adherencia (`Escenario.adherencia_ms2`): con 0,5 m/s² para a 0,9 m (antes no paraba); con 0,4 no le
+  da (hace falta una ficha de nieve). En el replay de la sesión, V3 sigue en «frenar» a 0,64 durante los patinazos.
+- **El log dice el tiempo y los patinazos** (`observar`): eventos `tiempo` (al empezar y al cambiar, con histéresis) y `patina`, para el
+  agente y probar. La lista ya puede contar las paradas con nieve.
+- **La lista** solo cuenta una parada como de V3 si V3 estaba frenando (la de las 00:05 contaba).
+- **El límite absurdo** (~1e25 unos segundos) se descarta: sigue el último de fiar.
+- **Simulador hacia atrás**: el freno empujaba más hacia atrás a un tren que retrocedía (salía a la luz al dar el simulador la velocidad
+  de la caja: medir veía la marcha atrás, frenaba y el tren se iba a −24 000 m/s). Ahora el freno y el rozamiento van contra la marcha.
+- 10 tests (`tests/test_patinaje.py`).
 
 ---
 

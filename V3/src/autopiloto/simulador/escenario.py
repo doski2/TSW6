@@ -50,6 +50,8 @@ class Escenario:
     atc: tuple[tuple[float, float], ...] = ()
     """(desde x en m, lo que permite el ATC en m/s), el primero desde 0; vacío: sin ATC."""
     semaforo: Semaforo | None = None
+    adherencia_ms2: float | None = None
+    """Lo más que deja frenar el carril (``TrenSim``); ``None``: todo."""
 
     def limite(self, x_m: float) -> float:
         actual = self.limites[0][1]
@@ -105,11 +107,22 @@ def desde_episodio(nombre: str, primera: Medidas) -> Escenario | None:
 
 
 def genericos(
-    esc: Escenario, x_m: float, v_ms: float, a_ms2: float, palanca: float, embarque_ok: bool
+    esc: Escenario,
+    x_m: float,
+    v_ms: float,
+    a_ms2: float,
+    palanca: float,
+    embarque_ok: bool,
+    rueda_ms: float | None = None,
 ) -> Mapping[str, object]:
-    """Lo que el HUD daría en ``x_m``, por nombre genérico en SI."""
+    """Lo que el HUD daría en ``x_m``, por nombre genérico en SI.
+
+    ``v_ms`` es la del tren (la caja); ``rueda_ms``, la de la rueda, que es la que da el juego como
+    velocidad (igual salvo patinando).
+    """
     d: dict[str, object] = {
-        "velocidad_ms": v_ms,
+        "velocidad_ms": v_ms if rueda_ms is None else rueda_ms,
+        "velocidad_caja_ms": v_ms,
         "aceleracion_ms2": a_ms2,
         "mando_freno": palanca,
         "limite_ms": esc.limite(x_m),

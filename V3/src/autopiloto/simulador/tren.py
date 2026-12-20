@@ -9,6 +9,10 @@ con el mismo fallo aquí. Lo que el simulador añade:
 - **Tren real distinto del modelo**: ``factor_real`` (masa, lluvia) multiplica la deceleración
   del freno; la corrección del mando tiene que encontrarlo.
 - **Deriva**: ``c0 + c2·v² + k_pendiente·pendiente`` (``fisica.deriva``).
+- **Adherencia** (``adherencia_ms2``): lo más que el carril deja frenar. Si el freno pide más, las
+  ruedas se bloquean: la rueda (lo que da el juego como velocidad) cae a 0 en un momento, la caja
+  frena solo ``DESLIZA`` de la adherencia, y agarran otra vez cuando el freno baja de ``AGARRA``
+  de ella (sesión 20261220T222054Z, nieve: rueda a 0 con la caja a 37 mph).
 - **Conductor**: el jugador tiene la tracción (A.3). Mientras V3 no tiene la palanca, acelera
   hasta el límite vigente y ahí mantiene; no mira el cartel siguiente (lo peor para V3).
 """
@@ -27,6 +31,12 @@ POTENCIA_POR_MASA_W_KG = 12.0
 MARGEN_CONDUCTOR_MS = 0.3
 """El conductor deja de acelerar un poco por debajo del límite."""
 PALANCA_TRACCION = 0.85
+DESLIZA = 0.8
+"""INFERENCE: rueda bloqueada, rozamiento de deslizamiento menor que el de rodadura."""
+AGARRA = 0.9
+"""INFERENCE: con el freno por debajo de esto de la adherencia, la rueda vuelve a rodar."""
+RUEDA_CAE_MS2 = 10.0
+"""INFERENCE: en el juego la rueda pasó de 42 a 0 mph en ~1,5 s."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +98,22 @@ class FisicaSim:
         return resistencia + self.k_pendiente_ms2 * pendiente_pct / 100
 
 
+def _aceleracion(
+    f: FisicaSim, v_ms: float, empuje: float, freno: float, pendiente_pct: float
+) -> float:
+    """El freno y el rozamiento van contra la marcha, hacia delante o hacia atrás; parado, sujetan
+    mientras puedan con lo demás (la tracción y la cuesta)."""
+    empuja = empuje - f.k_pendiente_ms2 * pendiente_pct / 100
+    roce = freno + (f.c0_ms2 + f.c2_s2_m * v_ms * v_ms if v_ms != 0 else 0.0)
+    if v_ms > 0:
+        return empuja - roce
+    if v_ms < 0:
+        return empuja + roce
+    if abs(empuja) <= roce:
+        return 0.0
+    return empuja - math.copysign(roce, empuja)
+
+
 def traccion(v_ms: float) -> float:
     return min(A_TRACCION_MAX_MS2, POTENCIA_POR_MASA_W_KG / max(v_ms, 0.1))
 
@@ -107,6 +133,11 @@ class TrenSim:
     pendientes: deque[tuple[float, float]] = field(default_factory=deque[tuple[float, float]])
     """(t en que llega al freno, deceleración pedida): el tiempo muerto."""
     objetivo_freno: float = 0.0
+    adherencia_ms2: float | None = None
+    """Sin ella, el carril deja frenar todo."""
+    rueda_ms: float = 0.0
+    """La velocidad de la rueda: la del tren, salvo bloqueada."""
+    bloqueada: bool = False
     tracciones: Mapping[float, float] = field(default_factory=dict[float, float])
     """Posición → parte de la tracción, si la lleva el programa de medir (ADR 0015). Vacío: la
     tracción es del conductor, y sin él se suelta."""
@@ -143,9 +174,26 @@ class TrenSim:
         self.a_freno_ms2 += (self.objetivo_freno - self.a_freno_ms2) * (1 - math.exp(-dt / tau))
         parte = self.tracciones.get(self.palanca, 1.0)
         empuje = traccion(self.v_ms) * parte if self.palanca > self.fisica.neutro else 0.0
-        a = empuje - self.a_freno_ms2 - self.fisica.deriva(self.v_ms, pendiente_pct)
+        freno = self.a_freno_ms2
+        adh = self.adherencia_ms2
+        if adh is not None and self.v_ms > 0:
+            if self.bloqueada and self.a_freno_ms2 < adh * AGARRA:
+                self.bloqueada = False
+            elif not self.bloqueada and self.a_freno_ms2 > adh:
+                self.bloqueada = True
+            if self.bloqueada:
+                freno = adh * DESLIZA
+        a = _aceleracion(self.fisica, self.v_ms, empuje, freno, pendiente_pct)
         v = self.v_ms + a * dt
-        if v <= 0 and self.v_ms >= 0 and empuje <= 0:
+        if (v < 0 < self.v_ms or self.v_ms < 0 < v) or (v <= 0 == self.v_ms and empuje <= 0):
+            # El freno y el rozamiento paran el tren, no le dan la vuelta.
             v, a = 0.0, -self.v_ms / dt if dt > 0 else 0.0
         self.x_m += (self.v_ms + v) / 2 * dt
+        if self.bloqueada and v > 0:
+            rueda = max(self.rueda_ms - RUEDA_CAE_MS2 * dt, 0.0)
+            a = (rueda - self.rueda_ms) / dt if dt > 0 else a  # el HUD mide la rueda
+            self.rueda_ms = rueda
+        else:
+            self.bloqueada = self.bloqueada and v > 0
+            self.rueda_ms = v
         self.v_ms, self.a_ms2 = v, a

@@ -5,7 +5,8 @@ Sale de la ``Traza`` de cada ciclo, sin I/O: ``observar`` devuelve las líneas q
 - ``estado``: una por segundo (reloj del mod): velocidad, límite, cartel siguiente, parada, señal,
   palanca, modo, objetivo y qué pediría el agente.
 - ``evento``: cuando cambia algo que se ve: el modo, el objetivo, una parada (con su error en
-  metros), los campos que fallan, lo que falta para conducir o el envío de la orden.
+  metros), los campos que fallan, lo que falta para conducir, el envío de la orden, el tiempo
+  (``tiempo``: si llueve o nieva, al empezar y cuando cambia) y los patinazos (``patina``).
 
 Cada línea lleva ``seq`` y ``t_s`` (los del log técnico, para saltar de uno a otro), la hora local y
 un ``texto`` para leerla sin herramientas. Números en SI con la unidad en el nombre; los textos, en
@@ -28,6 +29,9 @@ V_EN_MARCHA_MS = 1.0
 """Por encima, vuelve a estar en marcha (histéresis: una parada se cuenta una vez)."""
 PARADA_CERCA_M = 50.0
 """Parado a menos de esto del punto de parada: es una parada en el andén y se da su error."""
+MOJADO = ("lluvia", "nieve_suelo")
+MOJADO_SI, MOJADO_NO = 0.05, 0.02
+"""Con histéresis: la lluvia sube y baja poco a poco (sesión 20261220T222054Z, en 3 minutos)."""
 ULTIMA_PARADA_S = 2.0
 """El juego quita la distancia a la parada justo al parar (por debajo de ~0,1 m/s; Fase 5, paso 1):
 se usa la última vista si es de hace menos de esto."""
@@ -45,6 +49,9 @@ class MemoriaConduccion:
     envio_perdido: bool = False
     ultima_parada: tuple[float, float] | None = None
     """(``t_s``, distancia) de la última vez que el juego dio la distancia a la parada."""
+    mojado: bool | None = None
+    """Llueve o nieva; ``None``: aún no se sabe (el tren no da el tiempo)."""
+    patina: bool = False
 
 
 def mph(v_ms: float | None) -> str:
@@ -159,6 +166,13 @@ def _lista(nombres: Iterable[str]) -> str:
     return ", ".join(sorted(nombres))
 
 
+def _mojado(t: Traza, previo: bool | None) -> bool | None:
+    agua = [x for x in (t.mundo.medidas.valor(n) for n in MOJADO) if isinstance(x, float)]
+    if not agua:
+        return previo
+    return max(agua) > (MOJADO_NO if previo else MOJADO_SI)
+
+
 def observar(
     t: Traza, hora: str, memoria: MemoriaConduccion
 ) -> tuple[MemoriaConduccion, list[dict[str, object]]]:
@@ -217,6 +231,16 @@ def observar(
         texto = f"falta para conducir: {_lista(faltan)}" if faltan else "ya no falta nada"
         lineas.append(_evento(t, hora, "faltan", texto, faltan=sorted(faltan)))
 
+    mojado = _mojado(t, memoria.mojado)
+    if mojado is not None and mojado != memoria.mojado:
+        texto = "llueve o nieva" if mojado else "seco"
+        lineas.append(_evento(t, hora, "tiempo", texto, mojado=mojado))
+
+    patina = m.tren.patina
+    if patina != memoria.patina:
+        texto = f"las ruedas patinan a {mph(v)}: V3 afloja" if patina else "las ruedas agarran"
+        lineas.append(_evento(t, hora, "patina", texto, patina=patina))
+
     perdido = t.envio is EstadoEnvio.PERDIDA
     if perdido and not memoria.envio_perdido:
         texto = f"la orden no se confirma: deja de mandar ({t.motivo_envio})"
@@ -228,6 +252,8 @@ def observar(
         t_estado = t.t_s
 
     return (
-        MemoriaConduccion(t_estado, d.modo, objetivo, parado, fallos, faltan, perdido, ultima),
+        MemoriaConduccion(
+            t_estado, d.modo, objetivo, parado, fallos, faltan, perdido, ultima, mojado, patina
+        ),
         lineas,
     )

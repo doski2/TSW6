@@ -144,9 +144,12 @@ def test_casos_con_v3_al_mando_y_sin_el(tmp_path: Path) -> None:
     toma = {"tipo": "evento", "evento": "jugador", "cambio": "toma", "t_s": 5}
     parada = {"tipo": "evento", "evento": "parada", "t_s": 30, "error_m": -0.6, "hora": "h"}
     mala = {"tipo": "evento", "evento": "parada", "t_s": 200, "error_m": 3.5, "hora": "h2"}
-    _log(tmp_path, "1", "mirar", [parada])  # solo mirando: no cuenta
-    _log(tmp_path, "2", "mandar", [manda, toma, parada])  # el jugador tocó la palanca
-    _log(tmp_path, "3", "mandar", [manda, mala])
+    frena = {"tipo": "evento", "evento": "modo", "modo": "parado", "t_s": 199}
+    libre = {"tipo": "evento", "evento": "modo", "modo": "libre", "t_s": 199}
+    _log(tmp_path, "1", "mirar", [frena, parada])  # solo mirando: no cuenta
+    _log(tmp_path, "2", "mandar", [manda, toma, frena, parada])  # el jugador tocó la palanca
+    _log(tmp_path, "3", "mandar", [manda, frena, mala])
+    _log(tmp_path, "4", "mandar", [manda, libre, parada])  # V3 no frenaba: la paró el jugador
     lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
     assert lista["Parada en andén"].estado == "MAL"
     assert lista["Parada en andén"].mal == ["3 h2: 3.5 m pasado"]

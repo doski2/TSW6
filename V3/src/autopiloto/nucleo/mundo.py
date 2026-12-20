@@ -18,6 +18,13 @@ Junta las medidas y añade lo que necesita memoria o reglas del tren:
   tren avance (sesión 20261220T165348Z: 45 mph a 203 m durante 3,4 km, y V3 frenó por él). No es de
   fiar: el siguiente sale entonces de la lista del HUD, o no hay ninguno.
 - **Semáforo en rojo**: el primero por delante (``nucleo/rojo.py``, 0014).
+- **Patinaje**: con poca adherencia (nieve, sesión 20261220T222054Z: 0,01) las ruedas se bloquean al
+  frenar y la velocidad del juego, que es la de la rueda, cae a 0 con el tren a 37 mph. V3 creía
+  que estaba parado, soltaba el freno y frenaba el ATC del juego. Si la de la caja
+  (``velocidad_caja_ms``) va más de ``PATINA_MS`` por encima, se usa la de la caja (y la aceleración
+  sale de ella) y ``EstadoTren.patina`` lo dice: el mando afloja (``mando/curva``).
+- **Límite absurdo**: a veces el juego da ~1e25 m/s unos segundos (sesión 20261220T214531Z); se
+  sigue con el último de fiar.
 - **Calidad**: qué falta de lo que usa el núcleo.
 - **Pausa**: con el juego en pausa el mod sigue leyendo, pero la física se congela (idéntica
   hasta el último decimal) y la hora del juego no avanza (sesiones de la M3A del 2026-12-06: cuatro
@@ -26,6 +33,7 @@ Junta las medidas y añade lo que necesita memoria o reglas del tren:
   filtra la deceleración, y ``paso`` no decide nada nuevo (``Modo.PAUSA``).
 """
 
+import dataclasses
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -64,6 +72,11 @@ MISMA_V_MS = 0.05
 CARTEL_QUIETO_M = 10.0
 """Avanzar esto sin que cambie ni un decimal la distancia al cartel siguiente es que está quieta. En
 la sesión 20261220T165348Z, fuera del cartel falso, no se repitió nunca con el tren en marcha."""
+PATINA_MS = 1.0
+"""La rueda más lenta que la caja en esto es patinaje. Sin patinar van iguales al decimal (sesión
+20261220T222054Z: 0,0 de diferencia fuera de los cuatro patinazos, de 5 a 37 mph dentro)."""
+LIMITE_ABSURDO_MS = 150.0
+"""Más que esto (335 mph) no es un límite: el juego da ~1e25 unos segundos al cargar."""
 TOLERANCIA_REGLA = 0.01
 TOLERANCIA_MANDO = 0.01
 
@@ -79,6 +92,8 @@ class EstadoTren:
     mando_freno: float | None
     masa_kg: float | None
     longitud_m: float | None
+    patina: bool = False
+    """Las ruedas patinan: ``v_ms`` es la de la caja (ver el docstring del módulo)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -239,6 +254,10 @@ class MemoriaMundo:
     """Cada cartel por delante y cuándo se vio en la lista por última vez."""
     cartel_juego: CartelJuego | None = None
     rojo: MemoriaRojo | None = None
+    caja_ms: float | None = None
+    """La velocidad de la caja del ciclo anterior (la aceleración al patinar)."""
+    limite_ms: float | None = None
+    """El último límite de fiar (``LIMITE_ABSURDO_MS``)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -294,6 +313,35 @@ def seguir_parada(
     nueva = ParadaVista(vista.dist_m - avance, vista.estacion)
     estacion = m.estacion if m.estacion is not None else vista.estacion
     return Parada(nueva.dist_m, "estimada", True, m.embarque_ok, estacion), nueva
+
+
+def sin_patinaje(
+    m: Medidas, caja_previa: float | None, dt_s: float | None
+) -> tuple[Medidas, bool, float | None]:
+    """Medidas con la velocidad de la caja si las ruedas patinan; si patinan; la caja de ahora."""
+    caja = m.valor("velocidad_caja_ms")
+    if not isinstance(caja, float) or not math.isfinite(caja):
+        return m, False, None
+    rueda = m.velocidad_ms
+    if rueda is None or abs(caja) - abs(rueda) <= PATINA_MS:
+        return m, False, caja
+    a = None
+    if caja_previa is not None and dt_s is not None and dt_s > 0:
+        a = (caja - caja_previa) / dt_s
+    return dataclasses.replace(m, velocidad_ms=caja, aceleracion_ms2=a), True, caja
+
+
+def limite_de_fiar(m: Medidas, previo: float | None) -> tuple[Medidas, float | None]:
+    """Sin el límite absurdo (``LIMITE_ABSURDO_MS``): el último de fiar, si lo hubo.
+
+    Si no lo hubo, tal cual: medir va despacio sin límite leído, y el núcleo no frena por él.
+    """
+    lim = m.limite_ms
+    if lim is None or (math.isfinite(lim) and lim <= LIMITE_ABSURDO_MS):
+        return m, lim
+    if previo is None:
+        return m, None
+    return dataclasses.replace(m, limite_ms=previo), previo
 
 
 def filtrar(previo: float | None, nuevo: float | None, dt_s: float | None) -> float | None:
@@ -377,6 +425,8 @@ def actualizar(
     dt = None if memoria.t_s is None else m.t_s - memoria.t_s
     if p.pausa:
         dt = 0.0  # el tren no avanza ni cambia su deceleración
+    m, patina, caja = sin_patinaje(m, memoria.caja_ms, dt)
+    m, limite = limite_de_fiar(m, memoria.limite_ms)
     crudo = None if m.aceleracion_ms2 is None else -m.aceleracion_ms2
     decel = memoria.decel_ms2 if p.pausa else filtrar(memoria.decel_ms2, crudo, dt)
     parada, vista = seguir_parada(m, dt, memoria.parada, perfil.centro_a_cabeza_m)
@@ -394,7 +444,7 @@ def actualizar(
     faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))
     mundo = EstadoMundo(
         t_s=m.t_s,
-        tren=EstadoTren(m.velocidad_ms, decel, m.mando_freno, m.masa_kg, m.longitud_m),
+        tren=EstadoTren(m.velocidad_ms, decel, m.mando_freno, m.masa_kg, m.longitud_m, patina),
         via=Via(
             m.limite_ms,
             siguiente,
@@ -424,6 +474,8 @@ def actualizar(
         carteles,
         juego,
         rojo,
+        caja,
+        limite,
     )
     return mundo, recuerda
 

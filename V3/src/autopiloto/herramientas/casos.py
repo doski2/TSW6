@@ -42,6 +42,8 @@ SIN_JUGADOR_S = 60.0
 LIMITE_ABSURDO_MS = 100.0
 PLAZO_S, BAJAR_MS = 8.0, 0.894
 """Los del ATC de la M3A (``tren.json``, 0012), si el tren no dice otros."""
+FRENA_V3 = ("frenar", "parado", "emergencia")
+"""Los modos en que la frenada es de V3: en otro (``libre``, ``ceder``) la llevaba el jugador."""
 
 Linea = Mapping[str, object]
 
@@ -117,6 +119,8 @@ class _Sesion:
     jugador: bool = False
     jugador_t: float = -1e9
     mojado: bool = False
+    modo: str = ""
+    """El del último evento ``modo``: una parada es de V3 solo si estaba frenando."""
     previo: Linea | None = None
     historia: list[tuple[float, float]] = field(default_factory=list[tuple[float, float]])
     """(t, v) de los estados, para mirar lo que iba antes."""
@@ -144,12 +148,14 @@ class _Sesion:
             self.manda = False
         elif e == "tiempo":
             self.mojado = x.get("mojado") is True
+        elif e == "modo":
+            self.modo = str(x.get("modo", ""))
         elif e == "jugador":
             self.jugador = x.get("cambio") == "toma"
             self.jugador_t = t
         elif e == "parada" and self.manda and not self.jugador:
-            if t - self.jugador_t < SIN_JUGADOR_S:
-                return
+            if t - self.jugador_t < SIN_JUGADOR_S or self.modo not in FRENA_V3:
+                return  # la frenó el jugador (sesión 20261220T222054Z, 00:05: V3 en «libre»)
             err = _f(x, "error_m") or 0.0
             bien = abs(err) <= PRECISION_M
             lado = "pasado" if err > 0 else "antes"

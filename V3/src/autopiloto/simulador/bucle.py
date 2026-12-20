@@ -107,7 +107,15 @@ def simular(
     aunque V3 suelte (si suelta antes de tiempo, se ve). Frenar por un cartel o la zona no cuenta.
     """
     azar = random.Random(semilla)
-    tren = TrenSim(fisica, 0.0, esc.v0_ms, esc.palanca0, esc.factor_real)
+    tren = TrenSim(
+        fisica,
+        0.0,
+        esc.v0_ms,
+        esc.palanca0,
+        esc.factor_real,
+        adherencia_ms2=esc.adherencia_ms2,
+        rueda_ms=esc.v0_ms,
+    )
     memoria = MemoriaNucleo()
     respuesta: RespuestaOrden | None = None
     parado_desde: float | None = None
@@ -133,7 +141,7 @@ def simular(
         )
         a_medida = tren.a_ms2 + (azar.gauss(0.0, ruido_ms2) if ruido_ms2 > 0 else 0.0)
         gen = {
-            **genericos(esc, tren.x_m, tren.v_ms, a_medida, tren.palanca, embarque),
+            **genericos(esc, tren.x_m, tren.v_ms, a_medida, tren.palanca, embarque, tren.rueda_ms),
             **atc.genericos(t, tren.x_m, tren.v_ms),
             **semaforo.genericos(t, tren.x_m, tren.v_ms),
         }

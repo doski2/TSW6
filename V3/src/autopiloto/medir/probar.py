@@ -71,7 +71,6 @@ SALIDAS_MS = (5.0, 2.0)
 acercarse a un rojo tras parar lejos, con lo que se da por seguro que frena)."""
 PUERTAS = "puertas_lado"
 """0 con las puertas cerradas (M3A: ``Tren.LadoDesbloqueado``)."""
-MOJADO = ("lluvia", "nieve_suelo")
 
 
 def respuesta_sombra(previa: Orden | None) -> RespuestaOrden | None:
@@ -153,20 +152,6 @@ class ConductorProbar:
             self._cabecera = True
             muescas = {k: m.a_json() for k, m in self.muescas.items()}
             registro.tecnico({"tipo": "config", "valores": self.valores, "muescas": muescas})
-            m = traza.mundo.medidas
-            agua = [m.valor(x) for x in MOJADO]
-            mojado = any(isinstance(x, float) and x > 0.05 for x in agua)
-            registro.conduccion(
-                {
-                    "tipo": "evento",
-                    "seq": c.seq,
-                    "t_s": c.t,
-                    "hora": self.hora(),
-                    "evento": "tiempo",
-                    "mojado": mojado,
-                    "texto": "llueve o nieva" if mojado else "seco",
-                }
-            )
         registro.tecnico(
             {
                 "tipo": "ciclo",
