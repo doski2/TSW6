@@ -1,7 +1,7 @@
 # R-16 — Segundo cartel y segundo semáforo
 
-**Estado:** 1.ª y 2.ª pruebas hechas (labs `20261209a` y `b`): nada todavía, pero hay pistas. 3.ª preparada
-(lab `20261220a`): todos los widgets de marca vivos y, además, la vía 2 (ganchos), en la misma sesión de juego.
+**Estado:** ✅ **se leen** (3.ª prueba, lab `20261220a`, 2026-12-20): los ganchos dan la lista entera de carteles y
+semáforos. Falta llevarlo al puente y, con el sí del usuario, a las políticas.
 
 ## Por qué
 
@@ -127,6 +127,27 @@ Las dos vías van en la misma captura: así basta una sesión de juego.
 - **Si el juego se cierra o va a tirones al empezar la captura:** `M.GANCHOS = false` en `config.lua` del lab y
   volver a instalar; lo demás se captura igual.
 - Si funciona, llevarlo al puente es otro paso: hoy el puente no pone ganchos en el juego.
+
+### Resultado de la 3.ª prueba (captura `20261220T163049Z/captura_163643`, 546 muestras, 57 s)
+
+M3A, límite de 60. Foto del usuario a las 06:39:53: 45 mph a 1635 ft (498 m), semáforo verde a 1915 ft (584 m); en la
+barra, 45, 60 y 75.
+
+- FACT: los **cuatro ganchos funcionan**, sin errores: 545 de 546 muestras con datos (~47 llamadas por segundo).
+  UE4SS sí da las listas dentro de un gancho.
+- FACT: cuadra con la foto. Dentro de ese mismo segundo: 45 a 481 m, 60 a 1383 m, 75 a 1441 m y semáforo a 566 m (los
+  18 m menos, iguales en los dos, son lo que el tren recorre en 0,7 s).
+- FACT: cuadra con el DriverAid: el mismo cartel siguiente, a 1,4 m de mediana; el semáforo, a 1,3 m. Una muestra
+  discrepa, al cambiar la lista. Distancias en **cm**, velocidades en m/s, ordenadas de cerca a lejos.
+- FACT: la lista **repite** cada cartel de la misma velocidad (45, 45, 45…) y llenó siempre el tope de 24 del lab, que
+  en el peor caso llegaba a ~1740 m. En el puente: quedarse solo con los **cambios** de velocidad antes de cortar.
+- FACT: las marcas (`SetSpeed`) llegan sin repetir, pero solo lo que cabe en la barra. Mejor la lista entera.
+- FACT: **la lista puede perder un cartel un rato.** Al pasar el 45 (06:40:11) desapareció el de 60 a ~900 m y volvió a
+  los 8 s, ya a 699 m. El DriverAid hizo lo mismo: es del juego, no del gancho. UNKNOWN: por qué, y si pasa con uno
+  que baja. Al usarlo, recordar un cartel visto hasta pasarlo, o comprobar antes que no hace falta.
+- FACT: los semáforos llegan hasta ~7 km con su aspecto (10–11).
+- La captura no es más lenta que sin ganchos (10 ms de mediana, 11 antes); eso no mide lo que tarda el propio gancho.
+- Sin probar: carteles seguidos **que bajan** (aquí, 45 → 60 → 75), con el panel de ruta oculto y una sesión larga.
 
 ## La prueba en el juego (usuario)
 
