@@ -2,7 +2,8 @@
 -- se lee de V3\trenes\<id>\lab\.
 local M = {}
 
-M.BUILD = "20261209c" -- R-16: todos los widgets de marca vivos (HUD.Ruta.Marcas*) y los paneles; sin probar
+M.BUILD = "20261220a" -- R-16: lo de la c y además ganchos en las funciones de la barra (ganchos.lua); sin probar
+-- 20261209c: todos los widgets de marca vivos (HUD.Ruta.Marcas*) y los paneles; no se llegó a probar
 -- 20261209b: hijos del primer panel: vacíos (hay dos paneles; captura 20261209T223945Z)
 -- 20261209a: HUD.Ruta (listas del panel de ruta): llegan vacías en el juego (captura 20261209T222153Z)
 -- antes: 20261120a (formación, distancia desde la cabeza con signo, pasos del servicio, clima)
@@ -23,6 +24,10 @@ M.LENTO_CADA = 10
 -- Andén ocupado (GetOccupiedPlatformMarkerData: lado de las puertas). Es la única llamada con
 -- parámetros de salida de tipo objeto; si el juego se cuelga o se cierra al capturar, poner false.
 M.LEER_ANDEN = true
+
+-- Ganchos en las funciones del HUD durante la captura (R-16). Si el juego se cierra o va a tirones al
+-- empezar la captura, poner false: el resto de la captura no cambia.
+M.GANCHOS = true
 
 -- Pin por defecto al leer parámetros de Simulation (las referencias del actor usan -1).
 M.PIN_SIM = -1

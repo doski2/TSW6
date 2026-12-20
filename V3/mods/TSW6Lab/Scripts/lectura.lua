@@ -182,7 +182,14 @@ function M.leer(ue, ctx, plan, pin)
                 end
             end
         end
-        if p.tipo == "ruta" then
+        if p.tipo == "ruta" and p.gancho then
+            -- Los ganchos los pone el lab (ganchos.lua); el puente no los tiene. El diagnóstico, a 1 Hz.
+            if p.dato == "Ganchos" and not toca_lento then
+                omitir = true
+            elseif ctx.ganchos then
+                v = ctx.ganchos:leer(p.dato)
+            end
+        elseif p.tipo == "ruta" then
             local r = una_vez(cache, "ruta", function()
                 local w, clase = ue.ruta_hud()
                 if w then return { w = w, clase = clase } end

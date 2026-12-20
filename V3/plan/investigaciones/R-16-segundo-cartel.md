@@ -1,7 +1,7 @@
 # R-16 — Segundo cartel y segundo semáforo
 
 **Estado:** 1.ª y 2.ª pruebas hechas (labs `20261209a` y `b`): nada todavía, pero hay pistas. 3.ª preparada
-(lab `20261209c`): todos los widgets de marca vivos y qué panel se ve.
+(lab `20261220a`): todos los widgets de marca vivos y, además, la vía 2 (ganchos), en la misma sesión de juego.
 
 ## Por qué
 
@@ -96,14 +96,37 @@ Cabeceras: cada marca de la barra es un widget hijo con sus datos, dentro de las
   viven y cambian con la marcha: 3–4 de cartel (`HUDRouteInfoSpeedLimitWidget_C`) y 5–8 de semáforo.
 - INFERENCE: el primer panel no es el de la pantalla (el otro sería el del HUD que se ve).
 
-## 3.ª prueba (lab `20261209c`)
+## 3.ª prueba (lab `20261220a`: lo de la `20261209c` y los ganchos)
+
+Las dos vías van en la misma captura: así basta una sesión de juego.
+
+### Marcas vivas (de la `20261209c`, que no se llegó a probar)
 
 - `HUD.Ruta.MarcasCarteles` y `MarcasSemaforos`: **todos** los widgets de marca vivos (`FindAllOf`, 1 Hz),
   cada uno con nombre, si se ve, padre, velocidad o aspecto, distancia y rango. No pasa por el panel.
 - `HUD.Ruta.Paneles`: por cada panel vivo, nombre, si se ve, tamaño de sus listas y cuántos hijos tiene
   cada capa (o el error).
 
-`r16_listas` usa las marcas vivas y visibles si las hay. Los pasos son los mismos.
+`r16_listas` usa, por orden: ganchos, marcas vivas y visibles, hijos y listas del panel. Los pasos son los mismos.
+
+### Ganchos (vía 2, `mods/TSW6Lab/Scripts/ganchos.lua`)
+
+`RegisterHook` en cuatro funciones del HUD, solo mientras dura la captura. Cada una deja una lista:
+
+| Función | Campo | Qué recibe |
+| --- | --- | --- |
+| Panel `UpdateSpeedLimitInfo` | `HUD.Ruta.GanchoCarteles` | La lista entera de carteles |
+| Panel `UpdateNextSignalInfo` | `HUD.Ruta.GanchoSemaforos` | La lista entera de semáforos |
+| Marca `SetSpeed` | `HUD.Ruta.GanchoMarcasCarteles` | Un cartel por llamada: velocidad, distancia, tipo |
+| Marca `SetSignalColor` | `HUD.Ruta.GanchoMarcasSemaforos` | Un semáforo por llamada: aspecto, distancia |
+
+- Las dos últimas están por si UE4SS tampoco da las listas en un gancho (UNKNOWN): sus datos son valores sueltos.
+- `HUD.Ruta.Ganchos` (1 Hz): si cada gancho está puesto, cuántas veces ha llamado el juego y el último error. Con
+  0 llamadas, el HUD no usa esa función; con llamadas y sin lista, UE4SS no la da.
+- Copia un fotograma de cada 100 ms y no guarda objetos del juego.
+- **Si el juego se cierra o va a tirones al empezar la captura:** `M.GANCHOS = false` en `config.lua` del lab y
+  volver a instalar; lo demás se captura igual.
+- Si funciona, llevarlo al puente es otro paso: hoy el puente no pone ganchos en el juego.
 
 ## La prueba en el juego (usuario)
 
@@ -128,5 +151,6 @@ Claude lo analiza con `python -m autopiloto.herramientas.r16_listas` (la captura
 | El panel da 2+ carteles y coinciden con el HUD | Añadir `HUD.Ruta.Carteles` al puente (contrato) y a `campos.json`; después, el segundo objetivo (sesión 19, punto 3) |
 | Solo con el HUD visible | Preguntar al usuario si le vale llevar el panel de ruta siempre a la vista |
 | Los hijos de la barra dan los carteles | Leerlos en el puente (1 Hz basta para el 2.º cartel) |
-| Vacías o sin widget | Build con la vía 2 (`RegisterHook`) |
+| Solo los ganchos dan los carteles | Llevar al puente el gancho que funcione (contrato) y medir lo que cuesta |
+| Nada, tampoco los ganchos | La vía 3 (HTTP): preguntar antes |
 | DriverAid ya llega con UE4SS v4 | Usar esa (no depende del HUD) |

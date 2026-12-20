@@ -609,6 +609,16 @@ function M.ruta_hud()
     return nil, "sin widget de ruta en el HUD"
 end
 
+-- Ruta de una clase del HUD («/Game/…/X.X_C»), para enganchar sus funciones: de una instancia viva.
+function M.ruta_clase(clase)
+    local w = primera(clase)
+    if not w then return nil, "sin " .. clase end
+    local ok, s = pcall(function() return w:GetClass():GetFullName() end)
+    local ruta = ok and type(s) == "string" and s:match("(/%S+)$")
+    if not ruta then return nil, "sin ruta de " .. clase .. ": " .. tostring(s) end
+    return ruta
+end
+
 -- Un campo de un struct por ruta con puntos («Value.Value»): número, booleano o texto.
 local function campo_ruta(e, ruta)
     local v = e

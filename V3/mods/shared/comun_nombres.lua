@@ -35,6 +35,10 @@ M.DATOS_RUTA = { Clase = true, Carteles = true, Semaforos = true, Estaciones = t
                  -- 20261209c: todos los widgets de marca vivos y el diagnóstico de cada panel (1 Hz)
                  MarcasCarteles = true, MarcasSemaforos = true, Paneles = true }
 
+-- 20261220a: lo que reciben las funciones que pintan la barra (TSW6Lab/ganchos.lua) y su diagnóstico.
+M.DATOS_RUTA_GANCHO = { Ganchos = true, GanchoCarteles = true, GanchoSemaforos = true,
+                        GanchoMarcasCarteles = true, GanchoMarcasSemaforos = true }
+
 -- HUD.Objetivo.Carga.<dato> | HUD.Objetivo.Carga.Property.<prop>: siguiente paso de carga de
 -- pasajeros del servicio (UObjectiveActionCargoComponent): bIsConditionMet, DoorSide, tiempos.
 M.DATOS_OBJETIVO_CARGA = { Clase = true, Indice = true }
@@ -133,6 +137,7 @@ function M.partir(nombre)
         local prop = resto:match("^Property%.(.+)$")
         if prop then return { tipo = t, propiedad = prop } end
         if M.DATOS_RUTA[resto] then return { tipo = t, dato = resto } end
+        if M.DATOS_RUTA_GANCHO[resto] then return { tipo = t, dato = resto, gancho = true } end
         return nil
     elseif t == "carga" or t == "juego" then
         local dato = nombre:sub(7)

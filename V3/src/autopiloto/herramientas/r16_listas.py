@@ -37,6 +37,10 @@ LISTAS = {
     "HUD semáforos (hijos)": "HUD.Ruta.SemaforosHUD",
     "marcas carteles": "HUD.Ruta.MarcasCarteles",
     "marcas semáforos": "HUD.Ruta.MarcasSemaforos",
+    "gancho carteles": "HUD.Ruta.GanchoCarteles",
+    "gancho semáforos": "HUD.Ruta.GanchoSemaforos",
+    "gancho marcas cart.": "HUD.Ruta.GanchoMarcasCarteles",
+    "gancho marcas sem.": "HUD.Ruta.GanchoMarcasSemaforos",
 }
 ASPECTOS = {0: "verde", 1: "anuncio", 2: "rojo"}
 
@@ -49,15 +53,20 @@ def _lista(v: Mapping[str, object], campo: str) -> list[Mapping[str, object]] | 
     lista = [
         cast("Mapping[str, object]", e) for e in cast("list[object]", x) if isinstance(e, Mapping)
     ]
-    if campo.endswith("HUD") or ".Marcas" in campo:
+    if campo.endswith("HUD") or ".Marcas" in campo or ".Gancho" in campo:
         lista = [e for e in lista if e.get("visible") is not False]
         lista.sort(key=lambda e: numero(e, "dist") or 0.0)
     return lista
 
 
 def _fuente(v: Mapping[str, object], que: str) -> str:
-    """De dónde sacar carteles o semáforos: marcas vivas (``c``), hijos (``b``) o el panel."""
-    for campo in (f"HUD.Ruta.Marcas{que}", f"HUD.Ruta.{que}HUD"):
+    """De dónde sacar carteles o semáforos: ganchos, marcas vivas, hijos o el panel."""
+    for campo in (
+        f"HUD.Ruta.Gancho{que}",
+        f"HUD.Ruta.GanchoMarcas{que}",
+        f"HUD.Ruta.Marcas{que}",
+        f"HUD.Ruta.{que}HUD",
+    ):
         if _lista(v, campo):
             return campo
     return f"HUD.Ruta.{que}"
@@ -173,9 +182,14 @@ def analizar(ruta: Path) -> list[str]:
     paneles = [m.v["HUD.Ruta.Paneles"] for m in cap.muestras if "HUD.Ruta.Paneles" in m.v]
     if paneles:
         out.append(f"Paneles de ruta, última muestra: {paneles[-1]}")
+    ganchos = [m.v["HUD.Ruta.Ganchos"] for m in cap.muestras if "HUD.Ruta.Ganchos" in m.v]
+    if ganchos and isinstance(ganchos[-1], Mapping):
+        out.append("Ganchos, última muestra:")
+        for nombre, estado in cast("Mapping[str, object]", ganchos[-1]).items():
+            out.append(f"  {nombre}: {estado}")
 
     out.append("")
-    out.append("Cambios (hora · velocidad · carteles | semáforos; marcas vivas si las hay):")
+    out.append("Cambios (hora · velocidad · carteles | semáforos; ganchos o marcas si los hay):")
     antes = None
     for m in cap.muestras:
         c = _lista(m.v, _fuente(m.v, "Carteles")) or []

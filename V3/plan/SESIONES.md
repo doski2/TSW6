@@ -7,17 +7,31 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 22, 2026-12-20)
+## Empezar por aquí (al cerrar la sesión 23, 2026-12-20)
 
-**Estado del juego:** está instalado el **lab `20261209c`** (modo lab), **no el puente**: con `iniciar_v3.bat`, V3 no
-conduce. Antes de una sesión con V3: `lab_instalar.ps1 -Modo puente` y reiniciar el juego.
+**Estado del juego:** está instalado el lab `20261209c`, **no el puente**: con `iniciar_v3.bat`, V3 no conduce. Antes de
+la prueba, instalar el **lab `20261220a`**: `lab_instalar.ps1` con el juego cerrado. Antes de una
+sesión con V3: `lab_instalar.ps1 -Modo puente` y reiniciar el juego.
 
-1. **Con juego, la 3.ª prueba de R-16** (ya instalada): tramo con dos carteles seguidos, panel de ruta del HUD a la
+1. **Con juego, la 3.ª prueba de R-16** (lab `20261220a`): tramo con dos carteles seguidos, panel de ruta del HUD a la
    vista, Shift+F9, foto del HUD con la hora y Shift+F9 para parar. Pasar la ruta de la captura.
 2. **Sin juego:** `python -m autopiloto.herramientas.r16_listas <captura>` y decidir con la tabla de
-   [R-16](investigaciones/R-16-segundo-cartel.md). Si tampoco sale, la vía 2 (`RegisterHook` en `UpdateSpeedLimitInfo`).
+   [R-16](investigaciones/R-16-segundo-cartel.md). La vía 2 (`RegisterHook`) ya va incluida; si tampoco sale, queda HTTP (preguntar).
 3. Si R-16 da el dato: preguntar al usuario y pasar a V3 el objetivo del segundo cartel (sesión 22).
 4. Después, volver al puente y ver el panel 2 en una sesión normal (sesión 20).
+
+---
+
+## 2026-12-20 (23) — R-16: los ganchos, preparados (sin juego)
+
+**Hecho:** lab **`20261220a`**: además de lo de la `20261209c`, engancha (`RegisterHook`) las funciones con las que el HUD
+pinta la barra de ruta y copia lo que reciben. Cuatro ganchos: dos dan la lista entera y dos, una marca por llamada con
+valores sueltos, por si las listas vuelven a llegar vacías. Detalle en [R-16](investigaciones/R-16-segundo-cartel.md).
+
+- Solo lee y solo durante la captura; se apaga con `GANCHOS = false`. El puente no cambia.
+- `main.lua` del lab ya tiene test. busted 142, pytest 535.
+
+**Siguiente — con juego:** la 3.ª prueba; una sola sesión sirve para las dos vías.
 
 ---
 

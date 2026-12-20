@@ -35,7 +35,8 @@ Salida: `V3\trenes\<id>\investigacion\<sesión>\` (fuera de git). El tren se rec
 | `lectura.lua` | Lee la lista de captura | Sí |
 | `captura.lua` | Líneas JSONL `inicio` / `muestra` / `fin` | Sí |
 | `salida.lua` | Rutas, puntero, escritura | Sí (rutas) |
-| `main.lua` | Teclas y bucle | No |
+| `ganchos.lua` | R-16: copia lo que reciben las funciones que pintan la barra de ruta (solo durante la captura; `config.GANCHOS`) | Sí |
+| `main.lua` | Teclas y bucle | Sí (`lab_main_spec`) |
 | `../shared/comun_*.lua` | JSON, nombres canónicos (H.10), texto | Sí |
 
 Tests: desde `V3\`, `busted`.

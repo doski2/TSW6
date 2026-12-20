@@ -10,6 +10,7 @@ local catalogo = require("catalogo")
 local lectura = require("lectura")
 local Captura = require("captura")
 local salida = require("salida")
+local ganchos = require("ganchos")
 
 local function log(fmt, ...)
     print("[TSW6Lab] " .. string.format(fmt, ...) .. "\n")
@@ -68,8 +69,14 @@ local function hacer_catalogo()
     for _, aviso in ipairs(cat.errores) do log("catálogo, aviso: %s", aviso) end
 end
 
+local function quitar_ganchos()
+    local g = estado.ctx and estado.ctx.ganchos
+    if g then g:quitar() end
+end
+
 local function parar(motivo)
     if not (estado.captura and estado.captura.activa) then return end
+    quitar_ganchos()
     local fin = estado.captura:parar(hora_utc())
     fin.motivo = motivo
     estado.escritor.linea(json.encode(fin))
@@ -85,6 +92,7 @@ local function muestrear()
             local c = estado.captura
             if not (c and c.activa) then return end
             if not ue.valido(estado.ctx.actor) then return parar("el actor ya no es válido") end
+            if estado.ctx.ganchos then estado.ctx.ganchos:poner() end
             local a = os.clock()
             local valores, fallos = lectura.leer(ue, estado.ctx, estado.plan, config.PIN_SIM)
             local b = os.clock()
@@ -110,6 +118,11 @@ local function empezar()
     estado.plan = plan
     estado.ctx = { actor = info.actor, pc = info.pc, rt = ue.runtime(info.actor), comps = {},
                    lento_cada = config.LENTO_CADA, tren = { sin_anden = not config.LEER_ANDEN } }
+    for _, p in ipairs(plan) do
+        if p.gancho and config.GANCHOS and not estado.ctx.ganchos then
+            estado.ctx.ganchos = ganchos.nuevo(ue, RegisterHook, UnregisterHook, os.clock)
+        end
+    end
     estado.escritor = escritor
     estado.captura = Captura.nueva(os.clock)
     escritor.linea(json.encode(estado.captura:empezar({

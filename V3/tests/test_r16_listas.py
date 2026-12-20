@@ -87,3 +87,25 @@ def test_con_las_marcas_vivas_las_prefiere(tmp_path: Path) -> None:
     texto = "\n".join(analizar(ruta))
     assert "07:40:00 ·   40 mph · 35 mph a 300 m · 20 mph a 900 m | ninguno" in texto
     assert "Paneles de ruta, última muestra: [{'nombre': 'p1'" in texto
+
+
+def test_con_los_ganchos_los_prefiere_y_ensena_su_diagnostico(tmp_path: Path) -> None:
+    ruta = tmp_path / "captura_000003.jsonl"
+    v = {
+        "Juego.Hora": "07:41:00",
+        "Function.HUD_GetSpeed.Speed (ms)": 60 * MPH,
+        "DriverAid.Data.NextSpeedLimit": 45 * MPH,
+        "DriverAid.Data.DistanceToNextSpeedLimit": 40000.0,
+        "HUD.Ruta.GanchoCarteles": {},  # la lista, vacía: usa las marcas
+        "HUD.Ruta.GanchoMarcasCarteles": [
+            {"v_ms": 20 * MPH, "dist": 90000.0},
+            {"v_ms": 45 * MPH, "dist": 40000.0},
+        ],
+        "HUD.Ruta.MarcasCarteles": [{"visible": True, "v_ms": 35 * MPH, "dist": 300.0}],
+        "HUD.Ruta.Ganchos": {"GanchoCarteles": {"puesto": "/Game/X", "llamadas": 12}},
+    }
+    ruta.write_text(json.dumps({"tipo": "muestra", "t": 1, "v": v}), encoding="utf-8")
+    texto = "\n".join(analizar(ruta))
+    assert "gancho marcas cart.        1 llegan ·     0 con 1 ·     1 con 2+" in texto
+    assert "07:41:00 ·   60 mph · 45 mph a 400 m · 20 mph a 900 m | ninguno" in texto
+    assert "GanchoCarteles: {'puesto': '/Game/X', 'llamadas': 12}" in texto

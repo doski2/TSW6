@@ -88,6 +88,12 @@ HUD.Ruta.Instancias
 HUD.Ruta.MarcasCarteles
 HUD.Ruta.MarcasSemaforos
 HUD.Ruta.Paneles
+# 20261220a: lo que reciben las funciones que pintan la barra (ganchos, solo durante la captura)
+HUD.Ruta.Ganchos
+HUD.Ruta.GanchoCarteles
+HUD.Ruta.GanchoSemaforos
+HUD.Ruta.GanchoMarcasCarteles
+HUD.Ruta.GanchoMarcasSemaforos
 
 # Estaciones por delante (GetTrackData): nombre, distancia en cm, longitud de andén
 DriverAid.TrackData.Stations
