@@ -59,7 +59,7 @@ V3/
   src/autopiloto/           el paquete Python (E6)                              hoy
     nucleo/                 bucle de etapas, árbitro, tipos; no sabe de trenes
     config/                 carga, valida y resuelve las capas de configuración
-    politicas/              cartel, zona, andén, ATC
+    politicas/              cartel, zona, andén, ATC, semáforo en rojo
     mando/curva/            «quiero −0,8 m/s²» → posición del mando (0005 I.1)
     servicio/cercanias/     perfil de servicio (aún vacío)
     adaptadores/            mod/ (IPC con TSW6Bridge), ficheros/ (logs, replay)

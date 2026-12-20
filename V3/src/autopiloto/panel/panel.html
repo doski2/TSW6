@@ -201,7 +201,7 @@ td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
   <div class="zona semaforo">
     <h3>Semáforo</h3>
     <div class="linea"><div class="luz" id="luz"></div><div><div class="big" id="sem">—</div><div class="m num" id="semd"></div></div></div>
-    <div class="nota">Solo informa: <b>V3 no frena ante un rojo.</b> Frenas tú.</div>
+    <div class="nota" id="semn"></div>
     <div class="reserva" id="semr"></div>
   </div>
 
@@ -291,7 +291,7 @@ function animar() {
 }
 requestAnimationFrame(animar);
 
-const POLITICAS = { cartel: "el cartel", zona: "el límite", anden: "el andén", atc: "el ATC" };
+const POLITICAS = { cartel: "el cartel", zona: "el límite", anden: "el andén", atc: "el ATC", senal: "el semáforo rojo" };
 const ASPECTOS = [["verde", "Vía libre"], ["ambar", "Anuncio"], ["rojo", "Parada"]];
 
 function frase(e, a) {
@@ -309,6 +309,7 @@ function frase(e, a) {
       if (!o) { que = "Frena"; break; }
       if (o.politica === "cartel") que = `Frena para el cartel de ${mph(o.limite_ms)}`;
       else if (o.politica === "anden") que = `Para en ${d.estacion ?? "el andén"}`;
+      else if (o.politica === "senal") que = "Para ante el semáforo rojo";
       else if (o.politica === "zona") que = `Mantiene el límite de ${mph(d.limite_ms)}`;
       else if (o.politica === "atc") que = `Baja a lo que pide el ATC: ${mph(a.seguridades.atc?.limite_ms)}`;
       else que = `Frena por ${o.politica}`;
@@ -357,7 +358,7 @@ function pintarVelocidad(a) {
   clase("lim", "cartel" + (atc && atc.hay_datos && !manda ? " manda" : ""));  // el borde marca el límite que manda, si hay dos
   clase("atc-v", "cartel sig" + (manda ? " manda" : ""));
   // velocidad objetivo: a la que V3 lleva el tren para lo que frena o vigila; sin nada delante, el límite que manda
-  const o = a.objetivo, punto = o && (o.politica === "cartel" || o.politica === "anden");
+  const o = a.objetivo, punto = o && (o.politica === "cartel" || o.politica === "anden" || o.politica === "senal");
   texto("obj-v", mph(o ? o.v_obj_ms : lim));
   texto("obj-d", punto ? `en ${metros(o.distancia_m)}` : "ahora");
 }
@@ -421,6 +422,7 @@ function pintarTarjetas(e, a) {
   clase("luz", "luz " + (asp ? asp[0] : ""));
   texto("sem", asp ? asp[1] : "—");
   texto("semd", asp && num(d.dist_senal_m) !== null ? `a ${metros(d.dist_senal_m)}` : asp ? "" : "el tren no lo da");
+  texto("semn", e.para_en_rojo ? "V3 para ante un rojo. Arrancas tú." : "Solo informa: V3 no frena ante un rojo. Frenas tú.");
   const rojo = a.semaforos_rojos_m[0];
   texto("semr", rojo === undefined ? "Ningún rojo a la vista." : `Primer rojo: a ${metros(rojo)}.`);
   texto("est", d.estacion ?? "—");

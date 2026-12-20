@@ -1,0 +1,135 @@
+"""Parar ante un semáforo en rojo (ADR 0014): el mundo, la política y el simulador."""
+
+import dataclasses
+
+import pytest
+
+from autopiloto.config.carga import cargar
+from autopiloto.config.muescas import cargar_muescas
+from autopiloto.herramientas.semaforo_rojo import con_senal, escenario
+from autopiloto.montaje import montar
+from autopiloto.nucleo.medidas import Medidas, SemaforoVisto
+from autopiloto.nucleo.mundo import EstadoMundo, MemoriaMundo, PerfilMundo, actualizar
+from autopiloto.nucleo.rojo import MemoriaRojo, seguir_rojo
+from autopiloto.politicas import construir
+from autopiloto.politicas.senal import Senal
+from autopiloto.simulador.bucle import Resultado, simular
+from autopiloto.simulador.escenario import Escenario, Parada
+from autopiloto.simulador.semaforo import Semaforo
+from autopiloto.simulador.tren import FisicaSim
+
+CONFIG = cargar("m3a_mnr")
+PIEZAS = con_senal(CONFIG, montar(CONFIG, cargar_muescas("m3a_mnr")))
+FISICA = FisicaSim.de_config(CONFIG)
+SENAL = Senal.de_config(CONFIG)
+CENTRO = 12.75
+
+
+def _mundo(**medidas: object) -> EstadoMundo:
+    m = Medidas(t_s=0.0, **medidas)  # type: ignore[arg-type]
+    return actualizar(m, MemoriaMundo(), PerfilMundo())[0]
+
+
+def _rojo(t: float, d: float | None, roja: bool | None, *lista: tuple[int, float]) -> Medidas:
+    vistos = tuple(SemaforoVisto(a, x) for a, x in lista) if lista else None
+    return Medidas(t_s=t, velocidad_ms=20.0, dist_senal_m=d, senal_roja=roja, semaforos=vistos)
+
+
+# ------------------------------------------------------------------ el primer rojo por delante
+
+
+def test_el_rojo_es_el_siguiente_o_el_primero_de_la_lista() -> None:
+    assert seguir_rojo(_rojo(0, 300, True), 2, MemoriaRojo()).rojo_m == 300
+    assert seguir_rojo(_rojo(0, 300, False), 2, MemoriaRojo()).rojo_m is None
+    m = _rojo(0, 300, False, (2, 305), (1, 700), (2, 1200), (2, 1600))
+    assert seguir_rojo(m, 2, MemoriaRojo()).rojo_m == 1200  # el de 305 es el del juego: ya no rojo
+
+
+def test_si_se_pierde_se_recuerda_10_s_y_si_cambia_se_olvida_ya() -> None:
+    visto = seguir_rojo(_rojo(0, 300, True), 2, MemoriaRojo())
+    perdido = seguir_rojo(_rojo(0.1, None, None), 2, visto)
+    assert perdido.rojo_m == pytest.approx(298)
+    assert seguir_rojo(_rojo(10.2, None, None), 2, perdido).rojo_m is None
+    assert seguir_rojo(_rojo(0.1, 298, False), 2, visto).rojo_m is None
+
+
+def test_un_rojo_que_no_se_acerca_al_avanzar_no_vale() -> None:
+    memoria = MemoriaRojo()
+    for i in range(130):
+        memoria = seguir_rojo(_rojo(i / 10, 203.36, True), 2, memoria)
+    assert memoria.rojo_m is None
+
+
+# ------------------------------------------------------------------ la política
+
+
+def test_apagada_por_defecto() -> None:
+    assert "senal" not in [p.nombre for p in construir(CONFIG)]
+
+
+def test_para_a_5_m_mas_lo_que_no_se_sabe() -> None:
+    (o,) = SENAL.proponer(_mundo(velocidad_ms=20.0, senal_roja=True, dist_senal_m=500.0)).objetivos
+    assert (o.v_obj_ms, o.distancia_m, o.margen_m, o.retener) == (0.0, 500.0, 5.0 + CENTRO, False)
+
+
+def test_parado_retiene_cerca_y_lejos_no() -> None:
+    def retiene(dist: float) -> bool:
+        mundo = _mundo(velocidad_ms=0.0, senal_roja=True, dist_senal_m=dist)
+        return SENAL.proponer(mundo).objetivos[0].retener
+
+    assert retiene(18.0)
+    assert not retiene(332.0)  # en la estación, con el rojo lejos: se puede salir
+
+
+def test_con_el_anden_antes_manda_el_anden_hasta_el_embarque() -> None:
+    base: dict[str, object] = {
+        "velocidad_ms": 10.0,
+        "senal_roja": True,
+        "dist_senal_m": 210.0,
+        "parar_aqui": True,
+        "dist_parada_cabeza_m": 200.0,
+    }
+    assert SENAL.proponer(_mundo(**base, embarque_ok=False)).objetivos == ()
+    assert SENAL.proponer(_mundo(**base, embarque_ok=True)).objetivos != ()
+    base["dist_parada_cabeza_m"] = 400.0
+    assert SENAL.proponer(_mundo(**base, embarque_ok=False)).objetivos != ()
+
+
+# ------------------------------------------------------------------ en el simulador
+
+
+def _simular(esc: Escenario) -> Resultado:
+    return simular(esc, PIEZAS, FISICA)
+
+
+@pytest.mark.parametrize(("origen", "queda"), [(0.0, 5.0 + CENTRO), (CENTRO, 5.0)])
+def test_para_retiene_y_sigue_al_cambiar(origen: float, queda: float) -> None:
+    r = _simular(escenario(45, Semaforo(1500.0, origen_m=origen)))
+    assert not r.rojo_rebasado
+    assert r.queda_rojo_m == pytest.approx(queda, abs=1.0)
+    parados = [m for m in r.muestras if m.v_ms == 0.0]
+    assert len(parados) * 0.1 == pytest.approx(20.0, abs=4.0)  # la espera; no se mueve antes
+    assert r.muestras[-1].x_m >= 1800.0  # y después sigue
+    assert "emergencia" not in r.modos
+
+
+def test_si_cambia_a_tiempo_no_para() -> None:
+    r = _simular(escenario(45, Semaforo(1500.0, verde_a_m=250.0)))
+    assert r.queda_rojo_m is None
+    assert min(m.v_ms for m in r.muestras) > 5.0
+    assert r.modos["frenar"] > 0
+
+
+def test_un_rojo_de_golpe_sin_sitio_va_al_maximo_y_el_simulador_dice_que_se_pasa() -> None:
+    r = _simular(escenario(45, Semaforo(1500.0, rojo_a_m=150.0)))
+    assert r.rojo_rebasado and r.modos["emergencia"] > 0
+
+
+def test_un_anden_justo_antes_del_rojo_para_en_su_punto() -> None:
+    esc = dataclasses.replace(
+        escenario(30, Semaforo(1505.0, origen_m=CENTRO, espera_s=60.0)),
+        parada=Parada(1500.0, embarque_s=10.0),
+    )
+    r = _simular(esc)
+    assert r.error_parada_m == pytest.approx(0.0, abs=2.0)
+    assert not r.rojo_rebasado

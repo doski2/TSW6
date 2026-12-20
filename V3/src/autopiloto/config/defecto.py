@@ -15,6 +15,8 @@ DEFECTO: Mapping[str, object] = {
         "margen_cartel_m": 10.0,
         "margen_zona_ms": 0.22,  # 0,5 mph (V2); el juego penaliza a partir de +1 mph
         "retener_m": 10.0,  # la tolerancia de parada del juego es ±10 m (R-14)
+        "para_en_rojo": False,  # 0014: hasta probarlo en el juego
+        "margen_senal_m": 5.0,  # usuario (2026-12-20): como en TSC
     },
     "panel": {"puerto": 8765},
 }

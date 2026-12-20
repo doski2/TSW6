@@ -29,7 +29,7 @@
 3. **Cuando frena el sistema, V3 no manda nada.** Al soltar, si la palanca sigue donde la dejó V3 y el tren
    anda, V3 quita su freno; si la movió el jugador, es suya.
 
-Aplazado: señal en rojo, ruedas bloqueadas, ACSES y hombre muerto.
+Aplazado: señal en rojo (después, en [0014](0014-semaforo-en-rojo.md)), ruedas bloqueadas, ACSES y hombre muerto.
 
 ## Consecuencias
 

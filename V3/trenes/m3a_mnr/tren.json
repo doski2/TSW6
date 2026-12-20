@@ -28,5 +28,9 @@
     "centro_a_cabeza_m": 12.75,
     "_doc": "lo que dist_parada_m (centro del primer coche) pasa de dist_parada_cabeza_m: 12,75 m en todos los ciclos a menos de 200 m (sesiones 172702Z, 211346Z y 224017Z; 6 y 8 coches)"
   },
+  "senal": {
+    "centro_a_cabeza_m": 12.75,
+    "_doc": "0014, SIN MEDIR: lo peor (desde el centro del primer coche, como dist_parada_m). Si mide desde la cabeza, 0"
+  },
   "puertas": { "lado": { "1": "izquierda", "2": "derecha" } }
 }

@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from autopiloto.nucleo.medidas import Medidas
+from autopiloto.simulador.semaforo import Semaforo
 
 DESPUES_DEL_CARTEL_M = 400.0
 """Hasta dónde sigue la ruta tras el último cartel: lo bastante para ver si se pasa."""
@@ -48,6 +49,7 @@ class Escenario:
 
     atc: tuple[tuple[float, float], ...] = ()
     """(desde x en m, lo que permite el ATC en m/s), el primero desde 0; vacío: sin ATC."""
+    semaforo: Semaforo | None = None
 
     def limite(self, x_m: float) -> float:
         actual = self.limites[0][1]

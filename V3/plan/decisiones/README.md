@@ -21,3 +21,4 @@ Estados: `Propuesta` → `Aceptada` | `Rechazada` → (`Sustituida por NNNN`).
 | 0011 | [El jugador toma la palanca: el mod dice `antes` y V3 cede la frenada](0011-el-jugador-toma-la-palanca.md) | Aceptada  |
 | 0012 | [Seguridades: dato directo del sistema, frenar por el ATC y ceder](0012-seguridades-atc.md) | Aceptada  |
 | 0013 | [Carteles por delante: V3 frena también para los de detrás del siguiente](0013-carteles-por-delante.md) | Aceptada  |
+| 0014 | [V3 para ante un semáforo en rojo](0014-semaforo-en-rojo.md) | Aceptada  |

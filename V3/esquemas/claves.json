@@ -14,6 +14,8 @@
     "frenado.margen_cartel_m": { "capas": ["usuario"], "panel": true, "unidades": "m", "doc": "y tantos metros antes del cartel" },
     "frenado.margen_zona_ms": { "capas": ["usuario"], "panel": true, "unidades": "m/s", "doc": "tolerancia sobre el límite vigente (V2: 0,5 mph; el juego penaliza a partir de 1 mph)" },
     "frenado.retener_m": { "capas": ["usuario"], "panel": true, "unidades": "m", "doc": "parado a menos de esto del punto de parada, se retiene hasta el embarque" },
+    "frenado.para_en_rojo": { "capas": ["usuario"], "panel": true, "doc": "parar ante un semáforo en rojo (0014)" },
+    "frenado.margen_senal_m": { "capas": ["usuario"], "panel": true, "unidades": "m", "doc": "a cuánto del semáforo en rojo se para" },
     "panel.puerto": { "capas": ["usuario"], "panel": false }
   }
 }

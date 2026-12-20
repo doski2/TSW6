@@ -18,6 +18,7 @@ from autopiloto.nucleo.tipos import Modo
 from autopiloto.nucleo.traza import Traza
 from autopiloto.simulador.atc import AtcSim
 from autopiloto.simulador.escenario import Escenario, genericos
+from autopiloto.simulador.semaforo import SemaforoSim
 from autopiloto.simulador.tren import FisicaSim, TrenSim
 
 DT_S = 0.1
@@ -60,6 +61,9 @@ class Resultado:
     """Con la parada, pide el máximo de servicio por debajo de ``V_FRENAZO_MS``: llega mal."""
     atc_salta: bool = False
     """Ha agotado el plazo del ATC sin corregir el exceso."""
+    queda_rojo_m: float | None = None
+    """Lo que faltaba hasta el semáforo, desde la cabeza, al parar ante el rojo."""
+    rojo_rebasado: bool = False
 
     @property
     def pasa_cartel(self) -> bool:
@@ -113,6 +117,7 @@ def simular(
     cartel = esc.cartel_que_baja()
     v_cartel: float | None = None
     atc = AtcSim(esc.atc)
+    semaforo = SemaforoSim(esc.semaforo)
     tomada = False
     llegando = False
     t, seq = 0.0, 0
@@ -130,6 +135,7 @@ def simular(
         gen = {
             **genericos(esc, tren.x_m, tren.v_ms, a_medida, tren.palanca, embarque),
             **atc.genericos(t, tren.x_m, tren.v_ms),
+            **semaforo.genericos(t, tren.x_m, tren.v_ms),
         }
         dist = gen.get("dist_parada_m")
         if isinstance(dist, float):  # como el juego: desde el centro del primer coche
@@ -158,6 +164,8 @@ def simular(
         frena = traza.decision.modo in (Modo.FRENAR, Modo.EMERGENCIA)  # no al soltar por un cartel
         if pedido is not None and frena and ganador and ganador.objetivo.v_obj_ms == 0.0:
             llegando = True
+        if ganador is None and semaforo.verde:
+            llegando = False  # el semáforo ha cambiado: el conductor sigue
         conductor = pedido is None and not tomada and not llegando
         tren.avanzar(t, DT_S, esc.limite(tren.x_m), conductor, esc.pendiente_pct)
         t += DT_S
@@ -201,6 +209,8 @@ def simular(
         modos=dict(modos),
         perdida=perdida,
         atc_salta=atc.salta,
+        queda_rojo_m=semaforo.parado_a_m,
+        rojo_rebasado=semaforo.rebasado,
         frenazo=esc.parada is not None
         and any(
             m.v_ms < V_FRENAZO_MS and (m.a_pedida_ms2 or 0.0) >= piezas.perfil_arbitro.a_max_ms2

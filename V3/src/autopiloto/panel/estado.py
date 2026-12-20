@@ -37,7 +37,7 @@ from autopiloto.nucleo.medidas import ASPECTO_PARADA
 from autopiloto.nucleo.tipos import Evaluado, Modo
 from autopiloto.nucleo.traza import Traza, a_json
 
-VERSION = "5"
+VERSION = "6"
 """La del panel (página y foto). Cambiarla al cambiar lo que se enseña."""
 MAX_PUNTOS = 3000
 """Unos 5 minutos de frenada a 10 Hz."""
@@ -87,6 +87,7 @@ class PerfilPanel:
     retardo_s: float = 0.0
     margen_zona_ms: float = 0.0
     atc: bool = False
+    para_en_rojo: bool = False
     sistemas: tuple[str, ...] = ()
     neutro: float | None = None
     fondo: float | None = None
@@ -114,6 +115,8 @@ class PerfilPanel:
             retardo_s=retardo,
             margen_zona_ms=numero("frenado.margen_zona_ms", 0.0) or 0.0,
             atc=config.tiene("tren.atc"),
+            para_en_rojo=config.tiene("frenado.para_en_rojo")
+            and config.valor("frenado.para_en_rojo") is True,
             sistemas=sistemas,
             neutro=numero("tren.mandos.freno.neutro", None),
             fondo=numero("tren.mandos.freno.fondo", None),
@@ -264,6 +267,7 @@ class EstadoPanel:
                 "version": VERSION,
                 "sesion": self._sesion,
                 "palanca": {"neutro": self._perfil.neutro, "fondo": self._perfil.fondo},
+                "para_en_rojo": self._perfil.para_en_rojo,
                 "modo_agente": self._modo_agente,
                 "edad_s": edad,
                 "ahora": self._ahora,

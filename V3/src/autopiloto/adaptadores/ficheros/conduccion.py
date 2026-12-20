@@ -62,6 +62,8 @@ def _objetivo_texto(t: Traza) -> str:
     o = g.objetivo
     if o.politica == "anden":
         return f"andén a {metros(o.distancia_m)}"
+    if o.politica == "senal":
+        return f"semáforo rojo a {metros(o.distancia_m)}"
     if o.politica == "zona":
         return f"zona: bajar a {mph(o.v_obj_ms)}"
     if o.politica == "atc":

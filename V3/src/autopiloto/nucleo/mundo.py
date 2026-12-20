@@ -17,6 +17,7 @@ Junta las medidas y añade lo que necesita memoria o reglas del tren:
 - **Cartel quieto**: a veces el juego da un cartel siguiente a una distancia que no cambia aunque el
   tren avance (sesión 20261220T165348Z: 45 mph a 203 m durante 3,4 km, y V3 frenó por él). No es de
   fiar: el siguiente sale entonces de la lista del HUD, o no hay ninguno.
+- **Semáforo en rojo**: el primero por delante (``nucleo/rojo.py``, 0014).
 - **Calidad**: qué falta de lo que usa el núcleo.
 - **Pausa**: con el juego en pausa el mod sigue leyendo, pero la física se congela (idéntica
   hasta el último decimal) y la hora del juego no avanza (sesiones de la M3A del 2026-12-06: cuatro
@@ -32,6 +33,7 @@ from typing import cast
 
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.nucleo.medidas import CartelVisto, Medidas
+from autopiloto.nucleo.rojo import MemoriaRojo, seguir_rojo
 from autopiloto.nucleo.tipos import Seguridad
 
 TAU_FILTRO_S = 0.5
@@ -90,6 +92,8 @@ class Via:
     dist_senal_m: float | None
     carteles: tuple[CartelVisto, ...] = ()
     """Los próximos cambios de límite, de cerca a lejos (incluye el siguiente)."""
+    dist_rojo_m: float | None = None
+    """Al primer semáforo en rojo, sea el siguiente o no (``nucleo/rojo.py``)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -234,6 +238,7 @@ class MemoriaMundo:
     carteles: tuple[tuple[CartelVisto, float], ...] = ()
     """Cada cartel por delante y cuándo se vio en la lista por última vez."""
     cartel_juego: CartelJuego | None = None
+    rojo: MemoriaRojo | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -383,6 +388,8 @@ def actualizar(
         primero = carteles[0][0] if carteles else None
         siguiente = None if primero is None else primero.v_ms
         dist_siguiente = None if primero is None else primero.dist_m
+    avance = abs(m.velocidad_ms or 0.0) * max(dt or 0.0, 0.0)
+    rojo = seguir_rojo(m, avance, memoria.rojo or MemoriaRojo())
     activos = frozenset(r.sistema for r in perfil.reglas if r.frena(m, perfil.fondo, perfil.neutro))
     faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))
     mundo = EstadoMundo(
@@ -396,6 +403,7 @@ def actualizar(
             m.senal_roja,
             m.dist_senal_m,
             tuple(c for c, _ in carteles),
+            rojo.rojo_m,
         ),
         parada=parada,
         seguridad=Seguridad(activos),
@@ -415,6 +423,7 @@ def actualizar(
         exceso_s,
         carteles,
         juego,
+        rojo,
     )
     return mundo, recuerda
 

@@ -7,7 +7,7 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 26, 2026-12-20)
+## Empezar por aquí (al cerrar la sesión 27, 2026-12-20)
 
 **Estado del juego:** está instalado el puente `20261220m2g`. Lo de la sesión 26 es solo de Python: **no hay que reinstalar**;
 basta con cerrar y volver a abrir `iniciar_v3.bat`.
@@ -22,6 +22,7 @@ basta con cerrar y volver a abrir `iniciar_v3.bat`.
    Si el juego se cierra o da tirones: `M.GANCHOS = false` en `puente_config.lua` y reinstalar.
 2. **Sin juego:** con el log técnico, `carteles_gancho.ms_total` con los dos ganchos.
 3. Lo pendiente con juego de las sesiones 17, 18 y 20 (ATC, cabina, nieve).
+4. El semáforo en rojo (sesión 27): primero medir desde dónde cuenta el juego, sin encenderlo.
 
 ---
 
@@ -42,6 +43,22 @@ carteles: 33 561 llamadas, 0 errores, 1,9 s en total (0,3 % del tiempo).
   el informe saca un «cartel que baja» que no existe.
 
 Sesión 15, archivada.
+
+---
+
+## 2026-12-20 (27) — Parar ante un semáforo en rojo, en el simulador
+
+**Hecho** (usuario: sí, con 5 m de margen, como en TSC; [0014](decisiones/0014-semaforo-en-rojo.md)): política `senal`, **apagada en el
+juego** (`frenado.para_en_rojo = false` en `config/usuario.toml`). Panel 6: la tarjeta del semáforo dice si V3 para o no.
+
+- Simulador (`python -m autopiloto.herramientas.semaforo_rojo`): 90 llegadas de 10 a 60 mph, ninguna pasa el rojo. Para a ~5 m si el
+  juego mide desde el centro del coche y a ~18 m si mide desde la cabeza.
+- De golpe, a 45 mph: con 400 m o más para; con 300 m pasa 1 de 9; con 200 m, todas.
+
+**Con juego, en este orden:**
+1. Sin encenderlo: pararse a mano cerca de un rojo y apuntar a ojo los metros que quedan. Con el log (`dist_senal_m`) se sabe desde
+   dónde mide el juego y se pone `senal.centro_a_cabeza_m` (12,75 o 0) en `tren.json`.
+2. Encenderlo y llegar a un rojo despacio; después, a velocidad normal.
 
 ---
 
