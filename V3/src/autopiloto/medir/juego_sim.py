@@ -20,6 +20,7 @@ from autopiloto.adaptadores.mod.contrato import (
 )
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.muescas import Muescas
+from autopiloto.medir.conductor import ATMOSFERA_PA
 from autopiloto.medir.palanca import palanca_de
 from autopiloto.simulador.bucle import DT_S, a_canonicos
 from autopiloto.simulador.escenario import Escenario, genericos
@@ -176,7 +177,7 @@ class JuegoSim:
             **genericos(self.ruta, tren.x_m, tren.v_ms, tren.a_ms2, tren.palanca, False),
             **self.semaforo.genericos(self.t, tren.x_m, tren.v_ms),
             "pendiente_pct": self.pendiente(tren.x_m),
-            "cilindro_pa": bar * 1e5,
+            "cilindro_pa": ATMOSFERA_PA + bar * 1e5,
             "cabina_frena": solo and self.lo_dice,
             "masa_kg": 330_000.0,
             "longitud_m": LARGO_M,

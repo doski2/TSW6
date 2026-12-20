@@ -56,8 +56,11 @@ SIN_LIMITE_ALTO_S = 600.0
 NO_FRENA_S, NO_FRENA_MS2 = 8.0, 0.02
 ENTRA_S, ENTRA_BAR = 15.0, 0.5
 """Parado y con el freno puesto, lo que se espera a ver aire en el cilindro antes de no salir."""
-OTRA_S = 20.0
-"""Lo que se espera a que haya sitio para una prueba antes de mirar la siguiente."""
+OTRA_S, OTRA_ROJO_S = 1.0, 20.0
+"""Lo que se espera a que haya sitio para una prueba antes de mirar la siguiente. Parado, solo
+cambia algo si lo que estorba es un rojo."""
+ATMOSFERA_PA = 101_325.0
+"""El juego da presión absoluta: vacío, el cilindro de la M3A marca 1,01 bar (20261220T183606Z)."""
 INTENTOS = 2
 ROJO_S = 300.0
 """Lo que se espera parado a que se abra un semáforo."""
@@ -96,7 +99,7 @@ class Visto:
     rojo_m: float | None = None
     cuesta_pct: float = 0.0
     bar: float | None = None
-    """Aire en el cilindro."""
+    """Aire en el cilindro, sin contar la atmósfera."""
     frenan: frozenset[str] = frozenset()
     """Sistemas del tren que están frenando solos."""
     atc_exceso: bool = False
@@ -118,7 +121,7 @@ def visto_de(m: EstadoMundo) -> Visto:
         tuple(carteles),
         m.via.dist_rojo_m,
         abs(m.via.pendiente_pct or 0.0),
-        None if isinstance(pa, bool | str) or pa is None else pa / 1e5,
+        None if isinstance(pa, bool | str) or pa is None else (pa - ATMOSFERA_PA) / 1e5,
         m.seguridad.activos,
         m.atc is not None and m.atc.exceso,
         isinstance(caja, float) and caja < -0.5,
@@ -366,7 +369,7 @@ class Conductor:
             self.fase = Fase.FIN
             self.motivo = f"el semáforo en rojo a {rojo_m:.0f} m no se abre"
             return self.palanca.seguro
-        if self._lleva() > OTRA_S:
+        if self._lleva() > (OTRA_S if rojo_m is None else OTRA_ROJO_S):
             self.pruebas.append(self.pruebas.pop(0))
             self._desde, self._intentos, self._miradas = self._t, 0, self._miradas + 1
             if self._miradas >= len(self.pruebas) and rojo_m is None:

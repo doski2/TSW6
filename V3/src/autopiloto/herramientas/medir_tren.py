@@ -50,7 +50,7 @@ def carpeta_de(tren: str) -> Path:
 
 
 def previas(carpeta: Path) -> list[Viaje]:
-    viajes = (leer(f) for f in sorted(carpeta.glob("*_tecnico.jsonl.gz")))
+    viajes = (leer(f) for f in sorted(carpeta.glob("*_tecnico.jsonl*")))
     return [v for v in viajes if v is not None and v.puntos]
 
 

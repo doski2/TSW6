@@ -114,13 +114,19 @@ class Medicion:
 
 
 def leer(ruta: Path) -> Viaje | None:
-    """Una sesión de ``trenes/<id>/logs/medir``; ``None`` si no se entiende."""
+    """Una sesión de ``trenes/<id>/logs/medir``; ``None`` si no se entiende.
+
+    Si se cerró la ventana de golpe está sin comprimir y la última línea puede estar a medias.
+    """
+    abrir = gzip.open if ruta.suffix == ".gz" else open
     puntos: list[Punto] = []
     hechas: list[Hecha] = []
     tren: dict[str, object] = {}
     try:
-        with gzip.open(ruta, "rt", encoding="utf-8") as f:
+        with abrir(ruta, "rt", encoding="utf-8") as f:
             for linea in f:
+                if not linea.endswith("\n"):
+                    break
                 d = como_dict(json.loads(linea)) or {}
                 tipo, v, leida = d.get("tipo"), d.get("v"), d.get("leida")
                 if tipo == "formacion":

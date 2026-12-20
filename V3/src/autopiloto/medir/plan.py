@@ -8,10 +8,12 @@ from autopiloto.medir.palanca import Palanca
 from autopiloto.nucleo.medidas import MPH_A_MS
 
 LENTA_MS, MEDIA_MS = 20 * MPH_A_MS, 40 * MPH_A_MS
-TOPE_SIN_SABER_MS = 25.0
-"""Lo que se llama «deprisa» cuando el usuario no ha dicho un máximo (56 mph)."""
 BASTA = 0.7
 """Una prueba vale si se ha frenado al menos desde esta parte de su velocidad."""
+
+
+DEPRISA_MS = 1.15 * MEDIA_MS
+"""Una prueba «deprisa» tiene que pasar de esto (46 mph): si no, es otra de las de 40."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,7 +59,12 @@ def plan_curva(p: Palanca) -> list[Prueba]:
 def que_falta(pruebas: Sequence[Prueba], hechas: Sequence[Hecha], v_max_ms: float) -> list[Prueba]:
     """Las que no repiten lo grabado. Cada frenada vale por una sola prueba: así quedan varias de
     cada posición."""
-    tope = min(v_max_ms, TOPE_SIN_SABER_MS)
+
+    def basta(p: Prueba) -> float:
+        if math.isinf(p.v_ms):
+            return min(DEPRISA_MS, BASTA * v_max_ms)
+        return BASTA * min(p.v_ms, v_max_ms)
+
     quedan = sorted(hechas, key=lambda h: h.v_ms)
     cubiertas: set[int] = set()
     # Primero las más exigentes, para que una frenada rápida no se gaste en una prueba lenta.
@@ -66,9 +73,7 @@ def que_falta(pruebas: Sequence[Prueba], hechas: Sequence[Hecha], v_max_ms: floa
         sirve = [
             h
             for h in quedan
-            if abs(h.freno - p.freno) < 0.01
-            and h.v_ms >= BASTA * min(p.v_ms, tope)
-            and (h.suelta or not p.suelta)
+            if abs(h.freno - p.freno) < 0.01 and h.v_ms >= basta(p) and (h.suelta or not p.suelta)
         ]
         if sirve:
             quedan.remove(sirve[0])  # la más lenta que sirve

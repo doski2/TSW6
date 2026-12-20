@@ -9,8 +9,8 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ## Empezar por aquí (al cerrar la sesión 28, 2026-12-20)
 
-**Estado del juego:** está instalado el puente `20261220m2g`. Lo de la sesión 26 es solo de Python: **no hay que reinstalar**;
-basta con cerrar y volver a abrir `iniciar_v3.bat`. **Para `Medir_Tren.bat` sí**: hace falta el `20261220m2h` (sesión 28).
+**Estado del juego:** está instalado el puente `20261220m2h` (2026-12-20, sin probar): vale para V3 y para `Medir_Tren.bat`. Para V3,
+basta con cerrar y volver a abrir `iniciar_v3.bat`.
 
 1. **Con juego, una sesión normal con V3:**
    - que no vuelva a salir un cartel que no se acerca, ni V3 frene por él;
@@ -23,7 +23,7 @@ basta con cerrar y volver a abrir `iniciar_v3.bat`. **Para `Medir_Tren.bat` sí*
 2. **Sin juego:** con el log técnico, `carteles_gancho.ms_total` con los dos ganchos.
 3. Lo pendiente con juego de las sesiones 17, 18 y 20 (ATC, cabina, nieve).
 4. El semáforo en rojo (sesión 27): primero medir desde dónde cuenta el juego, sin encenderlo.
-5. **Estrenar `Medir_Tren.bat` con la M3A** (sesión 28), cuando el usuario diga de instalar el puente nuevo.
+5. **Estrenar `Medir_Tren.bat` con la M3A** (sesión 28, desde el paso 2).
 
 ---
 
@@ -33,12 +33,17 @@ basta con cerrar y volver a abrir `iniciar_v3.bat`. **Para `Medir_Tren.bat` sí*
 
 - **`Medir_Tren.bat`** (`herramientas.medir_tren`, paquete `medir/`): acelera, rueda y frena con cada posición, y propone los números.
   `iniciar_v3.bat` sigue sin dar tracción. Desde ahora ninguno de los dos arranca si ya hay otro mandando.
-- **Vigilante en el mod** (contrato 3.4, build `20261220m2h`): 2 s sin noticias y pone el freno máximo. **Sin instalar.**
+- **Vigilante en el mod** (contrato 3.4, build `20261220m2h`): 2 s sin noticias y pone el freno máximo. Instalado, sin probar.
 - Simulador (`--simular m3a_mnr`): 15 pruebas en ~20 min de juego, y saca la curva con menos de un 2 % de error. Nunca pasa del límite,
   de un rojo ni de los km.
 
+**En el juego** (sesión `20261220T183606Z`, 8 coches, 470 t): 10 de 15 frenadas buenas, sin sustos. 0,27: 0,91 m/s²; 0,32: 0,87; 0,45: 0,63;
+0,59: 0,37; 0,64: 0,28 (la ficha dice 0,33). Faltan las 5 rápidas; la ficha no se toca hasta tenerlas. Corregido con esos datos: el
+cilindro da presión absoluta (no habría avisado sin aire), las sesiones cerradas de golpe cuentan, y las de 40 mph no valen por rápidas.
+**Sin probar:** F8, mover la palanca y el vigilante.
+
 **Estreno con juego** (M3A, escenario sin paradas, 7–10 km de vía):
-1. Cerrar el juego e instalar: `herramientas\lab_instalar.ps1 -Modo puente`.
+1. Puente instalado (hecho el 2026-12-20).
 2. Tren parado, puertas cerradas, inversor adelante. `Medir_Tren.bat --vmax 30`, y dejarle hacer un par de pruebas.
 3. Con el tren en marcha, F8: tiene que parar. Otra vez, mover la palanca: tiene que soltarla.
 4. Parado y sin nada delante, cerrar su ventana mientras acelera: a los 2 s tiene que frenar el mod.

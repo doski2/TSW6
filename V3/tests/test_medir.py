@@ -1,5 +1,6 @@
 """El programa que mide un tren conduciéndolo (ADR 0015), contra un juego simulado."""
 
+import gzip
 import math
 from collections.abc import Callable
 from functools import cache
@@ -121,6 +122,15 @@ def test_que_falta_no_cuenta_dos_veces_la_misma_frenada() -> None:
     assert any(p.suelta and p.freno == 0.27 for p in que_falta(plan, [Hecha(0.27, 18.0)], math.inf))
 
 
+def test_una_frenada_desde_40_no_cuenta_como_deprisa() -> None:
+    # Las velocidades de la primera sesión en el juego (20261220T183606Z).
+    media = [Hecha(0.27, 17.56, True), Hecha(0.32, 18.52), Hecha(0.45, 17.72, True)]
+    media += [Hecha(0.59, 17.47), Hecha(0.64, 17.71)]
+    falta = que_falta(plan_curva(M3A), [Hecha(f, 9.0) for f in M3A.frenos] + media, math.inf)
+    assert [p.freno for p in falta] == list(M3A.frenos)
+    assert all(math.isinf(p.v_ms) for p in falta)
+
+
 # ---------------------------------------------------------------- la sesión entera
 
 
@@ -191,6 +201,16 @@ def test_al_abrirlo_otra_vez_sigue_con_lo_que_falta(tmp_path: Path) -> None:
     assert 4 < hechas < 15
     otra = Prueba(_juego(), tmp_path, anteriores=tuple(previas(tmp_path)), sin_saber=False)
     assert otra.conductor.total == 15 - hechas
+
+
+def test_si_se_cierra_la_ventana_lo_hecho_tambien_cuenta(tmp_path: Path) -> None:
+    Prueba(_juego(), tmp_path, pruebas=2).correr()
+    gz = next(tmp_path.glob("*.gz"))
+    entero = gzip.decompress(gz.read_bytes())
+    gz.unlink()  # como queda al matar el programa: sin comprimir y cortado a media línea
+    gz.with_suffix("").write_bytes(entero + b'{"tipo":"medir","t":12')
+    otra = Prueba(_juego(), tmp_path, anteriores=tuple(previas(tmp_path)), sin_saber=False)
+    assert otra.conductor.total == 13
 
 
 # ---------------------------------------------------------------- lo que no puede pasar nunca
