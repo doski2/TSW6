@@ -1,4 +1,4 @@
-"""Mensajes del contrato 3.3 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
+"""Mensajes del contrato 3.4 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
 
 - Lo que manda el mod (``saludo``, ``evento``, ``ciclo``) se valida con ``esquemas/contrato/`` y se
   convierte en tipos de Python con :func:`leer_mensaje`.
@@ -17,8 +17,10 @@ from typing import cast
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.esquemas import RAIZ_V3, como_dict, validar_con
 
-VERSION = "3.3"
+VERSION = "3.4"
 MAYOR = 3
+MENOR_VIGILANTE = 4
+"""Desde el 3.4 el mod frena solo si Python deja de responder (§ 8.1), si la config lo trae."""
 
 BASICOS = ("Function.HUD_GetSpeed.Speed (ms)", "DriverAid.Data.SpeedLimit", "Juego.Hora")
 """Lo que el mod publica sin config (§ 4.3, C2). Igual que ``contrato.BASICOS`` en Lua."""
@@ -48,6 +50,11 @@ def mayor(version: object) -> int | None:
     if len(partes) != 2 or not all(p.isdigit() for p in partes):
         return None
     return int(partes[0])
+
+
+def tiene_vigilante(version: str) -> bool:
+    """¿Entiende ``vigilante`` un mod con este contrato? Uno anterior lo ignora sin decir nada."""
+    return mayor(version) == MAYOR and int(version.split(".")[1]) >= MENOR_VIGILANTE
 
 
 def validar_mensaje(
@@ -230,6 +237,20 @@ def id_del_mod(id_mod: int, base: int) -> int:
     return id_mod - base if id_mod > base else -1
 
 
+@dataclass(frozen=True, slots=True)
+class MandoCompleto:
+    """Para medir un tren (ADR 0015): la palanca también en tracción, y el vigilante que lo permite.
+
+    Van juntos a propósito: no hay config con tracción y sin vigilante.
+    """
+
+    tope: float
+    """Hasta dónde puede llegar la palanca (M3A: 1,0)."""
+    seguro: float
+    """Lo que escribe el mod si Python deja de responder: el freno máximo de servicio."""
+    plazo_s: float = 2.0
+
+
 def config_para(
     cfg: ConfigResuelta,
     generacion: int,
@@ -237,6 +258,7 @@ def config_para(
     lento_cada: int = 10,
     ancho: bool = False,
     familias: Sequence[str] = (),
+    completo: MandoCompleto | None = None,
 ) -> dict[str, object]:
     """La ``config`` (§ 5) para la configuración resuelta: todos los campos del tren y su freno.
 
@@ -244,6 +266,9 @@ def config_para(
 
     ``familias``: las del saludo. Un mod anterior al 3.3 no entiende ``HUD.Ruta`` y rechazaría la
     config entera: se le pide sin ella y V3 conduce como antes, solo con el cartel siguiente.
+
+    ``completo``: solo lo da el programa de medir. Sin él, el rango es el del freno y el mod rechaza
+    cualquier orden de tracción.
     """
     campos = cast("Mapping[str, object]", cfg.valor("campos"))
     nombres = {v for v in campos.values() if isinstance(v, str)} | set(BASICOS)
@@ -251,6 +276,12 @@ def config_para(
         nombres = {n for n in nombres if not n.startswith(f"{FAMILIA_RUTA}.")}
     freno = cast("Mapping[str, object]", cfg.valor("tren.mandos.freno"))
     neutro, fondo = float(cast("float", freno["neutro"])), float(cast("float", freno["fondo"]))
+    minimo, maximo = min(neutro, fondo), max(neutro, fondo)
+    vigilante: dict[str, object] = {}
+    if completo is not None:
+        minimo, maximo = min(minimo, completo.tope), max(maximo, completo.tope)
+        ejes = {"freno": completo.seguro}
+        vigilante = {"vigilante": {"plazo_s": completo.plazo_s, "ejes": ejes}}
     return {
         "tipo": "config",
         "contrato": VERSION,
@@ -264,10 +295,11 @@ def config_para(
             "freno": {
                 "componente": freno["control"],
                 "modo": freno["modo"],
-                "rango": [min(neutro, fondo), max(neutro, fondo)],
+                "rango": [minimo, maximo],
             }
         },
         "ancho": {"activo": ancho},
+        **vigilante,
     }
 
 

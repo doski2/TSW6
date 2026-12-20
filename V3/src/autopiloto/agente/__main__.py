@@ -44,6 +44,10 @@ def main(argv: list[str] | None = None) -> int:
         parar = Parar(a.carpeta / FICHERO, a.tecla)
     except ValueError as e:
         ap.error(str(e))
+    transporte = TransporteFicheros(a.carpeta)
+    if transporte.otro_manda():
+        print("Ya hay otro programa mandando (otro agente, o Medir_Tren): ciérralo antes.")
+        return 1
     panel, servidor = None, None
     if not a.sin_panel:
         panel = EstadoPanel()
@@ -53,9 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         except OSError as e:
             print(f"AVISO: el panel no arranca ({e}); el agente sigue sin panel")
             panel, servidor = None, None
-    agente = Agente(
-        TransporteFicheros(a.carpeta), logs=a.logs, mandar=a.mandar, parar=parar, panel=panel
-    )
+    agente = Agente(transporte, logs=a.logs, mandar=a.mandar, parar=parar, panel=panel)
     print(f"esperando al mod en {a.carpeta}… (Ctrl+C para terminar)")
     if a.mandar:
         tecla = f"{a.tecla} (otra vez: vuelve a mandar), " if parar.con_tecla else ""

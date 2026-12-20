@@ -1,4 +1,4 @@
-"""Contrato 3.3 con el mod (adaptadores/mod/contrato.py) y sus fixtures compartidos con Lua (M1)."""
+"""Contrato 3.4 con el mod (adaptadores/mod/contrato.py) y sus fixtures compartidos con Lua (M1)."""
 
 import json
 from pathlib import Path
@@ -43,13 +43,13 @@ def test_los_fixtures_de_python_estan_al_dia() -> None:
 def test_saludo() -> None:
     s = leer_mensaje(_fx("saludo.json"))
     assert isinstance(s, Saludo)
-    assert (s.contrato, s.build, s.clase) == ("3.3", "20261205a", "RVM_NYH_MNR_M3a-A_C")
+    assert (s.contrato, s.build, s.clase) == ("3.4", "20261205a", "RVM_NYH_MNR_M3a-A_C")
     assert s.modos_escritura == ("entrada",) and s.max_campos == 200
     assert "HUD.Objetivo" in s.familias
 
 
 def test_saludo_de_otra_version_mayor_no_conduce() -> None:
-    with pytest.raises(ErrorDeContrato, match=r"contrato 4\.0 y V3 el 3\.3"):
+    with pytest.raises(ErrorDeContrato, match=r"contrato 4\.0 y V3 el 3\.4"):
         leer_mensaje({**_fx("saludo.json"), "contrato": "4.0"})
 
 
@@ -112,7 +112,7 @@ def test_mensaje_mal_formado_dice_que_clave() -> None:
 
 
 def test_una_version_menor_nueva_se_lee() -> None:
-    s = leer_mensaje({**_fx("saludo.json"), "contrato": "3.4", "algo_nuevo": 1})
+    s = leer_mensaje({**_fx("saludo.json"), "contrato": "3.99", "algo_nuevo": 1})
     assert isinstance(s, Saludo)
 
 

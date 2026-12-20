@@ -15,7 +15,7 @@ con el mismo fallo aquí. Lo que el simulador añade:
 
 import math
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from autopiloto.config.capas import ConfigResuelta
@@ -107,6 +107,9 @@ class TrenSim:
     pendientes: deque[tuple[float, float]] = field(default_factory=deque[tuple[float, float]])
     """(t en que llega al freno, deceleración pedida): el tiempo muerto."""
     objetivo_freno: float = 0.0
+    tracciones: Mapping[float, float] = field(default_factory=dict[float, float])
+    """Posición → parte de la tracción, si la lleva el programa de medir (ADR 0015). Vacío: la
+    tracción es del conductor, y sin él se suelta."""
 
     def mover_palanca(self, t_s: float, palanca: float) -> None:
         self.palanca = palanca
@@ -125,7 +128,7 @@ class TrenSim:
             nueva = PALANCA_TRACCION if quiere else self.fisica.neutro
             if nueva != self.palanca:
                 self.mover_palanca(t_s, nueva)
-        elif self.palanca > self.fisica.neutro:
+        elif self.palanca > self.fisica.neutro and not self.tracciones:
             self.mover_palanca(t_s, self.fisica.neutro)  # el conductor suelta la tracción
         while self.pendientes and self.pendientes[0][0] <= t_s:
             self.objetivo_freno = self.pendientes.popleft()[1]
@@ -138,7 +141,8 @@ class TrenSim:
             else self.fisica.tau_s
         )
         self.a_freno_ms2 += (self.objetivo_freno - self.a_freno_ms2) * (1 - math.exp(-dt / tau))
-        empuje = traccion(self.v_ms) if self.palanca > self.fisica.neutro else 0.0
+        parte = self.tracciones.get(self.palanca, 1.0)
+        empuje = traccion(self.v_ms) * parte if self.palanca > self.fisica.neutro else 0.0
         a = empuje - self.a_freno_ms2 - self.fisica.deriva(self.v_ms, pendiente_pct)
         v = self.v_ms + a * dt
         if v <= 0 and self.v_ms >= 0 and empuje <= 0:

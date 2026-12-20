@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, undefined-global
--- Contrato 3.3 (mod M1): los mismos fixtures que lee Python (tests/test_contrato.py).
+-- Contrato 3.4 (mod M1): los mismos fixtures que lee Python (tests/test_contrato.py).
 local json = require("comun_json")
 local nombres = require("comun_nombres")
 local texto = require("comun_texto")
@@ -137,7 +137,7 @@ describe("contrato: config de Python (config_m3a.json)", function()
         assert.is_nil(motivos)
         assert.are.equal(1796500000123, cfg.generacion)
         assert.are.equal("integer", math.type(cfg.generacion))
-        local o = { tipo = "orden", contrato = "3.3", latido = 1, config = 1796500000123, id = 0, ejes = {} }
+        local o = { tipo = "orden", contrato = "3.4", latido = 1, config = 1796500000123, id = 0, ejes = {} }
         local r = contrato.evaluar_orden(json.decode(json.encode(o)), { config = cfg, ultimo_id = nil }, true)
         assert.are_not.equal("releer_config", r.accion)
     end)
@@ -166,7 +166,7 @@ describe("contrato: config de Python (config_m3a.json)", function()
         local ok, motivos = contrato.validar_config(c, CAPACIDADES)
         assert.is_nil(ok)
         assert.are.same({
-            "contrato 4.0: este mod habla 3.3",
+            "contrato 4.0: este mod habla 3.4",
             "mando freno: rango no válido",
             "nombre repetido: " .. c.suscripcion[2].nombre,
             "periodo_ms fuera de 20–1000: 5",
@@ -242,5 +242,31 @@ describe("contrato: orden de Python (orden.json)", function()
         assert.are.equal(3, contrato.mayor("3.12"))
         assert.is_nil(contrato.mayor("3"))
         assert.is_nil(contrato.mayor(3))
+    end)
+end)
+
+describe("config con vigilante (3.4)", function()
+    local function validar(cambio)
+        local c = fixture("config_m3a_medir.json")
+        if cambio then cambio(c) end
+        return contrato.validar_config(c, CAPACIDADES)
+    end
+
+    it("la del programa de medir se acepta", function()
+        assert.are.same({ plazo_s = 2.0, ejes = { freno = 0.27 } }, validar().vigilante)
+        assert.is_nil(assert(contrato.validar_config(fixture("config_m3a.json"), CAPACIDADES)).vigilante)
+    end)
+
+    it("una mal hecha rechaza la config entera: sin vigilante no hay tracción", function()
+        for motivo, cambio in pairs({
+            ["vigilante sin ejes"] = function(c) c.vigilante.ejes = {} end,
+            ["vigilante: plazo_s fuera de 0.5–10: 60"] = function(c) c.vigilante.plazo_s = 60 end,
+            ["vigilante: freno = 0.1 fuera de [0.27, 1]"] = function(c) c.vigilante.ejes.freno = 0.1 end,
+            ["vigilante: eje sin mando en la config: otro"] = function(c) c.vigilante.ejes = { otro = 0.5 } end,
+        }) do
+            local cfg, motivos = validar(cambio)
+            assert.is_nil(cfg)
+            assert.are.same({ motivo }, motivos)
+        end
     end)
 end)

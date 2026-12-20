@@ -6,7 +6,7 @@
   "required": ["tipo", "evento", "t"],
   "properties": {
     "tipo": { "const": "evento" },
-    "evento": { "enum": ["catalogo", "config_aplicada", "config_rechazada", "actor_invalido", "fin_partida", "error"] },
+    "evento": { "enum": ["catalogo", "config_aplicada", "config_rechazada", "actor_invalido", "fin_partida", "vigilante", "error"] },
     "t": { "type": "number", "minimum": 0 },
     "generacion": { "type": "integer", "minimum": 0 },
     "motivos": { "type": "array", "items": { "type": "string" } },

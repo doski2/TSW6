@@ -48,7 +48,7 @@ V3/
   pyproject.toml            paquete Python 3.12+, ruff, pyright, pytest        hoy
   docs/                     documentación definitiva                           hoy
     estructura.md           este documento
-    contrato-mod.md         contrato 3.3 con el mod
+    contrato-mod.md         contrato 3.4 con el mod
     arquitectura.md         capas, flujo de un ciclo, tipos
     tren-nuevo.md           cómo se mete un tren
     mantenimiento.md        qué se revisa y cuándo
@@ -66,6 +66,7 @@ V3/
     agente/                 el agente en vivo: puente + config + núcleo + logs (`python -m autopiloto.agente`)
     panel/                  panel web local, solo lee (D.4)
     simulador/              tren simulado y batería de A.5
+    medir/                  medir un tren conduciéndolo: lo único que da tracción (0015)
     montaje.py              une núcleo, políticas y familia de mando
     herramientas/           análisis y utilidades, con el tren como parámetro  hoy
   tests/                    tests del núcleo y del código común (pytest)       hoy
@@ -76,6 +77,7 @@ V3/
     tests/                  tests busted                                        hoy
   herramientas/             lab_instalar.ps1 (mods; E3), iniciar_v3.ps1        hoy
   iniciar_v3.bat            arranca V3: agente y panel                          hoy
+  Medir_Tren.bat            mide un tren acelerando y frenando solo (0015)      hoy
   trenes/
     indice.txt              prefijo de clase UE → id del tren                  hoy
     <id>/                   un tren (§ 3)                                       hoy (m3a_mnr)
@@ -112,7 +114,7 @@ UE con el id (ya existe y lo usa el lab).
 | `tests/` | Episodios de sus logs y casos propios | Claude | sí | ✅ |
 | `tests/fixtures/` | Recortes de logs para los tests | Herramienta | sí | ✅ |
 | `investigacion/` | Sesiones del lab (catálogo completo y capturas) | El lab | *no* | ✅ |
-| `logs/` | Sesiones reales del agente | El agente | *no* | ✅ |
+| `logs/` | Sesiones reales del agente; en `medir/`, las de `Medir_Tren.bat` con sus números | El agente | *no* | ✅ |
 | `herramientas/` | Solo si algo es exclusivo de este tren, con motivo | Claude | sí | no hace falta |
 
 **`tren.json`** (esquema `tsw6-tren/1`), lo principal (el completo,

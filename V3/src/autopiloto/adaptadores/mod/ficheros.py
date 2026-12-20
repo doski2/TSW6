@@ -1,4 +1,4 @@
-"""Transporte del contrato 3.1 por ficheros (docs/contrato-mod.md § 3), lado Python.
+"""Transporte del contrato por ficheros (docs/contrato-mod.md § 3), lado Python.
 
 Carpeta ``%TEMP%\\TSW6BridgeV3\\``:
 
@@ -74,6 +74,22 @@ class TransporteFicheros:
 
     def escribir_orden(self, orden: dict[str, object]) -> None:
         escribir_atomico(self.carpeta / "orden.json", json.dumps(orden, ensure_ascii=False) + "\n")
+
+    def otro_manda(self, espera_s: float = 0.4) -> bool:
+        """¿Hay ya otro programa escribiendo órdenes? Se mira antes de escribir la primera: dos a la
+        vez se pelearían por la palanca. Los dos la reescriben unas 20 veces por segundo."""
+
+        def marca() -> int | None:
+            try:
+                return (self.carpeta / "orden.json").stat().st_mtime_ns
+            except OSError:
+                return None
+
+        antes = marca()
+        if antes is None:
+            return False
+        time.sleep(espera_s)
+        return marca() != antes
 
     # ---------------------------------------------------------------- mod → Python
 

@@ -1,4 +1,4 @@
-# Contrato con el mod (versión 3.3)
+# Contrato con el mod (versión 3.4)
 
 - **Estado:** **aprobado** por el usuario (2026-12-05), con C1–C5 como se recomendaban (§ 11). Fase 1,
   segundo documento; cierra el paso **M0** de la hoja de ruta del mod.
@@ -36,7 +36,7 @@ falla. Cómo está hecho el mod por dentro: [TSW6Bridge](../mods/TSW6Bridge/READ
 
 ## 2. Versiones
 
-- La versión del contrato es `MAYOR.MENOR`. Esta es la **3.3** (la 1 y la 2 son las de V2).
+- La versión del contrato es `MAYOR.MENOR`. Esta es la **3.4** (la 1 y la 2 son las de V2).
   **3.1** (2026-12-06, build `20261206m2d`): orden «suelto» (§ 7.1), probada en el juego.
   **3.2** (2026-12-06, build `20261206m2e`): `ciclo.orden.ejes.<eje>.antes` (§ 7.3,
   [0011](../plan/decisiones/0011-el-jugador-toma-la-palanca.md)), probada en el juego (sesiones 11 y
@@ -44,6 +44,9 @@ falla. Cómo está hecho el mod por dentro: [TSW6Bridge](../mods/TSW6Bridge/READ
   **3.3** (2026-12-20, build `20261220m2g`): familia `HUD.Ruta` con los próximos carteles
   (§ 6.1, [0013](../plan/decisiones/0013-carteles-por-delante.md)), **por probar en el juego**. A un mod anterior,
   Python no se la pide y conduce solo con el cartel siguiente.
+  **3.4** (2026-12-20, build `20261220m2h`): `config.vigilante` (§ 8.1,
+  [0015](../plan/decisiones/0015-medir-un-tren-conduciendo-solo.md)), **por probar en el juego**. Un mod anterior lo ignora sin
+  avisar: quien lo necesite mira antes la versión del saludo (`contrato.tiene_vigilante`).
 - **MENOR** sube al añadir algo opcional (un campo en un mensaje, un modo de escritura nuevo). Quien
   lee ignora las claves que no conoce.
 - **MAYOR** sube al cambiar o quitar algo. Python **se niega a conducir** si la versión MAYOR del mod
@@ -90,7 +93,7 @@ Cuando el jugador ya tiene tren (después de `InitGameState` y con el actor vál
 ```json
 {
   "tipo": "saludo",
-  "contrato": "3.3",
+  "contrato": "3.4",
   "build": "20261220m2g",
   "ue4ss": "4.0.0",
   "sesion": "20261205T091138Z",
@@ -148,7 +151,7 @@ Python la escribe al recibir el `saludo`, con los datos del tren y de la configu
 ```json
 {
   "tipo": "config",
-  "contrato": "3.3",
+  "contrato": "3.4",
   "generacion": 1,
   "periodo_ms": 100,
   "lento_cada": 10,
@@ -176,7 +179,10 @@ Python la escribe al recibir el `saludo`, con los datos del tren y de la configu
   = solo una de cada `lento_cada` vueltas (como `LENTO_CADA` del lab: TrackData y objetivo).
 - `mandos`: qué ejes se pueden escribir, con qué componente, en qué modo (§ 7.2) y en qué rango. Las
   claves de eje son genéricas (`freno`, más adelante `traccion`, `freno_independiente`…). La v1
-  solo escribe `freno` (A.3).
+  solo escribe `freno` (A.3). En la M3A esa palanca lleva también la tracción, y el rango la deja fuera;
+  solo el programa de medir (0015) lo amplía, y siempre con `vigilante`.
+- `vigilante` (3.4, opcional): `{ "plazo_s": 2, "ejes": { "freno": 0.27 } }`. Qué escribir si Python deja de responder (§ 8.1). Con
+  un valor fuera de rango, un eje sin mando o un plazo que no esté entre 0,5 y 10 s, se rechaza la config entera.
 - `ancho`: el canal ancho de 0004 (H.9b). Si está activo, el mod manda a ~1 Hz, repartido entre
   ciclos, el resto de campos baratos del catálogo, en el `ciclo`, bajo `ancho`.
 - El mod **valida** todo: un nombre que no entiende, un componente que no existe o un modo que no
@@ -298,7 +304,7 @@ confirman en 1–2 ciclos.
 
 | Caso | Qué hace el mod | Qué hace Python |
 | --- | --- | --- |
-| Python deja de escribir `orden.json` | **Nada**: el último mando se queda; `latido.edad_s` crece (H.7, opción a) | Al volver, sigue; si `edad_s` > 2 s, lo anota |
+| Python deja de escribir `orden.json` | **Nada**: el último mando se queda; `latido.edad_s` crece (H.7, opción a). Con `config.vigilante`, frena (§ 8.1) | Al volver, sigue; si `edad_s` > 2 s, lo anota |
 | Versión MAYOR distinta | Rechaza la `config` (evento `config_rechazada`) | No conduce; avisa con las dos versiones |
 | Cambio de partida, de tren o de **cabina** (mira el coche del jugador cada 10 ciclos; con dos vistazos seguidos a otro, cambia) | Evento `fin_partida`; nuevo `saludo` y catálogo con el coche nuevo; config vacía: la que había en el disco no vale | Vuelve a empezar desde § 4; si había soltado, sigue suelto |
 | El actor deja de ser válido | Deja de leer y de escribir; evento `actor_invalido`; vuelve a esperar al tren | Deja de mandar órdenes |
@@ -308,6 +314,16 @@ confirman en 1–2 ciclos.
 **Seguridad (H.7):** el mod nunca suelta ni aplica el freno por su cuenta. Un *watchdog* que pase a
 neutro o frene si Python se cae es una decisión de seguridad que se probará en el juego antes de
 activarla (ADR aparte).
+
+### 8.1 Vigilante (3.4)
+
+Solo si la config lo trae. Si la última orden aplicada tenía ejes y el `latido` no cambia en `plazo_s` segundos, el mod escribe
+**una vez** los valores de `vigilante.ejes` (reaplicándolos si una muesca para la palanca, § 7.2) y manda el evento
+`vigilante` (`generacion`, `edad_s`, `ejes`, `estado`). Cuando la palanca llega, es del jugador. Desde ahí **rechaza** las órdenes con ejes
+hasta que llegue otra config; «suelto» sí la admite. Si el juego no deja escribir, lo intenta en cada ciclo.
+
+No hace nada si la palanca ya es del jugador (orden «suelto», o ninguna orden). Es la única excepción a «el mod no decide nada»: el
+cuándo y el qué los pone Python; el mod solo cuenta los segundos.
 
 ## 9. Eventos (`mod.jsonl`)
 

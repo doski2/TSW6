@@ -1,5 +1,5 @@
--- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.3: V3/docs/contrato-mod.md).
--- Lee y aplica: no decide nada. No sabe de UE4SS ni de discos: todo le llega en `deps`, así se
+-- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.4: V3/docs/contrato-mod.md).
+-- Lee y aplica: no decide nada, salvo el vigilante (§ 8.1) si la config lo trae. No sabe de UE4SS ni de discos: todo le llega en `deps`, así se
 -- prueba con el UE falso (mods/tests/puente_spec.lua). main.lua lo engancha al juego.
 --
 -- deps = {
@@ -88,6 +88,7 @@ function Puente:empezar(sesion)
     self.actor, self.pc, self.clase = actor, pc, d.ue.clase(actor)
     self.t0, self.seq, self.activo = d.reloj(), 0, true
     self.config, self.ultimo_id, self.estado_orden, self.latido = nil, nil, nil, nil
+    self.vigilado, self.vigilando, self.lleva = false, false, false
     self.otra_cabina = 0
     -- La config que ya estaba en el disco es de antes de este saludo: no vale. Si no, la orden de la
     -- cabina vieja se aplicaría en la nueva. Python manda una generación nueva con cada saludo.
@@ -161,6 +162,7 @@ function Puente:leer_config()
         return
     end
     self.config = cfg
+    self.vigilado, self.vigilando = false, false
     self.ctx.comps = {}
     self:planificar()
     self:evento("config_aplicada", { generacion = cfg.generacion })
@@ -168,6 +170,7 @@ end
 
 -- Escribe los ejes de una orden aceptada y deja el estado para ciclo.orden (§ 7.3).
 function Puente:aplicar(r)
+    self.lleva = true -- Python tiene la palanca, aunque la escritura falle: la de antes sigue puesta
     local ejes, claves = {}, {}
     for eje in pairs(r.ejes) do claves[#claves + 1] = eje end
     table.sort(claves)
@@ -247,7 +250,8 @@ function Puente:atender_orden()
         and (not self.config or o.config ~= self.config.generacion) then
         self:leer_config()
     end
-    local r = contrato.evaluar_orden(o, { config = self.config, ultimo_id = self.ultimo_id }, true)
+    local r = contrato.evaluar_orden(o, { config = self.config, ultimo_id = self.ultimo_id,
+                                         vigilado = self.vigilado }, true)
     if r.latido and (not self.latido or self.latido.ultimo ~= r.latido) then
         self.latido = { ultimo = r.latido, t = self.deps.reloj() }
     end
@@ -258,12 +262,45 @@ function Puente:atender_orden()
         elseif r.id ~= 0 then
             -- Orden «suelto» (§ 7.1, contrato 3.1): no se escribe nada y se deja de reaplicar la
             -- anterior; la palanca vuelve a ser del jugador. Con id 0 es «todavía nada que pedir».
-            self.estado_orden = contrato.estado_orden(r.id, "aplicada")
+            self.estado_orden, self.lleva = contrato.estado_orden(r.id, "aplicada"), false
         end
     elseif r.accion == "rechazar" then
         self.ultimo_id = r.id
         self.estado_orden = contrato.estado_orden(r.id, "rechazada", nil, r.motivo)
     end
+end
+
+-- Vigilante (contrato 3.4, § 8.1). Si la config lo trae, Python lleva la palanca (la última orden
+-- aplicada tiene ejes) y su latido no cambia en `plazo_s`, se escriben una vez los valores seguros
+-- que dio Python. Desde ahí no se admiten órdenes con ejes hasta otra config. Devuelve si ha saltado.
+function Puente:vigilar()
+    local v = self.config and self.config.vigilante
+    -- `lleva`: con «suelto», o sin orden todavía, la palanca es del jugador.
+    if not (v and self.lleva and self.latido) then return false end
+    if self.vigilado and not (self.vigilando and self.estado_orden.estado == "fallo") then return false end
+    local edad = self.deps.reloj() - self.latido.t
+    if edad <= v.plazo_s then return false end
+    local primera = not self.vigilado
+    self.vigilado, self.vigilando = true, true
+    self:aplicar({ id = self.ultimo_id, ejes = v.ejes })
+    if not primera then return true end -- el juego no dejó escribir: se insiste en cada ciclo
+    self:evento("vigilante", { generacion = self.config.generacion, edad_s = edad, ejes = v.ejes,
+                               estado = self.estado_orden.estado, motivo = self.estado_orden.motivo })
+    return true
+end
+
+-- Cuando la palanca llega a lo seguro (puede pararse antes en una muesca), es del jugador: sin esto,
+-- el mod se la quitaría al moverla.
+function Puente:soltar_vigilante()
+    if not self.vigilando then return end
+    local o = self.estado_orden
+    if o.estado == "fallo" then return end
+    for _, e in pairs(o.ejes or {}) do
+        local lejos = type(e.leido) ~= "number" or math.abs(e.leido - e.pedido) > self.reaplicar_tolerancia
+        if lejos and (e.reaplicada or 0) < self.reaplicar_max then return end
+    end
+    self.vigilando, self.lleva = false, false
+    if o.estado == "aplicada" then self.estado_orden = contrato.estado_orden(o.id, "aplicada") end
 end
 
 -- Una vuelta (en el hilo del juego): orden → lectura → ciclo.json. Devuelve false si ya no hay tren.
@@ -284,11 +321,12 @@ function Puente:ciclo()
     local antes = self:leer_antes()
     local id_antes = self.ultimo_id
     self:atender_orden()
-    if self.ultimo_id == id_antes then self:reaplicar() end
+    if not self:vigilar() and self.ultimo_id == id_antes then self:reaplicar() end
     if self.ganchos then pcall(self.ganchos.poner, self.ganchos) end -- sin ganchos se sigue igual
     local valores, _, fallidos = d.lectura.leer(d.ue, self.ctx, self.plan, -1)
     self:releer_mandos()
     self:anotar_antes(antes)
+    self:soltar_vigilante()
     local fallos = {}
     for _, n in ipairs(fallidos or {}) do fallos[n] = "ausente" end
     self.seq = self.seq + 1

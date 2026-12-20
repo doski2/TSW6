@@ -1,4 +1,4 @@
--- Contrato 3.3 con Python (V3/docs/contrato-mod.md). Puro: sin UE ni ficheros, para poder probarlo
+-- Contrato 3.4 con Python (V3/docs/contrato-mod.md). Puro: sin UE ni ficheros, para poder probarlo
 -- con busted y con los mismos fixtures que lee Python (mods/shared/fixtures/contrato/).
 --
 --   mensajes del mod:   saludo, evento, ciclo, estado_orden  → tablas listas para comun_json.encode
@@ -9,7 +9,7 @@ local nombres = require("comun_nombres")
 
 local M = {}
 
-M.VERSION = "3.3"
+M.VERSION = "3.4"
 M.MAYOR = 3
 
 -- Familias de nombres canónicos que una build sabe leer (capacidades.familias del saludo) y los
@@ -113,6 +113,31 @@ local function en_lista(lista, x)
     return false
 end
 
+-- Vigilante (3.4, § 8.1): qué escribir si Python deja de responder con la palanca en la mano.
+-- Opcional: sin él, nil. Los valores tienen que caber en el rango de su mando.
+local function validar_vigilante(v, mandos, mal)
+    if v == nil then return nil end
+    if type(v) ~= "table" or type(v.ejes) ~= "table" or not next(v.ejes) then
+        mal("vigilante sin ejes")
+        return nil
+    end
+    if type(v.plazo_s) ~= "number" or not (v.plazo_s >= 0.5 and v.plazo_s <= 10) then
+        mal("vigilante: plazo_s fuera de 0.5–10: %s", tostring(v.plazo_s))
+    end
+    local ejes = {}
+    for eje, x in pairs(v.ejes) do
+        local m = mandos[eje]
+        if not m then
+            mal("vigilante: eje sin mando en la config: %s", tostring(eje))
+        elseif type(x) ~= "number" or not (x >= m.min and x <= m.max) then
+            mal("vigilante: %s = %s fuera de [%g, %g]", eje, tostring(x), m.min, m.max)
+        else
+            ejes[eje] = x
+        end
+    end
+    return { plazo_s = v.plazo_s, ejes = ejes }
+end
+
 -- Valida una config entera. Devuelve la config normalizada, o nil y la lista de motivos: un solo
 -- fallo rechaza todo (§ 5: no se aplica a medias). Las claves desconocidas se ignoran (§ 2, MENOR).
 -- capacidades = { familias, modos_escritura, max_campos } (las del saludo de esta build).
@@ -174,6 +199,8 @@ function M.validar_config(c, capacidades)
         end
     end
 
+    local vigilante = validar_vigilante(c.vigilante, mandos, mal)
+
     if #motivos > 0 then
         table.sort(motivos)
         return nil, motivos
@@ -185,6 +212,7 @@ function M.validar_config(c, capacidades)
         lento_cada = c.lento_cada,
         suscripcion = suscripcion,
         mandos = mandos,
+        vigilante = vigilante,
         ancho = ancho,
     }
 end
@@ -197,7 +225,8 @@ end
 --   "releer_config"  la orden viene de otra generación: releer config.json y volver a evaluar
 --   "rechazar"       con `motivo`; nunca se recorta en silencio
 --   "aplicar"        con `ejes` = { eje = valor }
--- y `latido` e `id` cuando la orden los trae. estado = { config = validada o nil, ultimo_id }.
+-- y `latido` e `id` cuando la orden los trae. estado = { config = validada o nil, ultimo_id,
+-- vigilado = el vigilante ya ha saltado con esta config: solo se admite «suelto» (§ 8.1) }.
 -- ya_releida = true tras releer config.json: si la generación sigue sin coincidir, se rechaza.
 function M.evaluar_orden(o, estado, ya_releida)
     if type(o) ~= "table" or o.tipo ~= "orden" then return { accion = "ignorar" } end
@@ -226,6 +255,10 @@ function M.evaluar_orden(o, estado, ya_releida)
     end
     if type(o.ejes) ~= "table" then
         r.accion, r.motivo = "rechazar", "orden sin ejes"
+        return r
+    end
+    if estado.vigilado and next(o.ejes) then
+        r.accion, r.motivo = "rechazar", "el vigilante ha frenado: hace falta una config nueva"
         return r
     end
     local ejes = {}

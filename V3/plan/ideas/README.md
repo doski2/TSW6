@@ -30,12 +30,9 @@ pasa al [plan de trabajo](../PLAN_DE_TRABAJO.md). Formato: título, una o dos fr
   panel web.
 - **Asistente para añadir trenes.** Flujo guiado: abrir el lab, capturar mandos, generar el paquete,
   medir deceleración, validar.
-- **Medir un tren solo** (usuario, 2026-12-20; más adelante). Como `Medir_Tren.bat` de Nexus V5
-  (`C:\Users\doski\Dastsc`, su ADR 0011): el usuario carga el escenario y un programa aparte acelera,
-  rueda en neutro y frena hasta 0 con cada posición, mira qué falta por medir y propone los números de
-  `fisica.json` (no escribe en `trenes/`). En V5 está comprobado en el juego con la 323. Es la parte «medir
-  deceleración» del asistente de arriba. Antes hace falta un ADR, porque **V3 hoy no da tracción**, y
-  mirar en el mod: el rango que deja pedir y un vigilante que quite la tracción y frene si Python se cae.
+- **Medir un tren solo: hecho en el simulador** (`Medir_Tren.bat`,
+  [0015](../decisiones/0015-medir-un-tren-conduciendo-solo.md)). Falta el modo **probar**: recorrer la ruta con V3
+  frenando y apuntar solo qué está comprobado (cartel que baja, dos seguidos, rojo, ATC, andén…) y qué falta.
 - **Plugins de política.** Nuevas reglas (p. ej. PZB) como módulos que se registran, sin tocar el
   árbitro.
 - **Panel en el móvil.** Ver el estado del tren desde otro dispositivo de la red local.

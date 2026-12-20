@@ -31,6 +31,14 @@
         }
       }
     },
+    "vigilante": {
+      "type": "object",
+      "required": ["plazo_s", "ejes"],
+      "properties": {
+        "plazo_s": { "type": "number", "minimum": 0.5, "maximum": 10 },
+        "ejes": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number" } }
+      }
+    },
     "ancho": { "type": "object", "properties": { "activo": { "type": "boolean" } } }
   }
 }

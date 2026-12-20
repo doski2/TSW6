@@ -7,10 +7,10 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 27, 2026-12-20)
+## Empezar por aquí (al cerrar la sesión 28, 2026-12-20)
 
 **Estado del juego:** está instalado el puente `20261220m2g`. Lo de la sesión 26 es solo de Python: **no hay que reinstalar**;
-basta con cerrar y volver a abrir `iniciar_v3.bat`.
+basta con cerrar y volver a abrir `iniciar_v3.bat`. **Para `Medir_Tren.bat` sí**: hace falta el `20261220m2h` (sesión 28).
 
 1. **Con juego, una sesión normal con V3:**
    - que no vuelva a salir un cartel que no se acerca, ni V3 frene por él;
@@ -23,6 +23,28 @@ basta con cerrar y volver a abrir `iniciar_v3.bat`.
 2. **Sin juego:** con el log técnico, `carteles_gancho.ms_total` con los dos ganchos.
 3. Lo pendiente con juego de las sesiones 17, 18 y 20 (ATC, cabina, nieve).
 4. El semáforo en rojo (sesión 27): primero medir desde dónde cuenta el juego, sin encenderlo.
+5. **Estrenar `Medir_Tren.bat` con la M3A** (sesión 28), cuando el usuario diga de instalar el puente nuevo.
+
+---
+
+## 2026-12-20 (28) — Medir un tren conduciéndolo solo, en el simulador
+
+**Hecho** (usuario: sí, aceptando que este programa dé tracción; [0015](decisiones/0015-medir-un-tren-conduciendo-solo.md)):
+
+- **`Medir_Tren.bat`** (`herramientas.medir_tren`, paquete `medir/`): acelera, rueda y frena con cada posición, y propone los números.
+  `iniciar_v3.bat` sigue sin dar tracción. Desde ahora ninguno de los dos arranca si ya hay otro mandando.
+- **Vigilante en el mod** (contrato 3.4, build `20261220m2h`): 2 s sin noticias y pone el freno máximo. **Sin instalar.**
+- Simulador (`--simular m3a_mnr`): 15 pruebas en ~20 min de juego, y saca la curva con menos de un 2 % de error. Nunca pasa del límite,
+  de un rojo ni de los km.
+
+**Estreno con juego** (M3A, escenario sin paradas, 7–10 km de vía):
+1. Cerrar el juego e instalar: `herramientas\lab_instalar.ps1 -Modo puente`.
+2. Tren parado, puertas cerradas, inversor adelante. `Medir_Tren.bat --vmax 30`, y dejarle hacer un par de pruebas.
+3. Con el tren en marcha, F8: tiene que parar. Otra vez, mover la palanca: tiene que soltarla.
+4. Parado y sin nada delante, cerrar su ventana mientras acelera: a los 2 s tiene que frenar el mod.
+5. Si todo va, sin `--vmax`, hasta que acabe o se acaben los km.
+
+**Después:** el modo **probar** y la M7A (le falta la ficha: `tren.json`, `campos.json`, `muescas.json`).
 
 ---
 
@@ -239,22 +261,3 @@ con −9 °C sin nieve sigue en 1,0. Falta una sesión solo con lluvia para sabe
 **Usuario (2026-12-08):** paradas muy bien, ±2 m basta; segundo tren, la **M7A** (T0 hecha:
 `trenes/m7a_mnr/NOTAS.md`); revisar uno a uno los documentos viejos antes de archivar (Fase 6); Fase 7,
 aplazada. `main` está al día con V3 (`3c086bb`).
-
----
-
-## 2026-12-08 (16) — Cartel: no vuelve a apretar al final; sesión corta con nieve
-
-**Sesión `20261208T204210Z`** (5,8 min, nieve, una frenada: cartel de 50 a 35): 14 s bien y entra a 33,6 mph,
-pero suelta a 24 m y **vuelve a apretar a 18 m** (palanca a 0,37, 0,8 s) ya por debajo de 35. Pasó en 8
-carteles de 4 sesiones (también el de 10 mph de la sesión 12).
-
-**Arreglado sin juego** (usuario: sí; enmienda de [0010](decisiones/0010-arbitro-y-mando-tras-el-simulador.md),
-punto 6): ya al límite del cartel o por debajo, no empieza a frenar. Simulador, 180 llegadas en neutro: de
-87 con doble frenada a 7; con el conductor acelerando, 157 → 146. A.5: 198/198.
-
-**Nieve:** frena casi como en seco y sin patinar a 0,5 m/s²; el freno tarda ~2,2 s (una sola medida, venía
-traccionando). Sin probar: andén, zona en bajada y ATC.
-
-**Siguiente:** el usuario vuelve a este escenario, sin paradas: carteles (una sola frenada), bajada en el
-límite y ATC. El andén queda para otro. Lo demás, en la sesión 15. El replay de las sesiones con doble
-frenada ya no saldrá igual.

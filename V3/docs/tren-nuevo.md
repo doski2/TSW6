@@ -61,6 +61,10 @@ Lo que el árbitro, el mando y el simulador necesitan. Cada medida con **al meno
 | Formaciones | Las mismas frenadas con la formación más corta y la más larga | `formaciones.json` (`factor_freno`) |
 | Lluvia (si se puede) | Una frenada igual con lluvia | nota en `NOTAS.md`; quizá `factor_freno` |
 
+- **Sin conducir a mano:** si el tren lleva la tracción y el freno en la misma palanca, `Medir_Tren.bat` hace casi toda la tabla solo
+  ([0015](../plan/decisiones/0015-medir-un-tren-conduciendo-solo.md)) y propone los números. Necesita `tren.json`, `campos.json`, `muescas.json`
+  y el puente instalado. Escenario sin paradas, con 7–10 km de vía. Quedan a mano la demanda del freno y la otra formación o la
+  lluvia, que se miden cargando otro escenario.
 - **Herramientas:** capturas del lab → `herramientas.analisis_freno --tren <id>`
   (`capturas_freno`, `ajuste`).
 - **Guardar:** `fisica.json` (con `_doc` de cada valor: fuente y fecha), `formaciones.json`,

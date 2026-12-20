@@ -68,6 +68,7 @@ forbidden_modules = [
     "autopiloto.panel",
     "autopiloto.herramientas",
     "autopiloto.agente",
+    "autopiloto.medir",
 ]
 
 [[tool.importlinter.contracts]]
@@ -83,6 +84,7 @@ forbidden_modules = [
     "autopiloto.panel",
     "autopiloto.herramientas",
     "autopiloto.agente",
+    "autopiloto.medir",
 ]
 
 [[tool.importlinter.contracts]]
@@ -94,6 +96,7 @@ forbidden_modules = [
     "autopiloto.panel",
     "autopiloto.herramientas",
     "autopiloto.agente",
+    "autopiloto.medir",
 ]
 
 [[tool.importlinter.contracts]]
@@ -106,6 +109,12 @@ name = "Nadie usa el panel, las herramientas ni el agente"
 type = "forbidden"
 source_modules = ["autopiloto.nucleo", "autopiloto.adaptadores"]
 forbidden_modules = ["autopiloto.panel", "autopiloto.herramientas", "autopiloto.agente"]
+
+[[tool.importlinter.contracts]]
+name = "Solo el programa de medir da tracción (ADR 0015): el agente no lo conoce"
+type = "forbidden"
+source_modules = ["autopiloto.nucleo", "autopiloto.adaptadores", "autopiloto.agente", "autopiloto.panel", "autopiloto.simulador"]
+forbidden_modules = ["autopiloto.medir"]
 
 # ---------------------------------------------------------------- límites (docs/mantenimiento.md § 6)
 # Lo que crece. Aviso: señal para partir un módulo o archivar. Máximo: la CI falla. Se suben aquí,

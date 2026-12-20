@@ -142,7 +142,7 @@ describe("puente: al cargar el tren", function()
         local l = d.lineas("mod.jsonl")
         assert.are.equal(1, #l)
         local s = l[1]
-        assert.are.same({ "saludo", "3.3", "RVM_NYH_MNR_M3a-B_C", "20261205T091138Z" }, { s.tipo, s.contrato, s.clase, s.sesion })
+        assert.are.same({ "saludo", "3.4", "RVM_NYH_MNR_M3a-B_C", "20261205T091138Z" }, { s.tipo, s.contrato, s.clase, s.sesion })
         assert.are.same({ "entrada" }, s.capacidades.modos_escritura)
         assert.are.equal(10, #s.capacidades.familias)
     end)
@@ -446,5 +446,120 @@ describe("puente: config mala y casos raros", function()
         d.fs.escribir("orden.json", fixture_texto("orden.json"))
         p:ciclo()
         assert.are.equal(50, p:periodo_ms())
+    end)
+end)
+
+describe("puente: vigilante (contrato 3.4, § 8.1)", function()
+    local opts, p, d, ue, reloj, escritas, latido
+    local function ordenar(id, ejes)
+        latido = latido + 1
+        d.fs.escribir("orden.json", json.encode({ tipo = "orden", latido = latido, config = 2, id = id, ejes = ejes }))
+    end
+    local function ciclos(n, dt)
+        for _ = 1, n do
+            reloj.t = reloj.t + (dt or 0.1)
+            p:ciclo()
+        end
+    end
+    local function palanca() return ue.actor.MasterController.CurrentInputValue end
+
+    before_each(function()
+        opts = { mover = con_muesca }
+        p, d, ue, reloj, escritas = montar(opts)
+        latido = 0
+        ue.actor.MasterController.CurrentInputValue = 0.72
+        p:empezar("S")
+        d.fs.escribir("config.json", fixture_texto("config_m3a_medir.json"))
+    end)
+
+    it("Python se calla con tracción puesta: a los 2 s, freno máximo, aunque una muesca la pare", function()
+        ordenar(1, { freno = 1.0 })
+        ciclos(19)
+        assert.are.equal(1.0, palanca())
+        assert.are.equal(0, #d.eventos("vigilante"))
+        ciclos(4)
+        assert.are.equal(0.27, palanca())
+        local e = d.eventos("vigilante")
+        assert.are.equal(1, #e)
+        assert.are.same({ 2, { freno = 0.27 }, "aplicada" }, { e[1].generacion, e[1].ejes, e[1].estado })
+        assert.is_true(e[1].edad_s > 2)
+    end)
+
+    it("con Python vivo no salta nunca, aunque la orden no cambie", function()
+        for _ = 1, 100 do
+            ordenar(1, { freno = 0.9 })
+            ciclos(1)
+        end
+        assert.are.equal(0.9, palanca())
+        assert.are.equal(0, #d.eventos("vigilante"))
+    end)
+
+    it("tras frenar, la palanca es del jugador: no se la vuelve a quitar", function()
+        ordenar(1, { freno = 1.0 })
+        ciclos(30)
+        local n = #escritas
+        ue.actor.MasterController.CurrentInputValue = 0.72
+        ciclos(30)
+        assert.are.equal(0.72, palanca())
+        assert.are.equal(n, #escritas)
+        assert.are.equal(1, #d.eventos("vigilante"))
+    end)
+
+    it("si Python vuelve, no da tracción hasta otra config; soltar sí", function()
+        ordenar(1, { freno = 1.0 })
+        ciclos(30)
+        ordenar(2, { freno = 0.9 })
+        ciclos(1)
+        assert.are.equal(0.27, palanca())
+        assert.are.equal("rechazada", d.json("ciclo.json").orden.estado)
+        ordenar(3, {})
+        ciclos(1)
+        assert.are.equal("aplicada", d.json("ciclo.json").orden.estado)
+        local c = json.decode(fixture_texto("config_m3a_medir.json"))
+        c.generacion = 3
+        d.fs.escribir("config.json", json.encode(c))
+        d.fs.escribir("orden.json", json.encode({ tipo = "orden", latido = 99, config = 3, id = 4, ejes = { freno = 0.72 } }))
+        ciclos(2)
+        assert.are.equal(0.72, palanca())
+    end)
+
+    it("con la palanca suelta, o sin haber mandado nada, no hace nada", function()
+        ordenar(0, {})
+        ciclos(30)
+        ordenar(1, { freno = 0.9 })
+        ciclos(1)
+        ordenar(2, {})
+        ciclos(30)
+        assert.are.equal(0.9, palanca())
+        assert.are.equal(0, #d.eventos("vigilante"))
+    end)
+
+    it("una orden rechazada después no lo apaga: la de antes sigue puesta", function()
+        ordenar(1, { freno = 1.0 })
+        ciclos(1)
+        ordenar(2, { freno = 1.5 })
+        ciclos(1)
+        assert.are.equal(1.0, palanca())
+        ciclos(30)
+        assert.are.equal(0.27, palanca())
+    end)
+
+    it("si el juego no deja escribir, insiste hasta que frena", function()
+        ordenar(1, { freno = 1.0 })
+        ciclos(1)
+        opts.falla_escritura = true
+        ciclos(30)
+        assert.are.equal(1.0, palanca())
+        opts.falla_escritura = nil
+        ciclos(3)
+        assert.are.equal(0.27, palanca())
+        assert.are.equal(1, #d.eventos("vigilante"))
+    end)
+
+    it("con la config de conducir (sin vigilante) sigue como antes: el último mando se queda", function()
+        con_config_y_orden(d)
+        ciclos(60)
+        assert.are.equal(0.45, palanca())
+        assert.are.equal(0, #d.eventos("vigilante"))
     end)
 end)

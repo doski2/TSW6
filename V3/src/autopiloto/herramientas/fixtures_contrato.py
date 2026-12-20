@@ -13,7 +13,7 @@ así se comprueba que el mod acepta lo que Python le manda. Los que genera el mo
 import json
 from pathlib import Path
 
-from autopiloto.adaptadores.mod.contrato import config_para, orden
+from autopiloto.adaptadores.mod.contrato import MandoCompleto, config_para, orden
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.herramientas.consola import salida_utf8
@@ -25,6 +25,9 @@ def generados() -> dict[str, dict[str, object]]:
     cfg = cargar("m3a_mnr")
     return {
         "config_m3a.json": config_para(cfg, generacion=1),
+        "config_m3a_medir.json": config_para(
+            cfg, generacion=2, completo=MandoCompleto(tope=1.0, seguro=0.27)
+        ),
         "orden.json": orden(latido=1201, config=1, id_orden=42, ejes={"freno": 0.45}),
     }
 

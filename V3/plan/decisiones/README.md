@@ -22,3 +22,4 @@ Estados: `Propuesta` → `Aceptada` | `Rechazada` → (`Sustituida por NNNN`).
 | 0012 | [Seguridades: dato directo del sistema, frenar por el ATC y ceder](0012-seguridades-atc.md) | Aceptada  |
 | 0013 | [Carteles por delante: V3 frena también para los de detrás del siguiente](0013-carteles-por-delante.md) | Aceptada  |
 | 0014 | [V3 para ante un semáforo en rojo](0014-semaforo-en-rojo.md) | Aceptada  |
+| 0015 | [Un programa aparte acelera y frena solo para medir un tren](0015-medir-un-tren-conduciendo-solo.md) | Aceptada  |
