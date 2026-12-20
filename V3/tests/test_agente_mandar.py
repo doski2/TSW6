@@ -100,6 +100,9 @@ class ModFalso(TransporteFicheros):
     def leer_ciclo(self) -> Ciclo | None:
         self.seq += 1
         v = {CAMPOS[k]: x for k, x in self.valores.items()} | {PALANCA: self.palanca}
+        dist = self.valores.get("dist_limite_cm")
+        if isinstance(dist, int):
+            v[CAMPOS["dist_limite_cm"]] = dist - self.seq  # quieta del todo sería un cartel falso
         estado = self.estado
         if estado is not None and self.pedido is not None:
             eje = EjeOrden(self.pedido, self.leido, antes=self.antes)
@@ -140,7 +143,7 @@ def test_manda_el_freno_y_lo_suelta_al_terminar(tmp_path: Path) -> None:
     for _ in range(30):
         agente.vuelta()
     assert mod.palanca < 0.72  # frena de verdad
-    assert mod.ultima["ejes"] == {"freno": mod.palanca}
+    assert mod.ultima["ejes"] == {"freno": pytest.approx(mod.palanca, abs=1e-3)}
     id_frenando = mod.ultima["id"]
     assert isinstance(id_frenando, int) and id_frenando > 0
     agente.cerrar()

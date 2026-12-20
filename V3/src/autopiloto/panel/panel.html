@@ -22,7 +22,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
   font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
 .pantalla { position: absolute; left: 0; top: 0; width: 1280px; height: 1000px; transform-origin: 0 0;
   background: var(--surface-0); padding: 12px 14px; display: grid; gap: 10px;
-  grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 30px 180px 110px 300px minmax(0, 1fr); }
+  grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 30px 180px 126px 284px minmax(0, 1fr); }
 .zona { position: relative; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; overflow: hidden; }
 .k { color: var(--text-secondary); font-size: 12.5px; }
 .m { color: var(--text-muted); font-size: 12.5px; }
@@ -54,8 +54,10 @@ code { font-size: 11.5px; color: var(--text-muted); }
 .cartel { width: 58px; height: 68px; border-radius: 6px; background: #f0efec; color: #111; display: grid; place-items: center;
   font-weight: 800; font-size: 27px; border: 3px solid #f0efec; flex: none; }
 .cartel.sig { width: 46px; height: 54px; font-size: 21px; }
+.cartel.obj { background: none; color: var(--s2); border-color: var(--s2); }
 .cartel.vacio { background: none; border: 2px dashed var(--text-muted); color: var(--text-muted); font-size: 16px; font-weight: 600; }
 .cartel.manda { border-color: var(--warn); }
+.vel .linea { margin: 0; gap: 8px; }
 .acel { margin-top: 12px; font-size: 20px; }
 
 /* 3 · frase y 9 · avisos */
@@ -82,13 +84,14 @@ code { font-size: 11.5px; color: var(--text-muted); }
 
 /* 5 · lo que viene */
 .viene { grid-column: 2 / 5; grid-row: 3; }
-.via { position: relative; height: 66px; margin: 2px 50px 0 6px; }
-.via .riel { position: absolute; left: 0; right: 0; top: 32px; height: 4px; background: var(--border); border-radius: 2px; }
-.via .zf { position: absolute; top: 28px; height: 12px; background: color-mix(in srgb, var(--s2) 35%, transparent); border-radius: 3px; }
-.via .loco { position: absolute; left: -6px; top: 24px; width: 20px; height: 20px; background: var(--s1); border-radius: 4px; }
-.marca { position: absolute; transform: translateX(-50%); text-align: center; font-size: 11.5px; white-space: nowrap; }
-.marca.arriba-m { top: 0; } .marca.arriba-m i { display: block; width: 2px; height: 18px; margin: 2px auto 0; background: currentColor; }
-.marca.abajo-m { top: 36px; transform: translateX(-100%); text-align: right; } .marca.abajo-m i { display: block; width: 2px; height: 10px; margin: 0 0 2px auto; background: currentColor; }
+.via { position: relative; height: 80px; margin: 2px 50px 0 6px; }
+.via .riel { position: absolute; left: 0; right: 0; top: 40px; height: 4px; background: var(--border); border-radius: 2px; }
+.via .zf { position: absolute; top: 36px; height: 12px; background: color-mix(in srgb, var(--s2) 35%, transparent); border-radius: 3px; }
+.via .loco { position: absolute; left: -6px; top: 32px; width: 20px; height: 20px; background: var(--s1); border-radius: 4px; }
+.marca { position: absolute; transform: translateX(-50%); text-align: center; font-size: 11.5px; white-space: nowrap; line-height: 14px; }
+.marca.arriba-m { top: 0; } .marca.arriba-m i { display: block; width: 2px; height: 16px; margin: 2px auto 0; background: currentColor; }
+.marca.abajo-m { top: 46px; transform: translateX(-100%); text-align: right; } .marca.abajo-m i { display: block; width: 2px; height: 10px; margin: 0 0 2px auto; background: currentColor; }
+.marca.abajo-m.dcha { transform: none; text-align: left; } .marca.abajo-m.dcha i { margin-left: 0; }
 .marca.cartel-m { color: var(--text-primary); }
 .marca.verde { color: var(--ok); } .marca.ambar { color: var(--warn); } .marca.rojo { color: var(--critical); }
 .marca.anden-m { color: var(--s3); }
@@ -125,6 +128,21 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-nu
 td { padding: 3px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
 td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
 .vacio { color: var(--text-muted); font-size: 13px; }
+
+/* Ventana ancha (pantalla entera): la gráfica y la sesión pasan a una columna a la derecha y todo crece */
+.ancha { grid-template-columns: 300px repeat(3, minmax(0, 1fr)) 370px; grid-template-rows: 30px 206px 126px minmax(0, 1fr); }
+.ancha .grafica { grid-column: 5; grid-row: 2 / 4; }
+.ancha .hoy { grid-column: 5; grid-row: 4; }
+.ancha .vel .grande { font-size: 100px; }
+.ancha .frase .que { font-size: 38px; }
+.ancha .frase .por { font-size: 18px; }
+.ancha .big { font-size: 30px; white-space: normal; line-height: 1.15; }
+.ancha #pard { white-space: nowrap; }
+.ancha .luz { width: 60px; height: 60px; }
+.ancha .carteles .cartel { width: 88px; height: 104px; font-size: 42px; }
+.ancha .carteles .cartel.sig { width: 70px; height: 82px; font-size: 32px; }
+.ancha #c2d { font-size: 22px; }
+.ancha .leyenda { gap: 10px; font-size: 11px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -145,6 +163,7 @@ td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
     <div class="lim">
       <div><div class="k">límite</div><div class="cartel" id="lim">—</div></div>
       <div id="atc-mini" class="oculto"><div class="k">ATC</div><div class="cartel sig" id="atc-v">—</div></div>
+      <div id="obj-mini"><div class="k">objetivo</div><div class="linea"><div class="cartel obj" id="obj-v">—</div><div class="m num" id="obj-d"></div></div></div>
     </div>
     <div class="acel num"><span class="k">aceleración </span><b id="acel">—</b> m/s²</div>
     <div class="m num" id="pend">—</div>
@@ -169,7 +188,7 @@ td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
   </div>
 
   <div class="zona viene">
-    <h3>Lo que viene <span class="m">· los próximos 2 km · 2.º semáforo: aún no se lee (R-16)</span></h3>
+    <h3>Lo que viene <span class="m">· los próximos 2 km · de los semáforos, solo los rojos</span></h3>
     <div class="via" id="via"></div>
   </div>
 
@@ -183,7 +202,7 @@ td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
     <h3>Semáforo</h3>
     <div class="linea"><div class="luz" id="luz"></div><div><div class="big" id="sem">—</div><div class="m num" id="semd"></div></div></div>
     <div class="nota">Solo informa: <b>V3 no frena ante un rojo.</b> Frenas tú.</div>
-    <div class="reserva">Segundo semáforo: hueco reservado (R-16).</div>
+    <div class="reserva" id="semr"></div>
   </div>
 
   <div class="zona parada">
@@ -243,9 +262,15 @@ function clase(id, c) { const e = $(id); if (e.className !== c) e.className = c;
 function ver(id, si) { $(id).classList.toggle("oculto", !si); }
 
 // Autoajuste a la ventana.
-const ANCHO = 1280, ALTO = 1000;
+let ancha = false;
 function ajustar() {
-  const s = Math.min(innerWidth / ANCHO, innerHeight / ALTO), p = $("pantalla");
+  const forma = innerWidth / innerHeight, p = $("pantalla");
+  ancha = forma >= 1.6;
+  const ALTO = ancha ? 800 : 1000, ANCHO = ancha ? Math.min(Math.max(ALTO * forma, 1400), 1900) : 1280;
+  p.classList.toggle("ancha", ancha);
+  p.style.width = ANCHO + "px";
+  p.style.height = ALTO + "px";
+  const s = Math.min(innerWidth / ANCHO, innerHeight / ALTO);
   p.style.transform = `scale(${s})`;
   p.style.left = (innerWidth - ANCHO * s) / 2 + "px";
   p.style.top = (innerHeight - ALTO * s) / 2 + "px";
@@ -331,6 +356,10 @@ function pintarVelocidad(a) {
   const manda = atc && atc.hay_datos && num(atc.limite_ms) !== null && num(d.limite_ms) !== null && atc.limite_ms < d.limite_ms;
   clase("lim", "cartel" + (atc && atc.hay_datos && !manda ? " manda" : ""));  // el borde marca el límite que manda, si hay dos
   clase("atc-v", "cartel sig" + (manda ? " manda" : ""));
+  // velocidad objetivo: a la que V3 lleva el tren para lo que frena o vigila; sin nada delante, el límite que manda
+  const o = a.objetivo, punto = o && (o.politica === "cartel" || o.politica === "anden");
+  texto("obj-v", mph(o ? o.v_obj_ms : lim));
+  texto("obj-d", punto ? `en ${metros(o.distancia_m)}` : "ahora");
 }
 
 function pintarAvisos(a) {
@@ -349,13 +378,14 @@ function pintarPalanca(a) {
 }
 const TREN = { neutro: null, fondo: null };
 
-function marca(x_m, etiqueta, debajo, cls, abajo) {
+// abajo: "izda" o "dcha", el lado del rótulo (cambia si no cabe); los rojos a la derecha y «frena desde aquí» a la izquierda
+function marca(x_m, etiqueta, cls, abajo) {
   if (num(x_m) === null || x_m < 0) return "";
   const fuera = x_m > VIA_M, pct = Math.min(x_m, VIA_M) / VIA_M * 100;
   const dist = (fuera ? "→ " : "") + metros(x_m);
   return abajo
-    ? `<div class="marca abajo-m ${cls}" style="left:${pct}%"><i></i>${esc(etiqueta)} · ${dist}</div>`
-    : `<div class="marca arriba-m ${cls}" style="left:${pct}%"><span>${esc(etiqueta)}</span><i></i><div class="m" style="margin-top:14px">${dist}${debajo ? " · " + esc(debajo) : ""}</div></div>`;
+    ? `<div class="marca abajo-m ${cls} ${(abajo === "dcha" ? pct < 85 : pct < 15) ? "dcha" : ""}" style="left:${pct}%"><i></i>${esc(etiqueta)} · ${dist}</div>`
+    : `<div class="marca arriba-m ${cls}" style="left:${pct}%"><div>${esc(etiqueta)}</div><div class="m">${dist}</div><i></i></div>`;
 }
 
 function pintarVia(a) {
@@ -368,12 +398,11 @@ function pintarVia(a) {
     if (hasta > desde) h += `<div class="zf" style="left:${desde / VIA_M * 100}%;width:${(hasta - desde) / VIA_M * 100}%"></div>`;
   }
   h += '<div class="loco"></div>';
-  if (num(d.limite_siguiente_ms) > 0) h += marca(d.dist_limite_m, `${mph(d.limite_siguiente_ms)} mph`, "", "cartel-m");
-  for (const c of a.carteles_detras) if (c.dist_m <= VIA_M) h += marca(c.dist_m, `${mph(c.v_ms)} mph`, "", "cartel-m");
-  if (num(a.parada.dist_m) !== null) h += marca(a.parada.dist_m, `andén ${d.estacion ?? ""}`.trim(), "", "anden-m");
-  const asp = ASPECTOS[d.aspecto_senal];
-  if (asp) h += marca(d.dist_senal_m, `semáforo ${asp[1].toLowerCase()}`, "", asp[0], true);
-  if (empieza !== null && a.modo !== "frenar") h += marca(empieza, "frena desde aquí", "", "empieza-m", true);
+  if (num(d.limite_siguiente_ms) > 0) h += marca(d.dist_limite_m, `${mph(d.limite_siguiente_ms)} mph`, "cartel-m");
+  for (const c of a.carteles_detras) if (c.dist_m <= VIA_M) h += marca(c.dist_m, `${mph(c.v_ms)} mph`, "cartel-m");
+  if (num(a.parada.dist_m) !== null) h += marca(a.parada.dist_m, `andén ${d.estacion ?? ""}`.trim(), "anden-m");
+  for (const x of a.semaforos_rojos_m) if (x <= VIA_M) h += marca(x, "rojo", "rojo", "dcha");
+  if (empieza !== null && a.modo !== "frenar") h += marca(empieza, "frena desde aquí", "empieza-m", "izda");
   html("via", h);
 }
 
@@ -392,6 +421,8 @@ function pintarTarjetas(e, a) {
   clase("luz", "luz " + (asp ? asp[0] : ""));
   texto("sem", asp ? asp[1] : "—");
   texto("semd", asp && num(d.dist_senal_m) !== null ? `a ${metros(d.dist_senal_m)}` : asp ? "" : "el tren no lo da");
+  const rojo = a.semaforos_rojos_m[0];
+  texto("semr", rojo === undefined ? "Ningún rojo a la vista." : `Primer rojo: a ${metros(rojo)}.`);
   texto("est", d.estacion ?? "—");
   texto("pard", metros(a.parada.dist_m));
   const fuentes = { cabeza: "desde la cabeza", lejos: "punto del juego (lejos)", estimada: "estimada (el juego la quitó)" };
@@ -435,11 +466,11 @@ function pintarHoy(e) {
 let gClave = "";
 function pintarGrafica(fr) {
   if (!fr || !fr.puntos.length) return;
-  const p = fr.puntos, clave = `${fr.desde_seq}:${p.length}:${fr.activa}`;
+  const p = fr.puntos, clave = `${fr.desde_seq}:${p.length}:${fr.activa}:${ancha}`;
   if (clave === gClave) return;
   gClave = clave;
   texto("g-titulo", `Frenada ${fr.activa ? "en curso" : "anterior"} · ${POLITICAS[fr.objetivo] ?? fr.objetivo ?? "—"} · velocidad frente a lo recorrido`);
-  const W = 600, H = 225, L = 34, R = 22, T = 8, B = 22;
+  const W = ancha ? 350 : 600, H = ancha ? 265 : 225, L = 34, R = 22, T = 8, B = 22;
   const ultimo = p[p.length - 1], xObj = num(ultimo.x_obj_m);
   const xMax = Math.max(1, ultimo.x_m, xObj ?? 0);
   const vMax = Math.ceil(Math.max(5, ...p.map((q) => (num(q.v_ms) ?? 0) / MPH)) * 1.1 / 10) * 10;

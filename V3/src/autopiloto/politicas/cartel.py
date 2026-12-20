@@ -14,6 +14,8 @@ la empieza. Al soltar, el freno aún quita ~1 mph; sin esto volvía a apretar a 
 
 Un límite siguiente de 0 no es un cartel: el juego da 0 (y distancia 0) cuando no sabe cuál es el
 siguiente, p. ej. parado al cargar el tren (Fase 5, paso 1, 2026-12-06).
+Tampoco lo es uno que no se acerca al avanzar el tren: el mundo lo quita
+(``mundo.CARTEL_QUIETO_M``).
 """
 
 import math
@@ -45,7 +47,8 @@ class Cartel:
             return Propuesta(self.nombre, nota=f"faltan {', '.join(f)}")
         via = mundo.via
         siguiente, dist = via.limite_siguiente_ms, via.dist_limite_m
-        assert siguiente is not None and dist is not None
+        if siguiente is None or dist is None:
+            return Propuesta(self.nombre, nota="sin cartel siguiente (el del juego está quieto)")
         if siguiente <= 0:
             return Propuesta(self.nombre, nota="sin cartel siguiente (el juego da 0)")
         menor = math.inf if via.limite_ms is None else via.limite_ms

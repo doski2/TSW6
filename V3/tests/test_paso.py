@@ -61,6 +61,7 @@ def test_la_orden_se_confirma_cuando_lo_leido_coincide() -> None:
     estados: list[EstadoEnvio] = []
     for seq in range(2, 8):
         ok = RespuestaOrden(orden.id, "aplicada", {"freno": orden.ejes.get("freno", 0.72)})
+        cartel["dist_limite_cm"] -= 1  # quieta del todo sería un cartel falso
         memoria, orden, traza = _vuelta(memoria, seq, cartel, ok)
         estados.append(traza.envio)
     assert estados[0] is EstadoEnvio.NUEVA and estados[-1] is EstadoEnvio.CONFIRMADA

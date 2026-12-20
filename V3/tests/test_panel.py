@@ -1,5 +1,6 @@
 """Fase 5, paso 6: el panel en vivo, solo de lectura (0007 § Enmienda)."""
 
+import dataclasses
 import json
 import urllib.error
 import urllib.request
@@ -14,6 +15,7 @@ from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.carga import cargar
 from autopiloto.config.muescas import cargar_muescas
 from autopiloto.montaje import montar
+from autopiloto.nucleo.medidas import SemaforoVisto
 from autopiloto.nucleo.tipos import Evaluado, Objetivo
 from autopiloto.nucleo.traza import Traza
 from autopiloto.panel.__main__ import escenario
@@ -157,3 +159,31 @@ def test_la_pagina_existe_y_no_carga_nada_de_fuera() -> None:
 
     html = Path(PAGINA).read_text("utf-8")
     assert 'fetch("/estado"' in html and "http" not in html.replace("http-equiv", "")
+
+
+def test_los_semaforos_rojos_y_el_cartel_salen_sin_lo_falso() -> None:
+    """Solo los rojos, sin repetir el siguiente; un cartel quieto del juego no se enseña."""
+    trazas: list[Traza] = []
+    simular(escenario(False), PIEZAS, FISICA, al_ciclo=trazas.append)
+    t = trazas[0]
+    lista = (SemaforoVisto(0, 100), SemaforoVisto(2, 905), SemaforoVisto(1, 1200))
+    medidas = dataclasses.replace(
+        t.mundo.medidas,
+        semaforos=(*lista, SemaforoVisto(2, 1800)),
+        limite_siguiente_ms=20.1,
+        dist_limite_m=203.36,
+    )
+    via = dataclasses.replace(
+        t.mundo.via,
+        senal_roja=True,
+        dist_senal_m=900.0,
+        limite_siguiente_ms=None,
+        dist_limite_m=None,
+    )
+    mundo = dataclasses.replace(t.mundo, medidas=medidas, via=via)
+    estado = EstadoPanel()
+    estado.empezar(CABECERA, CONFIG, PIEZAS.campos, "demo")
+    estado.ciclo(dataclasses.replace(t, mundo=mundo), [], ms=3.0, latido_edad_s=0.1)
+    ahora: Any = estado.foto()["ahora"]
+    assert ahora["semaforos_rojos_m"] == [900.0, 1800]
+    assert ahora["datos"]["limite_siguiente_ms"] is None

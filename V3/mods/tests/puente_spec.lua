@@ -104,7 +104,7 @@ describe("puente: ganchos del HUD (contrato 3.3)", function()
         assert.is_nil(pedidos) -- sin config, ninguno
         con_config_y_orden(d)
         p:ciclo()
-        assert.are.same({ GanchoCarteles = true, Ganchos = true }, pedidos)
+        assert.are.same({ GanchoCarteles = true, GanchoSemaforos = true, Ganchos = true }, pedidos)
         assert.are.same({ { v_ms = 20, dist = 100 } }, json.decode(d.ficheros["ciclo.json"]).v["HUD.Ruta.GanchoCarteles"])
         p:fin_partida()
         assert.are.equal(1, g.quitados)

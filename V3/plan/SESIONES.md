@@ -7,19 +7,41 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 25, 2026-12-20)
+## Empezar por aquí (al cerrar la sesión 26, 2026-12-20)
 
-**Estado del juego:** está instalado el lab `20261220a`, **no el puente**. Para jugar con V3 hay que **reinstalar**:
-`lab_instalar.ps1 -Modo puente` (build nueva `20261220m2g`) y reiniciar el juego.
+**Estado del juego:** está instalado el puente `20261220m2g`. Lo de la sesión 26 es solo de Python: **no hay que reinstalar**;
+basta con cerrar y volver a abrir `iniciar_v3.bat`.
 
-1. **Con juego, una sesión normal con V3** (`iniciar_v3.bat`):
-   - al arrancar, ¿va igual de fluido? El panel enseña el segundo cartel;
-   - dos carteles seguidos que **bajan**: V3 dice «Frena para el cartel de …» (el de detrás, si pide más);
-   - ocultar el panel de ruta del HUD un rato: ¿sigue el segundo cartel en el panel de V3?;
-   - cargar otra partida sin cerrar el juego (los ganchos se quitan y se vuelven a poner).
+1. **Con juego, una sesión normal con V3:**
+   - que no vuelva a salir un cartel que no se acerca, ni V3 frene por él;
+   - `iniciar_v3.bat`: el panel llena la pantalla y la consola queda minimizada en la barra de tareas;
+   - panel 5: la velocidad **objetivo** junto al límite y, en «Lo que viene», solo los semáforos **rojos** (también los de
+     detrás del primero: es un gancho nuevo en el puente). ¿Va igual de fluido?;
+   - dos carteles seguidos que **bajan** (aún sin probar): «Frena para el cartel de …»;
+   - ocultar el panel de ruta del HUD un rato, y cargar otra partida sin cerrar el juego.
    Si el juego se cierra o da tirones: `M.GANCHOS = false` en `puente_config.lua` y reinstalar.
-2. **Sin juego:** con el log técnico, `carteles_gancho.ms_total` (lo que cuesta) y si el juego pierde carteles que bajan.
-3. Lo pendiente con juego de las sesiones 17, 18 y 20 (ATC, cabina, nieve, panel).
+2. **Sin juego:** con el log técnico, `carteles_gancho.ms_total` con los dos ganchos.
+3. Lo pendiente con juego de las sesiones 17, 18 y 20 (ATC, cabina, nieve).
+
+---
+
+## 2026-12-20 (26) — El cartel falso de 45 y el panel 4 (con los logs del usuario)
+
+**En el juego** (sesión `20261220T165348Z`, 11 min, manda V3): tres paradas, a 0,4, 0,2 y 0,6 m antes del punto. El gancho de los
+carteles: 33 561 llamadas, 0 errores, 1,9 s en total (0,3 % del tiempo).
+
+- **Cartel falso, encontrado** (también el de la sesión 12): el DriverAid dio «45 mph a 203,36 m» durante 8 min con el tren en marcha, y
+  V3 frenó por él a las 18:01:30 (5 s). La lista del gancho decía la verdad (45 a 4,5 km).
+- **Arreglo** (`mundo.py`, `CARTEL_QUIETO_M`): si el tren avanza 10 m y la distancia no cambia nada, ese cartel no vale; se usa el
+  primero de la lista o, sin lista, ninguno. La sesión, vuelta a pasar: ya no frena ahí y el modo no cambia en ningún otro ciclo.
+- **Panel 4:** velocidad objetivo; solo los semáforos rojos en «Lo que viene» (lista del HUD, `GanchoSemaforos`); sin el cartel falso.
+- **Panel 5, a pantalla completa** (usuario): en una ventana ancha, la gráfica y la sesión van en una columna a la derecha y todo
+  crece; en una estrecha, como antes. `iniciar_v3.bat` abre el panel maximizado y minimiza la consola (vuelve a salir al acabar
+  el agente o si el panel no arranca). **El arranque, por probar.**
+- **Sin arreglar:** al cargar, el juego dio unos 5 s un límite vigente absurdo (2·10²⁵ mph), con el tren parado. No afecta al freno, pero
+  el informe saca un «cartel que baja» que no existe.
+
+Sesión 15, archivada.
 
 ---
 
@@ -219,58 +241,3 @@ traccionando). Sin probar: andén, zona en bajada y ATC.
 **Siguiente:** el usuario vuelve a este escenario, sin paradas: carteles (una sola frenada), bajada en el
 límite y ATC. El andén queda para otro. Lo demás, en la sesión 15. El replay de las sesiones con doble
 frenada ya no saldrá igual.
-
----
-
-## 2026-12-08 (15) — Paso 5: medir y ajustar con las sesiones 11–13 (sin juego)
-
-**Arreglado: el salto de los 150 m.** En las 12 frenadas para un andén que cruzan esa distancia, V3 pedía
-de golpe un 10 % más (0,43 → 0,48 m/s²): pasaba de la distancia al centro del primer coche a la de la
-cabeza, 12,75 m menos. Ahora se descuenta desde lejos (enmienda de
-[0006](decisiones/0006-freno-m3a-tras-lab-20261120a.md)); en el simulador, 0,436 → 0,436. A.5: 198/198.
-
-**Medido y sin cambios** (la deuda que se paga, fuera de `deuda.md`):
-
-- **Órdenes:** 957 confirmadas en 1–2 ciclos, ningún reenvío.
-- **Corrección y ritmo del mando:** error medio por frenada casi siempre por debajo de 0,02 m/s²; rms
-  0,03–0,11 (simulador, 0,04–0,09).
-- **Respuesta del freno:** 10 % a 0,6–0,7 s y 63 % a 1,3–1,8 s (simulador, 0,7–0,8 y 1,4).
-- **Soltar:** τ ~1,5 s despacio; a más de 10 m/s, ~1 s. Se deja en 1,5.
-- **Parada `estimada`:** empieza a 0,10–0,14 m/s y solo avanza de 1 a 4 cm.
-
-**Medido y apuntado en la deuda:** a baja velocidad el tren frena menos que en `fisica.json` (por eso para a
-0,5 m y no a 0,9), y la palanca baila en los 2 últimos metros. No se tocan: V3 para a 0,2–0,8 m.
-
-El replay de las sesiones viejas ya no sale igual: el código ha cambiado desde entonces.
-
-**Docs:** `docs/` revisada contra el código y al día.
-
-**Siguiente — empezar por aquí** (junta lo pendiente de las sesiones 13–15):
-
-**Con juego** (`V3\iniciar_v3.bat`; el mod no cambia, no hay que reinstalarlo). Una sesión normal de
-30–45 min con la M3A, en seco, con andenes, alguna cuesta y señales. Anotar la hora de lo raro y pasar
-después los dos logs. En orden:
-
-1. **Antes de empezar:** apuntar la versión del juego (para `trenes/m3a_mnr/NOTAS.md`).
-2. **Andén a velocidad normal** (nuevo): a 150 m la frenada debe ser continua, sin apretar de golpe, y
-   parar a menos de 1 m. ¿Se nota algún tirón en los 2 últimos metros?
-3. **Cuesta abajo en el límite, sin tocar la palanca** (nuevo): frena unos segundos, suelta y repite; nada de
-   frenar y soltar seguido. ¿Suena el ATC?
-4. **ATC:** al sonar el aviso, pulsar Acknowledge y dejar la palanca. La consola dice «ATC: bajar a …» y V3
-   frena y suelta 1–2 mph por debajo. Mirar si el aviso se repite (PREGUNTAS L.1). Si hay un andén detrás,
-   sigue hasta parar en el punto.
-5. **Si frena el sistema:** V3 no manda; al soltar, con el tren en marcha, su palanca vuelve a neutro.
-6. **Si sobra tiempo:** tomar la palanca a media frenada, emergencia y recarga de aire.
-
-Solo mirar, sin tocar: el cartel fantasma (sesión 12) y el ACSES en un cartel con mucha bajada. F8 suelta.
-
-**Al volver con los logs** (sin juego): `herramientas.informe`; pedido antes y después de los 150 m; frenadas
-de la zona de menos de 1 s (no debe haber); excesos del ATC y qué hizo V3. Si todo va bien, cuenta
-para las 10 sesiones de salida (paso 7; propuesta: contar desde la 12, **a confirmar por el usuario**).
-
-**Sin juego:**
-
-1. **Debatir** L.1 (mantener o no la velocidad del ATC) y lo aplazado de 0012: ruedas bloqueadas, señal en
-   rojo, ACSES y hombre muerto. Con nieve, no probar hasta debatir las ruedas.
-2. **Carteles con poco que bajar y el jugador traccionando** (sesión 13): **preguntar antes de tocarlos.**
-3. **Deuda:** el baile de la palanca en los 2 últimos metros, solo si el usuario lo nota.

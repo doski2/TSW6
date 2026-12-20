@@ -144,6 +144,9 @@
       "nombre": "HUD.Ruta.GanchoCarteles"
     },
     {
+      "nombre": "HUD.Ruta.GanchoSemaforos"
+    },
+    {
       "nombre": "HUD.Ruta.Ganchos"
     },
     {

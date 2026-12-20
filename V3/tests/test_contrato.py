@@ -149,4 +149,8 @@ def test_a_un_mod_anterior_al_3_3_no_se_le_pide_la_barra_de_ruta() -> None:
         return [x["nombre"] for x in s if str(x["nombre"]).startswith("HUD.Ruta.")]
 
     assert ruta("Function", "HUD.Objetivo") == []
-    assert ruta("Function", "HUD.Ruta") == ["HUD.Ruta.GanchoCarteles", "HUD.Ruta.Ganchos"]
+    assert ruta("Function", "HUD.Ruta") == [
+        "HUD.Ruta.GanchoCarteles",
+        "HUD.Ruta.GanchoSemaforos",
+        "HUD.Ruta.Ganchos",
+    ]

@@ -33,14 +33,17 @@ from pathlib import Path
 from typing import cast
 
 from autopiloto.config.capas import ConfigResuelta
+from autopiloto.nucleo.medidas import ASPECTO_PARADA
 from autopiloto.nucleo.tipos import Evaluado, Modo
 from autopiloto.nucleo.traza import Traza, a_json
 
-VERSION = "3"
+VERSION = "5"
 """La del panel (página y foto). Cambiarla al cambiar lo que se enseña."""
 MAX_PUNTOS = 3000
 """Unos 5 minutos de frenada a 10 Hz."""
 MAX_EVENTOS = 40
+MISMO_SEMAFORO_M = 30.0
+"""El siguiente (del juego) y el de la lista son el mismo a menos de esto (la lista llega tarde)."""
 MAX_PARADAS = 60
 
 DATOS = (
@@ -312,6 +315,18 @@ def _detras(t: Traza) -> list[dict[str, float]]:
     return [{"v_ms": c.v_ms, "dist_m": c.dist_m} for c in detras]
 
 
+def _rojos(t: Traza) -> list[float]:
+    """Metros a cada semáforo en rojo por delante: el siguiente (del juego) y los de la lista."""
+    m = t.mundo
+    rojos: list[float] = []
+    if m.via.senal_roja and m.via.dist_senal_m is not None:
+        rojos.append(m.via.dist_senal_m)
+    for s in m.medidas.semaforos or ():
+        if s.aspecto == ASPECTO_PARADA and all(abs(s.dist_m - d) > MISMO_SEMAFORO_M for d in rojos):
+            rojos.append(s.dist_m)
+    return sorted(rojos)
+
+
 def _ahora(
     t: Traza, ms: float | None, latido_edad_s: float | None, p: PerfilPanel
 ) -> dict[str, object]:
@@ -334,7 +349,12 @@ def _ahora(
         "t_s": t.t_s,
         "ms": ms,
         "latido_edad_s": latido_edad_s,
-        "datos": {n: medidas.valor(n) for n in DATOS},
+        "datos": {n: medidas.valor(n) for n in DATOS}
+        | {
+            # los del mundo: sin el cartel falso que el juego da a veces
+            "limite_siguiente_ms": m.via.limite_siguiente_ms,
+            "dist_limite_m": m.via.dist_limite_m,
+        },
         "decel_filtrada_ms2": m.tren.decel_ms2,
         "parada": {"dist_m": m.parada.dist_m, "fuente": m.parada.fuente},
         "palanca": m.tren.mando_freno,
@@ -353,6 +373,7 @@ def _ahora(
             "a_nec_ms2": g.a_nec_ms2,
         },
         "carteles_detras": _detras(t),
+        "semaforos_rojos_m": _rojos(t),
         "falta_frenar_m": falta_para_frenar(m.tren.v_ms, g, p),
         "seguridades": {
             "atc": atc,

@@ -76,7 +76,7 @@ describe("main.lua del puente (UE4SS de mentira)", function()
         assert.is_false(g.bucles[4].fn())
     end)
 
-    it("con la config de la M3A pone el gancho de los carteles y lo quita al cambiar de partida", function()
+    it("con la config de la M3A pone los ganchos de carteles y semáforos y los quita al cambiar de partida", function()
         local puestos = {}
         _G.RegisterHook = function(ruta, fn) puestos[ruta] = fn; return 1, 2 end
         _G.UnregisterHook = function(ruta) puestos[ruta] = nil end
@@ -87,12 +87,16 @@ describe("main.lua del puente (UE4SS de mentira)", function()
         disco["orden.json"] = '{"tipo":"orden","latido":1,"config":1,"id":0,"ejes":{}}'
         g.bucles[2].fn()
         local ruta = "/Game/HUDRouteInfoPanelWidget_C:UpdateSpeedLimitInfo"
-        assert.are.equal(ruta, (next(puestos)))
-        assert.is_nil(next(puestos, ruta)) -- solo ese
+        local semaforos = "/Game/HUDRouteInfoPanelWidget_C:UpdateNextSignalInfo"
+        local rutas = {}
+        for r in pairs(puestos) do rutas[r] = true end
+        assert.are.same({ [ruta] = true, [semaforos] = true }, rutas) -- solo esos
         puestos[ruta]({}, 100, {}, { { Value = { Value = 20 }, DistanceToNextSpeedLimit = 100, RestrictionType = 0 } }, {})
+        puestos[semaforos]({}, 100, {}, { { Value = 2, DistanceToNextSignal = 900 } }, {})
         g.bucles[2].fn()
         local v = json.decode(disco["ciclo.json"]).v
         assert.are.same({ { v_ms = 20, dist = 100, tipo = 0 } }, v["HUD.Ruta.GanchoCarteles"])
+        assert.are.same({ { aspecto = 2, dist = 900 } }, v["HUD.Ruta.GanchoSemaforos"])
         g.hooks[1]()
         assert.is_nil(next(puestos))
         _G.RegisterHook, _G.UnregisterHook = nil, nil

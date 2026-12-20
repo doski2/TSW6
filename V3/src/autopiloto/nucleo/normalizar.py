@@ -5,8 +5,8 @@ genérico (0005 I.2): ``_cm`` se pasa a metros y cambia de nombre (``dist_senal_
 ``dist_senal_m``); ``_ms``, ``_ms2``, ``_m``, ``_kg``, ``_pa``… ya están en SI. Es la única
 etapa que sabe de unidades del juego.
 
-``carteles`` es la única lista: ``[{v_ms, dist}]`` con ``dist`` en cm, como la da el gancho del HUD
-(contrato 3.3, R-16).
+``carteles`` (``[{v_ms, dist}]``) y ``semaforos`` (``[{aspecto, dist}]``) son las únicas listas, con
+``dist`` en cm, como las dan los ganchos del HUD (contrato 3.3, R-16).
 
 El normalizador de los logs de V2 está en ``adaptadores/ficheros/log_v2.py`` (otras claves, mismas
 ``Medidas``).
@@ -21,6 +21,7 @@ from autopiloto.nucleo.medidas import (
     NOMBRES_PROPIOS,
     CartelVisto,
     Medidas,
+    SemaforoVisto,
     Valor,
 )
 
@@ -59,19 +60,31 @@ def _tipado(nombre: str, v: Valor) -> Valor | None:
     return v if isinstance(v, float) else None
 
 
-def _carteles(v: object) -> tuple[CartelVisto, ...] | None:
-    """La lista del mod, de cerca a lejos; sin los elementos a medias. Vacía llega como ``{}``."""
+def _lista(v: object, clave: str) -> list[tuple[float, float]] | None:
+    """La lista del mod como (``clave``, metros), de cerca a lejos y sin los elementos a medias.
+
+    Vacía llega como ``{}``."""
     if not isinstance(v, Sequence) or isinstance(v, str):
-        return () if isinstance(v, Mapping) else None
-    salida: list[CartelVisto] = []
+        return [] if isinstance(v, Mapping) else None
+    salida: list[tuple[float, float]] = []
     for x in cast("Sequence[object]", v):
         if not isinstance(x, Mapping):
             continue
         e = cast("Mapping[str, object]", x)
-        lim, dist = _limpio(e.get("v_ms")), _limpio(e.get("dist"))
-        if isinstance(lim, float) and isinstance(dist, float) and lim > 0 and dist > 0:
-            salida.append(CartelVisto(lim, dist * 0.01))
-    return tuple(sorted(salida, key=lambda c: c.dist_m))
+        valor, dist = _limpio(e.get(clave)), _limpio(e.get("dist"))
+        if isinstance(valor, float) and isinstance(dist, float) and dist > 0:
+            salida.append((valor, dist * 0.01))
+    return sorted(salida, key=lambda x: x[1])
+
+
+def _carteles(v: object) -> tuple[CartelVisto, ...] | None:
+    lista = _lista(v, "v_ms")
+    return None if lista is None else tuple(CartelVisto(x, d) for x, d in lista if x > 0)
+
+
+def _semaforos(v: object) -> tuple[SemaforoVisto, ...] | None:
+    lista = _lista(v, "aspecto")
+    return None if lista is None else tuple(SemaforoVisto(int(x), d) for x, d in lista)
 
 
 def normalizar(t_s: float, valores: Mapping[str, object], campos: Mapping[str, object]) -> Medidas:
@@ -83,6 +96,9 @@ def normalizar(t_s: float, valores: Mapping[str, object], campos: Mapping[str, o
             continue
         if generico == "carteles":
             propios[generico] = _carteles(valores.get(canonico))
+            continue
+        if generico == "semaforos":
+            propios[generico] = _semaforos(valores.get(canonico))
             continue
         crudo = _limpio(valores.get(canonico))
         if crudo is None:

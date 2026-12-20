@@ -1,5 +1,6 @@
 """Normalizar y mundo (arquitectura.md § 3.1 y § 3.2), con la configuración real de la M3A."""
 
+import dataclasses
 import json
 import math
 
@@ -7,10 +8,11 @@ import pytest
 
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
-from autopiloto.nucleo.medidas import CartelVisto, Medidas
+from autopiloto.nucleo.medidas import CartelVisto, Medidas, SemaforoVisto
 from autopiloto.nucleo.mundo import (
     CERCA_PARADA_M,
     HORA_PAUSA_S,
+    EstadoMundo,
     MemoriaMundo,
     PerfilMundo,
     ReglaSeguridad,
@@ -408,3 +410,50 @@ def test_el_cartel_que_se_pasa_no_se_recuerda() -> None:
     )
     mundo, _ = actualizar(_con_lista(0.1, {}, 30, 90000), memoria, PerfilMundo())
     assert mundo.via.carteles == ()
+
+
+# ------------------------------------------------- el cartel del juego que no se mueve (sesión 26)
+
+
+def _quieto(lista: object, n: int) -> EstadoMundo:
+    """La sesión 20261220T165348Z: 45 mph siempre a 203,36 m con el tren en marcha."""
+    memoria = MemoriaMundo()
+    mundo = None
+    for i in range(n):
+        m = _con_lista(i / 10, lista, 20.1168, 20336.0)
+        mundo, memoria = actualizar(m, memoria, PerfilMundo())
+    assert mundo is not None
+    return mundo
+
+
+def test_un_cartel_que_no_se_acerca_al_avanzar_no_vale() -> None:
+    assert _quieto(None, 4).via.limite_siguiente_ms == 20.1168  # 7,5 m: aún no se sabe
+    via = _quieto(None, 10).via
+    assert (via.limite_siguiente_ms, via.dist_limite_m) == (None, None)
+
+
+def test_con_el_cartel_del_juego_quieto_vale_el_de_la_lista() -> None:
+    via = _quieto([_cartel(20.1168, 450400)], 10).via
+    assert via.limite_siguiente_ms == 20.1168
+    assert via.dist_limite_m == pytest.approx(4504)
+
+
+def test_parado_el_cartel_del_juego_vale_aunque_no_cambie() -> None:
+    memoria = MemoriaMundo()
+    for i in range(100):
+        m = dataclasses.replace(_con_lista(i / 10, None), velocidad_ms=0.0)
+        mundo, memoria = actualizar(m, memoria, PerfilMundo())
+        assert mundo.via.limite_siguiente_ms == 20.0
+
+
+def test_el_cartel_del_juego_vuelve_a_valer_en_cuanto_se_mueve() -> None:
+    memoria = MemoriaMundo()
+    for i in range(10):
+        _, memoria = actualizar(_con_lista(i / 10, None), memoria, PerfilMundo())
+    mundo, _ = actualizar(_con_lista(1.0, None, 20.0, 49750), memoria, PerfilMundo())
+    assert mundo.via.dist_limite_m == pytest.approx(497.5)
+
+
+def test_normaliza_la_lista_de_semaforos() -> None:
+    v = {"HUD.Ruta.GanchoSemaforos": [{"aspecto": 2, "dist": 90000}, {"aspecto": 0, "dist": 100}]}
+    assert normalizar(0, v, CAMPOS).semaforos == (SemaforoVisto(0, 1), SemaforoVisto(2, 900))

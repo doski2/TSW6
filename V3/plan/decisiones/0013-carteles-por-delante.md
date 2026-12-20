@@ -1,6 +1,6 @@
 # 0013 — Carteles por delante: V3 frena también para los de detrás del siguiente
 
-- **Estado:** Aceptada (usuario: sí, 2026-12-20). **Por probar en el juego.**
+- **Estado:** Aceptada (usuario: sí, 2026-12-20). Lista leída en el juego (`20261220T165348Z`); carteles seguidos que bajan, por probar.
 - **Fecha:** 2026-12-20
 - **Pregunta de origen:** sesión 19, punto 3: con 60 → 45 → 20, V3 no sabe del 20 hasta pasar el 45
 - **Investigaciones relacionadas:** [R-16](../investigaciones/R-16-segundo-cartel.md)
@@ -29,5 +29,11 @@
 - El puente pone ganchos en el juego durante toda la sesión. Se apaga con `M.GANCHOS = false` (`puente_config.lua`).
 - **Riesgo:** si el juego quita un cartel porque cambia la ruta, V3 puede frenar por él hasta 10 s. INFERENCE: es mejor que
   olvidar uno de verdad; los 10 s salen de un solo caso.
-- UNKNOWN: si la lista llega con el panel de ruta oculto, qué pasa al cambiar de partida y cuánto cuesta en una sesión larga
-  (`carteles_gancho.ms_total`, en el log técnico).
+- **FACT** (sesión `20261220T165348Z`, 11 min): el gancho cuesta el 0,3 % del tiempo, sin errores.
+- UNKNOWN: si la lista llega con el panel de ruta oculto y qué pasa al cambiar de partida.
+
+## Enmienda (2026-12-20, sesión 26): el cartel del juego puede ser falso
+
+- **FACT:** el DriverAid dio «45 mph a 203,36 m» durante 8 min con el tren en marcha, y V3 frenó por él. La lista daba el cartel bueno.
+- Si el tren avanza 10 m sin que cambie esa distancia, el cartel no vale: se usa el primero de la lista y, sin lista, ninguno.
+- El mismo panel da los semáforos (`GanchoSemaforos`): solo informan en el panel; V3 no frena por ellos.

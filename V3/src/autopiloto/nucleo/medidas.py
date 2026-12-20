@@ -30,6 +30,14 @@ class CartelVisto:
 
 
 @dataclass(frozen=True, slots=True)
+class SemaforoVisto:
+    """Un semáforo por delante: su aspecto (``ASPECTO_PARADA`` = rojo) y a qué distancia está."""
+
+    aspecto: int
+    dist_m: float
+
+
+@dataclass(frozen=True, slots=True)
 class Medidas:
     """Una muestra normalizada. Distancias en m, velocidades en m/s, aceleraciones en m/s²."""
 
@@ -51,6 +59,8 @@ class Medidas:
     """Distancia al cartel siguiente."""
     carteles: tuple[CartelVisto, ...] | None = None
     """Los próximos cambios de límite, de cerca a lejos (R-16); ``None`` si no llegan."""
+    semaforos: tuple[SemaforoVisto, ...] | None = None
+    """Los semáforos por delante, de cerca a lejos (R-16); ``None`` si no llegan. Solo informan."""
     aspecto_senal: int | None = None
     """``ASPECTO_PARADA`` = roja."""
     senal_roja: bool | None = None
