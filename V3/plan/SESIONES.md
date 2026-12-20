@@ -40,6 +40,20 @@ basta con cerrar y volver a abrir `iniciar_v3.bat`.
 **En el juego** (sesión `20261220T183606Z`, 8 coches, 470 t): 10 de 15 frenadas buenas, sin sustos. 0,27: 0,91 m/s²; 0,32: 0,87; 0,45: 0,63;
 0,59: 0,37; 0,64: 0,28 (la ficha dice 0,33). Faltan las 5 rápidas; la ficha no se toca hasta tenerlas. Corregido con esos datos: el
 cilindro da presión absoluta (no habría avisado sin aire), las sesiones cerradas de golpe cuentan, y las de 40 mph no valen por rápidas.
+**Segunda sesión** (`20261220T185350Z`, 8 coches, 473 t): 4 de las 5 rápidas (51–57 mph); la de 0,64 no cupo en los 7 km. Con las dos:
+0,27: 0,90; 0,32: 0,84; 0,45: 0,62; 0,59: 0,37; 0,64: 0,28 (1 sola). Apretar 0,45 s y tau 1,15 (15 veces); cuestas 9,8 (la ficha, 7,7).
+**Frena menos cuanto más rápido va**: 0,27 da 1,08 m/s² casi parado, 0,93 a 23 mph y 0,84 a 50 mph; en 0,59 y 0,64 casi no cambia.
+
+**Puesto en la ficha** (usuario: sí; todo medido con 8 coches, así que solo en `8_coches` de `formaciones.json`): `factor_freno` 0,94,
+`decel_max_servicio_ms2` 0,85, `tiempo_muerto_s` 0,45, `tau_s` 1,15; y `k_pendiente_ms2` 9,8 en `fisica.json` (solo lo usa el simulador).
+Simulador, 244 casos con un tren que frena como el medido: la ficha de antes, la nueva y la curva entera nueva cumplen A.5 (198 de 198
+paradas a ±2 m); frenazos al llegar, 11, 9 y 4. La curva entera pide ampliar el esquema de formaciones: no compensa por ahora.
+**Salió al ponerlo:** con la cuesta real (9,8), en el simulador V3 se pasa del límite 1,0–1,1 mph en bajadas del 2,7–3 %; hasta el 2,4 %,
+menos de 1. En los logs de la M3A no hay bajadas de más del 2 %. Sin tocar: si una ruta las tiene, la zona debe empezar antes.
+**El agente no usaba las formaciones** (cargaba siempre la ficha general): ahora lee los coches en el primer ciclo, lo dice en la consola
+(«8 coches: ficha de 8_coches») y, si no hay ficha para esos coches (p. ej. 12), sigue con la general. Sin probar en el juego.
+**¿Es el peso?** Solo hay 8 coches medidos: para saberlo, `Medir_Tren.bat` con 6 (330 t).
+
 **Sin probar:** F8, mover la palanca y el vigilante.
 
 **Estreno con juego** (M3A, escenario sin paradas, 7–10 km de vía):

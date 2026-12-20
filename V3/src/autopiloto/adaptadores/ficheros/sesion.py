@@ -39,7 +39,8 @@ class SesionLeida:
 
     @property
     def config(self) -> Linea | None:
-        return next((x for x in self.tecnico if x.get("tipo") == "config"), None)
+        # La última: la primera es la general y, con el primer ciclo, llega la de sus coches.
+        return next((x for x in reversed(self.tecnico) if x.get("tipo") == "config"), None)
 
     @property
     def ciclos(self) -> list[Linea]:

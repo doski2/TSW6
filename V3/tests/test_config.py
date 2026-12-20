@@ -44,9 +44,9 @@ def _cambiar(fichero: Path, **cambios: object) -> None:
 
 def test_la_m3a_carga_y_cada_valor_dice_de_donde_sale() -> None:
     c = cargar("m3a_mnr", "gct_mnr", sesion={"coches": 8, "servicio": "508"})
-    assert c.numero("fisica.decel_max_servicio_ms2") == pytest.approx(0.91)
-    assert c.origen("fisica.decel_max_servicio_ms2").capa is Capa.TREN
-    assert c.origen("fisica.factor_freno").capa is Capa.DEFECTO
+    assert c.numero("fisica.decel_max_servicio_ms2") == pytest.approx(0.85)  # 8 coches
+    assert c.origen("fisica.decel_max_servicio_ms2").capa is Capa.FORMACION
+    assert c.origen("fisica.factor_freno").capa is Capa.FORMACION
     assert c.texto("sesion.formacion") == "8_coches"
     assert c.texto("ruta.nombre") == "Grand Central Corridor (MNR)"
     assert c.texto("campos.velocidad_ms").startswith("Function.HUD_GetSpeed")

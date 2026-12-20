@@ -170,7 +170,7 @@ def test_saca_los_numeros_que_el_simulador_lleva_dentro(
         assert c.baja_ms2 is not None
         assert c.baja_ms2 / c.decel_ms2 == pytest.approx(1.15, abs=0.04)
     assert m.deriva is not None and m.apretar is not None and m.soltar is not None
-    assert m.deriva.k == pytest.approx(7.7, abs=0.4)
+    assert m.deriva.k == pytest.approx(9.8, abs=0.4)
     assert (m.apretar.muerto_s, m.apretar.tau_s) == pytest.approx((0.55, 0.9), abs=0.12)
     assert (m.soltar.muerto_s, m.soltar.tau_s) == pytest.approx((0.1, 1.5), abs=0.2)
     assert m.traccion[1.0][5] == pytest.approx(0.8, abs=0.05)

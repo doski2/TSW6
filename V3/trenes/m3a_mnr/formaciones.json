@@ -1,8 +1,18 @@
 {
   "esquema": "tsw6-formaciones/1",
-  "_doc": "Se elige por Tren.Coches al empezar. Masas de R-14 (lab 20261120a). El factor de freno de 8 coches (−6 a −9 %, fisica.json _masa) está por confirmar: no se pone hasta medirlo (0006).",
+  "_doc": "Se elige por Tren.Coches al empezar. Masas de R-14 (lab 20261120a). Los números de 8 coches, de Medir_Tren.bat (0015); los de 6 coches, sin medir así: valen los de fisica.json.",
   "formaciones": {
     "6_coches": { "coches": 6, "masa_t": [320, 340] },
-    "8_coches": { "coches": 8, "masa_t": [455, 475] }
+    "8_coches": {
+      "coches": 8,
+      "masa_t": [455, 475],
+      "fisica": {
+        "_doc": "Sesiones 20261220T183606Z y 20261220T185350Z (470 t, seco, 14 frenadas). Medido: 0,27: 0,90; 0,32: 0,84; 0,45: 0,62; 0,59: 0,37; 0,64: 0,28. El máximo es el de alta velocidad (0,84 a 50 mph; casi parado, 1,08)",
+        "factor_freno": 0.94,
+        "decel_max_servicio_ms2": 0.85,
+        "tiempo_muerto_s": 0.45,
+        "tau_s": 1.15
+      }
+    }
   }
 }

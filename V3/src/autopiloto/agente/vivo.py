@@ -25,6 +25,10 @@ orden hace que el mod relea ``config.json`` aunque ya tuviera la de otro arranqu
 ciclos, y los eventos de config, cuentan desde que el mod lee con ella. La generación es también la
 base de los ``id`` de las órdenes (``id_al_mod``): el núcleo cuenta desde 0 y el mod ve ids mayores
 que los de cualquier arranque anterior. Los logs y el replay llevan los del núcleo.
+
+**Formación:** los coches no vienen en el ``saludo`` sino en el primer ciclo. Ahí, antes de decidir
+nada, se vuelve a cargar la ficha con ellos (``formaciones.json``). Si no hay una para esos coches,
+se sigue con la general.
 """
 
 import time
@@ -49,6 +53,7 @@ from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
 from autopiloto.adaptadores.mod.lectura import lectura_de
 from autopiloto.agente.parar import Peticion
 from autopiloto.config.carga import cargar
+from autopiloto.config.errores import ErrorDeConfig
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
 from autopiloto.config.muescas import Muescas, cargar_muescas
@@ -276,11 +281,38 @@ class Agente:
 
     # ---------------------------------------------------------------- ciclo
 
+    def _con_formacion(self, s: Sesion, c: Ciclo) -> None:
+        """La ficha para los coches que lleva el tren (ver el docstring del módulo)."""
+
+        def leido(campo: str) -> float | None:
+            x = c.v.get(str(s.piezas.campos.get(campo)))
+            return float(x) if isinstance(x, int | float) and not isinstance(x, bool) else None
+
+        coches, masa_kg = leido("coches"), leido("masa_kg")
+        if coches is None:
+            self._aviso("formacion", "no se sabe cuántos coches lleva: ficha general")
+            return
+        sesion: dict[str, object] = {"coches": int(coches)}
+        if masa_kg is not None:
+            sesion["masa_t"] = masa_kg / 1000
+        try:
+            cfg = cargar(s.tren, sesion=sesion, raiz=self.raiz)
+        except ErrorDeConfig as e:
+            self._aviso("formacion", f"{int(coches)} coches: ficha general ({e.motivo})")
+            return
+        muescas = cargar_muescas(s.tren, self.raiz)
+        s.piezas = montar(cfg, muescas)
+        s.registro.tecnico(linea_config(cfg.valores, muescas))
+        self._al_panel(lambda p: p.ficha(cfg))
+        self._aviso("formacion", f"{int(coches)} coches: ficha de {cfg.texto('sesion.formacion')}")
+
     def _ciclo(self, c: Ciclo) -> None:
         s = self.sesion
         if s is None or c.config != s.generacion:
             return
         s.seq, s.t_s = c.seq, c.t
+        if s.ciclos == 0:
+            self._con_formacion(s, c)
         retoma: int | None = None
         if self.mandar and not s.mandando and (s.retomar or not s.soltada):
             # El mod ya lee con nuestra config: es la generación de este arranque.

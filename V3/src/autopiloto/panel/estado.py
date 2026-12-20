@@ -164,6 +164,12 @@ class EstadoPanel:
             self._modo_agente = modo_agente
             self._logs = logs
 
+    def ficha(self, config: ConfigResuelta) -> None:
+        """La misma sesión con la ficha de sus coches (llega con el primer ciclo)."""
+        perfil = PerfilPanel.de_config(config)
+        with self._candado:
+            self._perfil = perfil
+
     def modo_agente(self, texto: str) -> None:
         """``mira``, ``manda``, ``soltada (tecla F8)``…"""
         with self._candado:

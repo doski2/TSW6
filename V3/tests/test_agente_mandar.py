@@ -462,3 +462,24 @@ def test_los_logs_llevan_los_ids_del_nucleo(tmp_path: Path) -> None:
     respuestas = [c["respuesta"] for c in sesion.ciclos if c.get("respuesta")]
     assert respuestas and all(0 < r["id"] < 100 for r in respuestas)  # type: ignore[index]
     assert repetir(sesion).igual
+
+
+@pytest.mark.parametrize(
+    ("coches", "factor", "tau"), [(8, 0.94, 1.15), (6, 1.0, 0.9), (12, 1.0, 0.9), (None, 1.0, 0.9)]
+)
+def test_usa_la_ficha_de_sus_coches(
+    tmp_path: Path, coches: int | None, factor: float, tau: float
+) -> None:
+    """Con 12 coches (sin formación) o sin saberlo, la general: nunca deja de conducir."""
+    mod = ModFalso(tmp_path / "puente")
+    mod.valores = CARTEL if coches is None else {**CARTEL, "coches": coches, "masa_kg": 470000.0}
+    agente, _ = _agente(tmp_path, mod)
+    for _ in range(30):
+        agente.vuelta()
+    assert mod.palanca < 0.72 and not agente.errores
+    agente.cerrar()
+    sesion = leer(next((tmp_path / "logs").glob("*_conduccion.jsonl")))
+    assert sesion.config is not None
+    fisica = cast("dict[str, dict[str, float]]", sesion.config["valores"])["fisica"]
+    assert (fisica["factor_freno"], fisica["tau_s"]) == (factor, tau)
+    assert repetir(sesion).igual  # el replay usa la misma ficha
