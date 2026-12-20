@@ -111,7 +111,7 @@ source_modules = ["autopiloto.nucleo", "autopiloto.adaptadores"]
 forbidden_modules = ["autopiloto.panel", "autopiloto.herramientas", "autopiloto.agente"]
 
 [[tool.importlinter.contracts]]
-name = "Solo el programa de medir da tracción (ADR 0015): el agente no lo conoce"
+name = "Solo medir y probar dan tracción (ADR 0015 y 0016): el agente no los conoce"
 type = "forbidden"
 source_modules = ["autopiloto.nucleo", "autopiloto.adaptadores", "autopiloto.agente", "autopiloto.panel", "autopiloto.simulador"]
 forbidden_modules = ["autopiloto.medir"]

@@ -1,4 +1,6 @@
-"""Lleva al mod lo que pide el conductor, vigila que se cumpla y lo graba todo (ADR 0015).
+"""Lleva al mod lo que pide el conductor, vigila que se cumpla y lo graba todo (ADR 0015 y 0016).
+
+El conductor es el de medir (``conductor.py``) o el de probar (``probar.py``).
 
 El tren es suyo solo mientras nada se tuerce:
 
@@ -39,7 +41,7 @@ from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.indice import tren_de_clase
 from autopiloto.config.muescas import cargar_muescas
-from autopiloto.medir.conductor import Conductor, Fase, visto_de
+from autopiloto.medir.conductor import Fase
 from autopiloto.medir.palanca import Palanca, palanca_de
 from autopiloto.nucleo.envio import Envio, EstadoEnvio, RespuestaOrden, enviar
 from autopiloto.nucleo.jugador import movida
@@ -54,6 +56,28 @@ DORMIR_S = 0.03
 PIDE_RECONOCER = "cabina_pide_reconocer"
 """El campo que dice que el tren espera que el jugador pulse Acknowledge."""
 MOJADO = ("lluvia", "nieve_suelo")
+
+
+class Conduce(Protocol):
+    """Lo que el ``Medidor`` necesita de un conductor."""
+
+    fase: Fase
+    motivo: str
+    no_frena: bool
+    """Con el freno máximo puesto, el tren sigue igual: tiene que frenar el jugador."""
+    decir: Callable[[str], None]
+
+    def asegurar(self, motivo: str) -> None:
+        """Parar ya, con el freno máximo, y no seguir."""
+        ...
+
+    def decide_ciclo(self, c: Ciclo, mundo: EstadoMundo) -> float:
+        """Dónde va la palanca en este ciclo."""
+        ...
+
+    def apuntar(self, c: Ciclo, mundo: EstadoMundo, posicion: float, registro: Registro) -> None:
+        """Lo suyo en el registro, después de decidir."""
+        ...
 
 
 class Fallo(Exception):
@@ -120,9 +144,6 @@ class Medidor:
         """Ya se ha dicho que el juego no contesta."""
         self._insiste = False
         """La palanca ya no obedeció una vez."""
-        self._numero = 0
-        """De la prueba, en el registro."""
-        self._apuntadas = 0
 
     def decir(self, texto: str) -> None:
         self.contar(texto)
@@ -198,7 +219,7 @@ class Medidor:
 
     # ------------------------------------------------------------ conducir
 
-    def correr(self, conductor: Conductor, registro: Registro) -> str:
+    def correr(self, conductor: Conduce, registro: Registro) -> str:
         """Hasta acabar las pruebas o hasta que algo lo pare. Siempre deja el tren frenado, salvo
         si lo ha tomado el jugador. Da el motivo."""
         self.registro = registro
@@ -217,7 +238,7 @@ class Medidor:
             self._despedirse()
         return self.motivo
 
-    def _vuelta(self, conductor: Conductor, registro: Registro) -> None:
+    def _vuelta(self, conductor: Conduce, registro: Registro) -> None:
         for m in self.p.mensajes_nuevos():
             self._mensaje(m)
         peticion = self.parar()
@@ -244,7 +265,7 @@ class Medidor:
         elif isinstance(m, Evento) and m.evento == "vigilante" and self._mio(m):
             self._soltar("el programa ha tardado demasiado y ha frenado el mod: el tren es tuyo")
 
-    def _ciclo(self, c: Ciclo, conductor: Conductor, registro: Registro) -> None:
+    def _ciclo(self, c: Ciclo, conductor: Conduce, registro: Registro) -> None:
         assert self.tren is not None
         if c.config != self.generacion:
             self._soltar("¡FRENA TÚ! Otro programa ha cambiado la configuración del mod")
@@ -264,13 +285,10 @@ class Medidor:
             if respuesta is None
             else {k: v for k, v in respuesta.leidos.items() if v is not None}
         )
-        antes = conductor.fase
-        posicion = conductor.decide(visto_de(mundo))
+        posicion = conductor.decide_ciclo(c, mundo)
         self._pedir(posicion, respuesta, conductor, self.tren.palanca.seguro)
         self._contesta(mundo, conductor)
-        if antes is Fase.ESPERA and conductor.fase is Fase.ACELERA:
-            self._numero += 1
-        self._apuntar(c, mundo, conductor, registro, posicion)
+        conductor.apuntar(c, mundo, posicion, registro)
 
     def _respuesta(self, c: Ciclo) -> RespuestaOrden | None:
         r = lectura_de(c).orden
@@ -279,7 +297,7 @@ class Medidor:
         return RespuestaOrden(propio, r.estado, r.leidos, r.motivo, r.antes)
 
     def _pedir(
-        self, posicion: float, r: RespuestaOrden | None, conductor: Conductor, seguro: float
+        self, posicion: float, r: RespuestaOrden | None, conductor: Conduce, seguro: float
     ) -> None:
         self._envio, estado, motivo = enviar({"freno": posicion}, r, self._envio)
         if estado is not EstadoEnvio.PERDIDA:
@@ -291,7 +309,7 @@ class Medidor:
         conductor.asegurar(f"la palanca no obedece ({motivo})")
         self._envio, _, _ = enviar({"freno": seguro}, None, Envio(id=self._envio.id))
 
-    def _contesta(self, mundo: EstadoMundo, conductor: Conductor) -> None:
+    def _contesta(self, mundo: EstadoMundo, conductor: Conduce) -> None:
         """Pita mientras el tren espere el Acknowledge: si no, a los pocos segundos frena él."""
         pide = mundo.medidas.valor(PIDE_RECONOCER) is True
         if pide and not self._pedia:
@@ -324,33 +342,6 @@ class Medidor:
                 "mojado": any(isinstance(x, float) and x > 0.05 for x in agua),
             }
         )
-
-    def _apuntar(
-        self,
-        c: Ciclo,
-        mundo: EstadoMundo,
-        conductor: Conductor,
-        registro: Registro,
-        posicion: float,
-    ) -> None:
-        if not mundo.pausa:
-            m = mundo.medidas
-            registro.tecnico(
-                {
-                    "tipo": "medir",
-                    "t": round(c.t, 3),
-                    "v": m.velocidad_ms,
-                    "pedida": posicion,
-                    "leida": m.mando_freno,
-                    "pend": m.pendiente_pct,
-                    "fase": conductor.fase.value,
-                    "prueba": 0 if conductor.fase in (Fase.ESPERA, Fase.FIN) else self._numero,
-                    "valores": c.v,
-                }
-            )
-        for h in conductor.buenas[self._apuntadas :]:
-            registro.tecnico({"tipo": "hecha", "freno": h.freno, "v": h.v_ms, "suelta": h.suelta})
-        self._apuntadas = len(conductor.buenas)
 
     # ------------------------------------------------------------ acabar
 
@@ -411,10 +402,10 @@ class Medidor:
         return False
 
 
-def abrir_registro(carpeta: Path, tren: Tren, s: Saludo) -> Registro:
-    """En ``trenes/<id>/logs/medir``: aparte de los del agente, y sin borrar los viejos."""
+def abrir_registro(carpeta: Path, tren: Tren, s: Saludo, modo: str = MODO) -> Registro:
+    """En ``trenes/<id>/logs/<modo>``: aparte de los del agente, y sin borrar los viejos."""
     cabecera: dict[str, object] = {
-        "modo_agente": MODO,
+        "modo_agente": modo,
         "tren": tren.id,
         "clase": s.clase,
         "contrato": s.contrato,

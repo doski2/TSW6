@@ -180,7 +180,7 @@ Python la escribe al recibir el `saludo`, con los datos del tren y de la configu
 - `mandos`: qué ejes se pueden escribir, con qué componente, en qué modo (§ 7.2) y en qué rango. Las
   claves de eje son genéricas (`freno`, más adelante `traccion`, `freno_independiente`…). La v1
   solo escribe `freno` (A.3). En la M3A esa palanca lleva también la tracción, y el rango la deja fuera;
-  solo el programa de medir (0015) lo amplía, y siempre con `vigilante`.
+  solo los programas de medir y probar (0015, 0016) lo amplían, y siempre con `vigilante`.
 - `vigilante` (3.4, opcional): `{ "plazo_s": 2, "ejes": { "freno": 0.27 } }`. Qué escribir si Python deja de responder (§ 8.1). Con
   un valor fuera de rango, un eje sin mando o un plazo que no esté entre 0,5 y 10 s, se rechaza la config entera.
 - `ancho`: el canal ancho de 0004 (H.9b). Si está activo, el mod manda a ~1 Hz, repartido entre

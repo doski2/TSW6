@@ -1,0 +1,197 @@
+"""ADR 0016: probar la ruta con V3 frenando, y la lista de lo comprobado y lo pendiente."""
+
+import dataclasses
+import json
+import math
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+import pytest
+
+from autopiloto.adaptadores.ficheros.sesion import leer
+from autopiloto.agente.replay import repetir
+from autopiloto.config.muescas import cargar_muescas
+from autopiloto.herramientas import probar_tren
+from autopiloto.herramientas.casos import Caso, casos, ficheros, texto
+from autopiloto.medir.conductor import Fase
+from autopiloto.medir.juego_sim import JuegoSim
+from autopiloto.medir.probar import ConductorProbar
+from autopiloto.medir.programa import Medidor, tren_de
+from autopiloto.nucleo.medidas import MPH_A_MS
+from autopiloto.simulador.escenario import Escenario
+
+TREN = "m3a_mnr"
+
+
+def _probar(
+    tmp_path: Path, ruta: Escenario, km: float, sin_v3: bool = False
+) -> tuple[JuegoSim, ConductorProbar, list[str]]:
+    cfg = tren_de(TREN).cfg
+    juego = JuegoSim(
+        cfg,
+        cargar_muescas(TREN),
+        ruta,
+        str(cfg.valor("tren.clase_ue")),
+        pendiente=lambda x: 1.2 * math.sin(x / 700),
+    )
+    dicho: list[str] = []
+    medidor = Medidor(juego, decir=dicho.append, reloj=lambda: juego.t, dormir=lambda _: None)
+    tren = medidor.conectar()
+    z = medidor.preparar()
+    c = probar_tren.conductor_de(tren, z, math.inf, km * 1000)
+    if sin_v3:  # V3 no ve nada que frenar: solo queda la red de seguridad
+        c.piezas = dataclasses.replace(c.piezas, politicas=())
+    probar_tren.conducir(medidor, tren, c, tmp_path)
+    return juego, c, dicho
+
+
+@pytest.fixture(scope="module")
+def ruta(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> tuple[JuegoSim, ConductorProbar, list[str], Path]:
+    carpeta = tmp_path_factory.mktemp("probar")
+    juego, c, dicho = _probar(carpeta, probar_tren.ruta_simulada(5.0), 5.0)
+    return juego, c, dicho, carpeta
+
+
+def test_recorre_la_ruta_y_acaba_antes_de_los_km(
+    ruta: tuple[JuegoSim, ConductorProbar, list[str], Path],
+) -> None:
+    juego, c, dicho, _ = ruta
+    assert c.motivo == "se acaban los 5 km que me diste"
+    assert juego.tren.x_m < 5000 - 150 and juego.tren.v_ms == 0.0
+    assert juego.rechazadas == 0
+    assert not juego.semaforo.rebasado
+    assert juego.semaforo.parado_a_m is not None and 20 < juego.semaforo.parado_a_m < 100
+    assert juego.puertas_abiertas == 1
+    assert any("cierra las puertas" in x for x in dicho)
+    v_max = max(v for _, v, _ in juego.historia)
+    assert v_max <= 60 * MPH_A_MS  # nunca pasa del límite más alto de la ruta
+
+
+def test_la_lista_de_casos_sale_del_log_de_probar(
+    ruta: tuple[JuegoSim, ConductorProbar, list[str], Path],
+) -> None:
+    *_, carpeta = ruta
+    logs = sorted(carpeta.glob("*_conduccion.jsonl"))
+    assert len(logs) == 1
+    lista = {x.nombre: x for x in casos(logs)}
+    for nombre in (
+        "Parada en andén",
+        "Cartel que baja",
+        "Dos carteles seguidos que bajan",
+        "Probar: el programa para ante un rojo y sigue",
+    ):
+        assert lista[nombre].estado == "BIEN", lista[nombre].texto()
+    assert lista["Vigilante del mod"].estado == "FALTA"
+    assert all(x.estado != "MAL" for x in lista.values()), texto(list(lista.values()), 1)
+
+
+def test_el_log_de_probar_se_repite_igual(
+    ruta: tuple[JuegoSim, ConductorProbar, list[str], Path],
+) -> None:
+    *_, carpeta = ruta
+    sesion = leer(next(carpeta.glob("*_conduccion.jsonl")))
+    assert sesion.cabecera["modo_agente"] == "probar"
+    r = repetir(sesion)
+    assert r.igual and r.ciclos > 1000
+
+
+def test_si_v3_no_frena_salta_la_red(tmp_path: Path) -> None:
+    ruta = probar_tren.ruta_simulada(5.0)
+    juego, c, dicho = _probar(tmp_path, dataclasses.replace(ruta, semaforo=None), 5.0, True)
+    assert c.fase is Fase.FIN and c.motivo.startswith("V3 frena tarde para el cartel")
+    assert any(x.startswith("paro: V3 frena tarde") for x in dicho)
+    exceso = max(
+        v - ruta.limite(x) for (_, v, _), x in zip(juego.historia, _xs(juego), strict=True)
+    )
+    assert exceso < 5 * MPH_A_MS  # el freno máximo llega casi a tiempo
+
+
+def _xs(juego: JuegoSim) -> list[float]:
+    """La posición de cada ciclo, sacada de la velocidad (la historia no la guarda)."""
+    x, t0, salida = 0.0, 0.0, list[float]()
+    for t, v, _ in juego.historia:
+        x += v * (t - t0)
+        t0 = t
+        salida.append(x)
+    return salida
+
+
+# ---------------------------------------------------------------- la lista, con logs inventados
+
+
+def _log(carpeta: Path, nombre: str, modo: str, lineas: Sequence[Mapping[str, object]]) -> Path:
+    f = carpeta / f"{nombre}_conduccion.jsonl"
+    todas: list[Mapping[str, object]] = [{"tipo": "cabecera", "modo_agente": modo}, *lineas]
+    f.write_text("\n".join(json.dumps(x) for x in todas) + "\n{cortada", "utf-8")
+    return f
+
+
+def _estado(t: float, v_mph: float, lim_mph: float, **mas: object) -> Mapping[str, object]:
+    return {
+        "tipo": "estado",
+        "t_s": t,
+        "hora": f"t{t:g}",
+        "v_ms": v_mph * MPH_A_MS,
+        "limite_ms": lim_mph * MPH_A_MS,
+        **mas,
+    }
+
+
+def test_casos_con_v3_al_mando_y_sin_el(tmp_path: Path) -> None:
+    manda = {"tipo": "evento", "evento": "manda", "t_s": 0}
+    toma = {"tipo": "evento", "evento": "jugador", "cambio": "toma", "t_s": 5}
+    parada = {"tipo": "evento", "evento": "parada", "t_s": 30, "error_m": -0.6, "hora": "h"}
+    mala = {"tipo": "evento", "evento": "parada", "t_s": 200, "error_m": 3.5, "hora": "h2"}
+    _log(tmp_path, "1", "mirar", [parada])  # solo mirando: no cuenta
+    _log(tmp_path, "2", "mandar", [manda, toma, parada])  # el jugador tocó la palanca
+    _log(tmp_path, "3", "mandar", [manda, mala])
+    lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
+    assert lista["Parada en andén"].estado == "MAL"
+    assert lista["Parada en andén"].mal == ["3 h2: 3.5 m pasado"]
+    assert lista["Parada en andén"].bien == []
+
+
+def test_cartel_que_baja_y_dos_seguidos(tmp_path: Path) -> None:
+    lineas: list[Mapping[str, object]] = [{"tipo": "evento", "evento": "manda", "t_s": 0}]
+    lineas += [_estado(t, 58, 60) for t in range(0, 20)]
+    lineas += [_estado(20, 44.6, 45), _estado(21, 44, 45)]  # entra bien
+    lineas += [_estado(60, 32, 30)]  # 40 s después: se pasa 2 mph
+    _log(tmp_path, "s", "mandar", lineas)
+    lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
+    assert lista["Cartel que baja"].bien and lista["Cartel que baja"].mal
+    assert lista["Dos carteles seguidos que bajan"].estado == "MAL"
+    assert lista["Frenada desde más de 50 mph"].estado == "BIEN"
+
+
+def test_atc_mantener_y_corregir(tmp_path: Path) -> None:
+    atc = {"objetivo": "atc", "modo": "frenar"}
+    lineas: list[Mapping[str, object]] = [{"tipo": "evento", "evento": "manda", "t_s": 0}]
+    lineas += [_estado(t, 45.6, 60, v_obj_ms=45 * MPH_A_MS, **atc) for t in range(3)]
+    lineas += [_estado(4, 44, 60)]
+    # La cabina baja a 30: apunta a 28 y tiene 8 s para quedar a menos de 31 mph.
+    lineas += [_estado(10 + t, 45 - 2.5 * t, 60, v_obj_ms=28 * MPH_A_MS, **atc) for t in range(9)]
+    lineas += [_estado(30, 29, 60)]
+    _log(tmp_path, "s", "mandar", lineas)
+    lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
+    assert lista["ATC: mantener lo que pide la cabina"].estado == "BIEN"
+    corregir = lista["ATC: la cabina baja de golpe (corregir)"]
+    assert corregir.estado == "BIEN" and "en 6 s" in corregir.bien[0]
+
+
+def test_seguridad_sale_de_medir_y_probar(tmp_path: Path) -> None:
+    def dicho(x: str) -> Mapping[str, object]:
+        return {"tipo": "texto", "texto": x}
+
+    _log(tmp_path, "m", "medir", [dicho("paro: parado por ti (F8)")])
+    _log(tmp_path, "p", "probar", [dicho("has movido tú la palanca (a 0.50): el tren es tuyo")])
+    lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
+    assert lista["F8 con tracción (medir o probar)"].estado == "BIEN"
+    assert lista["Mover la palanca con tracción (medir o probar)"].estado == "BIEN"
+    assert lista["Vigilante del mod"].estado == "FALTA"
+
+
+def test_texto_de_un_caso() -> None:
+    assert Caso("X").texto() == "FALTA  X"
+    assert Caso("X", ["a"], ["b"]).texto() == "MAL    X: 1 mal (y 1 bien); la última, b"

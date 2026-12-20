@@ -17,6 +17,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from autopiloto.adaptadores.ficheros.registro import Registro
+from autopiloto.adaptadores.mod.contrato import Ciclo
 from autopiloto.medir.palanca import Palanca
 from autopiloto.medir.plan import BASTA, LENTA_MS, MEDIA_MS, Hecha, Prueba
 from autopiloto.nucleo.mundo import EstadoMundo
@@ -182,6 +184,9 @@ class Conductor:
     _fuerte: tuple[float, float] | None = None
     """(cuándo, a qué velocidad) se puso el freno máximo."""
     _ultima: float | None = None
+    numero: int = 0
+    """De la prueba en marcha, en el registro."""
+    _apuntadas: int = 0
 
     def __post_init__(self) -> None:
         self.total = len(self.pruebas)
@@ -219,6 +224,29 @@ class Conductor:
         if self.fase not in (Fase.ASEGURA, Fase.FIN):
             self.fase, self.motivo = Fase.ASEGURA, motivo
             self.decir(f"paro: {motivo}")
+
+    def decide_ciclo(self, c: Ciclo, mundo: EstadoMundo) -> float:
+        return self.decide(visto_de(mundo))
+
+    def apuntar(self, c: Ciclo, mundo: EstadoMundo, posicion: float, registro: Registro) -> None:
+        if not mundo.pausa:
+            m = mundo.medidas
+            registro.tecnico(
+                {
+                    "tipo": "medir",
+                    "t": round(c.t, 3),
+                    "v": m.velocidad_ms,
+                    "pedida": posicion,
+                    "leida": m.mando_freno,
+                    "pend": m.pendiente_pct,
+                    "fase": self.fase.value,
+                    "prueba": 0 if self.fase in (Fase.ESPERA, Fase.FIN) else self.numero,
+                    "valores": c.v,
+                }
+            )
+        for h in self.buenas[self._apuntadas :]:
+            registro.tecnico({"tipo": "hecha", "freno": h.freno, "v": h.v_ms, "suelta": h.suelta})
+        self._apuntadas = len(self.buenas)
 
     def decide(self, z: Visto) -> float:
         """Dónde va la palanca en este ciclo."""
@@ -353,6 +381,7 @@ class Conductor:
         # Si el límite es bajo, una prueba deprisa no está hecha por llegar a él.
         self._meta = min(p.v_ms, self.v_max_ms, max(tope, MEDIA_MS))
         self._pasar(Fase.ACELERA, v)
+        self.numero += 1
         self.decir(f"prueba {self.total - len(self.pruebas) + 1} de {self.total}: {p.texto()}")
         return self.palanca.tracciones[self._traccion]
 

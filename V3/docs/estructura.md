@@ -66,7 +66,7 @@ V3/
     agente/                 el agente en vivo: puente + config + núcleo + logs (`python -m autopiloto.agente`)
     panel/                  panel web local, solo lee (D.4)
     simulador/              tren simulado y batería de A.5
-    medir/                  medir un tren conduciéndolo: lo único que da tracción (0015)
+    medir/                  medir un tren y probar V3 en la ruta: lo único que da tracción (0015, 0016)
     montaje.py              une núcleo, políticas y familia de mando
     herramientas/           análisis y utilidades, con el tren como parámetro  hoy
   tests/                    tests del núcleo y del código común (pytest)       hoy
@@ -78,6 +78,7 @@ V3/
   herramientas/             lab_instalar.ps1 (mods; E3), iniciar_v3.ps1        hoy
   iniciar_v3.bat            arranca V3: agente y panel                          hoy
   Medir_Tren.bat            mide un tren acelerando y frenando solo (0015)      hoy
+  Probar_Tren.bat           prueba V3 en la ruta: acelera él, frena V3 (0016)   hoy
   trenes/
     indice.txt              prefijo de clase UE → id del tren                  hoy
     <id>/                   un tren (§ 3)                                       hoy (m3a_mnr)

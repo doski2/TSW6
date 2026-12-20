@@ -31,8 +31,8 @@ pasa al [plan de trabajo](../PLAN_DE_TRABAJO.md). Formato: título, una o dos fr
 - **Asistente para añadir trenes.** Flujo guiado: abrir el lab, capturar mandos, generar el paquete,
   medir deceleración, validar.
 - **Medir un tren solo: hecho en el simulador** (`Medir_Tren.bat`,
-  [0015](../decisiones/0015-medir-un-tren-conduciendo-solo.md)). Falta el modo **probar**: recorrer la ruta con V3
-  frenando y apuntar solo qué está comprobado (cartel que baja, dos seguidos, rojo, ATC, andén…) y qué falta.
+  [0015](../decisiones/0015-medir-un-tren-conduciendo-solo.md)). El modo **probar**, también en el simulador
+  (`Probar_Tren.bat`, [0016](../decisiones/0016-probar-la-ruta-con-v3-frenando.md)): acelera él, frena V3 y lista lo comprobado.
 - **Plugins de política.** Nuevas reglas (p. ej. PZB) como módulos que se registran, sin tocar el
   árbitro.
 - **Panel en el móvil.** Ver el estado del tren desde otro dispositivo de la red local.

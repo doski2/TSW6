@@ -7,25 +7,33 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 28, 2026-12-20)
+## Empezar por aquí (al cerrar la sesión 29, 2026-12-20)
 
-**Estado del juego:** está instalado el puente `20261220m2h` (2026-12-20, sin probar): vale para V3 y para `Medir_Tren.bat`. Para V3,
-basta con cerrar y volver a abrir `iniciar_v3.bat`.
+**Estado del juego:** puente `20261220m2h` instalado: vale para V3, `Medir_Tren.bat` y `Probar_Tren.bat`. La lista de lo comprobado y lo
+pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr`.
 
-1. **Con juego, una sesión normal con V3:**
-   - que no vuelva a salir un cartel que no se acerca, ni V3 frene por él;
-   - `iniciar_v3.bat`: el panel llena la pantalla y la consola queda minimizada en la barra de tareas;
-   - panel 5: la velocidad **objetivo** junto al límite y, en «Lo que viene», solo los semáforos **rojos** (también los de
-     detrás del primero: es un gancho nuevo en el puente). ¿Va igual de fluido?;
-   - dos carteles seguidos que **bajan** (aún sin probar): «Frena para el cartel de …»;
-   - ocultar el panel de ruta del HUD un rato, y cargar otra partida sin cerrar el juego.
-   Si el juego se cierra o da tirones: `M.GANCHOS = false` en `puente_config.lua` y reinstalar.
-2. **Sin juego:** con el log técnico, `carteles_gancho.ms_total` con los dos ganchos.
-3. Lo pendiente con juego de las sesiones 17, 18 y 20 (ATC, cabina, nieve).
+1. **Con juego, primero la seguridad de la tracción** (con `Medir_Tren.bat`, sesión 28): F8, mover la palanca y cerrar la ventana mientras
+   acelera (el vigilante). Y la frenada de 0,64 rápida que falta.
+2. **Después, estrenar `Probar_Tren.bat`** (sesión 29): un escenario con andenes y carteles, `--vmax 30` la primera vez; tú abres y cierras
+   las puertas. Al acabar enseña la lista.
+3. Con `iniciar_v3.bat`, lo de la sesión 26 (panel a pantalla completa, rojos en «Lo que viene», cartel falso, ocultar el HUD).
 4. El semáforo en rojo (sesión 27): primero medir desde dónde cuenta el juego, sin encenderlo.
-5. **Estrenar `Medir_Tren.bat` con la M3A** (sesión 28, desde el paso 2).
+5. Lo pendiente con juego de las sesiones 17, 18 y 20 (archivadas: cabina, nieve).
 
 ---
+
+## 2026-12-20 (29) — Probar la ruta: el programa acelera y V3 frena, en el simulador
+
+**Hecho** (usuario: sí a que acelere el programa; [0016](decisiones/0016-probar-la-ruta-con-v3-frenando.md), propuesta):
+
+- **`Probar_Tren.bat`** (`herramientas.probar_tren`, `medir/probar.py`): con las protecciones de medir (el `Medidor` ya acepta otro conductor).
+  Si V3 frena, manda V3; si no, acelera hasta el límite. Un rojo (mientras `para_en_rojo` siga apagado) y el final de los km los para él.
+  En los andenes espera a que cierres las puertas. Logs en `logs/probar/`, con el formato del agente: el replay sale igual.
+- **La lista** (`herramientas.casos`, 0,3 s con los 27 logs): 13 casos, de todos los logs. Hoy, 5 bien; el «corregir» del ATC, 2 mal
+  (2026-12-08: de 45 a 30 mph en 8 s no daba ni con el máximo); faltan bajada > 1 %, lluvia o nieve, el rojo y las tres de seguridad.
+- Simulador: 10 km con dos carteles seguidos, ATC, un rojo y un andén, sin pasarse nunca; con V3 sin frenar, salta la red. 9 tests.
+- **Editor:** los avisos rojos de `basedpyright` en `medir/` y `casos.py` son del editor (mira V3 con el Python 3.11 de la carpeta de arriba);
+  la revisión de verdad (`pyright -p pyproject.toml`, la de GitHub) da 0.
 
 ## 2026-12-20 (28) — Medir un tren conduciéndolo solo, en el simulador
 
@@ -238,48 +246,3 @@ velocidad) y, cuando suene el hombre muerto, una captura con Shift+F9 para encon
 
 Lo pendiente con juego sigue en las sesiones 17 y 18. Otro día: los documentos viejos (empezar por `docs/v1`)
 y la M7A (que el usuario avise antes de cargar otro tren, para guardar `catalogo.json`).
-
----
-
-## 2026-12-09 (18) — V3 mantiene la velocidad del ATC (sin juego)
-
-**Hecho** (usuario; [0012](decisiones/0012-seguridades-atc.md), enmienda; cierra L.1): sin esperar al aviso, V3
-frena a +0,5 mph de lo que pide la cabina, hasta el límite. Aparte del cartel y del ACSES.
-
-**Simulador, 5 min:** en neutro y bajada (96 casos), de 1273 avisos a 2; con el conductor acelerando siempre
-(120), de 5403 a 22, pero frenando cada ~3 s: es lo peor, un jugador no insiste así. En bajada, de ~13 a ~22
-frenadas en 5 min, ninguna de menos de 1 s. En los logs, sin exceso, el tren nunca pasó de +1,3 mph: no
-habría frenadas falsas.
-
-**Siguiente — con juego:** bajada con el ATC por debajo del cartel, en neutro: no debe sonar. La consola dice
-«ATC: mantener …». Lo demás, en la sesión 17.
-
----
-
-## 2026-12-08 (17) — Cambio de cabina y freno de nieve en el log; sesiones `212448Z` y `215110Z`
-
-**En el juego, con nieve:**
-
-- **Cartel sin doble frenada: confirmado** en los dos en que frenó V3 (35 y 60: entra a 34,2 y 58,9 mph).
-- **ATC:** bien los avisos de 45 y 15. En el de **30** (22:39:05) V3 pidió el máximo (0,91), las ruedas se
-  bloquearon, la velocidad del HUD cayó a 0 y V3 soltó con el tren a 40 mph; el sistema frenó 11 s después
-  del aviso y se volvieron a bloquear. Con `velocidad_caja_ms` se veía bien.
-- **Cabina:** al cambiar, el mod seguía leyendo el coche del principio (0 mph, palanca 0, ATC apagado).
-- Andén a 4 mph: 1,1 m antes. Sin probar: zona en bajada y andén a velocidad normal.
-
-**Usuario:** no usar la velocidad de la caja por ahora (hay que pensar en los demás trenes); antes, probar
-si el interruptor de nieve de la M3A evita el bloqueo.
-
-**Hecho sin juego:** build `20261208m2f` (contrato 3.2, igual): mira cada ~1 s en qué coche está el jugador
-y vuelve a empezar con el nuevo; la orden vieja no se aplica en la cabina nueva y lo soltado sigue suelto.
-`campos.json` registra `freno_nieve` y `freno_nieve_sim`, solo para el log.
-
-**Siguiente — con juego** (reinstalar el puente y reiniciar el juego): cambio de cabina (la consola debe
-anunciar el coche nuevo) y nieve con el interruptor puesto: ¿se bloquean las ruedas con el freno a fondo?
-
-**Nieve y lluvia:** FACT: con nieve el juego da también `lluvia` = 1, y la adherencia del eje baja de 1,0 a 0,01;
-con −9 °C sin nieve sigue en 1,0. Falta una sesión solo con lluvia para saber si es igual.
-
-**Usuario (2026-12-08):** paradas muy bien, ±2 m basta; segundo tren, la **M7A** (T0 hecha:
-`trenes/m7a_mnr/NOTAS.md`); revisar uno a uno los documentos viejos antes de archivar (Fase 6); Fase 7,
-aplazada. `main` está al día con V3 (`3c086bb`).
