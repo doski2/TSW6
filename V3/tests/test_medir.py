@@ -89,13 +89,21 @@ def _juego(ruta: Escenario | None = None, **extra: object) -> JuegoSim:
 # ---------------------------------------------------------------- palanca y plan
 
 
+def _sin_puntos(_: object) -> dict[float, float]:
+    return {}
+
+
+def _sin_esperar(_: float) -> None:
+    return None
+
+
 def test_palanca_de_la_m3a() -> None:
     assert palanca_de(CFG, MUESCAS) == M3A
     assert M3A.seguro == 0.27 and M3A.tope == 1.0  # nunca la emergencia (0,0)
 
 
 def test_palanca_sin_fisica_reparte_la_zona(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("autopiloto.medir.palanca.puntos_de_freno", lambda _: {})  # pyright: ignore[reportUnknownLambdaType]
+    monkeypatch.setattr("autopiloto.medir.palanca.puntos_de_freno", _sin_puntos)
     assert palanca_de(CFG, MUESCAS).frenos == (0.27, 0.39, 0.51, 0.63)
 
 
@@ -468,7 +476,7 @@ def test_ve_si_otro_programa_manda(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert not t.otro_manda()
     orden = tmp_path / "orden.json"
     orden.write_text("{}", "utf-8")
-    monkeypatch.setattr(ficheros.time, "sleep", lambda _: None)  # pyright: ignore[reportUnknownLambdaType]
+    monkeypatch.setattr(ficheros.time, "sleep", _sin_esperar)
     assert not t.otro_manda()  # el fichero que dejó uno que ya no está
     veces = iter(range(2, 9))
 

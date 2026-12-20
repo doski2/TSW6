@@ -51,7 +51,10 @@ paradas a ±2 m); frenazos al llegar, 11, 9 y 4. La curva entera pide ampliar el
 **Salió al ponerlo:** con la cuesta real (9,8), en el simulador V3 se pasa del límite 1,0–1,1 mph en bajadas del 2,7–3 %; hasta el 2,4 %,
 menos de 1. En los logs de la M3A no hay bajadas de más del 2 %. Sin tocar: si una ruta las tiene, la zona debe empezar antes.
 **El agente no usaba las formaciones** (cargaba siempre la ficha general): ahora lee los coches en el primer ciclo, lo dice en la consola
-(«8 coches: ficha de 8_coches») y, si no hay ficha para esos coches (p. ej. 12), sigue con la general. Sin probar en el juego.
+(«8 coches: ficha de 8_coches») y, si no hay ficha para esos coches (p. ej. 12), sigue con la general.
+**En el juego con V3** (`20261220T193813Z`, 1,5 min, 8 coches, nevando, −7,5 °C): coge la ficha de 8 coches. **Primera vez que actúa el ATC:**
+con el cartel en 60 y la cabina en 45, frena a 45,5 mph, llega a 45,86 (el aviso suena a +1) y suelta a 45; dos veces, sin exceso ni órdenes
+perdidas. Replay igual en 875 ciclos. Acabó en pausa a 161 m del cartel de 45: ni cartel ni andén probados con la ficha nueva.
 **¿Es el peso?** Solo hay 8 coches medidos: para saberlo, `Medir_Tren.bat` con 6 (330 t).
 
 **Sin probar:** F8, mover la palanca y el vigilante.

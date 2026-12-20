@@ -259,8 +259,11 @@ class Medidor:
             self._soltar(f"has movido tú la palanca (a {tocada[1]:.2f}): el tren es tuyo")
             return
         self._pedidos = dict(ejes)
-        leidos = {} if respuesta is None else respuesta.leidos
-        self._leidos = {k: v for k, v in leidos.items() if v is not None}
+        self._leidos = (
+            {}
+            if respuesta is None
+            else {k: v for k, v in respuesta.leidos.items() if v is not None}
+        )
         antes = conductor.fase
         posicion = conductor.decide(visto_de(mundo))
         self._pedir(posicion, respuesta, conductor, self.tren.palanca.seguro)
