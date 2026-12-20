@@ -6,7 +6,7 @@ esquema = "tsw6-usuario/1"
 estilo = "normal"          # conservador | normal | agresivo
 margen_parada_m = 1.0
 para_en_rojo = false       # parar ante un semáforo en rojo: por probar en el juego (ADR 0014)
-margen_senal_m = 5.0       # a cuántos metros del rojo
+margen_senal_m = 20.0      # a cuántos metros del rojo (5 si hay un andén justo detrás)
 
 [panel]
 puerto = 8765

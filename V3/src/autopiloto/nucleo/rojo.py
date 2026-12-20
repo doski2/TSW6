@@ -6,7 +6,8 @@ ve también los de detrás. Como con los carteles:
 - una distancia que no cambia aunque el tren avance no es de fiar (el juego lo hace a veces);
 - un rojo que desaparece sin que se vea ese semáforo en otro color se recuerda
   ``RECUERDO_ROJO_S``, descontando lo que avanza el tren. Si se ve que ya no está en rojo, se olvida
-  al momento.
+  al momento;
+- uno nuevo no cuenta hasta verlo ``CICLOS_SEGUIDOS`` veces: un dato suelto no frena el tren.
 """
 
 from dataclasses import dataclass
@@ -19,6 +20,19 @@ MISMO_SEMAFORO_M = 30.0
 """A menos de esto, el del juego y el de la lista son el mismo (la lista llega algo tarde)."""
 QUIETO_M = 10.0
 """Avanzar esto sin que cambie nada la distancia: está quieta (``mundo.CARTEL_QUIETO_M``)."""
+CICLOS_SEGUIDOS = 3
+"""Como en TSC (Nexus V5). Son unos 0,3 s."""
+
+
+@dataclass(frozen=True, slots=True)
+class RojoVisto:
+    dist_m: float
+    veces: int
+    t_visto_s: float
+
+    @property
+    def confirmado(self) -> bool:
+        return self.veces >= CICLOS_SEGUIDOS
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,12 +40,16 @@ class MemoriaRojo:
     dist_juego_m: float | None = None
     avanzado_m: float = 0.0
     """Lo avanzado sin que cambie ``dist_juego_m``."""
-    rojo_m: float | None = None
-    t_visto_s: float = 0.0
+    rojos: tuple[RojoVisto, ...] = ()
+    """De cerca a lejos."""
+
+    @property
+    def rojo_m(self) -> float | None:
+        """Metros al primer rojo confirmado, como los da el juego; ``None`` si no hay."""
+        return next((r.dist_m for r in self.rojos if r.confirmado), None)
 
 
 def seguir_rojo(m: Medidas, avance_m: float, previo: MemoriaRojo) -> MemoriaRojo:
-    """``rojo_m`` de la salida: metros al primer rojo, como los da el juego; ``None`` si no hay."""
     d = m.dist_senal_m
     igual = d is not None and d == previo.dist_juego_m
     avanzado = previo.avanzado_m + avance_m if igual else 0.0
@@ -44,13 +62,18 @@ def seguir_rojo(m: Medidas, avance_m: float, previo: MemoriaRojo) -> MemoriaRojo
         # El del juego es de ahora y la lista, de hace un momento: si son el mismo, vale el primero.
         if siguiente is None or abs(s.dist_m - siguiente) > MISMO_SEMAFORO_M:
             vistos.append((s.dist_m, s.aspecto == ASPECTO_PARADA))
-    rojos = [x for x, rojo in vistos if rojo]
-    if rojos:
-        return MemoriaRojo(d, avanzado, min(rojos), m.t_s)
-    if previo.rojo_m is None:
-        return MemoriaRojo(d, avanzado)
-    estimado = previo.rojo_m - avance_m
-    ya_no = any(abs(x - estimado) <= MISMO_SEMAFORO_M for x, _ in vistos)
-    if ya_no or estimado <= 0 or m.t_s - previo.t_visto_s > RECUERDO_ROJO_S:
-        return MemoriaRojo(d, avanzado)
-    return MemoriaRojo(d, avanzado, estimado, previo.t_visto_s)
+    antes = [RojoVisto(r.dist_m - avance_m, r.veces, r.t_visto_s) for r in previo.rojos]
+    ahora: list[RojoVisto] = []
+    for x, rojo in vistos:
+        if rojo:
+            veces = max((r.veces for r in antes if _mismo(r.dist_m, x)), default=0)
+            ahora.append(RojoVisto(x, veces + 1, m.t_s))
+    for r in antes:
+        sin_ver = not any(_mismo(r.dist_m, x) for x, _ in vistos)
+        if r.confirmado and sin_ver and r.dist_m > 0 and m.t_s - r.t_visto_s <= RECUERDO_ROJO_S:
+            ahora.append(r)
+    return MemoriaRojo(d, avanzado, tuple(sorted(ahora, key=lambda r: r.dist_m)))
+
+
+def _mismo(a_m: float, b_m: float) -> bool:
+    return abs(a_m - b_m) <= MISMO_SEMAFORO_M

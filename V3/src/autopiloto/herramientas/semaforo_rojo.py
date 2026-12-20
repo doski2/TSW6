@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--tren", default="m3a_mnr")
     tren = ap.parse_args(argv).tren
-    centro = cargar(tren).numero("tren.senal.centro_a_cabeza_m")
+    centro = cargar(tren).numero("tren.parada.centro_a_cabeza_m")
     casos = [
         (f"{mph:g} mph, mide desde {nombre}", mph, Semaforo(X_M, origen_m=origen))
         for mph in VELOCIDADES_MPH

@@ -123,7 +123,7 @@ class Politica(Protocol):
 | `zona` | No pasar del límite vigente (también en bajada): frena a +0,5 mph y vuelve al límite (0010) | `limite_ms`, `velocidad_ms` |
 | `atc` | No pasar de lo que pide la cabina y, si la baja, llegar dentro del plazo (ADR 0012) | `atc_limite_ms`, `atc_exceso` |
 | `anden` | Parar en el punto (v = 0 en `dist_parada`) y no salir hasta la regla de salida | `dist_parada_m`, `parar_aqui`, `embarque_ok` |
-| `senal` | Parar a 5 m del primer semáforo en rojo y retener hasta que cambie (0014). Solo con `frenado.para_en_rojo` | `senal_roja`, `dist_senal_m`; `semaforos` si llega |
+| `senal` | Parar a 20 m del primer semáforo en rojo y retener hasta que cambie (0014). Solo con `frenado.para_en_rojo` | `senal_roja`, `dist_senal_m`; `semaforos` si llega |
 
 La emergencia no es una política: es un modo del árbitro (§ 3.4).
 

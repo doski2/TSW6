@@ -10,7 +10,7 @@ from autopiloto.herramientas.semaforo_rojo import con_senal, escenario
 from autopiloto.montaje import montar
 from autopiloto.nucleo.medidas import Medidas, SemaforoVisto
 from autopiloto.nucleo.mundo import EstadoMundo, MemoriaMundo, PerfilMundo, actualizar
-from autopiloto.nucleo.rojo import MemoriaRojo, seguir_rojo
+from autopiloto.nucleo.rojo import CICLOS_SEGUIDOS, MemoriaRojo, seguir_rojo
 from autopiloto.politicas import construir
 from autopiloto.politicas.senal import Senal
 from autopiloto.simulador.bucle import Resultado, simular
@@ -27,7 +27,19 @@ CENTRO = 12.75
 
 def _mundo(**medidas: object) -> EstadoMundo:
     m = Medidas(t_s=0.0, **medidas)  # type: ignore[arg-type]
-    return actualizar(m, MemoriaMundo(), PerfilMundo())[0]
+    memoria = MemoriaMundo()
+    for _ in range(CICLOS_SEGUIDOS - 1):
+        _, memoria = actualizar(m, memoria, PerfilMundo())
+    return actualizar(m, memoria, PerfilMundo())[0]
+
+
+def _seguir(m: Medidas, memoria: MemoriaRojo | None = None) -> MemoriaRojo:
+    """Los ciclos que hacen falta para confirmarlo, acercándose 2 m en cada uno."""
+    memoria = memoria or MemoriaRojo()
+    for i in reversed(range(CICLOS_SEGUIDOS)):
+        d = None if m.dist_senal_m is None else m.dist_senal_m + 2 * i
+        memoria = seguir_rojo(dataclasses.replace(m, dist_senal_m=d), 2, memoria)
+    return memoria
 
 
 def _rojo(t: float, d: float | None, roja: bool | None, *lista: tuple[int, float]) -> Medidas:
@@ -39,14 +51,23 @@ def _rojo(t: float, d: float | None, roja: bool | None, *lista: tuple[int, float
 
 
 def test_el_rojo_es_el_siguiente_o_el_primero_de_la_lista() -> None:
-    assert seguir_rojo(_rojo(0, 300, True), 2, MemoriaRojo()).rojo_m == 300
-    assert seguir_rojo(_rojo(0, 300, False), 2, MemoriaRojo()).rojo_m is None
+    assert _seguir(_rojo(0, 300, True)).rojo_m == 300
+    assert _seguir(_rojo(0, 300, False)).rojo_m is None
     m = _rojo(0, 300, False, (2, 305), (1, 700), (2, 1200), (2, 1600))
-    assert seguir_rojo(m, 2, MemoriaRojo()).rojo_m == 1200  # el de 305 es el del juego: ya no rojo
+    assert _seguir(m).rojo_m == 1200  # el de 305 es el del juego: ya no rojo
+
+
+def test_un_rojo_suelto_no_cuenta_ni_tapa_al_confirmado() -> None:
+    uno = seguir_rojo(_rojo(0, 300, True), 2, MemoriaRojo())
+    assert uno.rojo_m is None
+    assert seguir_rojo(_rojo(0.1, None, None), 2, uno).rojos == ()
+    lejos = _seguir(_rojo(0, 900, True))
+    m = _rojo(0.1, 898, True, (2, 400))
+    assert seguir_rojo(m, 2, lejos).rojo_m == 898
 
 
 def test_si_se_pierde_se_recuerda_10_s_y_si_cambia_se_olvida_ya() -> None:
-    visto = seguir_rojo(_rojo(0, 300, True), 2, MemoriaRojo())
+    visto = _seguir(_rojo(0, 300, True))
     perdido = seguir_rojo(_rojo(0.1, None, None), 2, visto)
     assert perdido.rojo_m == pytest.approx(298)
     assert seguir_rojo(_rojo(10.2, None, None), 2, perdido).rojo_m is None
@@ -67,9 +88,19 @@ def test_apagada_por_defecto() -> None:
     assert "senal" not in [p.nombre for p in construir(CONFIG)]
 
 
-def test_para_a_5_m_mas_lo_que_no_se_sabe() -> None:
-    (o,) = SENAL.proponer(_mundo(velocidad_ms=20.0, senal_roja=True, dist_senal_m=500.0)).objetivos
-    assert (o.v_obj_ms, o.distancia_m, o.margen_m, o.retener) == (0.0, 500.0, 5.0 + CENTRO, False)
+def test_para_a_20_m_y_a_5_con_el_anden_justo_detras() -> None:
+    base: dict[str, object] = {"velocidad_ms": 20.0, "senal_roja": True, "dist_senal_m": 500.0}
+    (o,) = SENAL.proponer(_mundo(**base)).objetivos
+    assert (o.v_obj_ms, o.distancia_m, o.margen_m, o.retener) == (0.0, 500.0, 20.0, False)
+
+    def margen(anden_m: float, senal: Senal) -> float:
+        mundo = _mundo(**base, parar_aqui=True, dist_parada_m=anden_m)
+        return senal.proponer(mundo).objetivos[0].margen_m
+
+    medida = dataclasses.replace(SENAL, sin_medir_m=0.0)
+    assert margen(550.0, medida) == 5.0
+    assert margen(550.0, SENAL) == 5.0 + CENTRO  # sin saber desde dónde mide, lo peor
+    assert margen(3000.0, SENAL) == 20.0
 
 
 def test_parado_retiene_cerca_y_lejos_no() -> None:
@@ -102,7 +133,7 @@ def _simular(esc: Escenario) -> Resultado:
     return simular(esc, PIEZAS, FISICA)
 
 
-@pytest.mark.parametrize(("origen", "queda"), [(0.0, 5.0 + CENTRO), (CENTRO, 5.0)])
+@pytest.mark.parametrize(("origen", "queda"), [(0.0, 20.0), (CENTRO, 20.0 - CENTRO)])
 def test_para_retiene_y_sigue_al_cambiar(origen: float, queda: float) -> None:
     r = _simular(escenario(45, Semaforo(1500.0, origen_m=origen)))
     assert not r.rojo_rebasado

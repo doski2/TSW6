@@ -98,7 +98,7 @@
       "additionalProperties": false,
       "patternProperties": { "^_": {} },
       "properties": {
-        "centro_a_cabeza_m": { "type": "number", "minimum": 0, "maximum": 50, "description": "del punto desde el que el juego mide la distancia al semáforo a la cabeza del tren; por defecto 0" }
+        "sin_medir_m": { "type": "number", "minimum": 0, "maximum": 50, "description": "cuánto por detrás de la cabeza podría medir el juego la distancia al semáforo, si no se sabe; por defecto 0" }
       }
     },
     "puertas": {

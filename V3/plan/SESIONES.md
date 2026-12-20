@@ -48,16 +48,16 @@ Sesión 15, archivada.
 
 ## 2026-12-20 (27) — Parar ante un semáforo en rojo, en el simulador
 
-**Hecho** (usuario: sí, con 5 m de margen, como en TSC; [0014](decisiones/0014-semaforo-en-rojo.md)): política `senal`, **apagada en el
+**Hecho** (usuario: sí, como en TSC: 20 m, y 5 con un andén justo detrás; [0014](decisiones/0014-semaforo-en-rojo.md)): política `senal`, **apagada en el
 juego** (`frenado.para_en_rojo = false` en `config/usuario.toml`). Panel 6: la tarjeta del semáforo dice si V3 para o no.
 
-- Simulador (`python -m autopiloto.herramientas.semaforo_rojo`): 90 llegadas de 10 a 60 mph, ninguna pasa el rojo. Para a ~5 m si el
-  juego mide desde el centro del coche y a ~18 m si mide desde la cabeza.
+- Simulador (`python -m autopiloto.herramientas.semaforo_rojo`): 90 llegadas de 10 a 60 mph, ninguna pasa el rojo. Para a 20 m si el
+  juego mide desde la cabeza y a 7–8 m si mide desde el centro del coche. Un rojo cuenta tras 3 ciclos seguidos.
 - De golpe, a 45 mph: con 400 m o más para; con 300 m pasa 1 de 9; con 200 m, todas.
 
 **Con juego, en este orden:**
 1. Sin encenderlo: pararse a mano cerca de un rojo y apuntar a ojo los metros que quedan. Con el log (`dist_senal_m`) se sabe desde
-   dónde mide el juego y se pone `senal.centro_a_cabeza_m` (12,75 o 0) en `tren.json`.
+   dónde mide el juego y se corrige `senal.sin_medir_m` de `tren.json` (desde la cabeza: 0; desde el centro: restar los 12,75 m a la distancia).
 2. Encenderlo y llegar a un rojo despacio; después, a velocidad normal.
 
 ---

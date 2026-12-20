@@ -15,18 +15,20 @@
 
 ## Decisión
 
-1. **Parar a 5 m** del primer rojo (`frenado.margen_senal_m`, usuario: como en TSC) y retener hasta que cambie. Arranca el jugador.
-2. Hasta medir desde dónde cuenta el juego, se suma lo peor: 12,75 m (`senal.centro_a_cabeza_m` en `tren.json`).
+1. **Parar a 20 m** del primer rojo (`frenado.margen_senal_m`) y retener hasta que cambie. Arranca el jugador. A **5 m** si el punto de
+   parada está a menos de 100 m detrás del semáforo (usuario: como en TSC, V5). En V5 vale cualquier andén posterior, aunque esté a km; aquí
+   eso dejaría los 20 m sin usar casi nunca.
+2. Hasta medir desde dónde cuenta el juego, nunca menos de 5 m en el peor caso (`senal.sin_medir_m`, 12,75 m, en `tren.json`).
 3. **Con un andén antes del rojo manda el andén** hasta que termine el embarque.
 4. Si no hay sitio, máximo de servicio. La emergencia es del jugador.
 5. Como con los carteles: una distancia que no cambia no vale, y un rojo que desaparece se recuerda 10 s, salvo que se vea en otro
-   color.
+   color. Uno nuevo cuenta al verlo 3 ciclos seguidos (como V5).
 6. Se enciende con `frenado.para_en_rojo`.
 
 ## Consecuencias
 
-- Simulador, de 10 a 60 mph, pendientes de ±1,5 % y trenes que frenan un ±15 %: 0 de 90 pasan el rojo; para a 4,5–5,7 m (midiendo
-  desde el centro) o a 17–18,5 m (desde la cabeza), sin emergencias.
+- Simulador, de 10 a 60 mph, pendientes de ±1,5 % y trenes que frenan un ±15 %: 0 de 90 pasan el rojo; para a 7–8 m (si el juego mide
+  desde el centro) o a 20 m (desde la cabeza), sin emergencias.
 - Un rojo de golpe a 45 mph: a 300 m pasa 1 de 9; a 200 m, los 9.
 - V3 puede empezar a frenar por un rojo a más de 800 m que luego se abre: suelta al abrirse.
 - Si el tren rebasa el rojo, V3 deja de verlo y suelta: desde ahí, el jugador.
