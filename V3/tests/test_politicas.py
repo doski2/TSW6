@@ -6,7 +6,7 @@ import pytest
 
 from autopiloto.config.carga import cargar
 from autopiloto.nucleo.arbitro import MemoriaArbitro, PerfilArbitro, a_necesaria, decidir
-from autopiloto.nucleo.medidas import Medidas
+from autopiloto.nucleo.medidas import CartelVisto, Medidas
 from autopiloto.nucleo.mundo import EstadoMundo, MemoriaMundo, PerfilMundo, actualizar
 from autopiloto.nucleo.tipos import Modo, Seguridad
 from autopiloto.politicas import construir
@@ -48,6 +48,28 @@ def test_cartel_ya_en_su_limite_alarga_la_frenada_pero_no_la_empieza(
     mundo = _mundo(velocidad_ms=v, limite_ms=26.8, limite_siguiente_ms=17.9, dist_limite_m=18)
     (o,) = CARTEL.proponer(mundo).objetivos
     assert o.mantener is mantener
+
+
+def test_cartel_un_objetivo_por_cada_uno_que_baja_mas() -> None:
+    lista = [(17.9, 800), (25.0, 900), (20.0, 950), (8.9, 1000), (8.9, 1100)]
+    mundo = _mundo(
+        limite_ms=26.8,
+        limite_siguiente_ms=17.9,
+        dist_limite_m=800,
+        carteles=tuple(CartelVisto(v, d) for v, d in lista),
+    )
+    objetivos = CARTEL.proponer(mundo).objetivos
+    assert [(o.v_obj_ms + o.holgura_ms, o.distancia_m) for o in objetivos] == [
+        pytest.approx((17.9, 800)),
+        pytest.approx((8.9, 1000)),
+    ]
+
+
+def test_cartel_detras_de_uno_que_sube_tambien_cuenta() -> None:
+    lista = (CartelVisto(30.0, 300), CartelVisto(8.9, 400))
+    mundo = _mundo(limite_ms=20.0, limite_siguiente_ms=30.0, dist_limite_m=300, carteles=lista)
+    (o,) = CARTEL.proponer(mundo).objetivos
+    assert o.distancia_m == 400
 
 
 def test_cartel_que_sube_o_sin_datos_no_propone() -> None:

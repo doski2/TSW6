@@ -1,4 +1,4 @@
--- Contrato 3.2 con Python (V3/docs/contrato-mod.md). Puro: sin UE ni ficheros, para poder probarlo
+-- Contrato 3.3 con Python (V3/docs/contrato-mod.md). Puro: sin UE ni ficheros, para poder probarlo
 -- con busted y con los mismos fixtures que lee Python (mods/shared/fixtures/contrato/).
 --
 --   mensajes del mod:   saludo, evento, ciclo, estado_orden  → tablas listas para comun_json.encode
@@ -9,7 +9,7 @@ local nombres = require("comun_nombres")
 
 local M = {}
 
-M.VERSION = "3.2"
+M.VERSION = "3.3"
 M.MAYOR = 3
 
 -- Familias de nombres canónicos que una build sabe leer (capacidades.familias del saludo) y los
@@ -20,6 +20,7 @@ M.FAMILIAS = {
     Function = { "hud" },
     DriverAid = { "driveraid" },
     ["HUD.Objetivo"] = { "objetivo" },
+    ["HUD.Ruta"] = { "ruta" }, -- 3.3
     Carga = { "carga" },
     Tren = { "tren" },
     Clima = { "clima" },

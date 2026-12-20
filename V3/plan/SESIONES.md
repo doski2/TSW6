@@ -7,14 +7,35 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 24, 2026-12-20)
+## Empezar por aquí (al cerrar la sesión 25, 2026-12-20)
 
-**Estado del juego:** está instalado el lab `20261220a`, **no el puente**: con `iniciar_v3.bat`, V3 no conduce. Antes de una
-sesión con V3: `lab_instalar.ps1 -Modo puente` y reiniciar el juego.
+**Estado del juego:** está instalado el lab `20261220a`, **no el puente**. Para jugar con V3 hay que **reinstalar**:
+`lab_instalar.ps1 -Modo puente` (build nueva `20261220m2g`) y reiniciar el juego.
 
-1. **Sin juego:** llevar al puente el gancho de la lista de carteles (contrato, solo los cambios de velocidad) y medir lo
-   que cuesta. Después, **con el sí del usuario**, el objetivo del segundo cartel en V3 (sesión 22).
-2. **Con juego:** carteles seguidos que bajan, el panel de ruta oculto (¿siguen llegando?) y el panel 2 (sesión 20).
+1. **Con juego, una sesión normal con V3** (`iniciar_v3.bat`):
+   - al arrancar, ¿va igual de fluido? El panel enseña el segundo cartel;
+   - dos carteles seguidos que **bajan**: V3 dice «Frena para el cartel de …» (el de detrás, si pide más);
+   - ocultar el panel de ruta del HUD un rato: ¿sigue el segundo cartel en el panel de V3?;
+   - cargar otra partida sin cerrar el juego (los ganchos se quitan y se vuelven a poner).
+   Si el juego se cierra o da tirones: `M.GANCHOS = false` en `puente_config.lua` y reinstalar.
+2. **Sin juego:** con el log técnico, `carteles_gancho.ms_total` (lo que cuesta) y si el juego pierde carteles que bajan.
+3. Lo pendiente con juego de las sesiones 17, 18 y 20 (ATC, cabina, nieve, panel).
+
+---
+
+## 2026-12-20 (25) — V3 frena para el segundo cartel (sin juego)
+
+**Hecho** (usuario: sí; [0013](decisiones/0013-carteles-por-delante.md)):
+
+- **Puente `20261220m2g`, contrato 3.3:** el gancho de la lista de carteles, solo con los cambios de velocidad. Con un mod viejo o
+  sin gancho, V3 conduce como antes.
+- **V3:** un objetivo por cada cartel que baja más; recuerda 10 s uno que el juego pierda. El árbitro no cambia.
+- **Panel 3:** el segundo cartel en su hueco y en «Lo que viene».
+- **Simulador:** 60 → 45 → 20, de 12 casos que se pasan a 0 de 81; A.5 igual (198/198). La captura `20261220T163049Z`, pasada por el
+  código nuevo, da los carteles que se vieron.
+- Arreglado: el conductor del simulador dejaba de acelerar al soltar V3 por un cartel con un andén detrás.
+
+Sesiones 13 y 14, archivadas.
 
 ---
 
@@ -253,48 +274,3 @@ para las 10 sesiones de salida (paso 7; propuesta: contar desde la 12, **a confi
    rojo, ACSES y hombre muerto. Con nieve, no probar hasta debatir las ruedas.
 2. **Carteles con poco que bajar y el jugador traccionando** (sesión 13): **preguntar antes de tocarlos.**
 3. **Deuda:** el baile de la palanca en los 2 últimos metros, solo si el usuario lo nota.
-
----
-
-## 2026-12-08 (14) — Tirones de la zona y limpieza (sin juego)
-
-**Revisión de mantenimiento:** todo en verde, dependencias al día.
-
-**Zona, arreglada** (enmienda de [0010](decisiones/0010-arbitro-y-mando-tras-el-simulador.md), punto 5):
-
-- **Causa** (`224017Z`, a 10 y a 35 mph): la zona sumaba el retardo del freno suelto y el árbitro, ya
-  frenando, descontaba otro: lo pedido caía y la palanca alternaba 0,62 / 0,72 en cada ciclo. Y soltaba
-  al bajar de +0,5 mph, sin volver al límite.
-- **Arreglo:** pide la deceleración (`Objetivo.a_ms2`) y, entre el límite y el margen, un objetivo
-  `mantener`: alarga la frenada, no la empieza. Si la lleva el jugador, no cuenta.
-- **Simulador, 5 min en bajada (−0,8 a −3 %):** de 82–198 frenadas a 11–35, ninguna de menos de 1,9 s;
-  lo más sobre el límite, de +1,20 a +0,93 mph (el ATC da exceso a +1). Se nota: la velocidad oscila de
-  −0,7 a +0,9 mph. A.5 igual (198/198). 513 tests.
-
-**Nota del usuario** («frenada en bajada… chocará con el sistema de seguridad»): con el ATC igual al cartel
-ya no choca en el simulador. Con el ATC por debajo, el aviso se repite → [PREGUNTAS L.1](PREGUNTAS.md).
-
-**Limpieza:** SESIONES y PREGUNTAS archivadas, `deuda.md` y README al día.
-
-**Siguiente:** en la sesión 15.
-
----
-
-## 2026-12-07 (13) — Seguridades: V3 frena por el ATC (sin juego); sesión `224017Z`
-
-**Sesión `20261206T224017Z`** (28 min): una parada, 0,5 m antes; carteles bien. **Los campos del ATC llegan
-todos.** Tres frenadas del sistema: una del ACSES (23:59, V3 ya frenaba para el cartel de 40; paró el tren) y
-dos del ATC (00:03 y 00:06).
-
-**Decidido y hecho sin juego → [0012](decisiones/0012-seguridades-atc.md):** detección con el dato directo,
-política `atc` y ceder sin dejar el freno puesto. El simulador tiene ATC (`Escenario.atc`). A.5 igual
-(198/198). El replay de `224017Z` ya no sale igual: con el falso ACSES de 482 s, V3 ahora quita su freno.
-
-**Usuario:** no mezclar los límites de velocidad con el ACSES; los carteles se quedan como están.
-
-**Siguiente:** en la sesión 15.
-
-**Ramas (revisadas el 2026-12-07):** el trabajo está en `v3/plan-mod-y-m3a`, sin nada atrasado respecto a
-`main` y con ~95 commits por delante. Las tres `copilot/*` de GitHub ya están en `main`.
-`claude/project-thread-nc3odx` (PR #4, borrador) tiene un commit del plan que no está en `main`. No se ha
-borrado ni subido nada.

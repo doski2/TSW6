@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, undefined-global
--- Contrato 3.2 (mod M1): los mismos fixtures que lee Python (tests/test_contrato.py).
+-- Contrato 3.3 (mod M1): los mismos fixtures que lee Python (tests/test_contrato.py).
 local json = require("comun_json")
 local nombres = require("comun_nombres")
 local texto = require("comun_texto")
@@ -13,7 +13,7 @@ local function fixture(nombre)
 end
 
 local CAPACIDADES = {
-    familias = { "Carga", "Clima", "DriverAid", "Function", "HUD.Objetivo", "Juego", "Property", "Simulation", "Tren" },
+    familias = { "Carga", "Clima", "DriverAid", "Function", "HUD.Objetivo", "HUD.Ruta", "Juego", "Property", "Simulation", "Tren" },
     modos_escritura = { "entrada" },
     max_campos = 200,
 }
@@ -61,7 +61,7 @@ describe("contrato: lo que manda el mod (fixtures que lee Python)", function()
         local s = contrato.saludo({
             build = "20261205a", ue4ss = "4.0.0", sesion = "20261205T091138Z",
             clase = "RVM_NYH_MNR_M3a-A_C", hora_utc = "2026-12-05T09:13:57Z",
-            familias = { "Simulation", "Property", "Function", "DriverAid", "HUD.Objetivo", "Carga", "Tren", "Clima", "Juego" },
+            familias = { "Simulation", "Property", "Function", "DriverAid", "HUD.Objetivo", "HUD.Ruta", "Carga", "Tren", "Clima", "Juego" },
             modos_escritura = { "entrada" }, max_campos = 200,
         })
         assert.are.same(fixture("saludo.json"), copia(s))
@@ -137,7 +137,7 @@ describe("contrato: config de Python (config_m3a.json)", function()
         assert.is_nil(motivos)
         assert.are.equal(1796500000123, cfg.generacion)
         assert.are.equal("integer", math.type(cfg.generacion))
-        local o = { tipo = "orden", contrato = "3.2", latido = 1, config = 1796500000123, id = 0, ejes = {} }
+        local o = { tipo = "orden", contrato = "3.3", latido = 1, config = 1796500000123, id = 0, ejes = {} }
         local r = contrato.evaluar_orden(json.decode(json.encode(o)), { config = cfg, ultimo_id = nil }, true)
         assert.are_not.equal("releer_config", r.accion)
     end)
@@ -166,7 +166,7 @@ describe("contrato: config de Python (config_m3a.json)", function()
         local ok, motivos = contrato.validar_config(c, CAPACIDADES)
         assert.is_nil(ok)
         assert.are.same({
-            "contrato 4.0: este mod habla 3.2",
+            "contrato 4.0: este mod habla 3.3",
             "mando freno: rango no válido",
             "nombre repetido: " .. c.suscripcion[2].nombre,
             "periodo_ms fuera de 20–1000: 5",

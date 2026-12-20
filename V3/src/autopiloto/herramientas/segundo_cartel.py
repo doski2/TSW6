@@ -1,10 +1,11 @@
-"""¿Cuánto mejora V3 si conoce el segundo cartel? Solo simulador (R-16): V3 no cambia.
+"""¿Cuánto mejora V3 al conocer el segundo cartel? Solo simulador (R-16, ADR 0013).
 
     python -m autopiloto.herramientas.segundo_cartel [--tren m3a_mnr] [--mph 60 45 20]
 
-Compara el V3 de hoy, que solo ve el cartel siguiente, con una política de prueba que ve también los
-de detrás, en la misma vía: varias separaciones entre los dos carteles, pendientes y trenes que
-frenan un 15 % más o menos. El conductor acelera siempre que V3 no frena: es lo peor.
+Compara V3 viendo solo el cartel siguiente (como antes de la 0013, o si el gancho del HUD falla) con
+V3 viendo la lista entera, en la misma vía: varias separaciones entre los dos
+carteles, pendientes y trenes que frenan un 15 % más o menos.
+El conductor acelera siempre que V3 no frena: es lo peor.
 """
 
 import argparse
@@ -19,9 +20,7 @@ from autopiloto.config.muescas import cargar_muescas
 from autopiloto.herramientas.consola import salida_utf8
 from autopiloto.montaje import montar
 from autopiloto.nucleo.medidas import MPH_A_MS
-from autopiloto.nucleo.mundo import EstadoMundo
 from autopiloto.nucleo.paso import Piezas
-from autopiloto.nucleo.tipos import Objetivo, Propuesta
 from autopiloto.simulador.bucle import TOLERANCIA_CARTEL_MS, Resultado, simular
 from autopiloto.simulador.escenario import Escenario
 from autopiloto.simulador.tren import FisicaSim
@@ -29,61 +28,9 @@ from autopiloto.simulador.tren import FisicaSim
 PRIMERO_M = 1200.0
 """Dónde está el primer cartel: sobra sitio para verlo venir."""
 DESPUES_M = 400.0
-VISTA_M = 1500.0
-"""Lo que enseña la barra de ruta del HUD (``MaximumDistanceShown``, R-16)."""
 SEPARACIONES_M = (150.0, 200.0, 250.0, 300.0, 350.0, 400.0, 500.0, 600.0, 800.0)
 PENDIENTES_PCT = (-1.5, 0.0, 1.5)
 FACTORES = (0.85, 1.0, 1.15)
-
-
-@dataclass(frozen=True, slots=True)
-class CartelesDetras:
-    """Un objetivo por cada cartel que baja detrás del siguiente, con los márgenes del cartel.
-
-    La vía sale del escenario (en el juego saldría del HUD): se sitúa con el cartel siguiente.
-    """
-
-    limites: tuple[tuple[float, float], ...]
-    margen_ms: float
-    margen_m: float
-    nombre: str = "cartel_detras"
-    necesita: frozenset[str] = frozenset({"limite_siguiente_ms", "dist_limite_m"})
-
-    def proponer(self, mundo: EstadoMundo) -> Propuesta:
-        sig, dist, v = mundo.via.limite_siguiente_ms, mundo.via.dist_limite_m, mundo.tren.v_ms
-        if sig is None or dist is None:
-            return Propuesta(self.nombre, nota="sin cartel siguiente")
-        x_sig = next((x for x, lim in self.limites if abs(lim - sig) < 0.01), None)
-        if x_sig is None:
-            return Propuesta(self.nombre, nota="el cartel siguiente no es de esta vía")
-        objetivos: list[Objetivo] = []
-        menor = sig
-        for x, lim in self.limites:
-            d = x - x_sig + dist
-            if x <= x_sig or lim >= menor or d > VISTA_M:
-                continue
-            menor = lim
-            objetivos.append(
-                Objetivo(
-                    self.nombre,
-                    v_obj_ms=max(0.0, lim - self.margen_ms),
-                    distancia_m=d,
-                    margen_m=self.margen_m,
-                    motivo=f"a {lim:.1f} m/s en {d:.0f} m",
-                    holgura_ms=min(lim, self.margen_ms),
-                    mantener=v is not None and v <= lim,
-                )
-            )
-        return Propuesta(self.nombre, tuple(objetivos))
-
-
-def con_segundo(piezas: Piezas, esc: Escenario, config: ConfigResuelta) -> Piezas:
-    extra = CartelesDetras(
-        esc.limites,
-        margen_ms=config.numero("frenado.margen_cartel_ms"),
-        margen_m=config.numero("frenado.margen_cartel_m"),
-    )
-    return dataclasses.replace(piezas, politicas=(*piezas.politicas, extra))
 
 
 def escenario(mph: Sequence[float], sep_m: float, pend: float, factor: float) -> Escenario:
@@ -98,6 +45,10 @@ def escenario(mph: Sequence[float], sep_m: float, pend: float, factor: float) ->
         pendiente_pct=pend,
         factor_real=factor,
     )
+
+
+def sin_lista(esc: Escenario) -> Escenario:
+    return dataclasses.replace(esc, lista_carteles=False)
 
 
 def sobre_el_ultimo(esc: Escenario, r: Resultado) -> float:
@@ -138,14 +89,14 @@ def comparar(
     mph: Sequence[float],
     separaciones: Sequence[float] = SEPARACIONES_M,
 ) -> list[tuple[Fila, Fila]]:
-    """(hoy, con el segundo cartel) por cada separación."""
+    """(solo el siguiente, la lista entera) por cada separación."""
     fisica = FisicaSim.de_config(config)
     filas: list[tuple[Fila, Fila]] = []
     for sep in separaciones:
         escs = [escenario(mph, sep, p, f) for p, f in itertools.product(PENDIENTES_PCT, FACTORES)]
-        hoy = [(e, simular(e, piezas, fisica)) for e in escs]
-        con = [(e, simular(e, con_segundo(piezas, e, config), fisica)) for e in escs]
-        filas.append((fila(sep, hoy), fila(sep, con)))
+        solo = [(e, simular(sin_lista(e), piezas, fisica)) for e in escs]
+        con = [(e, simular(e, piezas, fisica)) for e in escs]
+        filas.append((fila(sep, solo), fila(sep, con)))
     return filas
 
 
@@ -170,9 +121,9 @@ def main(argv: list[str] | None = None) -> int:
     print(
         "último cartel a más de +1 mph, el peor, deceleración máxima (m/s²), emergencias, tiempo."
     )
-    print(f"{'separación':>10} | {'hoy':^38} | {'con el segundo cartel':^38}")
-    for hoy, con in comparar(config, piezas, a.mph):
-        print(f"{hoy.sep_m:8.0f} m | {_texto(hoy):<38} | {_texto(con):<38}")
+    print(f"{'separación':>10} | {'solo el siguiente':^38} | {'la lista entera':^38}")
+    for solo, con in comparar(config, piezas, a.mph):
+        print(f"{solo.sep_m:8.0f} m | {_texto(solo):<38} | {_texto(con):<38}")
     return 0
 
 

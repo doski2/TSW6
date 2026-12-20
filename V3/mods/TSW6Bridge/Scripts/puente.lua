@@ -1,4 +1,4 @@
--- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.2: V3/docs/contrato-mod.md).
+-- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.3: V3/docs/contrato-mod.md).
 -- Lee y aplica: no decide nada. No sabe de UE4SS ni de discos: todo le llega en `deps`, así se
 -- prueba con el UE falso (mods/tests/puente_spec.lua). main.lua lo engancha al juego.
 --
@@ -12,6 +12,7 @@
 --   hora_utc()  "2026-12-05T09:13:57Z"
 --   info        { build, ue4ss, max_campos, reaplicar_max, reaplicar_tolerancia }
 --   catalogo    opcional: function(ue, actor, pc) → tabla con .resumen (TSW6Lab/Scripts/catalogo.lua)
+--   ganchos     opcional: function(datos) → ganchos del HUD (TSW6Lab/Scripts/ganchos.lua) para esos campos
 -- }
 local json = require("comun_json")
 local contrato = require("contrato")
@@ -59,6 +60,23 @@ function Puente:planificar()
     end
     self.plan = self.deps.lectura.plan(lista)
     self.ctx.lento_cada = self.config and self.config.lento_cada or 10
+    self:preparar_ganchos()
+end
+
+-- Solo los ganchos que pide la config (contrato 3.3). Se ponen en el ciclo, cuando el HUD exista.
+function Puente:preparar_ganchos()
+    self:quitar_ganchos()
+    local datos = {}
+    for _, p in ipairs(self.plan) do
+        if p.gancho then datos[p.dato] = true end
+    end
+    if next(datos) and self.deps.ganchos then self.ganchos = self.deps.ganchos(datos) end
+    self.ctx.ganchos = self.ganchos
+end
+
+function Puente:quitar_ganchos()
+    if self.ganchos then pcall(self.ganchos.quitar, self.ganchos) end
+    self.ganchos = nil
 end
 
 -- Al cargar el tren (§ 4): saludo, catálogo y vuelta a «sin config».
@@ -100,6 +118,7 @@ end
 
 -- Cambio de partida (InitGameState) o de cabina: se deja de leer y de escribir hasta el próximo empezar().
 function Puente:fin_partida()
+    self:quitar_ganchos()
     if self.activo then self:evento("fin_partida") end
     self.activo = false
 end
@@ -253,6 +272,7 @@ function Puente:ciclo()
     local d = self.deps
     if not d.ue.valido(self.actor) then
         self.activo = false
+        self:quitar_ganchos()
         self:evento("actor_invalido")
         return false
     end
@@ -265,6 +285,7 @@ function Puente:ciclo()
     local id_antes = self.ultimo_id
     self:atender_orden()
     if self.ultimo_id == id_antes then self:reaplicar() end
+    if self.ganchos then pcall(self.ganchos.poner, self.ganchos) end -- sin ganchos se sigue igual
     local valores, _, fallidos = d.lectura.leer(d.ue, self.ctx, self.plan, -1)
     self:releer_mandos()
     self:anotar_antes(antes)

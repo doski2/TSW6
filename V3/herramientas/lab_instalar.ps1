@@ -13,7 +13,7 @@
   -Modo puente : copia el puente, TSW6Lab : 0, TSW6Bridge : 1, TelemetryProbeMod : 0, ApiExplorerMod : 0
   -Modo v2     : no copia nada,   TSW6Lab : 0, TSW6Bridge : 0, TelemetryProbeMod : 1
   El puente lleva, además de lo suyo, shared\ y los módulos del lab que lee (ue, lectura, valor,
-  pasos, catalogo y su config), todo en una carpeta.
+  pasos, catalogo, ganchos y su config), todo en una carpeta.
   Antes de tocar mods.txt guarda una copia en mods.txt.bak. Con el juego abierto, los cambios de
   mods.txt se aplican al reiniciarlo.
   Carpeta de mods: Win64\ue4ss\Mods con UE4SS v4 y Win64\Mods con v3; se elige por dónde está
@@ -76,7 +76,7 @@ if ($Modo -eq 'puente') {
     New-Item -ItemType Directory -Force $destino | Out-Null
     Get-ChildItem $destino -Filter *.lua | Remove-Item -Force
     Copy-Item (Join-Path $V3 'mods\shared\*.lua') $destino
-    foreach ($m in @('ue', 'lectura', 'valor', 'pasos', 'catalogo', 'config')) {
+    foreach ($m in @('ue', 'lectura', 'valor', 'pasos', 'catalogo', 'config', 'ganchos')) {
         Copy-Item (Join-Path $V3 "mods\TSW6Lab\Scripts\$m.lua") $destino
     }
     Copy-Item (Join-Path $V3 'mods\TSW6Bridge\Scripts\*.lua') $destino

@@ -1,4 +1,4 @@
-"""Mensajes del contrato 3.2 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
+"""Mensajes del contrato 3.3 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
 
 - Lo que manda el mod (``saludo``, ``evento``, ``ciclo``) se valida con ``esquemas/contrato/`` y se
   convierte en tipos de Python con :func:`leer_mensaje`.
@@ -9,7 +9,7 @@ mensajes están en ``mods/shared/fixtures/contrato/`` y los prueban Lua y Python
 """
 
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
@@ -17,11 +17,14 @@ from typing import cast
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.esquemas import RAIZ_V3, como_dict, validar_con
 
-VERSION = "3.2"
+VERSION = "3.3"
 MAYOR = 3
 
 BASICOS = ("Function.HUD_GetSpeed.Speed (ms)", "DriverAid.Data.SpeedLimit", "Juego.Hora")
 """Lo que el mod publica sin config (§ 4.3, C2). Igual que ``contrato.BASICOS`` en Lua."""
+
+FAMILIA_RUTA = "HUD.Ruta"
+"""Contrato 3.3: lo que pinta la barra de ruta del HUD, con un gancho (R-16)."""
 
 LENTOS = ("HUD.Objetivo.", "DriverAid.TrackData.", "Clima.", "Juego.", "Tren.")
 """Prefijos de los campos caros, que se leen 1 de cada ``lento_cada`` vueltas (§ 5)."""
@@ -233,13 +236,19 @@ def config_para(
     periodo_ms: int = 100,
     lento_cada: int = 10,
     ancho: bool = False,
+    familias: Sequence[str] = (),
 ) -> dict[str, object]:
     """La ``config`` (§ 5) para la configuración resuelta: todos los campos del tren y su freno.
 
     Los nombres canónicos salen de ``campos.json`` (C3: el mod no conoce los genéricos).
+
+    ``familias``: las del saludo. Un mod anterior al 3.3 no entiende ``HUD.Ruta`` y rechazaría la
+    config entera: se le pide sin ella y V3 conduce como antes, solo con el cartel siguiente.
     """
     campos = cast("Mapping[str, object]", cfg.valor("campos"))
     nombres = {v for v in campos.values() if isinstance(v, str)} | set(BASICOS)
+    if familias and FAMILIA_RUTA not in familias:
+        nombres = {n for n in nombres if not n.startswith(f"{FAMILIA_RUTA}.")}
     freno = cast("Mapping[str, object]", cfg.valor("tren.mandos.freno"))
     neutro, fondo = float(cast("float", freno["neutro"])), float(cast("float", freno["fondo"]))
     return {

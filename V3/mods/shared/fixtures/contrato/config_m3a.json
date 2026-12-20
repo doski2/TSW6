@@ -1,6 +1,6 @@
 {
   "tipo": "config",
-  "contrato": "3.2",
+  "contrato": "3.3",
   "generacion": 1,
   "periodo_ms": 100,
   "lento_cada": 10,
@@ -139,6 +139,12 @@
     {
       "nombre": "HUD.Objetivo.Property.bUseStopMarkerPosition",
       "lento": true
+    },
+    {
+      "nombre": "HUD.Ruta.GanchoCarteles"
+    },
+    {
+      "nombre": "HUD.Ruta.Ganchos"
     },
     {
       "nombre": "Juego.Hora",

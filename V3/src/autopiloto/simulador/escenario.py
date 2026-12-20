@@ -12,6 +12,8 @@ from autopiloto.nucleo.medidas import Medidas
 
 DESPUES_DEL_CARTEL_M = 400.0
 """Hasta dónde sigue la ruta tras el último cartel: lo bastante para ver si se pasa."""
+VISTA_M = 1700.0
+"""Hasta dónde llega la lista de carteles: lo menos que dio en el juego (R-16)."""
 V_SIN_DISTANCIA_MS = 0.1
 """Como el juego (NOTAS de la M3A, Fase 5 paso 1): por debajo deja de dar la distancia a la parada
 y ``parar_aqui``."""
@@ -41,6 +43,9 @@ class Escenario:
     """(x en m, posición): ahí el jugador pone la palanca en esa posición y no la suelta (paso 4).
     Desde ese momento el conductor del simulador no acelera."""
 
+    lista_carteles: bool = True
+    """El HUD da también los carteles de detrás del siguiente (R-16); ``False``: como antes."""
+
     atc: tuple[tuple[float, float], ...] = ()
     """(desde x en m, lo que permite el ATC en m/s), el primero desde 0; vacío: sin ATC."""
 
@@ -58,6 +63,16 @@ class Escenario:
             if desde > x_m and lim != actual:
                 return desde - x_m, lim
         return None
+
+    def por_delante(self, x_m: float) -> list[dict[str, float]]:
+        """La lista del gancho del HUD (contrato 3.3): cambios de límite, ``dist`` en cm."""
+        salida: list[dict[str, float]] = []
+        actual = self.limite(x_m)
+        for desde, lim in self.limites:
+            if x_m < desde <= x_m + VISTA_M and lim != actual:
+                salida.append({"v_ms": lim, "dist": (desde - x_m) * 100})
+                actual = lim
+        return salida
 
     def cartel_que_baja(self) -> tuple[float, float] | None:
         """(x, límite) del primer cambio que baja: donde se mide si se pasa."""
@@ -101,6 +116,8 @@ def genericos(
     sig = esc.siguiente(x_m)
     if sig is not None:
         d["dist_limite_m"], d["limite_siguiente_ms"] = sig
+    if esc.lista_carteles:
+        d["carteles"] = esc.por_delante(x_m)
     if esc.parada is not None:
         d |= {"embarque_ok": embarque_ok, "estacion": esc.parada.estacion}
         if v_ms >= V_SIN_DISTANCIA_MS:

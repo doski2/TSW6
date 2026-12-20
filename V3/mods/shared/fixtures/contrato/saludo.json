@@ -1,13 +1,13 @@
 {
   "tipo": "saludo",
-  "contrato": "3.2",
+  "contrato": "3.3",
   "build": "20261205a",
   "ue4ss": "4.0.0",
   "sesion": "20261205T091138Z",
   "clase": "RVM_NYH_MNR_M3a-A_C",
   "hora_utc": "2026-12-05T09:13:57Z",
   "capacidades": {
-    "familias": ["Carga", "Clima", "DriverAid", "Function", "HUD.Objetivo", "Juego", "Property", "Simulation", "Tren"],
+    "familias": ["Carga", "Clima", "DriverAid", "Function", "HUD.Objetivo", "HUD.Ruta", "Juego", "Property", "Simulation", "Tren"],
     "modos_escritura": ["entrada"],
     "max_campos": 200
   }

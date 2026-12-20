@@ -75,6 +75,7 @@ local function montar(opts)
         hora_utc = function() return "2026-12-05T09:13:57Z" end,
         info = { build = "prueba", ue4ss = "4.0.0", max_campos = 200 },
         catalogo = opts.catalogo,
+        ganchos = opts.ganchos,
     })
     return p, d, ue, reloj, escritas
 end
@@ -85,6 +86,44 @@ local function con_config_y_orden(d, cambiar_orden)
     if cambiar_orden then cambiar_orden(o) end
     d.fs.escribir("orden.json", json.encode(o))
 end
+
+describe("puente: ganchos del HUD (contrato 3.3)", function()
+    local function falso()
+        local g = { puestos = 0, quitados = 0 }
+        function g:poner() self.puestos = self.puestos + 1; if self.rompe then error("x") end end
+        function g:quitar() self.quitados = self.quitados + 1 end
+        function g:leer(dato) return dato == "GanchoCarteles" and { { v_ms = 20, dist = 100 } } or {} end
+        return g
+    end
+
+    it("pone solo los que pide la config, los lee y los quita al acabar la partida", function()
+        local g, pedidos = falso(), nil
+        local p, d = montar({ ganchos = function(datos) pedidos = datos; return g end })
+        p:empezar("S")
+        p:ciclo()
+        assert.is_nil(pedidos) -- sin config, ninguno
+        con_config_y_orden(d)
+        p:ciclo()
+        assert.are.same({ GanchoCarteles = true, Ganchos = true }, pedidos)
+        assert.are.same({ { v_ms = 20, dist = 100 } }, json.decode(d.ficheros["ciclo.json"]).v["HUD.Ruta.GanchoCarteles"])
+        p:fin_partida()
+        assert.are.equal(1, g.quitados)
+        assert.is_nil(p.ganchos)
+    end)
+
+    it("si fallan o no los hay, el ciclo sigue", function()
+        local g = falso()
+        g.rompe = true
+        for _, fabrica in ipairs({ function() return g end, false }) do
+            local p, d = montar({ ganchos = fabrica or nil })
+            p:empezar("S")
+            con_config_y_orden(d)
+            assert.is_true(p:ciclo())
+            assert.is_true(p:ciclo())
+            assert.are.equal(2, json.decode(d.ficheros["ciclo.json"]).seq)
+        end
+    end)
+end)
 
 describe("puente: al cargar el tren", function()
     it("sin tren no escribe nada y dice por qué", function()
@@ -103,9 +142,9 @@ describe("puente: al cargar el tren", function()
         local l = d.lineas("mod.jsonl")
         assert.are.equal(1, #l)
         local s = l[1]
-        assert.are.same({ "saludo", "3.2", "RVM_NYH_MNR_M3a-B_C", "20261205T091138Z" }, { s.tipo, s.contrato, s.clase, s.sesion })
+        assert.are.same({ "saludo", "3.3", "RVM_NYH_MNR_M3a-B_C", "20261205T091138Z" }, { s.tipo, s.contrato, s.clase, s.sesion })
         assert.are.same({ "entrada" }, s.capacidades.modos_escritura)
-        assert.are.equal(9, #s.capacidades.familias)
+        assert.are.equal(10, #s.capacidades.familias)
     end)
 
     it("escribe el catálogo y su evento", function()

@@ -189,6 +189,8 @@ function M.nuevo(opts)
         return w, "HUDRouteInfoPanelWidget_C"
     end
     ue.lista_ruta = ue_real.lista_ruta
+    ue.recorrer, ue.campo_ruta = ue_real.recorrer, ue_real.campo_ruta
+    function ue.ruta_clase(clase) return "/Game/" .. clase end
     ue.hijos_ruta = ue_real.hijos_ruta
     function ue.tamanos_ruta(_, props)
         local out = {}

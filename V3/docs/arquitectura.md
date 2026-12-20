@@ -119,7 +119,7 @@ class Politica(Protocol):
 
 | Política | Objetivo que propone | Datos |
 | --- | --- | --- |
-| `cartel` | Llegar al cartel siguiente a su límite (menos margen); ya por debajo de él, no empieza a frenar | `limite_siguiente_ms`, `dist_limite_m` |
+| `cartel` | Llegar a cada cartel que baja a su límite (menos margen): el siguiente y los de detrás (0013); ya por debajo de él, no empieza a frenar | `limite_siguiente_ms`, `dist_limite_m`; `carteles` si llega |
 | `zona` | No pasar del límite vigente (también en bajada): frena a +0,5 mph y vuelve al límite (0010) | `limite_ms`, `velocidad_ms` |
 | `atc` | No pasar de lo que pide la cabina y, si la baja, llegar dentro del plazo (ADR 0012) | `atc_limite_ms`, `atc_exceso` |
 | `anden` | Parar en el punto (v = 0 en `dist_parada`) y no salir hasta la regla de salida | `dist_parada_m`, `parar_aqui`, `embarque_ok` |
@@ -207,7 +207,7 @@ Todos inmutables (`@dataclass(frozen=True, slots=True)`), con tipos estrictos (p
 | --- | --- |
 | `Lectura` | `seq`, `t`, valores crudos por nombre canónico, fallos (`ausente`/`error`), estado de la orden |
 | `Medidas` | Lo mismo con nombres genéricos y en SI; `None` si no hay dato |
-| `EstadoMundo` | `t_s`; `tren` (velocidad, deceleración filtrada, mando, masa, longitud); `via` (límite, cartel siguiente, pendiente, señal); `parada` (distancias, parar aquí, embarque); `seguridad`; `atc`; `pausa`; `calidad` |
+| `EstadoMundo` | `t_s`; `tren` (velocidad, deceleración filtrada, mando, masa, longitud); `via` (límite, cartel siguiente, `carteles` por delante, pendiente, señal); `parada` (distancias, parar aquí, embarque); `seguridad`; `atc`; `pausa`; `calidad` |
 | `ConfigResuelta` | Todos los valores de la configuración, cada uno con su capa de origen |
 | `Piezas` | Lo montado con ella: campos, políticas, familia de mando y los perfiles (`PerfilMundo`, `PerfilArbitro`; el mando, `PerfilCurva`) |
 | `Objetivo` | `politica`, `v_obj_ms`, `distancia_m`, `margen_m`, `motivo`, `retener`, `holgura_ms`, `a_ms2`, `mantener`; el árbitro le pone `a_nec` (`Evaluado`) |

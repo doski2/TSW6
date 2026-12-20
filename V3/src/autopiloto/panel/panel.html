@@ -169,14 +169,14 @@ td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
   </div>
 
   <div class="zona viene">
-    <h3>Lo que viene <span class="m">· los próximos 2 km · 2.º cartel y 2.º semáforo: aún no se leen (R-16)</span></h3>
+    <h3>Lo que viene <span class="m">· los próximos 2 km · 2.º semáforo: aún no se lee (R-16)</span></h3>
     <div class="via" id="via"></div>
   </div>
 
   <div class="zona carteles">
     <h3>Próximos carteles</h3>
     <div class="linea"><div class="cartel" id="c1">—</div><div><div class="big num" id="c1d">—</div><div class="m" id="c1n"></div></div></div>
-    <div class="linea"><div class="cartel vacio">?</div><div class="m">Segundo cartel: hueco reservado.<br>Hoy el juego no lo da (R-16).</div></div>
+    <div class="linea"><div class="cartel sig" id="c2">—</div><div><div class="num" id="c2d">—</div><div class="m" id="c2n"></div></div></div>
   </div>
 
   <div class="zona semaforo">
@@ -282,7 +282,7 @@ function frase(e, a) {
       break;
     case "frenar":
       if (!o) { que = "Frena"; break; }
-      if (o.politica === "cartel") que = `Frena para el cartel de ${mph(d.limite_siguiente_ms)}`;
+      if (o.politica === "cartel") que = `Frena para el cartel de ${mph(o.limite_ms)}`;
       else if (o.politica === "anden") que = `Para en ${d.estacion ?? "el andén"}`;
       else if (o.politica === "zona") que = `Mantiene el límite de ${mph(d.limite_ms)}`;
       else if (o.politica === "atc") que = `Baja a lo que pide el ATC: ${mph(a.seguridades.atc?.limite_ms)}`;
@@ -369,6 +369,7 @@ function pintarVia(a) {
   }
   h += '<div class="loco"></div>';
   if (num(d.limite_siguiente_ms) > 0) h += marca(d.dist_limite_m, `${mph(d.limite_siguiente_ms)} mph`, "", "cartel-m");
+  for (const c of a.carteles_detras) if (c.dist_m <= VIA_M) h += marca(c.dist_m, `${mph(c.v_ms)} mph`, "", "cartel-m");
   if (num(a.parada.dist_m) !== null) h += marca(a.parada.dist_m, `andén ${d.estacion ?? ""}`.trim(), "", "anden-m");
   const asp = ASPECTOS[d.aspecto_senal];
   if (asp) h += marca(d.dist_senal_m, `semáforo ${asp[1].toLowerCase()}`, "", asp[0], true);
@@ -381,7 +382,12 @@ function pintarTarjetas(e, a) {
   const hay = num(d.limite_siguiente_ms) > 0;
   texto("c1", hay ? mph(d.limite_siguiente_ms) : "—");
   texto("c1d", hay ? metros(d.dist_limite_m) : "sin cartel");
-  texto("c1n", hay && o && o.politica === "cartel" ? (a.modo === "frenar" ? "V3 frena para él" : "V3 lo vigila") : "");
+  const c2 = a.carteles_detras[0], paraC2 = o && o.politica === "cartel" && o.distancia_m > d.dist_limite_m + 1;
+  const que = a.modo === "frenar" ? "V3 frena para él" : "V3 lo vigila";
+  texto("c2", c2 ? mph(c2.v_ms) : "—");
+  texto("c2d", c2 ? metros(c2.dist_m) : "no hay otro a la vista");
+  texto("c2n", c2 && paraC2 && o.distancia_m <= c2.dist_m + 1 ? que : "");
+  texto("c1n", hay && !paraC2 && o && o.politica === "cartel" ? (a.modo === "frenar" ? "V3 frena para él" : "V3 lo vigila") : "");
   const asp = ASPECTOS[d.aspecto_senal];
   clase("luz", "luz " + (asp ? asp[0] : ""));
   texto("sem", asp ? asp[1] : "—");

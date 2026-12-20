@@ -1,4 +1,4 @@
--- TSW6Bridge (V3) — puente con Python por ficheros (contrato 3.1, V3/docs/contrato-mod.md).
+-- TSW6Bridge (V3) — puente con Python por ficheros (contrato 3.3, V3/docs/contrato-mod.md).
 -- Lee y aplica: no decide nada. Todo lo que se puede probar sin juego está en puente.lua; aquí solo
 -- se engancha a UE4SS (hooks, bucles, hilo del juego).
 -- Con el juego: solo uno de los dos mods de producción activo en mods.txt (V2 o este, mod-lua.md).
@@ -8,6 +8,7 @@ local ue = require("ue")
 local lectura = require("lectura")
 local catalogo = require("catalogo")
 local ficheros = require("ficheros")
+local ganchos = require("ganchos")
 local Puente = require("puente")
 
 local function log(fmt, ...)
@@ -38,6 +39,10 @@ local puente = Puente.nuevo({
         build = cfg.BUILD, ue4ss = nil, max_campos = cfg.MAX_CAMPOS, mirar_cabina = cfg.MIRAR_CABINA_CICLOS,
         reaplicar_max = cfg.REAPLICAR_MAX, reaplicar_tolerancia = cfg.REAPLICAR_TOLERANCIA,
     },
+    ganchos = cfg.GANCHOS and function(datos)
+        return ganchos.nuevo(ue, RegisterHook, UnregisterHook, os.clock,
+            { datos = datos, reintento_s = cfg.REINTENTO_GANCHO_S })
+    end or nil,
     catalogo = cfg.CATALOGO and function(u, actor, pc) return catalogo.construir(u, actor, {}, lab, pc) end or nil,
 })
 

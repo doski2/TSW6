@@ -186,7 +186,7 @@ class Agente:
         manda = self.mandar and not suelto
         modo = "manda en cuanto el mod lea la config" if manda else "solo mira"
         self._al_panel(lambda p: p.empezar(cabecera, cfg, piezas.campos, modo, carpeta))
-        self.t.escribir_config(config_para(cfg, self.generacion))
+        self.t.escribir_config(config_para(cfg, self.generacion, familias=s.familias))
         modo = (
             "MANDA EL FRENO cuando el mod aplique la config"
             if manda

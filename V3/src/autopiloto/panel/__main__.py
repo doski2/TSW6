@@ -6,9 +6,10 @@ Uso, desde V3/::
     .venv/Scripts/python -m autopiloto.panel --rapido 4     # cuatro veces más deprisa
     .venv/Scripts/python -m autopiloto.panel --jugador      # el jugador toma la palanca (paso 4)
 
-Una llegada: en marcha a 50 mph, un cartel de 35 mph y una parada; se repite hasta Ctrl+C. Es lo
-mismo que verás con ``agente --panel`` en el juego, pero con datos del simulador. La comparación
-entre sesiones sí es de verdad: la de los logs de ``trenes/m3a_mnr/logs/`` (``--logs`` para otra).
+Una llegada: en marcha a 50 mph, dos carteles seguidos (35 y 20 mph) y una parada; se repite
+hasta Ctrl+C. Es lo mismo que verás con ``agente --panel`` en el juego, pero con datos del
+simulador. La comparación entre sesiones sí es de verdad: la de los logs de
+``trenes/m3a_mnr/logs/`` (``--logs`` para otra).
 """
 
 import argparse
@@ -37,7 +38,7 @@ def escenario(jugador: bool) -> Escenario:
     return Escenario(
         "demo",
         22.35,
-        ((0.0, 22.35), (900.0, 15.65)),
+        ((0.0, 22.35), (900.0, 15.65), (1080.0, 8.94), (1400.0, 15.65)),
         3600.0,
         Parada(2600.0, "Demo (simulador)", embarque_s=15.0),
         jugador=(2420.0, 0.6) if jugador else None,  # para ~5 m pasado y embarca

@@ -2,7 +2,8 @@
 -- se lee de V3\trenes\<id>\lab\.
 local M = {}
 
-M.BUILD = "20261220a" -- R-16: lo de la c y además ganchos en las funciones de la barra (ganchos.lua); sin probar
+M.BUILD = "20261220b" -- los ganchos, solo con los cambios de velocidad y con lo que cuestan (ms_total)
+-- 20261220a: lo de la c y además ganchos en las funciones de la barra (ganchos.lua): funcionan (20261220T163049Z)
 -- 20261209c: todos los widgets de marca vivos (HUD.Ruta.Marcas*) y los paneles; no se llegó a probar
 -- 20261209b: hijos del primer panel: vacíos (hay dos paneles; captura 20261209T223945Z)
 -- 20261209a: HUD.Ruta (listas del panel de ruta): llegan vacías en el juego (captura 20261209T222153Z)

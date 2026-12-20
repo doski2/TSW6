@@ -48,7 +48,7 @@ describe("main.lua del puente (UE4SS de mentira)", function()
         local g = cargar_main()
         assert.are.equal(1, #g.hooks)
         assert.are.equal(1, #g.bucles) -- esperar_tren al cargar
-        assert.matches("cargado %(build .*, contrato 3%.2%)", g.logs[1])
+        assert.matches("cargado %(build .*, contrato 3%.3%)", g.logs[1])
     end)
 
     it("con tren: saludo, catálogo y bucle del ciclo a 100 ms que escribe ciclo.json", function()
@@ -74,6 +74,28 @@ describe("main.lua del puente (UE4SS de mentira)", function()
         assert.matches("M3a%-A_C", disco["mod.jsonl"])
         assert.are.equal(4, #g.bucles) -- un solo ciclo nuevo
         assert.is_false(g.bucles[4].fn())
+    end)
+
+    it("con la config de la M3A pone el gancho de los carteles y lo quita al cambiar de partida", function()
+        local puestos = {}
+        _G.RegisterHook = function(ruta, fn) puestos[ruta] = fn; return 1, 2 end
+        _G.UnregisterHook = function(ruta) puestos[ruta] = nil end
+        local g, disco = cargar_main()
+        g.bucles[1].fn()
+        local CARPETA = "mods/shared/fixtures/contrato/"
+        disco["config.json"] = require("comun_texto").leer_fichero(CARPETA .. "config_m3a.json")
+        disco["orden.json"] = '{"tipo":"orden","latido":1,"config":1,"id":0,"ejes":{}}'
+        g.bucles[2].fn()
+        local ruta = "/Game/HUDRouteInfoPanelWidget_C:UpdateSpeedLimitInfo"
+        assert.are.equal(ruta, (next(puestos)))
+        assert.is_nil(next(puestos, ruta)) -- solo ese
+        puestos[ruta]({}, 100, {}, { { Value = { Value = 20 }, DistanceToNextSpeedLimit = 100, RestrictionType = 0 } }, {})
+        g.bucles[2].fn()
+        local v = json.decode(disco["ciclo.json"]).v
+        assert.are.same({ { v_ms = 20, dist = 100, tipo = 0 } }, v["HUD.Ruta.GanchoCarteles"])
+        g.hooks[1]()
+        assert.is_nil(next(puestos))
+        _G.RegisterHook, _G.UnregisterHook = nil, nil
     end)
 
     it("cambio de partida: fin_partida y vuelta a esperar el tren", function()

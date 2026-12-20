@@ -14,6 +14,7 @@ from autopiloto.nucleo.envio import EstadoEnvio, RespuestaOrden
 from autopiloto.nucleo.medidas import MPH_A_MS
 from autopiloto.nucleo.normalizar import en_si
 from autopiloto.nucleo.paso import Lectura, MemoriaNucleo, Piezas, paso
+from autopiloto.nucleo.tipos import Modo
 from autopiloto.nucleo.traza import Traza
 from autopiloto.simulador.atc import AtcSim
 from autopiloto.simulador.escenario import Escenario, genericos
@@ -154,7 +155,8 @@ def simular(
             respuesta = RespuestaOrden(orden.id, "aplicada", {})  # «suelto»
         x_antes = tren.x_m
         ganador = traza.decision.ganador
-        if pedido is not None and ganador is not None and ganador.objetivo.v_obj_ms == 0.0:
+        frena = traza.decision.modo in (Modo.FRENAR, Modo.EMERGENCIA)  # no al soltar por un cartel
+        if pedido is not None and frena and ganador and ganador.objetivo.v_obj_ms == 0.0:
             llegando = True
         conductor = pedido is None and not tomada and not llegando
         tren.avanzar(t, DT_S, esc.limite(tren.x_m), conductor, esc.pendiente_pct)

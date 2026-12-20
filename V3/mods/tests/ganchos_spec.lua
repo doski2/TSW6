@@ -30,7 +30,7 @@ local function montar(opts)
     end, function(ruta, pre, post)
         assert(pre == 1 and post == 2)
         j.puestos[ruta] = nil
-    end, function() return j.t end)
+    end, function() return j.t end, { datos = opts.datos })
     function j.llamar(funcion, ...)
         for ruta, fn in pairs(j.puestos) do
             if ruta:match(":" .. funcion .. "$") then fn(envuelto({}), ...) end
@@ -56,6 +56,26 @@ describe("ganchos R-16", function()
         j.llamar("UpdateNextSignalInfo", envuelto(60000), envuelto(1), arr({ { Value = 1, DistanceToNextSignal = 60000 } }))
         assert.are.same({ { v_ms = 20.1, dist = 41000, tipo = 1 }, { v_ms = 8.9, dist = 93000, tipo = 1 } }, g:leer("GanchoCarteles"))
         assert.are.same({ { aspecto = 1, dist = 60000 } }, g:leer("GanchoSemaforos"))
+    end)
+
+    it("de los carteles, solo los cambios de velocidad, también si pintan los dos paneles", function()
+        local g, j = montar()
+        g:poner()
+        local function c(v, d) return { Value = { Value = v }, DistanceToNextSpeedLimit = d, RestrictionType = 0 } end
+        for _ = 1, 2 do
+            j.llamar("UpdateSpeedLimitInfo", envuelto(1), envuelto({}),
+                arr({ c(20, 100), c(20, 200), c(9, 300), c(9, 400), c(20, 500) }), envuelto({}))
+        end
+        local d = {}
+        for i, f in ipairs(g:leer("GanchoCarteles")) do d[i] = f.dist end
+        assert.are.same({ 100, 300, 500 }, d)
+    end)
+
+    it("con opts.datos solo pone los que se piden (el puente)", function()
+        local g, j = montar({ datos = { GanchoCarteles = true } })
+        g:poner()
+        assert.are.equal(1, j.cuantos())
+        assert.is_nil(g:leer("GanchoSemaforos"))
     end)
 
     it("junta las marcas de un fotograma, sin las repetidas del otro panel, y no mezcla fotogramas", function()

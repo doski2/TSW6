@@ -7,7 +7,7 @@ import pytest
 
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
-from autopiloto.nucleo.medidas import Medidas
+from autopiloto.nucleo.medidas import CartelVisto, Medidas
 from autopiloto.nucleo.mundo import (
     CERCA_PARADA_M,
     HORA_PAUSA_S,
@@ -356,3 +356,55 @@ def test_en_pausa_la_deceleracion_no_cambia() -> None:
         antes = mundo.tren.decel_ms2
     mundo, _ = actualizar(_fisica(2.0, 5.0, -0.4, "h"), memoria, PERFIL)
     assert mundo.pausa and mundo.tren.decel_ms2 == antes
+
+
+# ------------------------------------------------------------------ carteles por delante (0013)
+
+
+def _con_lista(t: float, lista: object, sig: float = 20.0, dist_cm: float = 50000.0) -> Medidas:
+    v = {
+        "Function.HUD_GetSpeed.Speed (ms)": 25.0,
+        "DriverAid.Data.NextSpeedLimit": sig,
+        "DriverAid.Data.DistanceToNextSpeedLimit": dist_cm,
+        "HUD.Ruta.GanchoCarteles": lista,
+    }
+    return normalizar(t, v, CAMPOS)
+
+
+def _cartel(v_ms: float, dist_cm: float) -> dict[str, float]:
+    return {"v_ms": v_ms, "dist": dist_cm}
+
+
+def test_normaliza_la_lista_de_carteles_y_quita_lo_que_no_vale() -> None:
+    m = _con_lista(0, [_cartel(9, 90000), _cartel(20, 50000), {"v_ms": 5}, _cartel(0, 10), "x"])
+    assert m.carteles == (CartelVisto(20, 500), CartelVisto(9, 900))
+    assert _con_lista(0, {}).carteles == ()  # la lista vacía de Lua
+    assert _con_lista(0, None).carteles is None
+
+
+def test_la_lista_se_pone_a_la_distancia_del_cartel_siguiente() -> None:
+    """Llega una muestra tarde: 4 m menos en el siguiente son 4 m menos en todos."""
+    m = _con_lista(0, [_cartel(20, 50400), _cartel(9, 90400)])
+    mundo, _ = actualizar(m, MemoriaMundo(), PerfilMundo())
+    assert [(c.v_ms, pytest.approx(c.dist_m)) for c in mundo.via.carteles] == [(20, 500), (9, 900)]
+
+
+def test_recuerda_un_cartel_que_el_juego_pierde_y_lo_olvida_a_los_10_s() -> None:
+    memoria = MemoriaMundo()
+    dist: dict[float, list[float]] = {}
+    for i in range(130):
+        t = i / 10
+        lista = [_cartel(20, 50000), _cartel(9, 90000 - 250 * i)]
+        m = _con_lista(t, lista if i == 0 else lista[:1])
+        mundo, memoria = actualizar(m, memoria, PerfilMundo())
+        dist[t] = [c.dist_m for c in mundo.via.carteles if c.v_ms == 9]
+    assert dist[8.0] == [pytest.approx(900 - 25 * 8)]
+    assert dist[10.5] == []
+
+
+def test_el_cartel_que_se_pasa_no_se_recuerda() -> None:
+    _, memoria = actualizar(
+        _con_lista(0, [_cartel(20, 200)], 20, 200), MemoriaMundo(), PerfilMundo()
+    )
+    mundo, _ = actualizar(_con_lista(0.1, {}, 30, 90000), memoria, PerfilMundo())
+    assert mundo.via.carteles == ()

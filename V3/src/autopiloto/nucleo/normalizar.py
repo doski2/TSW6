@@ -5,15 +5,24 @@ genérico (0005 I.2): ``_cm`` se pasa a metros y cambia de nombre (``dist_senal_
 ``dist_senal_m``); ``_ms``, ``_ms2``, ``_m``, ``_kg``, ``_pa``… ya están en SI. Es la única
 etapa que sabe de unidades del juego.
 
+``carteles`` es la única lista: ``[{v_ms, dist}]`` con ``dist`` en cm, como la da el gancho del HUD
+(contrato 3.3, R-16).
+
 El normalizador de los logs de V2 está en ``adaptadores/ficheros/log_v2.py`` (otras claves, mismas
 ``Medidas``).
 """
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import cast
 
-from autopiloto.nucleo.medidas import ASPECTO_PARADA, NOMBRES_PROPIOS, Medidas, Valor
+from autopiloto.nucleo.medidas import (
+    ASPECTO_PARADA,
+    NOMBRES_PROPIOS,
+    CartelVisto,
+    Medidas,
+    Valor,
+)
 
 _CONVERSIONES: dict[str, tuple[str, float]] = {"_cm": ("_m", 0.01)}
 """Sufijo del juego → (sufijo en SI, factor)."""
@@ -50,12 +59,30 @@ def _tipado(nombre: str, v: Valor) -> Valor | None:
     return v if isinstance(v, float) else None
 
 
+def _carteles(v: object) -> tuple[CartelVisto, ...] | None:
+    """La lista del mod, de cerca a lejos; sin los elementos a medias. Vacía llega como ``{}``."""
+    if not isinstance(v, Sequence) or isinstance(v, str):
+        return () if isinstance(v, Mapping) else None
+    salida: list[CartelVisto] = []
+    for x in cast("Sequence[object]", v):
+        if not isinstance(x, Mapping):
+            continue
+        e = cast("Mapping[str, object]", x)
+        lim, dist = _limpio(e.get("v_ms")), _limpio(e.get("dist"))
+        if isinstance(lim, float) and isinstance(dist, float) and lim > 0 and dist > 0:
+            salida.append(CartelVisto(lim, dist * 0.01))
+    return tuple(sorted(salida, key=lambda c: c.dist_m))
+
+
 def normalizar(t_s: float, valores: Mapping[str, object], campos: Mapping[str, object]) -> Medidas:
     """``valores``: por nombre canónico (``ciclo.v``). ``campos``: genérico → canónico."""
     propios: dict[str, object] = {}
     otros: dict[str, Valor] = {}
     for generico, canonico in campos.items():
         if generico.startswith("_") or not isinstance(canonico, str):
+            continue
+        if generico == "carteles":
+            propios[generico] = _carteles(valores.get(canonico))
             continue
         crudo = _limpio(valores.get(canonico))
         if crudo is None:

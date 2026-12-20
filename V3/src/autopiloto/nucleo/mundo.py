@@ -11,6 +11,9 @@ Junta las medidas y añade lo que necesita memoria o reglas del tren:
   solos (0005 I.5). Puede haber varios a la vez.
 - **ATC** (velocidad que permite la cabina): si el tren la excede y cuánto lleva así, si el tren
   tiene los campos ``atc_limite_ms`` y ``atc_exceso``.
+- **Carteles por delante** (R-16, 0013): la lista del HUD, puesta a la distancia de ahora con el
+  cartel siguiente del juego. El juego pierde a veces uno unos segundos (captura 20261220T163049Z:
+  8 s): se recuerda, descontando lo que avanza el tren, hasta ``RECUERDO_CARTEL_S``.
 - **Calidad**: qué falta de lo que usa el núcleo.
 - **Pausa**: con el juego en pausa el mod sigue leyendo, pero la física se congela (idéntica
   hasta el último decimal) y la hora del juego no avanza (sesiones de la M3A del 2026-12-06: cuatro
@@ -25,7 +28,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from autopiloto.config.capas import ConfigResuelta
-from autopiloto.nucleo.medidas import Medidas
+from autopiloto.nucleo.medidas import CartelVisto, Medidas
 from autopiloto.nucleo.tipos import Seguridad
 
 TAU_FILTRO_S = 0.5
@@ -46,6 +49,13 @@ V_PAUSA_MS = 0.05
 HORA_PAUSA_S = 1.5
 """La hora del juego (``hora``, al segundo) sin cambiar durante esto (reloj del mod), con la física
 quieta, es pausa. Sin pausa cambia cada segundo (con los ciclos de 0,1–0,3 s, cada ≤ 1,3 s)."""
+RECUERDO_CARTEL_S = 10.0
+"""INFERENCE (un solo caso medido, 8 s): más tiempo sería frenar por un cartel que ya no está en la
+ruta (cambio de vía)."""
+MISMO_CARTEL_M = 30.0
+"""Dos carteles de la misma velocidad a menos de esto son el mismo (la lista llega hasta 0,2 s
+tarde: unos 9 m a 100 mph). Más cerca que esto tampoco se recuerda: ya se está pasando."""
+MISMA_V_MS = 0.05
 TOLERANCIA_REGLA = 0.01
 TOLERANCIA_MANDO = 0.01
 
@@ -71,6 +81,8 @@ class Via:
     pendiente_pct: float | None
     senal_roja: bool | None
     dist_senal_m: float | None
+    carteles: tuple[CartelVisto, ...] = ()
+    """Los próximos cambios de límite, de cerca a lejos (incluye el siguiente)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,6 +211,8 @@ class MemoriaMundo:
     """Cuándo (reloj del mod) cambió la hora del juego por última vez."""
     exceso_s: float = 0.0
     """Cuánto lleva el tren por encima de lo que permite el ATC."""
+    carteles: tuple[tuple[CartelVisto, float], ...] = ()
+    """Cada cartel por delante y cuándo se vio en la lista por última vez."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -290,6 +304,30 @@ def ver_atc(m: Medidas, dt_s: float | None, exceso_previo_s: float) -> tuple[Atc
     return Atc(limite, exceso, s), s
 
 
+def seguir_carteles(
+    m: Medidas, dt_s: float | None, vistos: tuple[tuple[CartelVisto, float], ...]
+) -> tuple[tuple[CartelVisto, float], ...]:
+    """Los carteles por delante de este ciclo y cuándo se vieron (ver el docstring del módulo)."""
+    lista = m.carteles or ()
+    sig, dist = m.limite_siguiente_ms, m.dist_limite_m
+    if sig is not None and dist is not None:
+        # La lista se copió hace un momento; la distancia del cartel siguiente es de ahora.
+        mismo = next((c for c in lista if abs(c.v_ms - sig) < MISMA_V_MS), None)
+        if mismo is not None and abs(mismo.dist_m - dist) <= MISMO_CARTEL_M:
+            falta = dist - mismo.dist_m
+            lista = tuple(CartelVisto(c.v_ms, c.dist_m + falta) for c in lista)
+    avance = abs(m.velocidad_ms or 0.0) * max(dt_s or 0.0, 0.0)
+    ahora = [(c, m.t_s) for c in lista if c.dist_m > 0]
+    for c, t in vistos:
+        d = c.dist_m - avance
+        esta = any(
+            abs(n.v_ms - c.v_ms) < MISMA_V_MS and abs(n.dist_m - d) <= MISMO_CARTEL_M for n in lista
+        )
+        if not esta and d > MISMO_CARTEL_M and m.t_s - t <= RECUERDO_CARTEL_S:
+            ahora.append((CartelVisto(c.v_ms, d), t))
+    return tuple(sorted(ahora, key=lambda x: x[0].dist_m))
+
+
 def actualizar(
     m: Medidas, memoria: MemoriaMundo, perfil: PerfilMundo
 ) -> tuple[EstadoMundo, MemoriaMundo]:
@@ -301,6 +339,7 @@ def actualizar(
     decel = memoria.decel_ms2 if p.pausa else filtrar(memoria.decel_ms2, crudo, dt)
     parada, vista = seguir_parada(m, dt, memoria.parada, perfil.centro_a_cabeza_m)
     atc, exceso_s = ver_atc(m, dt, memoria.exceso_s)
+    carteles = seguir_carteles(m, dt, memoria.carteles)
     activos = frozenset(r.sistema for r in perfil.reglas if r.frena(m, perfil.fondo, perfil.neutro))
     faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))
     mundo = EstadoMundo(
@@ -313,6 +352,7 @@ def actualizar(
             m.pendiente_pct,
             m.senal_roja,
             m.dist_senal_m,
+            tuple(c for c, _ in carteles),
         ),
         parada=parada,
         seguridad=Seguridad(activos),
@@ -322,7 +362,7 @@ def actualizar(
         atc=atc,
     )
     recuerda = MemoriaMundo(
-        m.t_s, decel, vista, p.fisica, p.repetidos, p.hora, p.t_hora_s, exceso_s
+        m.t_s, decel, vista, p.fisica, p.repetidos, p.hora, p.t_hora_s, exceso_s, carteles
     )
     return mundo, recuerda
 

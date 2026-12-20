@@ -1,13 +1,13 @@
-"""El segundo cartel en el simulador (R-16): la política de prueba y la comparación."""
+"""El segundo cartel en el simulador (R-16): ADR 0013."""
 
 import pytest
 
 from autopiloto.config.carga import cargar
 from autopiloto.config.muescas import cargar_muescas
 from autopiloto.herramientas.segundo_cartel import (
-    con_segundo,
     escenario,
     main,
+    sin_lista,
     sobre_el_ultimo,
 )
 from autopiloto.montaje import montar
@@ -22,8 +22,8 @@ FISICA = FisicaSim.de_config(CONFIG)
 
 def test_con_los_carteles_muy_juntos_solo_llega_si_conoce_el_segundo() -> None:
     esc = escenario((60, 45, 20), 150.0, 0.0, 1.0)
-    hoy = simular(esc, PIEZAS, FISICA)
-    con = simular(esc, con_segundo(PIEZAS, esc, CONFIG), FISICA)
+    hoy = simular(sin_lista(esc), PIEZAS, FISICA)
+    con = simular(esc, PIEZAS, FISICA)
     assert sobre_el_ultimo(esc, hoy) > MPH_A_MS
     assert sobre_el_ultimo(esc, con) <= 0.0
     assert not con.excede
@@ -32,8 +32,8 @@ def test_con_los_carteles_muy_juntos_solo_llega_si_conoce_el_segundo() -> None:
 
 def test_con_los_carteles_lejos_da_igual() -> None:
     esc = escenario((60, 45, 20), 800.0, 0.0, 1.0)
-    hoy = simular(esc, PIEZAS, FISICA)
-    con = simular(esc, con_segundo(PIEZAS, esc, CONFIG), FISICA)
+    hoy = simular(sin_lista(esc), PIEZAS, FISICA)
+    con = simular(esc, PIEZAS, FISICA)
     assert sobre_el_ultimo(esc, hoy) <= 0.0
     assert con.muestras[-1].t_s == pytest.approx(hoy.muestras[-1].t_s, abs=1.0)
 

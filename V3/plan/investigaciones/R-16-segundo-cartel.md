@@ -1,7 +1,8 @@
 # R-16 — Segundo cartel y segundo semáforo
 
 **Estado:** ✅ **se leen** (3.ª prueba, lab `20261220a`, 2026-12-20): los ganchos dan la lista entera de carteles y
-semáforos. Falta llevarlo al puente y, con el sí del usuario, a las políticas.
+semáforos. Los carteles ya van en el puente y en V3 ([0013](../decisiones/0013-carteles-por-delante.md)), por probar en el
+juego. El segundo semáforo, todavía no.
 
 ## Por qué
 
@@ -144,7 +145,7 @@ barra, 45, 60 y 75.
 - FACT: las marcas (`SetSpeed`) llegan sin repetir, pero solo lo que cabe en la barra. Mejor la lista entera.
 - FACT: **la lista puede perder un cartel un rato.** Al pasar el 45 (06:40:11) desapareció el de 60 a ~900 m y volvió a
   los 8 s, ya a 699 m. El DriverAid hizo lo mismo: es del juego, no del gancho. UNKNOWN: por qué, y si pasa con uno
-  que baja. Al usarlo, recordar un cartel visto hasta pasarlo, o comprobar antes que no hace falta.
+  que baja. V3 lo recuerda 10 s (0013).
 - FACT: los semáforos llegan hasta ~7 km con su aspecto (10–11).
 - La captura no es más lenta que sin ganchos (10 ms de mediana, 11 antes); eso no mide lo que tarda el propio gancho.
 - Sin probar: carteles seguidos **que bajan** (aquí, 45 → 60 → 75), con el panel de ruta oculto y una sesión larga.

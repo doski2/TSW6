@@ -1,7 +1,8 @@
-"""Contrato 3.2 con el mod (adaptadores/mod/contrato.py) y sus fixtures compartidos con Lua (M1)."""
+"""Contrato 3.3 con el mod (adaptadores/mod/contrato.py) y sus fixtures compartidos con Lua (M1)."""
 
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -10,12 +11,14 @@ from autopiloto.adaptadores.mod.contrato import (
     ErrorDeContrato,
     Evento,
     Saludo,
+    config_para,
     es_lento,
     generacion_nueva,
     leer_mensaje,
     mayor,
     validar_mensaje,
 )
+from autopiloto.config.carga import cargar
 from autopiloto.config.errores import ErrorDeConfig
 from autopiloto.herramientas.fixtures_contrato import CARPETA, generados, texto
 
@@ -40,13 +43,13 @@ def test_los_fixtures_de_python_estan_al_dia() -> None:
 def test_saludo() -> None:
     s = leer_mensaje(_fx("saludo.json"))
     assert isinstance(s, Saludo)
-    assert (s.contrato, s.build, s.clase) == ("3.2", "20261205a", "RVM_NYH_MNR_M3a-A_C")
+    assert (s.contrato, s.build, s.clase) == ("3.3", "20261205a", "RVM_NYH_MNR_M3a-A_C")
     assert s.modos_escritura == ("entrada",) and s.max_campos == 200
     assert "HUD.Objetivo" in s.familias
 
 
 def test_saludo_de_otra_version_mayor_no_conduce() -> None:
-    with pytest.raises(ErrorDeContrato, match=r"contrato 4\.0 y V3 el 3\.2"):
+    with pytest.raises(ErrorDeContrato, match=r"contrato 4\.0 y V3 el 3\.3"):
         leer_mensaje({**_fx("saludo.json"), "contrato": "4.0"})
 
 
@@ -135,3 +138,15 @@ def test_generacion_nueva_en_milisegundos_y_siempre_sube() -> None:
     assert generacion_nueva(1796500000123, 1796500000.1234) == 1796500000124  # mismo milisegundo
     assert generacion_nueva(1796500000200, 1796500000.1234) == 1796500000201  # reloj hacia atrás
     assert generacion_nueva() > 1_700_000_000_000
+
+
+def test_a_un_mod_anterior_al_3_3_no_se_le_pide_la_barra_de_ruta() -> None:
+    """Con un nombre que no entiende rechazaría la config entera y V3 no conduciría."""
+    cfg = cargar("m3a_mnr")
+
+    def ruta(*familias: str) -> list[object]:
+        s = cast("list[dict[str, object]]", config_para(cfg, 1, familias=familias)["suscripcion"])
+        return [x["nombre"] for x in s if str(x["nombre"]).startswith("HUD.Ruta.")]
+
+    assert ruta("Function", "HUD.Objetivo") == []
+    assert ruta("Function", "HUD.Ruta") == ["HUD.Ruta.GanchoCarteles", "HUD.Ruta.Ganchos"]

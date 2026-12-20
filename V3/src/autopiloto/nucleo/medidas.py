@@ -22,6 +22,14 @@ type Valor = float | bool | str
 
 
 @dataclass(frozen=True, slots=True)
+class CartelVisto:
+    """Un cartel por delante: su límite y a qué distancia está."""
+
+    v_ms: float
+    dist_m: float
+
+
+@dataclass(frozen=True, slots=True)
 class Medidas:
     """Una muestra normalizada. Distancias en m, velocidades en m/s, aceleraciones en m/s²."""
 
@@ -41,6 +49,8 @@ class Medidas:
     limite_siguiente_ms: float | None = None
     dist_limite_m: float | None = None
     """Distancia al cartel siguiente."""
+    carteles: tuple[CartelVisto, ...] | None = None
+    """Los próximos cambios de límite, de cerca a lejos (R-16); ``None`` si no llegan."""
     aspecto_senal: int | None = None
     """``ASPECTO_PARADA`` = roja."""
     senal_roja: bool | None = None

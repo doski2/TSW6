@@ -1,12 +1,12 @@
--- R-16, vía 2 (build 20261220a): enganchar las funciones con las que el HUD pinta la barra de ruta y
--- copiar lo que reciben. Solo lee. Solo el lab: el puente no lleva este fichero.
+-- R-16: enganchar las funciones con las que el HUD pinta la barra de ruta y copiar lo que reciben.
+-- Solo lee. Lo usan el lab (los cuatro, durante la captura) y el puente (solo los que pide la config).
 --
---   panel:UpdateSpeedLimitInfo / UpdateNextSignalInfo  reciben la LISTA de próximos carteles / semáforos.
---       UNKNOWN: si UE4SS da bien un TArray& de un blueprint; por eso también:
+--   panel:UpdateSpeedLimitInfo / UpdateNextSignalInfo  reciben la LISTA de próximos carteles / semáforos
+--       (FACT, captura 20261220T163049Z: llega entera, de cerca a lejos, en m/s y cm).
 --   marca:SetSpeed / SetSignalColor                    una llamada por marca, con valores sueltos.
 --
--- Reglas: los ganchos solo están puestos durante la captura; la llamada copia números y no guarda
--- ningún objeto del juego (los parámetros dejan de valer al volver); todo en pcall.
+-- Reglas: solo se ponen los que hacen falta; la llamada copia números y no guarda ningún objeto del
+-- juego (los parámetros dejan de valer al volver); todo en pcall.
 local M = {}
 M.__index = M
 
@@ -41,9 +41,18 @@ local function de_lista(campos)
     end
 end
 
+-- El juego repite cada cartel de la misma velocidad (45, 45, 45…): solo interesan los cambios.
+local function solo_cambios(filas)
+    local out = {}
+    for _, f in ipairs(filas) do
+        if #out == 0 or out[#out].v_ms ~= f.v_ms then out[#out + 1] = f end
+    end
+    return out
+end
+
 M.GANCHOS = {
     { clase = "HUDRouteInfoPanelWidget_C", funcion = "UpdateSpeedLimitInfo", dato = "GanchoCarteles",
-      leer = function(ue, _, _, limites) return de_lista(CARTEL)(ue, limites) end },
+      leer = function(ue, _, _, limites) return solo_cambios(de_lista(CARTEL)(ue, limites)) end },
     { clase = "HUDRouteInfoPanelWidget_C", funcion = "UpdateNextSignalInfo", dato = "GanchoSemaforos",
       leer = function(ue, _, _, senales) return de_lista(SEMAFORO)(ue, senales) end },
     { clase = "HUDRouteInfoSpeedLimitWidget_C", funcion = "SetSpeed", dato = "GanchoMarcasCarteles",
@@ -58,12 +67,17 @@ M.GANCHOS = {
       end },
 }
 
+-- opts = { datos = { GanchoCarteles = true, … } (sin ella, todos), reintento_s }
 -- registrar / desregistrar: RegisterHook y UnregisterHook (en los tests, falsos).
-function M.nuevo(ue, registrar, desregistrar, reloj)
+function M.nuevo(ue, registrar, desregistrar, reloj, opts)
+    opts = opts or {}
     local self = setmetatable({ ue = ue, registrar = registrar, desregistrar = desregistrar, reloj = reloj,
-                                estados = {}, intento = nil }, M)
+                                estados = {}, intento = nil,
+                                reintento_s = opts.reintento_s or M.REINTENTO_S }, M)
     for _, g in ipairs(M.GANCHOS) do
-        self.estados[g.dato] = { gancho = g, llamadas = 0, errores = 0, filas = {} }
+        if not opts.datos or opts.datos[g.dato] then
+            self.estados[g.dato] = { gancho = g, llamadas = 0, errores = 0, s = 0, filas = {} }
+        end
     end
     return self
 end
@@ -84,6 +98,8 @@ function M:_llega(e, ...)
     local args = table.pack(...)
     for i = 1, args.n do args[i] = quitar_envoltura(args[i]) end
     local ok, filas = pcall(e.gancho.leer, self.ue, table.unpack(args, 1, args.n))
+    -- os.clock va de ms en ms: una llamada no se mide, pero la suma de muchas sí.
+    e.s = e.s + (self.reloj() - ahora)
     if not ok then
         e.errores, e.error = e.errores + 1, tostring(filas)
         return
@@ -98,11 +114,11 @@ end
 -- así que se reintenta (buscar es caro: como mucho cada REINTENTO_S).
 function M:poner()
     local ahora = self.reloj()
-    if self.intento and ahora - self.intento < M.REINTENTO_S then return end
+    if self.intento and ahora - self.intento < self.reintento_s then return end
     self.intento = ahora
     for _, g in ipairs(M.GANCHOS) do
         local e = self.estados[g.dato]
-        if not e.ruta then
+        if e and not e.ruta then
             local clase, err = self.ue.ruta_clase(g.clase)
             if not clase then
                 e.error = err
@@ -135,7 +151,8 @@ function M:leer(dato)
     if dato == "Ganchos" then
         local out = {}
         for clave, e in pairs(self.estados) do
-            out[clave] = { puesto = e.ruta or false, llamadas = e.llamadas, errores = e.errores, error = e.error }
+            out[clave] = { puesto = e.ruta or false, llamadas = e.llamadas, errores = e.errores, error = e.error,
+                           ms_total = math.floor(e.s * 1000 + 0.5) }
         end
         return out
     end

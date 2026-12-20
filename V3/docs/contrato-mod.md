@@ -1,4 +1,4 @@
-# Contrato con el mod (versión 3.2)
+# Contrato con el mod (versión 3.3)
 
 - **Estado:** **aprobado** por el usuario (2026-12-05), con C1–C5 como se recomendaban (§ 11). Fase 1,
   segundo documento; cierra el paso **M0** de la hoja de ruta del mod.
@@ -36,11 +36,14 @@ falla. Cómo está hecho el mod por dentro: [TSW6Bridge](../mods/TSW6Bridge/READ
 
 ## 2. Versiones
 
-- La versión del contrato es `MAYOR.MENOR`. Esta es la **3.2** (la 1 y la 2 son las de V2).
+- La versión del contrato es `MAYOR.MENOR`. Esta es la **3.3** (la 1 y la 2 son las de V2).
   **3.1** (2026-12-06, build `20261206m2d`): orden «suelto» (§ 7.1), probada en el juego.
   **3.2** (2026-12-06, build `20261206m2e`): `ciclo.orden.ejes.<eje>.antes` (§ 7.3,
   [0011](../plan/decisiones/0011-el-jugador-toma-la-palanca.md)), probada en el juego (sesiones 11 y
   12: detecta al jugador al coger la palanca).
+  **3.3** (2026-12-20, build `20261220m2g`): familia `HUD.Ruta` con los próximos carteles
+  (§ 6.1, [0013](../plan/decisiones/0013-carteles-por-delante.md)), **por probar en el juego**. A un mod anterior,
+  Python no se la pide y conduce solo con el cartel siguiente.
 - **MENOR** sube al añadir algo opcional (un campo en un mensaje, un modo de escritura nuevo). Quien
   lee ignora las claves que no conoce.
 - **MAYOR** sube al cambiar o quitar algo. Python **se niega a conducir** si la versión MAYOR del mod
@@ -87,14 +90,14 @@ Cuando el jugador ya tiene tren (después de `InitGameState` y con el actor vál
 ```json
 {
   "tipo": "saludo",
-  "contrato": "3.2",
-  "build": "20261208m2f",
+  "contrato": "3.3",
+  "build": "20261220m2g",
   "ue4ss": "4.0.0",
   "sesion": "20261205T091138Z",
   "clase": "RVM_NYH_MNR_M3a-A_C",
   "hora_utc": "2026-12-05T09:13:57Z",
   "capacidades": {
-    "familias": ["Simulation", "Property", "Function", "DriverAid", "HUD.Objetivo", "Carga", "Tren", "Clima", "Juego"],
+    "familias": ["Simulation", "Property", "Function", "DriverAid", "HUD.Objetivo", "HUD.Ruta", "Carga", "Tren", "Clima", "Juego"],
     "modos_escritura": ["entrada"],
     "max_campos": 200
   }
@@ -145,7 +148,7 @@ Python la escribe al recibir el `saludo`, con los datos del tren y de la configu
 ```json
 {
   "tipo": "config",
-  "contrato": "3.2",
+  "contrato": "3.3",
   "generacion": 1,
   "periodo_ms": 100,
   "lento_cada": 10,
@@ -216,6 +219,14 @@ captura `092942`):
     repite.
 - `orden`: cómo va la última orden recibida (§ 7.3).
 - `latido`: el último `latido` de Python que ha visto el mod y hace cuánto (H.7).
+
+### 6.1 Próximos carteles (3.3)
+
+`HUD.Ruta.GanchoCarteles` es la única lista de `v`: `[{"v_ms": 20.1168, "dist": 48032.4, "tipo": 0}, …]`, de cerca a lejos,
+`dist` en **cm**. El mod la copia con un gancho (`RegisterHook`) en la función del HUD que pinta la barra de ruta, una vez
+cada 100 ms, y quita los carteles repetidos de la misma velocidad (R-16). Solo pone los ganchos que pide la config y los
+quita al cambiar de partida o de cabina. Sin datos en 1 s (HUD oculto, gancho apagado), va a `fallos` como `ausente`.
+`HUD.Ruta.Ganchos` (1 Hz) es su diagnóstico: si está puesto, llamadas, errores y `ms_total`, lo que ha costado.
 
 ## 7. `orden` (Python → `orden.json`)
 

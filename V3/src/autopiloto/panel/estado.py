@@ -1,6 +1,7 @@
 """Lo que enseña el panel (0007 § Enmienda): una foto del agente, solo de lectura.
 
-Versión ``VERSION`` (2: todo en una pantalla, sesión 19). La 1 está en la etiqueta git ``panel-v1``.
+Versión ``VERSION`` (2: todo en una pantalla, sesión 19; 3: los carteles de detrás, 0013).
+La 1 está en la etiqueta git ``panel-v1``.
 
 El hilo del agente la actualiza en cada ciclo (``ciclo``); el del servidor la lee (``foto``). Las
 dos cosas pasan con el candado puesto y la foto sale copiada y lista para JSON: el servidor no toca
@@ -35,7 +36,7 @@ from autopiloto.config.capas import ConfigResuelta
 from autopiloto.nucleo.tipos import Evaluado, Modo
 from autopiloto.nucleo.traza import Traza, a_json
 
-VERSION = "2"
+VERSION = "3"
 """La del panel (página y foto). Cambiarla al cambiar lo que se enseña."""
 MAX_PUNTOS = 3000
 """Unos 5 minutos de frenada a 10 Hz."""
@@ -302,6 +303,15 @@ def _avisos(t: Traza) -> list[dict[str, str]]:
     return salida
 
 
+def _detras(t: Traza) -> list[dict[str, float]]:
+    """Los carteles detrás del siguiente, de cerca a lejos (suban o bajen)."""
+    dist = t.mundo.via.dist_limite_m
+    if dist is None:
+        return []
+    detras = [c for c in t.mundo.via.carteles if c.dist_m > dist + 1.0]
+    return [{"v_ms": c.v_ms, "dist_m": c.dist_m} for c in detras]
+
+
 def _ahora(
     t: Traza, ms: float | None, latido_edad_s: float | None, p: PerfilPanel
 ) -> dict[str, object]:
@@ -337,10 +347,12 @@ def _ahora(
         else {
             "politica": g.objetivo.politica,
             "v_obj_ms": g.objetivo.v_obj_ms,
+            "limite_ms": g.objetivo.v_obj_ms + g.objetivo.holgura_ms,
             "distancia_m": g.objetivo.distancia_m,
             "motivo": g.objetivo.motivo,
             "a_nec_ms2": g.a_nec_ms2,
         },
+        "carteles_detras": _detras(t),
         "falta_frenar_m": falta_para_frenar(m.tren.v_ms, g, p),
         "seguridades": {
             "atc": atc,
