@@ -1,7 +1,13 @@
 {
 	"folders": [
 		{
+			"name": "TSW6",
 			"path": "."
+		},
+		{
+			// V3 aparte: el editor la revisa con su Python (V3/.venv) y su pyproject.toml, como GitHub.
+			"name": "V3",
+			"path": "V3"
 		}
 	],
 	"settings": {
