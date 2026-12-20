@@ -14,7 +14,7 @@ from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
 from autopiloto.agente.parar import Peticion
 from autopiloto.config.carga import cargar
 from autopiloto.config.muescas import Muescas, cargar_muescas
-from autopiloto.herramientas.medir_tren import conducir, conductor_de, main, previas
+from autopiloto.herramientas.medir_tren import conducir, conductor_de, main, previas, siguiente
 from autopiloto.medir.conductor import Conductor, Fase, Tramo, Visto, cabe
 from autopiloto.medir.juego_sim import LARGO_M, JuegoSim
 from autopiloto.medir.numeros import Medicion, Viaje, medir, misma_formacion
@@ -508,3 +508,11 @@ def test_el_registro_es_solo_suyo(tmp_path: Path) -> None:
     r = abrir_registro(tmp_path, tren_de("m3a_mnr"), m.saludo)
     r.cerrar()
     assert previas(tmp_path) == []  # sin puntos no cuenta
+
+
+def test_al_acabar_dice_el_paso_siguiente() -> None:
+    assert "otra vez" in siguiente("m3a_mnr", True)
+    hecho = siguiente("m3a_mnr", False)
+    assert (
+        "trenes/m3a_mnr/fisica.json" in hecho and "Probar_Tren.bat" in hecho and "--todo" in hecho
+    )

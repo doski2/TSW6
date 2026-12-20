@@ -75,6 +75,19 @@ def conductor_de(
     return Conductor(p, pruebas, sabido, v_max_ms, metros)
 
 
+def siguiente(tren: str, faltan: bool) -> str:
+    """El paso siguiente: medir → decidir la ficha → probar (0016) → iniciar_v3."""
+    if faltan:
+        return "Siguiente: ábrelo otra vez y sigue con las que faltan."
+    return (
+        "Siguiente: decide qué números van a la ficha "
+        f"(trenes/{tren}/fisica.json y formaciones.json; no se cambian solos)\n"
+        "y después prueba V3 con ellos en una ruta con andenes: Probar_Tren.bat.\n"
+        "Para repetir las pruebas, o hacer las de seguridad (F8, mover la palanca, cerrar\n"
+        "esta ventana): --todo"
+    )
+
+
 def lista(pruebas: Sequence[Prueba]) -> str:
     return "\n".join(f"  - {p.texto()}" for p in pruebas) or "  nada: ya está todo"
 
@@ -107,7 +120,7 @@ def conducir(
     salida = numeros(tren, [*viajes, *([este] if este is not None and este.puntos else [])])
     ruta = carpeta / f"{registro.nombre}_medidas.md"
     ruta.write_text(salida + "\n", encoding="utf-8", newline="\n")
-    medidor.contar(f"\n{salida}")
+    medidor.contar(f"\n{salida}\n\n{siguiente(tren.id, bool(conductor.pruebas))}")
     return ruta
 
 
@@ -169,7 +182,7 @@ def en_el_juego(a: argparse.Namespace, v_max_ms: float) -> None:
     conductor = conductor_de(tren, viajes, v_max_ms, km * 1000, a.todo)
     print(f"\nTren: {tren.cfg.valor('tren.nombre')}. Por medir:\n{lista(conductor.pruebas)}")
     if not conductor.pruebas:
-        print(f"\n{numeros(tren, viajes)}\n\nPara repetirlo todo: --todo")
+        print(f"\n{numeros(tren, viajes)}\n\n{siguiente(tren.id, False)}")
         return
     print(
         "\nCuando pite, pulsa el Acknowledge o el hombre muerto: si no, el tren frena solo.\n"

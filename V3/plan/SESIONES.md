@@ -31,6 +31,8 @@ pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr`.
   En los andenes espera a que cierres las puertas. Logs en `logs/probar/`, con el formato del agente: el replay sale igual.
 - **La lista** (`herramientas.casos`, 0,3 s con los 27 logs): 13 casos, de todos los logs. Hoy, 5 bien; el «corregir» del ATC, 2 mal
   (2026-12-08: de 45 a 30 mph en 8 s no daba ni con el máximo); faltan bajada > 1 %, lluvia o nieve, el rojo y las tres de seguridad.
+- **En el juego** (`medir/20261220T211209Z`, 8 coches, 476 t): la de 0,64 rápida, bien (desde 57 mph): **las 15 de medir, hechas**. 0,64 frena
+  0,27 m/s² (la ficha de 8 coches da 0,31: V3 lo corrige frenando). Siguen sin hacer F8, mover la palanca y el vigilante.
 - Simulador: 10 km con dos carteles seguidos, ATC, un rojo y un andén, sin pasarse nunca; con V3 sin frenar, salta la red. 9 tests.
 - **Editor:** los avisos rojos de `basedpyright` en `medir/` y `casos.py` son del editor (mira V3 con el Python 3.11 de la carpeta de arriba);
   la revisión de verdad (`pyright -p pyproject.toml`, la de GitHub) da 0.
