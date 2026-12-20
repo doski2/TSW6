@@ -9,6 +9,29 @@ Hoy V3 solo ve el **próximo** cartel (`DriverAid.Data.NextSpeedLimit`). Con 60 
 hasta pasar el 45, y puede no llegar (al usuario le pasa en la 323). Con el segundo cartel, el árbitro
 elegiría solo el que más freno pide (sesión 19). El panel 2 ya tiene un hueco para él.
 
+## Cuánto mejoraría (simulador, 2026-12-20)
+
+`python -m autopiloto.herramientas.segundo_cartel [--mph 60 45 20]`: el V3 de hoy frente a una política de prueba que
+también ve los carteles de detrás (hasta 1500 m, como la barra del HUD). 9 casos por separación: pendiente
+−1,5 / 0 / +1,5 % y un tren que frena 0,85 / 1 / 1,15 de lo medido. El conductor acelera siempre que V3 no frena.
+Casos que cruzan el **último** cartel a más de 1 mph por encima, y el peor:
+
+| Entre los dos carteles | 60→45→20, hoy | 70→60→45, hoy | 90→75→25, hoy | Con el segundo (las tres) |
+| --- | --- | --- | --- | --- |
+| 150 m | 8 de 9 (+14,2 mph) | 9 de 9 (+6,8) | 9 de 9 (+44,5) | 0 de 9 |
+| 200 m | 3 de 9 (+8,8) | 3 de 9 (+3,5) | 9 de 9 (+42,0) | 0 de 9 |
+| 250 m | 1 de 9 (+2,7) | 0 de 9 | 9 de 9 (+39,3) | 0 de 9 |
+| 300–400 m | 0 de 9 | 0 de 9 | 9 de 9 (+36,5 a +30,6) | 0 de 9 |
+| 500 m | 0 de 9 | 0 de 9 | 7 de 9 (+24,0) | 0 de 9 |
+| 600 m | 0 de 9 | 0 de 9 | 3 de 9 (+16,5) | 0 de 9 |
+| 800 m | 0 de 9 | 0 de 9 | 0 de 9 | 0 de 9 |
+
+- Con el segundo cartel, ninguna `emergencia`, y la deceleración máxima es 0,64 m/s² (0,77 en 90→75→25); hoy llega a 1,20.
+- Cuesta tiempo solo cuando hace falta: en 60→45→20, de 14 s (a 150 m) a 0 s (a 800 m).
+- No hace falta tocar el árbitro: basta un objetivo más por cartel (confirma la INFERENCE de la sesión 19).
+- Límites: distancias exactas y solo simulador. V3 no ha cambiado: falta leer el dato en el juego y el sí del
+  usuario, porque toca los carteles.
+
 ## Lo que se sabía
 
 - FACT (R-14, UE4SS v3, 2026-11-13): `GetDriverAidData` rellena los campos sueltos, pero sus listas

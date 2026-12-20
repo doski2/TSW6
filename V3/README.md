@@ -12,6 +12,9 @@ No importar nada de `V2/` ni de `tsw6/` desde el código de V3.
 Documentos de la arquitectura: [docs/estructura.md](docs/estructura.md),
 [docs/contrato-mod.md](docs/contrato-mod.md), [docs/arquitectura.md](docs/arquitectura.md).
 
+Comparación con el proyecto hermano, Nexus V5 (Train Simulator Classic): cómo frena cada uno, resultados e ideas
+para compartir. Está en su repo: `C:\Users\doski\Dastsc\V5\docs\comparacion-tsw6.md`.
+
 ## Desarrollo
 
 Entorno propio en `V3\.venv` (fuera de git). Desde `V3\`:
