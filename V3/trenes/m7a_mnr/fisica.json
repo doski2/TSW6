@@ -1,18 +1,19 @@
 {
   "esquema": "tsw6-fisica/1",
-  "_doc": "FICHA PROVISIONAL (2026-12-21): NADA MEDIDO. Solo para que Medir_Tren.bat pueda empezar; él dice los números de verdad y se pasan aquí a mano (T2 de tren-nuevo.md). Las deceleraciones son las de la M3A repartidas por la zona de freno de la M7A (0,4 mínimo a 0,1 máximo); los tiempos, los de la M3A.",
+  "_doc": "Física de la M7A medida con Medir_Tren.bat (0015): sesión 20261221T212914Z, 10 coches, 581 t, seco, 12 pruebas buenas (logs/medir/20261221T212914Z_medidas.md). Números aceptados por el usuario el 2026-12-21. Falta: repetir la de 0,1 y la suelta, pendiente marcada, lluvia y nieve.",
   "curva_freno": {
     "continua": true,
     "neutro": 0.5,
-    "puntos": [[0.4, 0.33], [0.3, 0.55], [0.2, 0.75], [0.1, 0.91]],
-    "_puntos": "SUPUESTOS: [posición de MasterController, deceleración en m/s²]. 0,4 = freno mínimo y 0,1 = máximo de servicio (ValueMap del catálogo); entre medias la palanca es continua",
-    "refuerzo_baja_v": { "v_ms": 4, "factor": 1.0, "_doc": "SIN MEDIR: sin refuerzo hasta que Medir_Tren lo diga (en la M3A, 1,15)" }
+    "puntos": [[0.4, 0.36], [0.3, 0.84], [0.2, 1.31], [0.1, 1.8]],
+    "_puntos": "[posición de MasterController, deceleración en m/s² en marcha]; se interpola. 0,4 = freno mínimo y 0,1 = máximo de servicio (ValueMap del catálogo). 2 frenadas cada una salvo 0,1 (1): repetirla. Frena el doble que la M3A",
+    "refuerzo_baja_v": { "v_ms": 4, "factor": 0.82, "_doc": "por debajo de 8 mph frena menos (0,1: 1,80 → 1,26); en la M3A es al revés (1,15)" }
   },
-  "deriva": { "c0_ms2": 0.0148, "c2_s2_m": 0.000029, "k_pendiente_ms2": 9.8, "largo_media_m": 260, "_doc": "SIN MEDIR: la de la M3A (Medir_Tren la mide)" },
-  "tiempo_muerto_s": 0.55,
-  "tau_s": 0.9,
-  "_tiempos": "SIN MEDIR: los de la M3A",
-  "soltar": { "tiempo_muerto_s": 0.1, "tau_s": 1.5, "_doc": "SIN MEDIR: los de la M3A" },
-  "decel_max_servicio_ms2": 0.91,
-  "_decel_max": "SIN MEDIR: el de la M3A (techo anti-ACSES de 0006)"
+  "deriva": { "c0_ms2": 0.0071, "c2_s2_m": 0.000026, "k_pendiente_ms2": 9.9, "largo_media_m": 260, "_doc": "medida el 2026-12-21 (error 0,018 m/s²); 260 m = 10 coches" },
+  "tiempo_muerto_s": 0.04,
+  "tau_s": 0.44,
+  "_tiempos": "apretar, 8 veces: entra casi al instante (la M3A, 0,55 y 0,9)",
+  "soltar": { "tiempo_muerto_s": 0.33, "tau_s": 0.25, "_doc": "una sola medida: confirmar" },
+  "decel_max_servicio_ms2": 1.26,
+  "_decel_max": "techo elegido por el usuario (2026-12-21): lo que da 0,1 casi parado, vale a cualquier velocidad; en marcha da 1,80 con una sola frenada. Subirlo si al repetir la de 0,1 sale igual",
+  "decel_confort_juego_ms2": 0.447
 }

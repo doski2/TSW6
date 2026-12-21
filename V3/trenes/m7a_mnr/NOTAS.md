@@ -6,8 +6,9 @@ tsw-controller-app. **Nada medido en el juego.**
 
 **Ficha provisional (2026-12-21):** `tren.json`, `fisica.json`, `campos.json`, `formaciones.json` (10 coches) y la línea
 en `indice.txt`, para medir con `Medir_Tren.bat`. Solo la palanca está medida (catálogo); el resto es de la M3A o
-supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 pruebas. **No conducir con
-`iniciar_v3.bat`** hasta pasar los números medidos a `fisica.json`.
+supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 pruebas. El freno, medido el
+2026-12-21 (`logs/medir/20261221T212914Z`) y pasado a `fisica.json` con techo 1,26 (usuario). Siguiente:
+`Probar_Tren.bat` en una ruta con andenes, antes que `iniciar_v3.bat`.
 
 ## Mando
 
@@ -29,7 +30,10 @@ supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 p
 
 - FACT (SDK): `BrakeCylinder_1`, interruptor `SnowBrake` (palanca; en la M3A, botón), `WheelSlip_Fuse` y
   `Axle_1_1.IsSlipping`: hay algo contra el patinaje que la M3A no muestra.
-- UNKNOWN: toda la física (T2). No copiar la de la M3A: tracción de alterna.
+- FACT (Medir_Tren, 2026-12-21, 10 coches, 581 t, seco): frena el doble que la M3A: 0,4 → 0,36, 0,3 → 0,84,
+  0,2 → 1,31, 0,1 → 1,80 m/s² (0,1 con una sola frenada). Por debajo de 8 mph frena menos (×0,82). El freno
+  entra casi al instante (0,04 s, tau 0,44 s). Tracción hasta 1,5 m/s² a poca velocidad.
+- Techo `decel_max_servicio_ms2` 1,26 (usuario): lo de 0,1 casi parado, hasta repetir la de 0,1.
 
 ## Paradas
 
