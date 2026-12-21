@@ -7,20 +7,40 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 30, 2026-12-21)
+## Empezar por aquí (al cerrar la sesión 31, 2026-12-21)
 
-**Estado del juego:** puente `20261220m2h` instalado: vale para V3, `Medir_Tren.bat` y `Probar_Tren.bat`. La lista de lo comprobado y lo
-pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr`.
+**Estado del juego:** puente `20261220m2h` instalado: vale para V3, `Medir_Tren.bat` y `Probar_Tren.bat`, con la M3A y la M7A. La lista
+de lo comprobado y lo pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr` (o `m7a_mnr`).
 
-1. **Con juego, el patinaje** (sesión 30): con nieve, V3 frenando por el ATC o un andén. Mirar en el log los eventos `patina`: V3 tiene
-   que seguir frenando (palanca a 0,64) mientras la caja va rápida, no soltar.
-2. **Decidir (usuario):** la regla para la parada del final de línea que V3 no vio (sesión 30: `MoveToBP` sin la marca de parar, y al
-   llegar «DESCARGAR VIAJEROS»; p. ej. «al final de línea, parar siempre en el punto») y los números de nieve para la ficha (con
-   adherencia de 0,01 el tren no frena lo que planea V3; Claude los propone con los logs, decide el usuario).
-   Sin juego: el panel enseña el cartel falso de 45 a 203 m al empezar parado (el núcleo lo descarta al ver que no se mueve).
-3. Con juego, la seguridad de la tracción (F8, mover la palanca, el vigilante) con `Medir_Tren.bat --todo --vmax 30`.
-4. Con `iniciar_v3.bat`, lo de la sesión 26 (panel a pantalla completa, rojos en «Lo que viene», ocultar el HUD).
-5. El semáforo en rojo (sesión 27): primero medir desde dónde cuenta el juego, sin encenderlo.
+1. **Con juego, M7A:** `Probar_Tren.bat` con más de 10 km (se escriben al empezar, o `--km 40`), mirando los carteles que bajan con el
+   tren rápido (de 65 a 60): con la tracción repartida, Probar tiene que levantar el pie antes y V3 no pasarse (sesión 31).
+2. **Con juego, M7A:** `Medir_Tren.bat --todo` para repetir la frenada a 0,1 (una sola) y la suelta; si 0,1 vuelve a dar 1,80, subir el
+   techo de 1,26 (decide el usuario). Con 8 coches no hay formación en `formaciones.json`: medirla y añadirla.
+3. **Debatir (usuario), núcleo:** si el jugador va a tope con `iniciar_v3`, V3 no cuenta lo que tarda en pasar de tracción a freno
+   (en la M7A, ~1 s de palanca y el motor empujando: sesión 31). Antes de tocar código.
+4. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
+   (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (sesión 27).
+
+---
+
+## 2026-12-21 (31) — La M7A: ficha, medida y primeras pruebas con V3 (con juego)
+
+**Hecho** (usuario: sí a cada paso):
+
+- **Catálogo** de la M7A con el puente (sin lab): `MasterController` 0 emergencia (único bloqueo), 0,1–0,4 freno continuo (máximo a
+  mínimo), 0,5 neutro, 0,6–1 tracción continua. Sin bloqueos entre freno y neutro (la M3A, en 0,64 y 0,85). `SnowBrake` es palanca.
+  `muescas.json`; el catálogo de la M3A guardado antes en `investigacion/20261220T231900Z_puente/`.
+- **Ficha provisional** (`f123403`): `tren.json`, `fisica.json`, `campos.json` (ATC `BP_NYH_MNR_M7A_ACSES_ATC_V5`, responde), 10 coches,
+  y la línea en `indice.txt`.
+- **Medida** (`medir/20261221T212914Z`, 10 coches, 581 t, 12 pruebas): frena el doble que la M3A (0,1 → 1,80 m/s², 0,4 → 0,36), menos
+  casi parado (×0,82), el freno entra casi al instante (0,04 s, tau 0,44). Pasado a `fisica.json` con **techo 1,26** (usuario) y el
+  confort del juego, 0,447 (`9c67002`).
+- **Probar** (8 coches, 461 t, 23:03–23:44): el primer intento no arrancó (palanca en 1,0 sin freno y el motor a 0; ningún campo lo
+  explica: ahora se registran inversor, llave, hombre muerto y cortes de tracción). Después, 2 andenes a 0,6 y 0,7 m, carteles que
+  bajan, el ATC a 30 mph y un patinazo con nieve en el que V3 aflojó sin soltar (el arreglo de la sesión 30, probado). A las 23:28
+  saltó la red: Probar aceleraba a tope hasta 61,7 mph con un 60 a 96 m y llegó a 62,8 mph mientras V3 ya frenaba.
+- **Tracción repartida** (`8ac130e`, `medir/palanca.py`): una zona continua de tracción da 0,73, 0,87 y 1,0 (antes solo el tope, y el
+  «suave» de Probar también era a tope). La M3A no cambia. 1 test.
 
 ---
 
