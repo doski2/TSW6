@@ -1,0 +1,18 @@
+{
+  "esquema": "tsw6-fisica/1",
+  "_doc": "FICHA PROVISIONAL (2026-12-21): NADA MEDIDO. Solo para que Medir_Tren.bat pueda empezar; él dice los números de verdad y se pasan aquí a mano (T2 de tren-nuevo.md). Las deceleraciones son las de la M3A repartidas por la zona de freno de la M7A (0,4 mínimo a 0,1 máximo); los tiempos, los de la M3A.",
+  "curva_freno": {
+    "continua": true,
+    "neutro": 0.5,
+    "puntos": [[0.4, 0.33], [0.3, 0.55], [0.2, 0.75], [0.1, 0.91]],
+    "_puntos": "SUPUESTOS: [posición de MasterController, deceleración en m/s²]. 0,4 = freno mínimo y 0,1 = máximo de servicio (ValueMap del catálogo); entre medias la palanca es continua",
+    "refuerzo_baja_v": { "v_ms": 4, "factor": 1.0, "_doc": "SIN MEDIR: sin refuerzo hasta que Medir_Tren lo diga (en la M3A, 1,15)" }
+  },
+  "deriva": { "c0_ms2": 0.0148, "c2_s2_m": 0.000029, "k_pendiente_ms2": 9.8, "largo_media_m": 260, "_doc": "SIN MEDIR: la de la M3A (Medir_Tren la mide)" },
+  "tiempo_muerto_s": 0.55,
+  "tau_s": 0.9,
+  "_tiempos": "SIN MEDIR: los de la M3A",
+  "soltar": { "tiempo_muerto_s": 0.1, "tau_s": 1.5, "_doc": "SIN MEDIR: los de la M3A" },
+  "decel_max_servicio_ms2": 0.91,
+  "_decel_max": "SIN MEDIR: el de la M3A (techo anti-ACSES de 0006)"
+}

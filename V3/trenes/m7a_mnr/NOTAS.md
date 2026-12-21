@@ -1,15 +1,29 @@
 # M7A (Metro-North, `RVM_NYH_MNR_M7a-A_C` / `-B_C`)
 
-Fase T0 de [tren-nuevo.md](../../docs/tren-nuevo.md), sin juego (2026-12-08). Aún no está en `indice.txt`: V3 no
-la conduce. Fuentes: cabeceras del SDK (`cxxheaders-20261113-m3a`) y el perfil `m7` de
+Fase T0 de [tren-nuevo.md](../../docs/tren-nuevo.md), sin juego (2026-12-08). Desde el 2026-12-21 está en `indice.txt` con ficha provisional; V3 aún no
+debe conducirla. Fuentes: cabeceras del SDK (`cxxheaders-20261113-m3a`) y el perfil `m7` de
 tsw-controller-app. **Nada medido en el juego.**
+
+**Ficha provisional (2026-12-21):** `tren.json`, `fisica.json`, `campos.json`, `formaciones.json` (10 coches) y la línea
+en `indice.txt`, para medir con `Medir_Tren.bat`. Solo la palanca está medida (catálogo); el resto es de la M3A o
+supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 pruebas. **No conducir con
+`iniciar_v3.bat`** hasta pasar los números medidos a `fisica.json`.
 
 ## Mando
 
 - FACT (SDK): palanca `MasterController`, del mismo tipo que la M3A (`IrregularLeverComponent`).
 - INFERENCE (perfil `m7`): de 0,1 a 1, con posiciones en 0,1, 0,4, 0,5, 0,6 y 1 y tramos continuos entre 0,1 y
   0,4 (¿freno?) y entre 0,6 y 1 (¿tracción?); 0,5, ¿neutro? Si es así, vale la familia `curva`.
-- UNKNOWN: muescas con bloqueo. Salen del catálogo (T1).
+- FACT (catálogo del puente `20261220m2h`, 2026-12-21, `investigacion/20261221T210955Z_puente/`; `muescas.json`):
+  `MasterController`, `ValueMap` entrada → salida: 0 → −2 (**emergencia**, única muesca con bloqueo), 0,1 → −1
+  (**freno máximo**) lineal hasta 0,4 → −0,05 (**freno mínimo**), 0,5 → 0 (**neutro**), 0,6 → 0,05 lineal hasta 1 → 1
+  (**tracción**). Se confirma lo que suponía el perfil `m7`. Tracción y freno en la misma palanca, como la M3A
+  (V3 no la toca en `libre`, 0010).
+- FACT: a diferencia de la M3A (bloqueos en 0,64 y 0,85, ADR 0009), entre freno y neutro no hay bloqueo: no hace
+  falta reaplicar la orden para cruzar.
+- INFERENCE: en `tren.json`, `freno.neutro` 0,5 y `fondo` 0,1; el freno mínimo, 0,4. Falta verlo moviendo la palanca.
+- FACT: `SnowBrake` es una palanca (`SimpleLeverComponent`); en la M3A es un botón. Hay `EmergencyBrakeHandle_L/_R`
+  y `ParkingBrakeLever`.
 
 ## Freno
 

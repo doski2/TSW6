@@ -1,0 +1,82 @@
+{
+  "esquema": "tsw6-muescas/1",
+  "_doc": "Generado con autopiloto.herramientas.muescas: no se edita a mano (ADR 0009).",
+  "fuente": "investigacion/20261221T210955Z_puente/catalogo.json",
+  "mandos": {
+    "Acknowledge": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.5, "max": 0.5, "bloqueo": false }
+      ]
+    },
+    "DoorPanelKeySwitch_L": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "DoorPanelKeySwitch_R": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "Headlights/AuxLights": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "MasterController": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": true },
+        { "min": 0.1, "max": 0.4, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 0.6, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "Radio_ChannelChanger": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.25, "max": 0.25, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 0.75, "max": 0.75, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "Reverser": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.333, "max": 0.333, "bloqueo": false },
+        { "min": 0.666, "max": 0.666, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "UncouplingKeySwitch": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false }
+      ]
+    },
+    "Wiper": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.2, "max": 0.2, "bloqueo": false },
+        { "min": 0.4, "max": 0.4, "bloqueo": false },
+        { "min": 0.6, "max": 0.6, "bloqueo": false },
+        { "min": 0.8, "max": 0.8, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    }
+  }
+}

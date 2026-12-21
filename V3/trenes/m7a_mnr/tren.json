@@ -1,0 +1,34 @@
+{
+  "esquema": "tsw6-tren/1",
+  "id": "m7a_mnr",
+  "nombre": "M7A (Metro-North)",
+  "_doc": "FICHA PROVISIONAL (2026-12-21, T1 de tren-nuevo.md): para medir con Medir_Tren.bat. La palanca sale del catálogo del puente; lo demás, de la M3A (mismo ACSES) o supuesto. No conducir con iniciar_v3.bat hasta medir el freno (T2).",
+  "clase_ue": "RVM_NYH_MNR_M7a",
+  "familias": { "mando": "curva", "servicio": "cercanias" },
+  "mandos": {
+    "freno": { "control": "MasterController", "modo": "entrada", "neutro": 0.5, "fondo": 0.1 },
+    "_freno": "ValueMap del catálogo (2026-12-21): 0 emergencia (bloqueo), 0,1 freno máximo (salida −1) a 0,4 mínimo (−0,05), 0,5 neutro, 0,6–1 tracción. Neutro y fondo deben coincidir con fisica.json"
+  },
+  "seguridad": [
+    {
+      "sistema": "ATC/ACSES",
+      "detectar": { "campo": "cabina_frena", "igual": true },
+      "_doc": "0012, como la M3A: el ATC de la M7A hereda de la misma clase (UACSES_ATC_Service_V5_C). Sin respaldo: la M7A no tiene BrakePos (no hay Braking Computer en Simulation). Sin probar en el juego"
+    }
+  ],
+  "atc": {
+    "plazo_s": 8.0,
+    "bajar_ms": 0.894,
+    "_doc": "SIN MEDIR: copiado de la M3A (mismo sistema ATC). Confirmar con un aviso del ATC en la M7A"
+  },
+  "parada": {
+    "centro_a_cabeza_m": 13.0,
+    "_doc": "SIN MEDIR: la mitad del primer coche (25,5 m en el catálogo; la M3A da 12,75 con 25,5). Confirmar con dist_parada_m − dist_parada_cabeza_m cerca de una parada"
+  },
+  "senal": {
+    "sin_medir_m": 13.0,
+    "_doc": "0014, como la M3A: no se sabe desde dónde mide el juego la distancia al semáforo"
+  },
+  "puertas": { "lado": { "1": "izquierda", "2": "derecha" } },
+  "_puertas": "SIN MEDIR: como la M3A"
+}
