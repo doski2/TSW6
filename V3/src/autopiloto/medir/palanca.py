@@ -77,8 +77,15 @@ def palanca_de(cfg: ConfigResuelta, muescas: Mapping[str, Muescas]) -> Palanca:
     for x in sorted(frenos | {fondo}, key=lambda x: -abs(x - neutro)):
         if not sueltos or abs(x - sueltos[-1]) >= CASI_IGUAL:
             sueltos.append(x)
+    # Una zona continua de tracción (M7A: 0,6–1) da varias posiciones, como la de freno: si no, la
+    # única sería el tope, y al acercarse al límite no habría con qué ir suave.
     tracciones = sorted(
-        {z.maximo for z in m.lista if (z.maximo - neutro) * lado < -1e-3},
+        {
+            round(z.minimo + (z.maximo - z.minimo) * p, 2) if z.es_zona else z.maximo
+            for z in m.lista
+            if (z.maximo - neutro) * lado < -1e-3
+            for p in (PARTES[1:] if z.es_zona else (1.0,))
+        },
         key=lambda x: abs(x - neutro),
     )
     if not tracciones:

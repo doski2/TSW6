@@ -107,6 +107,14 @@ def test_palanca_sin_fisica_reparte_la_zona(monkeypatch: pytest.MonkeyPatch) -> 
     assert palanca_de(CFG, MUESCAS).frenos == (0.27, 0.39, 0.51, 0.63)
 
 
+def test_la_zona_continua_de_traccion_da_varias_posiciones() -> None:
+    """M7A: tracción continua de 0,6 a 1; si solo diera el tope, nunca iría suave."""
+    p = tren_de("m7a_mnr").palanca
+    assert p.tracciones == (0.73, 0.87, 1.0)
+    assert p.frenos == (0.1, 0.2, 0.3, 0.4)
+    assert p.tope == 1.0
+
+
 def test_un_tren_con_la_traccion_en_otra_palanca_no_sirve() -> None:
     solo_freno = Muescas(tuple(m for m in MUESCAS["MasterController"].lista if m.maximo <= 0.72))
     with pytest.raises(NoSirve, match="no tiene tracción"):

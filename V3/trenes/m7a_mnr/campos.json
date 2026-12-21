@@ -66,5 +66,11 @@
   "boton_reconocer": "Acknowledge.Property.CurrentInputValue",
   "_nieve": "Solo para el log: el interruptor de freno de nieve y lo que hace en la simulación (sesión 17)",
   "freno_nieve": "SnowBrake.Property.CurrentOutputValue",
-  "freno_nieve_sim": "Simulation/SnowBrake.Result"
+  "freno_nieve_sim": "Simulation/SnowBrake.Result",
+  "_arranque": "Solo para el log: lo que puede cortar la tracción sin que V3 lo vea (probar 20261221T220317Z: palanca a 1,0 sin freno y el motor a 0 durante 45 s)",
+  "inversor": "Reverser.Property.CurrentInputValue",
+  "llave_mando": "MasterKey.Property.CurrentInputValue",
+  "hombre_muerto": "DeadmanFootSwitch.Property.CurrentInputValue",
+  "corte_traccion_f": "TractionCutOutFEnd_Fuse.Property.CurrentInputValue",
+  "corte_traccion_b": "TractionCutOutBEnd_Fuse.Property.CurrentInputValue"
 }
