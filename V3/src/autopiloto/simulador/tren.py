@@ -13,8 +13,11 @@ con el mismo fallo aquí. Lo que el simulador añade:
   ruedas se bloquean: la rueda (lo que da el juego como velocidad) cae a 0 en un momento, la caja
   frena solo ``DESLIZA`` de la adherencia, y agarran otra vez cuando el freno baja de ``AGARRA``
   de ella (sesión 20261220T222054Z, nieve: rueda a 0 con la caja a 37 mph).
+- **Motor** (``fisica.traccion``, ADR 0017): sube y baja en línea recta en ``corte_s``, y el freno
+  no entra hasta que llega a cero. Sin él en la ficha, el motor se corta al instante.
 - **Conductor**: el jugador tiene la tracción (A.3). Mientras V3 no tiene la palanca, acelera
   hasta el límite vigente y ahí mantiene; no mira el cartel siguiente (lo peor para V3).
+  Si el motor tarda en cortarse, levanta el pie antes, como un jugador que conoce su tren.
 """
 
 import math
@@ -54,6 +57,9 @@ class FisicaSim:
     tiempo_muerto_soltar_s: float = 0.0
     tau_soltar_s: float = 0.0
     """Sin ``fisica.soltar``, ``de_config`` pone los de apretar."""
+    corte_motor_s: float = 0.0
+    palanca_traccion: float = PALANCA_TRACCION
+    """Dónde pone la palanca el conductor para ir a tope."""
 
     @staticmethod
     def de_config(config: ConfigResuelta) -> "FisicaSim":
@@ -65,6 +71,7 @@ class FisicaSim:
         muerto = config.numero("fisica.tiempo_muerto_s")
         tau = config.numero("fisica.tau_s")
         soltar = config.tiene("fisica.soltar")
+        motor = config.tiene("fisica.traccion")
         return FisicaSim(
             neutro=neutro,
             puntos=(*puntos, (neutro, 0.0)),
@@ -79,6 +86,8 @@ class FisicaSim:
                 config.numero("fisica.soltar.tiempo_muerto_s") if soltar else muerto
             ),
             tau_soltar_s=config.numero("fisica.soltar.tau_s") if soltar else tau,
+            corte_motor_s=config.numero("fisica.traccion.corte_s") if motor else 0.0,
+            palanca_traccion=(config.numero("fisica.traccion.tope") if motor else PALANCA_TRACCION),
         )
 
     def freno(self, palanca: float, v_ms: float) -> float:
@@ -140,7 +149,28 @@ class TrenSim:
     bloqueada: bool = False
     tracciones: Mapping[float, float] = field(default_factory=dict[float, float])
     """Posición → parte de la tracción, si la lleva el programa de medir (ADR 0015). Vacío: la
-    tracción es del conductor, y sin él se suelta."""
+    tracción es del conductor."""
+    motor: float = 0.0
+    """La parte de la tracción que da el motor ahora (0–1)."""
+
+    def _parte_pedida(self) -> float:
+        f = self.fisica
+        if self.palanca <= f.neutro:
+            return 0.0
+        if self.palanca in self.tracciones:
+            return self.tracciones[self.palanca]
+        if f.corte_motor_s <= 0:
+            return 1.0
+        return min((self.palanca - f.neutro) / (f.palanca_traccion - f.neutro), 1.0)
+
+    def _mover_motor(self, dt: float) -> None:
+        pide, corte = self._parte_pedida(), self.fisica.corte_motor_s
+        if corte <= 0:
+            self.motor = pide
+            return
+        paso = dt / corte
+        baja = pide < self.motor
+        self.motor = max(pide, self.motor - paso) if baja else min(pide, self.motor + paso)
 
     def mover_palanca(self, t_s: float, palanca: float) -> None:
         self.palanca = palanca
@@ -155,25 +185,22 @@ class TrenSim:
     ) -> None:
         """Un paso de ``dt``. ``conductor``: el jugador tiene la palanca (V3 no manda)."""
         if conductor:
-            quiere = self.v_ms < limite_ms - MARGEN_CONDUCTOR_MS
-            nueva = PALANCA_TRACCION if quiere else self.fisica.neutro
+            aun_gana = traccion(self.v_ms) * self.motor * self.fisica.corte_motor_s / 2
+            quiere = self.v_ms < limite_ms - MARGEN_CONDUCTOR_MS - aun_gana
+            nueva = self.fisica.palanca_traccion if quiere else self.fisica.neutro
             if nueva != self.palanca:
                 self.mover_palanca(t_s, nueva)
-        elif self.palanca > self.fisica.neutro and not self.tracciones:
-            self.mover_palanca(t_s, self.fisica.neutro)  # el conductor suelta la tracción
+        self._mover_motor(dt)
         while self.pendientes and self.pendientes[0][0] <= t_s:
             self.objetivo_freno = self.pendientes.popleft()[1]
         # El refuerzo a baja velocidad cambia el objetivo con la velocidad, sin mover la palanca.
         if self.palanca < self.fisica.neutro and not self.pendientes:
             self.objetivo_freno = self.fisica.freno(self.palanca, self.v_ms) * self.factor_real
-        tau = (
-            self.fisica.tau_soltar_s
-            if self.objetivo_freno < self.a_freno_ms2
-            else self.fisica.tau_s
-        )
-        self.a_freno_ms2 += (self.objetivo_freno - self.a_freno_ms2) * (1 - math.exp(-dt / tau))
-        parte = self.tracciones.get(self.palanca, 1.0)
-        empuje = traccion(self.v_ms) * parte if self.palanca > self.fisica.neutro else 0.0
+        espera = self.fisica.corte_motor_s > 0 and self.motor > 0
+        objetivo = 0.0 if espera else self.objetivo_freno
+        tau = self.fisica.tau_soltar_s if objetivo < self.a_freno_ms2 else self.fisica.tau_s
+        self.a_freno_ms2 += (objetivo - self.a_freno_ms2) * (1 - math.exp(-dt / tau))
+        empuje = traccion(self.v_ms) * self.motor
         freno = self.a_freno_ms2
         adh = self.adherencia_ms2
         if adh is not None and self.v_ms > 0:

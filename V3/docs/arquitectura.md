@@ -165,6 +165,9 @@ a_nec = (v'² − v_obj²) / (2 · (d − margen − recorrido))      (0 si ya v
 
 - **Techo**: el máximo de servicio del tren, para no provocar el ACSES (0006). Por encima, el modo es
   `emergencia` y la traza lo marca como fallo de planificación.
+- **Motor** (0017): si el tren va con tracción y su ficha dice cuánto tarda el motor en cortarse
+  (`fisica.traccion`), `v` y la distancia son las que habrá cuando llegue a cero: hasta entonces no
+  entra el freno.
 - **Histéresis**: para entrar en `frenar` y para soltar hay umbrales distintos, para no abrir y
   cerrar el freno en cada ciclo. V2 dedica a cuándo soltar toda la § 8 de `REGLAS_FRENOS_P1`
   (RELEASE): los casos de allí pasan a episodios ([0008](../plan/decisiones/0008-oraculo-por-resultados-y-episodios.md)).

@@ -115,6 +115,7 @@ def simular(
         esc.factor_real,
         adherencia_ms2=esc.adherencia_ms2,
         rueda_ms=esc.v0_ms,
+        motor=esc.motor0,
     )
     memoria = MemoriaNucleo()
     respuesta: RespuestaOrden | None = None
@@ -175,6 +176,8 @@ def simular(
         if ganador is None and semaforo.verde:
             llegando = False  # el semáforo ha cambiado: el conductor sigue
         conductor = pedido is None and not tomada and not llegando
+        if pedido is None and not conductor and tren.palanca > fisica.neutro:
+            tren.mover_palanca(t, fisica.neutro)  # el conductor suelta la tracción
         tren.avanzar(t, DT_S, esc.limite(tren.x_m), conductor, esc.pendiente_pct)
         t += DT_S
         if cartel is not None and v_cartel is None and x_antes < cartel[0] <= tren.x_m:

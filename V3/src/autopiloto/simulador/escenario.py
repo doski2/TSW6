@@ -39,6 +39,8 @@ class Escenario:
     pendiente_pct: float = 0.0
     factor_real: float = 1.0
     palanca0: float = 0.72
+    motor0: float = 0.0
+    """La parte de la tracción que da el motor al empezar (``TrenSim.motor``)."""
     duracion_max_s: float = 600.0
     jugador: tuple[float, float] | None = None
     """(x en m, posición): ahí el jugador pone la palanca en esa posición y no la suelta (paso 4).

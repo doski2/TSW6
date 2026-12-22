@@ -33,6 +33,10 @@ supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 p
 - FACT (Medir_Tren, 2026-12-21, 10 coches, 581 t, seco): frena el doble que la M3A: 0,4 → 0,36, 0,3 → 0,84,
   0,2 → 1,31, 0,1 → 1,80 m/s² (0,1 con una sola frenada). Por debajo de 8 mph frena menos (×0,82). El freno
   entra casi al instante (0,04 s, tau 0,44 s). Tracción hasta 1,5 m/s² a poca velocidad.
+- FACT (32 cortes, logs del 2026-12-21, 9–72 mph): el motor tarda 2,14–2,25 s de toda la tracción a cero, y el
+  freno no entra hasta entonces. `traccion` en `fisica.json` (ADR 0017).
+- FACT (mismos logs): el freno sube a ~0,8 m/s² por segundo; a 0,1 tarda ~2,5 s en dar todo.
+- FACT (mismos logs, medir y probar): a 0,1 hay 7 frenadas largas, no una, y dan 1,7–1,84 m/s² en marcha.
 - Techo `decel_max_servicio_ms2` 1,26 (usuario): lo de 0,1 casi parado, hasta repetir la de 0,1.
 
 ## Paradas

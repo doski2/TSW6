@@ -9,6 +9,8 @@ Cuatro pasos, en este orden:
 3. **Corrección**: un factor sobre lo pedido que sube si el tren frena menos de lo pedido y baja si
    frena más. Solo en ``frenar``, por encima de la velocidad del refuerzo y pasado el retardo del
    freno desde que se empezó a frenar. Se olvida al soltar (la pendiente y la carga cambian).
+   Mientras el motor aún empuja (``EstadoTren.motor_s``) no hay freno que medir: el retardo cuenta
+   desde que acaba (ADR 0017).
 4. **Ritmo**: la palanca no se mueve más de ``ritmo_por_s`` por segundo (V2:
    ``MC_IPC_FRACTION_STEP`` 0,05 por ciclo a 20 Hz = 1,0/s). Si el paso cae entre muescas, salta a
    la siguiente válida camino del objetivo.
@@ -157,6 +159,7 @@ def _corregir(
         or v is None
         or v < perfil.refuerzo_v_ms
         or desde is None
+        or mundo.tren.motor_s > 0
         or mundo.t_s - desde < perfil.retardo_s
     ):
         return memoria.correccion
@@ -192,6 +195,8 @@ def mandar(
         if frenando
         else None
     )
+    if frenando and mundo.tren.motor_s > 0:
+        desde = t
     dt = t - memoria.t_s if memoria.t_s is not None else 0.0
     if not frenando and memoria.posicion is None:
         # Nada que frenar y la palanca no es nuestra: no se toca (tracción del jugador, A.3).

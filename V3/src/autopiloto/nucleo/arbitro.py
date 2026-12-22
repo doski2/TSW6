@@ -21,6 +21,11 @@ llegaba a ``a_inicio`` por debajo de ~0,95 m/s y el tren rodaba hasta pasarse. P
 regla vale sin estar frenando, con un umbral algo mayor (``FACTOR_VOLVER``) y solo si lo que el tren
 ya decelera no basta: si el jugador está parando el tren con su freno, no se le quita la palanca.
 
+**El motor que aún empuja** (``motor_s``, ADR 0017): si el tren va con tracción, lo necesario se
+calcula desde donde estará cuando el motor llegue a cero, con la velocidad que tendrá entonces
+(``nucleo/motor.py``): hasta ese momento no hay freno. Por eso un cartel cuenta aunque el tren vaya
+todavía por debajo de su límite, si acelerando lo va a pasar. La zona no cambia.
+
 Función pura: la histéresis va en ``MemoriaArbitro`` y vuelve con la decisión.
 """
 
@@ -29,6 +34,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from autopiloto.config.capas import ConfigResuelta
+from autopiloto.nucleo.motor import Empuje, prever
 from autopiloto.nucleo.tipos import Decision, Evaluado, Modo, Objetivo, Propuesta, Seguridad
 
 FACTOR_SOLTAR = 0.5
@@ -93,6 +99,7 @@ def a_necesaria(
     retardo_s: float,
     a_actual_ms2: float = 0.0,
     al_limite: bool = False,
+    empuje: Empuje | None = None,
 ) -> float:
     """Deceleración para ir de ``v_ms`` a ``o.v_obj_ms`` en lo que queda; ``inf`` si ya se llegó.
 
@@ -102,9 +109,14 @@ def a_necesaria(
     Durante ``retardo_s`` el tren sigue con ``a_actual_ms2`` (lo que frena ahora): un cambio en el
     mando no se nota antes. Si con eso ya llega a ``v_obj``, se calcula sin el retardo. La distancia
     útil nunca baja de ``D_MIN_M`` mientras no se haya llegado.
+
+    ``empuje``: lo que el motor aún hace ganar y avanzar antes de que pueda entrar el freno.
     """
     v_obj = o.v_obj_ms + (o.holgura_ms if al_limite else 0.0)
     margen = 0.0 if al_limite else o.margen_m
+    distancia = o.distancia_m
+    if empuje is not None and o.a_ms2 is None:
+        v_ms, distancia = max(0.0, v_ms + empuje.gana_ms), distancia - empuje.avanza_m
     if v_ms <= v_obj:
         return 0.0
     if o.a_ms2 is not None:
@@ -114,7 +126,7 @@ def a_necesaria(
         v_tras, recorrido = v_ms, 0.0
     else:
         recorrido = (v_ms + v_tras) / 2 * retardo_s
-    d = o.distancia_m - margen - recorrido
+    d = distancia - margen - recorrido
     if d < D_MIN_M:
         if o.distancia_m <= 0:
             return math.inf
@@ -131,6 +143,7 @@ def decidir(
     a_actual_ms2: float | None = None,
     pendiente_pct: float | None = None,
     cedida: bool = False,
+    motor_s: float = 0.0,
 ) -> tuple[Decision, MemoriaArbitro]:
     """La decisión de este ciclo y la memoria para el siguiente.
 
@@ -142,10 +155,18 @@ def decidir(
 
     ``cedida``: la palanca la lleva el jugador; un objetivo ``mantener`` no cuenta, porque no hay
     frenada de V3 que alargar.
+
+    ``motor_s``: lo que tarda el motor en dejar de empujar si se quita ya la tracción.
     """
     acciones = tuple(a for p in propuestas for a in p.acciones)
     sigue = memoria.frenando and not cedida
-    objetivos = [o for p in propuestas for o in p.objetivos if sigue or not o.mantener]
+    empuje = prever(v_ms, motor_s, a_actual_ms2, pendiente_pct)
+    objetivos = [
+        o
+        for p in propuestas
+        for o in p.objetivos
+        if sigue or not o.mantener or (not cedida and _lo_pasara(v_ms, o, empuje))
+    ]
     if seguridad.frenando:
         quien = ", ".join(sorted(seguridad.activos))
         return Decision(Modo.CEDER, None, f"frena {quien}", acciones=acciones), MemoriaArbitro()
@@ -157,8 +178,8 @@ def decidir(
             (
                 Evaluado(
                     o,
-                    a_necesaria(v_ms, o, retardo, a_ahora),
-                    a_necesaria(v_ms, o, retardo, a_ahora, al_limite=True),
+                    a_necesaria(v_ms, o, retardo, a_ahora, empuje=empuje),
+                    a_necesaria(v_ms, o, retardo, a_ahora, al_limite=True, empuje=empuje),
                 )
                 for o in objetivos
             ),
@@ -210,6 +231,14 @@ def decidir(
     if a > 0:
         return decision(Modo.VIGILAR, 0.0, quien), MemoriaArbitro()
     return decision(Modo.LIBRE, 0.0, "ningún objetivo pide frenar"), MemoriaArbitro()
+
+
+def _lo_pasara(v_ms: float, o: Objetivo, empuje: Empuje | None) -> bool:
+    """Un ``mantener`` por un punto: el tren va aún por debajo, pero el motor lo llevará por encima.
+    La zona (``a_ms2``) no: su punto es la velocidad de ahora."""
+    if empuje is None or o.a_ms2 is not None:
+        return False
+    return v_ms + empuje.gana_ms > o.v_obj_ms + o.holgura_ms
 
 
 def _sostener(

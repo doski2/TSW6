@@ -3,23 +3,36 @@
 Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba. Los meses anteriores
 están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimiento.md § 6):
 [2026-11](sesiones/2026-11.md), [2026-12](sesiones/2026-12.md),
-[2026-12 (2.ª parte)](sesiones/2026-12-b.md).
+[2026-12 (2.ª parte)](sesiones/2026-12-b.md), [2026-12 (3.ª parte)](sesiones/2026-12-c.md).
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 31, 2026-12-21)
+## Empezar por aquí (al cerrar la sesión 32, 2026-12-22)
 
 **Estado del juego:** puente `20261220m2h` instalado: vale para V3, `Medir_Tren.bat` y `Probar_Tren.bat`, con la M3A y la M7A. La lista
 de lo comprobado y lo pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr` (o `m7a_mnr`).
 
-1. **Con juego, M7A:** `Probar_Tren.bat` con más de 10 km (se escriben al empezar, o `--km 40`), mirando los carteles que bajan con el
-   tren rápido (de 65 a 60): con la tracción repartida, Probar tiene que levantar el pie antes y V3 no pasarse (sesión 31).
-2. **Con juego, M7A:** `Medir_Tren.bat --todo` para repetir la frenada a 0,1 (una sola) y la suelta; si 0,1 vuelve a dar 1,80, subir el
-   techo de 1,26 (decide el usuario). Con 8 coches no hay formación en `formaciones.json`: medirla y añadirla.
-3. **Debatir (usuario), núcleo:** si el jugador va a tope con `iniciar_v3`, V3 no cuenta lo que tarda en pasar de tracción a freno
-   (en la M7A, ~1 s de palanca y el motor empujando: sesión 31). Antes de tocar código.
-4. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
+1. **Con juego, M7A:** `Probar_Tren.bat` con más de 10 km (`--km 40`), mirando los carteles que bajan con el tren rápido (de 65 a 60): V3
+   tiene que empezar a frenar antes y no pasarlos ([0017](decisiones/0017-contar-el-corte-del-motor.md), sesión 32).
+2. **Con juego, M7A:** `Medir_Tren.bat --todo` para repetir la frenada a 0,1 y la suelta. En los logs ya hay 7 frenadas a 0,1 (1,7–1,84):
+   si se repite, subir el techo de 1,26 (decide el usuario). Con 8 coches no hay formación en `formaciones.json`: medirla y añadirla.
+3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (sesión 27).
+
+---
+
+## 2026-12-22 (32) — El corte del motor de la M7A (sin juego)
+
+**Medido** en los logs del 2026-12-21: el motor de la M7A tarda ~2,15 s en dejar de empujar (32 cortes) y el freno espera a que acabe. A
+tope, V3 pasaba 59 carteles de 414 en el simulador, el peor por 2,9 mph; los andenes, bien. La M3A no lo necesita.
+
+**Hecho** (usuario: sí; [0017](decisiones/0017-contar-el-corte-del-motor.md)):
+
+- `fisica.traccion` en la ficha de la M7A, `nucleo/motor.py`, y el árbitro y el mando lo cuentan. Mismos casos: 0 carteles pasados.
+- **Simulador:** el motor tarda en cortarse, y el conductor ya no lleva la palanca al neutro de golpe mientras V3 la baja (V3 se la cedía).
+  La M7A pasa de 156 a 198 paradas de 198; la M3A, igual que antes.
+- 21 tests (`tests/test_motor.py`), uno con una frenada real.
+- Archivadas las sesiones 19–21 en [2026-12-c](sesiones/2026-12-c.md).
 
 ---
 
@@ -221,84 +234,3 @@ carteles de detrás. Tabla en [R-16](investigaciones/R-16-segundo-cartel.md). **
 Sesiones 11 y 12, archivadas.
 
 **Siguiente:** lo de «Empezar por aquí».
-
----
-
-## 2026-12-09 (21) — R-16: prueba del segundo cartel preparada (sin juego)
-
-**Hecho:** [R-16](investigaciones/R-16-segundo-cartel.md). El SDK enseña que el panel de ruta del HUD
-(`UHUDRouteInfoPanelWidget_C`) guarda en **propiedades** las listas de próximos carteles y semáforos
-(`Next Speed Limits`, con espacios; `NextFoundSignals`; `Stations`). Lab **`20261209a`**: prefijo
-nuevo `HUD.Ruta.*` (`Carteles`, `Semaforos`, `Estaciones`, `Clase`, `Property.<p>`), en la captura de la M3A
-junto a las listas de `GetDriverAidData` (otra vez, ahora con UE4SS v4). Análisis:
-`python -m autopiloto.herramientas.r16_listas`. Tests: busted 131, pytest 529.
-
-**En el juego (captura `20261209T222153Z`):** el widget del panel de ruta se encuentra y sus sueltos se leen, pero
-**todas las listas llegan vacías** (las del panel y las de `GetDriverAidData`, también con UE4SS v4).
-
-**Hecho sin juego:** lab **`20261209b`**: lee los **widgets hijos de la barra de ruta** (uno por marca: `CartelesHUD`,
-`SemaforosHUD`), `GetArrayNum` de las listas e instancias vivas. `r16_listas` deduce las unidades. busted 132, pytest 530.
-
-**2.ª prueba (captura `20261209T223945Z`):** las listas del panel miden 0 de verdad y los hijos no se leen, pero hay
-**2 paneles vivos** (se usaba el primero) y los widgets de marca sí viven (3–4 carteles, 5–8 semáforos).
-**Hecho:** lab **`20261209c`**: todos los widgets de marca vivos (`HUD.Ruta.Marcas*`) y el diagnóstico de cada panel.
-busted 133, pytest 531.
-
-**Siguiente — con juego:** la misma prueba con la `20261209c`. Si tampoco, la vía 2 (`RegisterHook`). Lo demás con juego
-sigue en la sesión 20.
-
----
-
-## 2026-12-09 (20) — Panel 2: todo en una pantalla (sin juego)
-
-**Hecho** (usuario: «me gusta, pásalo al panel real»): borrador en [borradores/panel.html](borradores/panel.html);
-panel en `src/autopiloto/panel/` (versión `estado.VERSION` = 2; la 1, en la etiqueta git `panel-v1`).
-
-- Una pantalla de 1280×1000 que se **escala entera a la ventana** (la de `iniciar_v3.ps1`: Chrome en modo app,
-  perfil propio, a la derecha de la consola). El título de la ventana sigue siendo «V3 · panel» (el script la busca).
-- Fuera (usuario: sí a la propuesta): datos del juego con su campo, configuración y la gráfica de sesiones (`/sesiones`
-  se queda en el servidor). Ciclo y build, en un chip arriba. «Esta sesión»: resumen de paradas y eventos.
-- **Velocidad en colores** frente al límite que manda (el menor de cartel y ATC): ámbar a menos de 3 mph, rojo por
-  encima de +0,5 y además parpadea por encima de +1 (donde avisa el ATC). Constantes arriba del script.
-- **Avisos que parpadean**, solo si hay que actuar: `estado.AVISOS` (campo genérico verdadero → texto; sale en
-  cualquier tren cuyo `campos.json` tenga el campo), un sistema que frena solo y la orden perdida.
-- Seguridades según el tren: ATC si `tren.json` tiene `atc`; los sistemas de `tren.json` → `seguridad`.
-- «Frena desde aquí» (`estado.falta_para_frenar`): la regla del árbitro con la deceleración de inicio.
-- Semáforo: `aspecto_senal` y `dist_senal_m` ya van en la foto; el simulador no los da.
-- 5 lecturas por segundo, velocidad y aceleración suaves y solo se redibuja lo que cambia.
-
-**Probado sin juego:** demo `python -m autopiloto.panel` (capturas a 1280×1000), 528 tests, pyright y ruff.
-
-**Hombre muerto:** la M3A no tiene en el catálogo ningún campo que diga que suena (solo los interruptores
-`Alerter_Cut-out` y `DeadmansFootSwitch_Cut-out`). El aviso está preparado (`hombre_muerto_aviso`), pero falta el campo.
-
-**Siguiente — con juego:** ver el panel 2 en una sesión normal (semáforo, ATC, Acknowledge parpadeando, colores de la
-velocidad) y, cuando suene el hombre muerto, una captura con Shift+F9 para encontrar su campo. **Sin juego:** puntos 2 y
-3 de la sesión 19 (R-16 y el segundo cartel).
-
----
-
-## 2026-12-09 (19) — Panel universal y segundo cartel: acordado, sin código
-
-**Siguiente — empezar por aquí** (usuario, 2026-12-09), en este orden:
-
-1. **Panel, sin juego** (`src/autopiloto/panel/`): **sin pestañas, todo en una pantalla** (usuario), solo de lectura.
-   **Primero un borrador** para decidir con el usuario dónde va cada cosa; después, el código.
-   - **Base.** Para todos los trenes: velocidad y límite, próximos carteles (uno hoy,
-     con hueco para el segundo), semáforo, próxima parada, una frase grande con lo que hace V3 y una barra con
-     lo que viene (cartel, andén, dónde empieza a frenar). Avisos solo si el usuario tiene que actuar.
-   - **Seguridades según el tren,** con espacio reservado para las que vengan: el ATC sale solo si `tren.json` tiene la sección `atc`
-     (`config.tiene("tren.atc")`); las que vengan, igual. El ATC no se mezcla con los carteles.
-   - El semáforo solo informa: **V3 no frena ante un rojo**, y el panel debe decirlo.
-   - Lo que hay hoy (ciclo, campos del juego, configuración, sesiones): decidir en el borrador qué se queda.
-     **La aceleración (m/s²) se queda** (usuario): con ella ve cuánta velocidad coge cada tren en una bajada.
-   - Fluidez: ~5 lecturas por segundo (hoy 2), números suaves y redibujar solo lo que cambia.
-   - Se prueba con `python -m autopiloto.panel [--jugador]` y después en el juego.
-2. **Leer el segundo cartel y semáforo:** [R-16](investigaciones/README.md). Preparar sin juego la prueba, de
-   solo lectura; el usuario la hace en una zona con dos carteles seguidos.
-3. **Frenar con el segundo cartel:** hoy V3 solo ve el próximo, y con 60→45→20 no sabe del 20 hasta pasar el
-   45 (al usuario le suele pasar en la 323). INFERENCE: basta otro objetivo, porque el árbitro elige el que más
-   freno pide. Primero un 60→45→20 en el simulador. **Preguntar al usuario antes de tocar los carteles.**
-
-Lo pendiente con juego sigue en las sesiones 17 y 18. Otro día: los documentos viejos (empezar por `docs/v1`)
-y la M7A (que el usuario avise antes de cargar otro tren, para guardar `catalogo.json`).

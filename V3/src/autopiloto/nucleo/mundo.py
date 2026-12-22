@@ -25,6 +25,7 @@ Junta las medidas y añade lo que necesita memoria o reglas del tren:
   sale de ella) y ``EstadoTren.patina`` lo dice: el mando afloja (``mando/curva``).
 - **Límite absurdo**: a veces el juego da ~1e25 m/s unos segundos (sesión 20261220T214531Z); se
   sigue con el último de fiar.
+- **Motor**: cuánto le falta para dejar de empujar si se quita la tracción (``nucleo/motor.py``).
 - **Calidad**: qué falta de lo que usa el núcleo.
 - **Pausa**: con el juego en pausa el mod sigue leyendo, pero la física se congela (idéntica
   hasta el último decimal) y la hora del juego no avanza (sesiones de la M3A del 2026-12-06: cuatro
@@ -41,6 +42,7 @@ from typing import cast
 
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.nucleo.medidas import CartelVisto, Medidas
+from autopiloto.nucleo.motor import PerfilMotor, seguir_motor
 from autopiloto.nucleo.rojo import MemoriaRojo, seguir_rojo
 from autopiloto.nucleo.tipos import Seguridad
 
@@ -94,6 +96,8 @@ class EstadoTren:
     longitud_m: float | None
     patina: bool = False
     """Las ruedas patinan: ``v_ms`` es la de la caja (ver el docstring del módulo)."""
+    motor_s: float = 0.0
+    """Lo que tarda el motor en dejar de empujar si se quita ya la tracción (0: no empuja)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -198,6 +202,7 @@ class PerfilMundo:
     """Posición sin freno: dice hacia qué lado está el freno."""
     centro_a_cabeza_m: float = 0.0
     """``tren.json`` → ``parada``: lo que ``dist_parada_m`` mide de más que desde la cabeza."""
+    motor: PerfilMotor | None = None
 
     @staticmethod
     def de_config(config: ConfigResuelta) -> "PerfilMundo":
@@ -208,11 +213,12 @@ class PerfilMundo:
             reglas.append(_regla(str(s["sistema"]), _mapa(s.get("detectar"))))
         clave = "tren.parada.centro_a_cabeza_m"
         centro = config.numero(clave) if config.tiene(clave) else 0.0
+        motor = PerfilMotor.de_config(config)
         if not config.tiene("tren.mandos"):
-            return PerfilMundo(tuple(reglas), centro_a_cabeza_m=centro)
+            return PerfilMundo(tuple(reglas), centro_a_cabeza_m=centro, motor=motor)
         fondo = config.numero("tren.mandos.freno.fondo")
         neutro = config.numero("tren.mandos.freno.neutro")
-        return PerfilMundo(tuple(reglas), fondo, neutro, centro)
+        return PerfilMundo(tuple(reglas), fondo, neutro, centro, motor)
 
 
 @dataclass(frozen=True, slots=True)
@@ -258,6 +264,8 @@ class MemoriaMundo:
     """La velocidad de la caja del ciclo anterior (la aceleración al patinar)."""
     limite_ms: float | None = None
     """El último límite de fiar (``LIMITE_ABSURDO_MS``)."""
+    motor: float | None = None
+    """La parte de la tracción que lleva el motor (0–1)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -430,6 +438,8 @@ def actualizar(
     crudo = None if m.aceleracion_ms2 is None else -m.aceleracion_ms2
     decel = memoria.decel_ms2 if p.pausa else filtrar(memoria.decel_ms2, crudo, dt)
     parada, vista = seguir_parada(m, dt, memoria.parada, perfil.centro_a_cabeza_m)
+    motor = seguir_motor(m.mando_freno, memoria.motor, dt, perfil.motor)
+    motor_s = 0.0 if perfil.motor is None else motor * perfil.motor.corte_s
     atc, exceso_s = ver_atc(m, dt, memoria.exceso_s)
     juego = seguir_cartel_juego(m, dt, memoria.cartel_juego)
     carteles = seguir_carteles(m, dt, memoria.carteles, juego)
@@ -444,7 +454,9 @@ def actualizar(
     faltan = frozenset(n for n in USA_EL_NUCLEO if _falta(m.valor(n)))
     mundo = EstadoMundo(
         t_s=m.t_s,
-        tren=EstadoTren(m.velocidad_ms, decel, m.mando_freno, m.masa_kg, m.longitud_m, patina),
+        tren=EstadoTren(
+            m.velocidad_ms, decel, m.mando_freno, m.masa_kg, m.longitud_m, patina, motor_s
+        ),
         via=Via(
             m.limite_ms,
             siguiente,
@@ -476,6 +488,7 @@ def actualizar(
         rojo,
         caja,
         limite,
+        motor,
     )
     return mundo, recuerda
 

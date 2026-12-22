@@ -91,6 +91,7 @@ def paso(
             mundo.tren.decel_ms2,
             mundo.via.pendiente_pct,
             cedida=memoria.jugador.tomada is not None,
+            motor_s=mundo.tren.motor_s,
         )
 
     decision, m_jugador, aviso = ceder_al_jugador(

@@ -13,6 +13,7 @@
   "tau_s": 0.44,
   "_tiempos": "apretar, 8 veces: entra casi al instante (la M3A, 0,55 y 0,9)",
   "soltar": { "tiempo_muerto_s": 0.33, "tau_s": 0.25, "_doc": "una sola medida: confirmar" },
+  "traccion": { "corte_s": 2.15, "tope": 1.0, "_doc": "ADR 0017: de toda la tracción a cero en 2,14–2,25 s, en 32 cortes (logs del 2026-12-21, 9–72 mph), y el freno no entra hasta entonces; al acelerar sube igual. Con menos tracción, menos (INFERENCE)" },
   "decel_max_servicio_ms2": 1.26,
   "_decel_max": "techo elegido por el usuario (2026-12-21): lo que da 0,1 casi parado, vale a cualquier velocidad; en marcha da 1,80 con una sola frenada. Subirlo si al repetir la de 0,1 sale igual",
   "decel_confort_juego_ms2": 0.447

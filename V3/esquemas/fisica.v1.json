@@ -74,6 +74,17 @@
       },
       "description": "lo que tarda el freno en irse al soltar; sin él, como al apretar"
     },
+    "traccion": {
+      "type": "object",
+      "required": ["corte_s", "tope"],
+      "additionalProperties": false,
+      "patternProperties": { "^_": {} },
+      "properties": {
+        "corte_s": { "$ref": "#/$defs/segundos" },
+        "tope": { "type": "number", "description": "posición de la palanca con toda la tracción" }
+      },
+      "description": "ADR 0017: lo que tarda el motor de toda la tracción a cero, si el freno espera a que acabe; sin él, no cuenta"
+    },
     "decel_max_servicio_ms2": { "$ref": "#/$defs/decel" },
     "decel_confort_juego_ms2": { "$ref": "#/$defs/decel" },
     "factor_freno": {
