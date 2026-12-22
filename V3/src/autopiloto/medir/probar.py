@@ -12,7 +12,7 @@ verdad, y confirmar lo que hace la palanca, son cosa del ``Medidor``.
 - **Red de seguridad**: si ni con el freno máximo (al 70 %) se llega a un cartel, V3 frena tarde:
   para y acaba.
 - **Parado** (andén, rojo, al empezar): el freno máximo. Sale cuando V3 no sujeta el tren, las
-  puertas están cerradas y han pasado ``SALIR_S``.
+  puertas están cerradas y han pasado ``SALIR_S``; la primera vez, pasando por neutro.
 
 Graba como el agente (línea ``config`` y una ``ciclo`` por ciclo en el técnico; estados y eventos en
 el de conducción): el informe y el replay sirven igual.
@@ -45,6 +45,7 @@ from autopiloto.medir.conductor import (
     ROJO_S,
     SE_FRENA_SOLO_BAR,
     Fase,
+    PorNeutro,
     Tramo,
     Visto,
     cabe,
@@ -122,6 +123,7 @@ class ConductorProbar:
     _solo: int = 0
     _fuerte: tuple[float, float] | None = None
     _dicho: str = ""
+    _neutro: PorNeutro = field(default_factory=PorNeutro)
 
     # ------------------------------------------------------------ lo que pide el Medidor
 
@@ -262,6 +264,8 @@ class ConductorProbar:
         self._empuja = False
         if self.fase is not Fase.ESPERA:
             self.fase, self._parado_desde = Fase.ESPERA, None
+        if self._neutro.sigue(self._t):
+            return self.palanca.neutro
         if z.bar is not None and z.bar < ENTRA_BAR:
             self._sin_aire = self._t if self._sin_aire is None else self._sin_aire
             if self._t - self._sin_aire >= ENTRA_S:
@@ -280,6 +284,9 @@ class ConductorProbar:
         cortas = (min(x, self._tope(z.limite_ms)) for x in SALIDAS_MS)
         if not any(cabe(x, self.a_confort_ms2, propios, x**2 / (2 * ARRANCAR_MS2)) for x in cortas):
             return self._esperar_rojo(z)
+        if not self._neutro.hecho:
+            self._neutro.empieza(self._t)
+            return self.palanca.neutro
         self._rojo_desde = None
         self.fase, self._empuja, self._arranca_desde = Fase.ACELERA, True, self._t
         self._bar_base, self._solo = None, 0

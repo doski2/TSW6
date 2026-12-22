@@ -15,7 +15,7 @@ from autopiloto.agente.parar import Peticion
 from autopiloto.config.carga import cargar
 from autopiloto.config.muescas import Muescas, cargar_muescas
 from autopiloto.herramientas.medir_tren import conducir, conductor_de, main, previas, siguiente
-from autopiloto.medir.conductor import Conductor, Fase, Tramo, Visto, cabe
+from autopiloto.medir.conductor import Conductor, Fase, PorNeutro, Tramo, Visto, cabe
 from autopiloto.medir.juego_sim import LARGO_M, JuegoSim
 from autopiloto.medir.numeros import Medicion, Viaje, medir, misma_formacion
 from autopiloto.medir.palanca import NoSirve, Palanca, palanca_de
@@ -190,6 +190,32 @@ def test_saca_los_numeros_que_el_simulador_lleva_dentro(
     assert (m.apretar.muerto_s, m.apretar.tau_s) == pytest.approx((0.55, 0.9), abs=0.12)
     assert (m.soltar.muerto_s, m.soltar.tau_s) == pytest.approx((0.1, 1.5), abs=0.2)
     assert m.traccion[1.0][5] == pytest.approx(0.8, abs=0.05)
+
+
+@pytest.mark.parametrize("id_tren", ["m3a_mnr", "m7a_mnr"])
+def test_pasa_una_vez_por_neutro_antes_de_dar_traccion(tmp_path: Path, id_tren: str) -> None:
+    """M7A, 2026-12-22: sin eso, recién cargado el escenario, el motor se queda a cero."""
+    cfg = tren_de(id_tren).cfg
+    clase = str(cfg.valor("tren.clase_ue"))
+    juego = JuegoSim(cfg, cargar_muescas(id_tren), _ruta(), clase, pide_neutro=True)
+    p = Prueba(juego, tmp_path, pruebas=2)
+    p.correr()
+    assert len(p.conductor.buenas) == 2
+    neutro = p.tren.palanca.neutro
+    lado = [(x > neutro) - (x < neutro) for _, _, x in juego.historia]
+    primera = lado.index(1)
+    assert 0.8 <= lado[:primera].count(0) * 0.1 <= 1.5  # y parado, solo esta vez
+    parado = [s for (_, v, _), s in zip(juego.historia, lado, strict=True) if v == 0.0]
+    assert parado.count(0) <= 15
+
+
+def test_si_quitan_la_palanca_del_neutro_vuelve_a_contar() -> None:
+    n = PorNeutro()
+    assert not n.sigue(0.0)
+    n.empieza(1.0)
+    assert n.sigue(1.5) and n.sigue(4.0) and n.sigue(4.4)
+    assert n.sigue(4.8) and not n.sigue(5.1) and n.hecho
+    assert not n.sigue(9.0)
 
 
 def test_no_escribe_en_el_tren_y_deja_la_propuesta_al_lado(

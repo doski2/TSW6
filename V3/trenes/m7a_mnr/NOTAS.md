@@ -23,6 +23,8 @@ supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 p
 - FACT: a diferencia de la M3A (bloqueos en 0,64 y 0,85, ADR 0009), entre freno y neutro no hay bloqueo: no hace
   falta reaplicar la orden para cruzar.
 - INFERENCE: en `tren.json`, `freno.neutro` 0,5 y `fondo` 0,1; el freno mínimo, 0,4. Falta verlo moviendo la palanca.
+- FACT (logs del 2026-12-21 y 22, 8 de 8): recién cargado el escenario no hay tracción hasta que la palanca ha estado una vez en
+  neutro; después tira siempre, también del freno a la tracción de un salto. Medir y Probar pasan por neutro la primera vez.
 - FACT: `SnowBrake` es una palanca (`SimpleLeverComponent`); en la M3A es un botón. Hay `EmergencyBrakeHandle_L/_R`
   y `ParkingBrakeLever`.
 
@@ -37,6 +39,7 @@ supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 p
   freno no entra hasta entonces. `traccion` en `fisica.json` (ADR 0017).
 - FACT (mismos logs): el freno sube a ~0,8 m/s² por segundo; a 0,1 tarda ~2,5 s en dar todo.
 - FACT (mismos logs, medir y probar): a 0,1 hay 7 frenadas largas, no una, y dan 1,7–1,84 m/s² en marcha.
+- FACT (2026-12-22): 0,1 repetida, 1,81 m/s² en marcha y 1,28 casi parado. El freno se va en ~0,9 s desde 0,3 y ~2 s desde 0,1.
 - Techo `decel_max_servicio_ms2` 1,26 (usuario): lo de 0,1 casi parado, hasta repetir la de 0,1.
 
 ## Paradas
@@ -51,4 +54,4 @@ supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 p
 
 ## Formaciones
 
-- UNKNOWN.
+- FACT (Medir_Tren, 2026-12-21 y 22): 10 coches (581 t) y 8 coches (460 t) frenan igual (±1 %): sin física propia.

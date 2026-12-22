@@ -24,15 +24,16 @@ TREN = "m3a_mnr"
 
 
 def _probar(
-    tmp_path: Path, ruta: Escenario, km: float, sin_v3: bool = False
+    tmp_path: Path, ruta: Escenario, km: float, sin_v3: bool = False, id_tren: str = TREN
 ) -> tuple[JuegoSim, ConductorProbar, list[str]]:
-    cfg = tren_de(TREN).cfg
+    cfg = tren_de(id_tren).cfg
     juego = JuegoSim(
         cfg,
-        cargar_muescas(TREN),
+        cargar_muescas(id_tren),
         ruta,
         str(cfg.valor("tren.clase_ue")),
         pendiente=lambda x: 1.2 * math.sin(x / 700),
+        pide_neutro=True,
     )
     dicho: list[str] = []
     medidor = Medidor(juego, decir=dicho.append, reloj=lambda: juego.t, dormir=lambda _: None)
@@ -95,6 +96,16 @@ def test_el_log_de_probar_se_repite_igual(
     assert sesion.cabecera["modo_agente"] == "probar"
     r = repetir(sesion)
     assert r.igual and r.ciclos > 1000
+
+
+def test_la_m7a_sale_porque_pasa_por_neutro(tmp_path: Path) -> None:
+    """Logs del 2026-12-22: del freno a la tracción de un salto, el motor se quedaba a cero."""
+    juego, c, dicho = _probar(tmp_path, probar_tren.ruta_simulada(3.0), 3.0, id_tren="m7a_mnr")
+    assert "salgo" in dicho and juego.tren.x_m > 1000, c.motivo
+    primera = next(i for i, (_, _, p) in enumerate(juego.historia) if p > c.palanca.neutro)
+    antes = [p for _, _, p in juego.historia[:primera]]
+    assert antes[-1] == c.palanca.neutro
+    assert max(v for _, v, _ in juego.historia[:primera]) == 0.0  # no se mueve mientras
 
 
 def test_si_v3_no_frena_salta_la_red(tmp_path: Path) -> None:

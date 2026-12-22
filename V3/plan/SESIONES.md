@@ -7,17 +7,34 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 32, 2026-12-22)
+## Empezar por aquí (al cerrar la sesión 33, 2026-12-22)
 
 **Estado del juego:** puente `20261220m2h` instalado: vale para V3, `Medir_Tren.bat` y `Probar_Tren.bat`, con la M3A y la M7A. La lista
 de lo comprobado y lo pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr` (o `m7a_mnr`).
 
-1. **Con juego, M7A:** `Probar_Tren.bat` con más de 10 km (`--km 40`), mirando los carteles que bajan con el tren rápido (de 65 a 60): V3
-   tiene que empezar a frenar antes y no pasarlos ([0017](decisiones/0017-contar-el-corte-del-motor.md), sesión 32).
-2. **Con juego, M7A:** `Medir_Tren.bat --todo` para repetir la frenada a 0,1 y la suelta. En los logs ya hay 7 frenadas a 0,1 (1,7–1,84):
-   si se repite, subir el techo de 1,26 (decide el usuario). Con 8 coches no hay formación en `formaciones.json`: medirla y añadirla.
+1. **Con juego, M7A:** cargar el escenario, no tocar la palanca y abrir `Probar_Tren.bat`: ahora pasa él por neutro y tiene que arrancar.
+   Con 20 km o más, para ver un cartel que baja **mientras el tren aún acelera** ([0017](decisiones/0017-contar-el-corte-del-motor.md)): el 2026-12-22 los dos se
+   respetaron, pero el tren ya rodaba en neutro.
+2. **Decide el usuario:** el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (sesión 27).
+
+---
+
+## 2026-12-22 (33) — La M7A con 8 coches y el paso por neutro (con los logs del usuario)
+
+**Medida** (`medir/20261222T210756Z`, 8 coches, 460 t, seco, 11 de 12 pruebas): frena igual que con 10 (±1 %). El motor se corta en ~1,5 s
+desde 0,87 y ~0,95 s desde 0,73: en proporción, como suponía el 0017. La suelta depende del freno que había: 0,9 s desde 0,3, ~2 s desde
+0,1 (la ficha: 0,33 y tau 0,25; Medir solo cuenta la primera).
+
+**El «no arranca»:** en 8 de 8 intentos sin pasar por neutro desde que se cargó el escenario, el motor se quedó a cero; después de
+estar en neutro una vez, tira siempre. **Hecho** (usuario: sí): Medir y Probar dejan la palanca 1 s en neutro, parados, antes de la
+primera tracción (`PorNeutro`); el juego simulado lo imita (`pide_neutro`). 4 tests. El segundo que espera es supuesto: por probar.
+
+**Formación** de 8 coches en `formaciones.json`, sin física propia.
+
+**Probar** (`probar/20261222T212353Z`, 10 km): andén a 0,4 m, carteles de 50 a 35 y de 65 a 60 (entra a 59,1), y lo más que pasó de un
+límite fueron 0,5 mph. En los dos carteles el motor ya estaba a cero: no prueban el 0017.
 
 ---
 

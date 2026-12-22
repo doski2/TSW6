@@ -40,6 +40,10 @@ SOLTAR_EN = 0.7
 ESCALON_S = 20.0
 """Lo que dura cada posición de tracción; después, la siguiente."""
 NO_ARRANCA_S = 45.0
+NEUTRO_S = 1.0
+"""La primera vez, lo que se deja la palanca en neutro antes de dar tracción (``PorNeutro``).
+INFERENCE: no se ha medido cuánto hace falta."""
+HUECO_S = 0.5
 PARADO_S, PARADO_MS = 3.0, 0.05
 REACCION_S = 3.0
 """Lo que se cuenta de más al mirar si hay sitio: la palanca, el aire y el ciclo."""
@@ -79,6 +83,32 @@ class Fase(StrEnum):
     ASEGURA = "asegura"
     """Parar con el freno máximo y acabar."""
     FIN = "fin"
+
+
+@dataclass
+class PorNeutro:
+    """La palanca pasa una vez por el neutro, parado, antes de la primera tracción.
+
+    M7A (logs del 2026-12-21 y 22): recién cargado el escenario, si se va del freno a la tracción de
+    un salto el motor se queda a cero (8 de 8); desde que ha estado en neutro una vez, tira siempre.
+    """
+
+    hecho: bool = False
+    _desde: float | None = None
+    _ultimo: float = 0.0
+
+    def empieza(self, t_s: float) -> None:
+        self._desde = self._ultimo = t_s
+
+    def sigue(self, t_s: float) -> bool:
+        """¿Toca dejarla en neutro en este ciclo? Si algo la ha quitado de ahí, vuelve a contar."""
+        if self.hecho or self._desde is None:
+            return False
+        if t_s - self._ultimo > HUECO_S:
+            self._desde = t_s
+        self._ultimo = t_s
+        self.hecho = t_s - self._desde >= NEUTRO_S
+        return not self.hecho
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,6 +217,7 @@ class Conductor:
     numero: int = 0
     """De la prueba en marcha, en el registro."""
     _apuntadas: int = 0
+    _neutro: PorNeutro = field(default_factory=PorNeutro)
 
     def __post_init__(self) -> None:
         self.total = len(self.pruebas)
@@ -345,6 +376,8 @@ class Conductor:
 
     def _espera(self, z: Visto, v: float, tramos: Sequence[Tramo]) -> float:
         seguro = self.palanca.seguro
+        if self._neutro.sigue(self._t):
+            return self.palanca.neutro
         if v >= PARADO_MS or self._desde is None:
             self._desde = self._t
             return seguro
@@ -373,6 +406,9 @@ class Conductor:
                 estorba = not cabe(corta, a, [self._hasta_rojo(z.rojo_m)], acelerar)
                 rojo = z.rojo_m if estorba else None
             return self._sin_sitio(rojo, km)
+        if not self._neutro.hecho:
+            self._neutro.empieza(self._t)
+            return self.palanca.neutro
         self._prueba, self._traccion, self._dicho, self._miradas = p, p.traccion, "", 0
         self._rojo_desde = None
         self._estropeada, self._soltado, self._asentado = False, False, None

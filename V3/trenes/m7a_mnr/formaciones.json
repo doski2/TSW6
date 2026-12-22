@@ -1,7 +1,8 @@
 {
   "esquema": "tsw6-formaciones/1",
-  "_doc": "FICHA PROVISIONAL (2026-12-21). 10 coches del catálogo del puente: A 56,8 t y B 58,2 t alternos, 575 t en vacío. Sin física propia todavía: vale la de fisica.json.",
+  "_doc": "Se elige por Tren.Coches al empezar. Coches del catálogo del puente: A 56,8 t y B 58,2 t alternos; en vacío, 575 t con 10 y 460 t con 8. Sin física propia: medidas las dos con Medir_Tren.bat (10 coches, 20261221T212914Z; 8 coches, 20261222T210756Z), frenan igual (±1 %) y vale la de fisica.json.",
   "formaciones": {
-    "10_coches": { "coches": 10, "masa_t": [565, 640] }
+    "10_coches": { "coches": 10, "masa_t": [565, 640] },
+    "8_coches": { "coches": 8, "masa_t": [450, 512] }
   }
 }

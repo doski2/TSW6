@@ -57,6 +57,8 @@ class JuegoSim:
     """El tren frena solo, por el hombre muerto o el ACSES."""
     lo_dice: bool = True
     """Y lo dice (``cabina_frena``); si no, solo se ve en el cilindro."""
+    pide_neutro: bool = False
+    """Como la M7A: no hay tracción hasta que la palanca ha estado una vez en neutro."""
     mano: Callable[[float], float | None] = lambda t: None
     """El jugador: dónde pone la palanca en ese segundo, o ``None``."""
 
@@ -88,6 +90,9 @@ class JuegoSim:
         self.muesca = self.muescas[p.control]
         n = len(p.tracciones)
         partes = {x: (i + 1) / n for i, x in enumerate(p.tracciones)}
+        self._neutro, self._partes = p.neutro, partes
+        if self.pide_neutro:
+            partes = dict.fromkeys(partes, 0.0)
         fisica = FisicaSim.de_config(self.cfg)
         self.tren = TrenSim(fisica, 0.0, 0.0, p.seguro, self.factor_real, tracciones=partes)
         self.semaforo = SemaforoSim(self.ruta.semaforo)
@@ -125,6 +130,8 @@ class JuegoSim:
         self._vigilar()
         if self.t >= self.sin_freno_desde_s:
             self.tren.factor_real = 0.0
+        if self.tren.palanca == self._neutro:
+            self.tren.tracciones = self._partes
         x = self.tren.x_m
         debajo = sum(self.pendiente(x - LARGO_M * i / 10) for i in range(11)) / 11
         self.tren.avanzar(self.t, DT_S, 0.0, False, debajo)
