@@ -413,6 +413,7 @@ def abrir_registro(carpeta: Path, tren: Tren, s: Saludo, modo: str = MODO) -> Re
         "clase": s.clase,
         "contrato": s.contrato,
         "build": s.build,
+        "juego": s.juego,
         "sesion_mod": s.sesion,
     }
     return Registro(carpeta, datetime.now().astimezone(), cabecera, mantener=0)

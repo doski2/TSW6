@@ -142,7 +142,7 @@ describe("puente: al cargar el tren", function()
         local l = d.lineas("mod.jsonl")
         assert.are.equal(1, #l)
         local s = l[1]
-        assert.are.same({ "saludo", "3.4", "RVM_NYH_MNR_M3a-B_C", "20261205T091138Z" }, { s.tipo, s.contrato, s.clase, s.sesion })
+        assert.are.same({ "saludo", "3.5", "RVM_NYH_MNR_M3a-B_C", "20261205T091138Z" }, { s.tipo, s.contrato, s.clase, s.sesion })
         assert.are.same({ "entrada" }, s.capacidades.modos_escritura)
         assert.are.equal(10, #s.capacidades.familias)
     end)

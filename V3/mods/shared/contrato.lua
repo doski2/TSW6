@@ -1,4 +1,4 @@
--- Contrato 3.4 con Python (V3/docs/contrato-mod.md). Puro: sin UE ni ficheros, para poder probarlo
+-- Contrato 3.5 con Python (V3/docs/contrato-mod.md). Puro: sin UE ni ficheros, para poder probarlo
 -- con busted y con los mismos fixtures que lee Python (mods/shared/fixtures/contrato/).
 --
 --   mensajes del mod:   saludo, evento, ciclo, estado_orden  → tablas listas para comun_json.encode
@@ -9,7 +9,7 @@ local nombres = require("comun_nombres")
 
 local M = {}
 
-M.VERSION = "3.4"
+M.VERSION = "3.5"
 M.MAYOR = 3
 
 -- Familias de nombres canónicos que una build sabe leer (capacidades.familias del saludo) y los
@@ -50,13 +50,20 @@ end
 
 -- ------------------------------------------------------------------ mensajes del mod
 
--- d = { build, ue4ss, sesion, clase, hora_utc, familias = {...}, modos_escritura = {...}, max_campos }
+-- "…\\Train Sim World 7\\…" → "tsw7"; sin eso en la ruta, nil.
+function M.juego_de(ruta)
+    local n = type(ruta) == "string" and ruta:match("Train Sim World (%d+)")
+    return n and "tsw" .. n or nil
+end
+
+-- d = { build, ue4ss, juego, sesion, clase, hora_utc, familias = {...}, modos_escritura = {...}, max_campos }
 function M.saludo(d)
     return {
         tipo = "saludo",
         contrato = M.VERSION,
         build = d.build,
         ue4ss = d.ue4ss,
+        juego = d.juego, -- 3.5
         sesion = d.sesion,
         clase = d.clase,
         hora_utc = d.hora_utc,

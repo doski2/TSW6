@@ -273,6 +273,10 @@ class ConductorProbar:
             return seguro
         self._sin_aire = None
         puertas = traza.mundo.medidas.valor(PUERTAS)
+        if puertas is None:
+            self._parado_desde = None
+            self._decir_una("no sé si las puertas están cerradas (el juego no lo da): no salgo")
+            return seguro
         if isinstance(puertas, float) and puertas != 0.0:
             self._parado_desde = None
             self._decir_una("cuando acabe el embarque, cierra las puertas: entonces salgo")

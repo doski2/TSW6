@@ -1,4 +1,4 @@
-"""Mensajes del contrato 3.4 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
+"""Mensajes del contrato 3.5 con ``TSW6Bridge`` (docs/contrato-mod.md), lado Python.
 
 - Lo que manda el mod (``saludo``, ``evento``, ``ciclo``) se valida con ``esquemas/contrato/`` y se
   convierte en tipos de Python con :func:`leer_mensaje`.
@@ -17,7 +17,7 @@ from typing import cast
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.esquemas import RAIZ_V3, como_dict, validar_con
 
-VERSION = "3.4"
+VERSION = "3.5"
 MAYOR = 3
 MENOR_VIGILANTE = 4
 """Desde el 3.4 el mod frena solo si Python deja de responder (§ 8.1), si la config lo trae."""
@@ -81,6 +81,8 @@ class Saludo:
     max_campos: int
     ue4ss: str | None = None
     hora_utc: str | None = None
+    juego: str | None = None
+    """``tsw6``, ``tsw7``…, desde el 3.5. Sin él, un puente anterior: TSW 6."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,7 +151,7 @@ def leer_mensaje(datos: object, fichero: Path | str = "?", raiz: Path = RAIZ_V3)
                 f"el mod habla el contrato {d['contrato']} y V3 el {VERSION}: no se conduce"
             )
         cap = como_dict(d["capacidades"]) or {}
-        ue4ss, hora = d.get("ue4ss"), d.get("hora_utc")
+        ue4ss, hora, juego = d.get("ue4ss"), d.get("hora_utc"), d.get("juego")
         return Saludo(
             contrato=str(d["contrato"]),
             build=str(d["build"]),
@@ -160,6 +162,7 @@ def leer_mensaje(datos: object, fichero: Path | str = "?", raiz: Path = RAIZ_V3)
             max_campos=int(cast("int", cap["max_campos"])),
             ue4ss=ue4ss if isinstance(ue4ss, str) else None,
             hora_utc=hora if isinstance(hora, str) else None,
+            juego=juego if isinstance(juego, str) else None,
         )
     if tipo == "evento":
         resto = {k: v for k, v in d.items() if k not in ("tipo", "evento", "t")}

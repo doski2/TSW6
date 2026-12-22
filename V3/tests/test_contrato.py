@@ -1,4 +1,4 @@
-"""Contrato 3.4 con el mod (adaptadores/mod/contrato.py) y sus fixtures compartidos con Lua (M1)."""
+"""Contrato 3.5 con el mod (adaptadores/mod/contrato.py) y sus fixtures compartidos con Lua (M1)."""
 
 import json
 from pathlib import Path
@@ -6,6 +6,7 @@ from typing import cast
 
 import pytest
 
+from autopiloto.adaptadores.ficheros.registro import carpeta_logs
 from autopiloto.adaptadores.mod.contrato import (
     Ciclo,
     ErrorDeContrato,
@@ -43,13 +44,28 @@ def test_los_fixtures_de_python_estan_al_dia() -> None:
 def test_saludo() -> None:
     s = leer_mensaje(_fx("saludo.json"))
     assert isinstance(s, Saludo)
-    assert (s.contrato, s.build, s.clase) == ("3.4", "20261205a", "RVM_NYH_MNR_M3a-A_C")
+    assert (s.contrato, s.build, s.clase) == ("3.5", "20261205a", "RVM_NYH_MNR_M3a-A_C")
+    assert s.juego == "tsw6"
     assert s.modos_escritura == ("entrada",) and s.max_campos == 200
     assert "HUD.Objetivo" in s.familias
 
 
+def test_un_saludo_sin_juego_es_de_un_puente_anterior() -> None:
+    d = _fx("saludo.json")
+    del d["juego"]
+    s = leer_mensaje(d)
+    assert isinstance(s, Saludo) and s.juego is None
+
+
+def test_los_logs_de_otro_juego_van_aparte(tmp_path: Path) -> None:
+    logs = tmp_path / "trenes" / "m7a_mnr" / "logs"
+    assert carpeta_logs(tmp_path, "m7a_mnr") == logs
+    assert carpeta_logs(tmp_path, "m7a_mnr", "tsw6") == logs
+    assert carpeta_logs(tmp_path, "m7a_mnr", "tsw7") == logs / "tsw7"
+
+
 def test_saludo_de_otra_version_mayor_no_conduce() -> None:
-    with pytest.raises(ErrorDeContrato, match=r"contrato 4\.0 y V3 el 3\.4"):
+    with pytest.raises(ErrorDeContrato, match=r"contrato 4\.0 y V3 el 3\.5"):
         leer_mensaje({**_fx("saludo.json"), "contrato": "4.0"})
 
 

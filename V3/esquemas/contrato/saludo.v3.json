@@ -9,6 +9,7 @@
     "contrato": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
     "build": { "type": "string", "minLength": 1 },
     "ue4ss": { "type": "string" },
+    "juego": { "type": "string", "pattern": "^tsw[0-9]+$" },
     "sesion": { "type": "string", "minLength": 1 },
     "clase": { "type": "string", "minLength": 1 },
     "hora_utc": { "type": "string" },

@@ -1,7 +1,8 @@
 -- Datos de esta build del puente. Lo que depende del tren llega de Python en config.json (§ 5).
 local M = {}
 
-M.BUILD = "20261220m2h" -- contrato 3.4: vigilante (§ 8.1), solo si la config lo trae; sin probar
+M.BUILD = "20261223m2i" -- contrato 3.5: el saludo dice el juego; puertas en TSW 7
+-- 20261220m2h: contrato 3.4, vigilante (§ 8.1), solo si la config lo trae; sin probar
 -- 20261220m2g: contrato 3.3, próximos carteles con un gancho en el HUD (R-16)
 -- 20261208m2f: m2e + cambio de cabina (contrato 3.2)
 M.MAX_CAMPOS = 200

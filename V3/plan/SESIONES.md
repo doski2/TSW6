@@ -7,17 +7,40 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 34, 2026-12-22)
+## Empezar por aquí (al cerrar la sesión 35, 2026-12-23)
 
 **Estado del juego:** puente `20261220m2h` instalado: vale para V3, `Medir_Tren.bat` y `Probar_Tren.bat`, con la M3A y la M7A. La lista
 de lo comprobado y lo pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr` (o `m7a_mnr`).
 
+0. **TSW 7 (rama `v3/prueba-tsw7`):** puente `20261223m2i` instalado allí (TSW 6 sigue con el `20261220m2h`). Puertas,
+   logs aparte y primera parada, bien. Falta `Medir_Tren.bat` (el freno fuerte) y comparar con la ficha; después `Probar_Tren.bat` y
+   la M3A. Un juego cada vez.
 1. **Con juego, M7A:** el corte del motor ([0017](decisiones/0017-contar-el-corte-del-motor.md)) sigue sin probar: en seco, mantener la
    tracción a tope hasta que V3 frene ante un cartel que baje poco (de 65 a 60). Y `Probar_Tren.bat` recién cargado el escenario, sin
    tocar la palanca: pasa él por neutro y tiene que arrancar.
 2. **Decide el usuario:** el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (sesión 27).
+
+---
+
+## 2026-12-23 (35) — TSW 7: el puente funciona, y qué trae (con juego, rama `v3/prueba-tsw7`)
+
+**Instalado** (usuario: sí) UE4SS 4.0.0 y el puente en TSW 7 (Steam, build 27382530; Unreal 4.26, como TSW 6). Arranca, conecta y la M7A
+(8 coches, 461 t) tiene la misma clase y los mismos mandos. Catálogo en `trenes/m7a_mnr/investigacion/20261222T225520Z_puente_tsw7/`.
+25 s con V3 solo mirando: responden todos los campos menos `Tren.LadoDesbloqueado`.
+
+- **Las puertas:** TSW 7 añadió un parámetro a `GetDoorSidesForDoorLockState` (cabeceras de los dos juegos comparadas): es la única función
+  de las que usa el mod que cambia. `ue.lua` prueba con uno y luego con dos. Probado: 0 → 1 → 0 al abrir y cerrar, y 1 en el andén.
+- **Probar** daba las puertas por cerradas si el juego no daba el campo: ahora no sale.
+- **Contrato 3.5:** `saludo.juego`; los logs de TSW 7 van a `trenes/<id>/logs/tsw7/` (`--ver m7a_mnr --juego tsw7`).
+- **Primera conducción** (`logs/tsw7/20261222T230654Z`, manda V3, ~4,5 min): andén a 0,4 m, cartel de 50 a 35 (entra a 32,9). Igual que TSW 6:
+  a 0,38 y 0,40 frena 0,46 y 0,39 m/s² (0,46 y 0,38), acelera hasta 1,57 (1,57) y el motor se corta en 2,03 s (ficha: 2,15).
+- **Exceso de 2,4 mph** a las 00:08:49: a tope con límite de 50, V3 actuó a 50,5 y el motor siguió 2 s. Es el punto 5 del 0017 (el límite
+  vigente es del jugador). **Decide el usuario** si V3 se adelanta también ahí.
+- **Nuevo en TSW 7** (cabeceras, sin probar): revisor automático que abre y cierra puertas (`AIConductorManager`), mandos simples
+  (`SimpleControlsComponent`), modo de mercancías (`FreightHaulerManager`), los sistemas de seguridad del tren en una lista
+  (`CachedSafetySystems`) y el límite de antes de una limitación temporal (`PreTSRPrimarySpeedLimit`).
 
 ---
 

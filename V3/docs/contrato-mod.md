@@ -47,6 +47,8 @@ falla. Cómo está hecho el mod por dentro: [TSW6Bridge](../mods/TSW6Bridge/READ
   **3.4** (2026-12-20, build `20261220m2h`): `config.vigilante` (§ 8.1,
   [0015](../plan/decisiones/0015-medir-un-tren-conduciendo-solo.md)), **por probar en el juego**. Un mod anterior lo ignora sin
   avisar: quien lo necesite mira antes la versión del saludo (`contrato.tiene_vigilante`).
+  **3.5** (2026-12-23, build `20261223m2i`): `saludo.juego` (`tsw6`, `tsw7`…; de la carpeta donde está el mod, o nada).
+  Python guarda aparte los logs de otro juego (`trenes/<id>/logs/tsw7/`). Sin él, TSW 6. Probado en TSW 7.
 - **MENOR** sube al añadir algo opcional (un campo en un mensaje, un modo de escritura nuevo). Quien
   lee ignora las claves que no conoce.
 - **MAYOR** sube al cambiar o quitar algo. Python **se niega a conducir** si la versión MAYOR del mod
@@ -93,9 +95,10 @@ Cuando el jugador ya tiene tren (después de `InitGameState` y con el actor vál
 ```json
 {
   "tipo": "saludo",
-  "contrato": "3.4",
+  "contrato": "3.5",
   "build": "20261220m2g",
   "ue4ss": "4.0.0",
+  "juego": "tsw6",
   "sesion": "20261205T091138Z",
   "clase": "RVM_NYH_MNR_M3a-A_C",
   "hora_utc": "2026-12-05T09:13:57Z",
@@ -151,7 +154,7 @@ Python la escribe al recibir el `saludo`, con los datos del tren y de la configu
 ```json
 {
   "tipo": "config",
-  "contrato": "3.4",
+  "contrato": "3.5",
   "generacion": 1,
   "periodo_ms": 100,
   "lento_cada": 10,

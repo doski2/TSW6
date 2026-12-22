@@ -48,7 +48,7 @@ V3/
   pyproject.toml            paquete Python 3.12+, ruff, pyright, pytest        hoy
   docs/                     documentación definitiva                           hoy
     estructura.md           este documento
-    contrato-mod.md         contrato 3.4 con el mod
+    contrato-mod.md         contrato 3.5 con el mod
     arquitectura.md         capas, flujo de un ciclo, tipos
     tren-nuevo.md           cómo se mete un tren
     mantenimiento.md        qué se revisa y cuándo

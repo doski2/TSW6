@@ -1,7 +1,7 @@
 # TSW6Bridge (V3)
 
 Puente entre el juego y Python V3, por ficheros en `%TEMP%\TSW6BridgeV3\`
-([contrato 3.4](../../docs/contrato-mod.md)). **Lee y aplica; no decide nada** (salvo frenar si el programa de medir se cuelga, § 8.1). Paso **M2** de la
+([contrato 3.5](../../docs/contrato-mod.md)). **Lee y aplica; no decide nada** (salvo frenar si el programa de medir se cuelga, § 8.1). Paso **M2** de la
 hoja de ruta del mod (`plan/documentacion/mod-lua.md`).
 
 | Fichero | Qué hace | Tests |

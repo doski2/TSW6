@@ -320,6 +320,14 @@ function M.coches(actor, rv)
     return out
 end
 
+-- El lado con las puertas desbloqueadas en toda la formación. TSW 7 (cabeceras del 2026-12-23) le
+-- añadió un segundo parámetro obligatorio, bWholeFormation; con uno solo, allí da error.
+local function lado_desbloqueado(rv)
+    local lado = llamar_num(rv, "GetDoorSidesForDoorLockState", 0)
+    if lado == nil then lado = llamar_num(rv, "GetDoorSidesForDoorLockState", 0, true) end
+    return lado
+end
+
 -- Datos de la formación que casi no cambian (se leen a 1 Hz). Unidades sin confirmar: se guardan
 -- tal cual las da el juego (INFERENCE: longitudes en cm, masas en kg).
 function M.tren_lento(actor, cache)
@@ -340,7 +348,7 @@ function M.tren_lento(actor, cache)
         VelMaxFormacion = llamar_num(rv, "GetFormationMaxSpeed"),
         Ejes = llamar_num(rv, "GetAxleCount"),
         -- EDoorSide: 0 None · 1 Left · 2 Right · 3 Both. LockState 0 = Unlocked.
-        LadoDesbloqueado = llamar_num(rv, "GetDoorSidesForDoorLockState", 0),
+        LadoDesbloqueado = lado_desbloqueado(rv),
         PuertasDesbloqueadas = llamar_num(rv, "AreDoorsInFormationUnlocked", 3),
     }
     -- La lista de coches se busca una vez por captura (no cambia salvo acoplar/desacoplar).

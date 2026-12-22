@@ -24,6 +24,16 @@ MANTENER_TECNICOS = 20
 """INFERENCE: ~20 sesiones de técnico (unos MB cada hora comprimido); el de conducción, todos."""
 
 
+JUEGO = "tsw6"
+
+
+def carpeta_logs(raiz: Path, tren: str, juego: str | None = None) -> Path:
+    """``trenes/<id>/logs``; los de otro juego (``tsw7``), aparte dentro: la física puede cambiar, y
+    juntos falsearían las medidas y la lista de lo comprobado."""
+    logs = raiz / "trenes" / tren / "logs"
+    return logs if juego in (None, JUEGO) else logs / juego
+
+
 def nombre_sesion(inicio: datetime) -> str:
     """``AAAAMMDDTHHMMSSZ`` en UTC (como los logs de V2 y las capturas del lab)."""
     return inicio.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")

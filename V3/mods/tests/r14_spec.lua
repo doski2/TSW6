@@ -204,3 +204,27 @@ describe("hora del juego", function()
         assert.is_nil(nombres.partir("Juego.Otra"))
     end)
 end)
+
+describe("ue.tren_lento: el lado con las puertas desbloqueadas", function()
+    local ue = require("ue")
+    local function actor(puertas)
+        local rv = { IsValid = function() return true end, GetDoorSidesForDoorLockState = puertas }
+        return { RailVehiclePhysicsComponent = rv }
+    end
+
+    it("TSW 6: un parámetro", function()
+        local r = ue.tren_lento(actor(function(_, estado, ...)
+            assert(select("#", ...) == 0, "sobran parámetros")
+            return estado == 0 and 2 or 0
+        end))
+        assert.are.equal(2, r.LadoDesbloqueado)
+    end)
+
+    it("TSW 7: dos, y el segundo pide toda la formación", function()
+        local r = ue.tren_lento(actor(function(_, estado, formacion)
+            assert(formacion ~= nil, "falta un parámetro")
+            return estado == 0 and formacion and 1 or 0
+        end))
+        assert.are.equal(1, r.LadoDesbloqueado)
+    end)
+end)

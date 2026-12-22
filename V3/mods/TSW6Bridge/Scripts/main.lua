@@ -1,4 +1,4 @@
--- TSW6Bridge (V3) — puente con Python por ficheros (contrato 3.4, V3/docs/contrato-mod.md).
+-- TSW6Bridge (V3) — puente con Python por ficheros (contrato 3.5, V3/docs/contrato-mod.md).
 -- Lee y aplica: no decide nada. Todo lo que se puede probar sin juego está en puente.lua; aquí solo
 -- se engancha a UE4SS (hooks, bucles, hilo del juego).
 -- Con el juego: solo uno de los dos mods de producción activo en mods.txt (V2 o este, mod-lua.md).
@@ -10,6 +10,7 @@ local catalogo = require("catalogo")
 local ficheros = require("ficheros")
 local ganchos = require("ganchos")
 local Puente = require("puente")
+local contrato = require("contrato")
 
 local function log(fmt, ...)
     print("[TSW6Bridge] " .. string.format(fmt, ...) .. "\n")
@@ -26,6 +27,9 @@ local function escribir(comp, modo, valor)
     return true
 end
 
+-- De qué juego es este mod: UE4SS lo carga de la carpeta del juego.
+local juego = contrato.juego_de(debug.getinfo(1, "S").source) or contrato.juego_de(package.path)
+
 local puente = Puente.nuevo({
     ue = ue,
     lectura = lectura,
@@ -36,7 +40,7 @@ local puente = Puente.nuevo({
     reloj = os.clock,
     hora_utc = function() return os.date("!%Y-%m-%dT%H:%M:%SZ") end,
     info = {
-        build = cfg.BUILD, ue4ss = nil, max_campos = cfg.MAX_CAMPOS, mirar_cabina = cfg.MIRAR_CABINA_CICLOS,
+        build = cfg.BUILD, ue4ss = nil, juego = juego, max_campos = cfg.MAX_CAMPOS, mirar_cabina = cfg.MIRAR_CABINA_CICLOS,
         reaplicar_max = cfg.REAPLICAR_MAX, reaplicar_tolerancia = cfg.REAPLICAR_TOLERANCIA,
     },
     ganchos = cfg.GANCHOS and function(datos)
@@ -109,5 +113,5 @@ RegisterInitGameStatePostHook(function()
     esperar_tren()
 end)
 
-log("cargado (build %s, contrato %s) -> %s", cfg.BUILD, require("contrato").VERSION, carpeta)
+log("cargado (build %s, contrato %s) en %s -> %s", cfg.BUILD, contrato.VERSION, juego or "un juego que no conozco", carpeta)
 esperar_tren() -- por si el mod se carga con la partida ya empezada

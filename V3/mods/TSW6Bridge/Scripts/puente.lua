@@ -1,4 +1,4 @@
--- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.4: V3/docs/contrato-mod.md).
+-- Núcleo del puente TSW6Bridge (V3, paso M2; contrato 3.5: V3/docs/contrato-mod.md).
 -- Lee y aplica: no decide nada, salvo el vigilante (§ 8.1) si la config lo trae. No sabe de UE4SS ni de discos: todo le llega en `deps`, así se
 -- prueba con el UE falso (mods/tests/puente_spec.lua). main.lua lo engancha al juego.
 --
@@ -100,7 +100,7 @@ function Puente:empezar(sesion)
 
     d.fs.vaciar("mod.jsonl")
     d.fs.anadir("mod.jsonl", json.encode(contrato.saludo({
-        build = d.info.build, ue4ss = d.info.ue4ss, sesion = sesion, clase = self.clase,
+        build = d.info.build, ue4ss = d.info.ue4ss, juego = d.info.juego, sesion = sesion, clase = self.clase,
         hora_utc = d.hora_utc(), familias = self.capacidades.familias,
         modos_escritura = self.capacidades.modos_escritura, max_campos = self.capacidades.max_campos,
     })))

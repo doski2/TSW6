@@ -26,6 +26,7 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
+from autopiloto.adaptadores.ficheros.registro import carpeta_logs
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros, carpeta_por_defecto
 from autopiloto.agente.parar import FICHERO, TECLA, Parar
 from autopiloto.config.capas import ConfigResuelta
@@ -48,8 +49,8 @@ from autopiloto.simulador.semaforo import Semaforo
 KM = 10.0
 
 
-def carpeta_de(tren: str, raiz: Path = RAIZ_V3) -> Path:
-    return raiz / "trenes" / tren / "logs" / MODO
+def carpeta_de(tren: str, raiz: Path = RAIZ_V3, juego: str | None = None) -> Path:
+    return carpeta_logs(raiz, tren, juego) / MODO
 
 
 def config_de(tren: Tren, z: EstadoMundo, raiz: Path = RAIZ_V3) -> ConfigResuelta:
@@ -85,8 +86,8 @@ def conductor_de(
     )
 
 
-def lista(tren: str, raiz: Path = RAIZ_V3) -> str:
-    logs = ficheros(raiz / "trenes" / tren / "logs")
+def lista(tren: str, raiz: Path = RAIZ_V3, juego: str | None = None) -> str:
+    logs = ficheros(carpeta_logs(raiz, tren, juego))
     return texto(casos(logs, *atc_de(tren, raiz)), len(logs))
 
 
@@ -184,8 +185,11 @@ def en_el_juego(a: argparse.Namespace, v_max_ms: float) -> None:
         f"Para pararlo: {a.tecla} (frena hasta parar) o mueve tú la palanca.\n"
         "VUELVE AL JUEGO: el tren sale solo en unos segundos.\n"
     )
-    nombre = conducir(medidor, tren, conductor, carpeta_de(tren.id))
-    print(f"\nGuardado en {carpeta_de(tren.id) / nombre}_*\n\n{lista(tren.id)}")
+    assert medidor.saludo is not None
+    juego = medidor.saludo.juego
+    carpeta = carpeta_de(tren.id, juego=juego)
+    nombre = conducir(medidor, tren, conductor, carpeta)
+    print(f"\nGuardado en {carpeta / nombre}_*\n\n{lista(tren.id, juego=juego)}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -194,6 +198,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--km", type=float, help="vía libre por delante; sin ella, lo pregunta")
     ap.add_argument("--vmax", type=float, help="no pasar de estas mph")
     ap.add_argument("--ver", metavar="TREN", help="lo comprobado y lo pendiente, sin juego")
+    ap.add_argument("--juego", help="con --ver: el juego (tsw7); sin él, TSW 6")
     ap.add_argument("--simular", metavar="TREN", help="sin juego, con un tren simulado")
     ap.add_argument("--carpeta", type=Path, default=carpeta_por_defecto(), help="la del puente")
     ap.add_argument("--tecla", default=TECLA, help=f"para pararlo (F1–F12 o Pausa; {TECLA})")
@@ -201,7 +206,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     v_max = math.inf if a.vmax is None else a.vmax * MPH_A_MS
     try:
         if a.ver:
-            print(lista(a.ver))
+            print(lista(a.ver, juego=a.juego))
         elif a.simular:
             with tempfile.TemporaryDirectory() as d:
                 simular(a.simular, v_max, a.km or KM, Path(d))

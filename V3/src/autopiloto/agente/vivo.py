@@ -38,7 +38,7 @@ from datetime import datetime
 from pathlib import Path
 
 from autopiloto.adaptadores.ficheros.conduccion import MemoriaConduccion, observar
-from autopiloto.adaptadores.ficheros.registro import Registro
+from autopiloto.adaptadores.ficheros.registro import Registro, carpeta_logs
 from autopiloto.adaptadores.mod.contrato import (
     Ciclo,
     Evento,
@@ -142,7 +142,7 @@ class Agente:
         self.t = transporte
         self.raiz = raiz
         self.logs = logs
-        """Carpeta de los logs; ``None``: ``trenes/<tren>/logs/``."""
+        """Carpeta de los logs; ``None``: ``trenes/<tren>/logs/`` (o la de su juego)."""
         self.consola = consola
         self.ahora = ahora
         self.mandar = mandar
@@ -171,7 +171,7 @@ class Agente:
         cfg = cargar(tren, raiz=self.raiz)
         muescas = cargar_muescas(tren, self.raiz)
         piezas = montar(cfg, muescas)
-        carpeta = self.logs if self.logs is not None else self.raiz / "trenes" / tren / "logs"
+        carpeta = self.logs or carpeta_logs(self.raiz, tren, s.juego)
         self.generacion = generacion_nueva(self.generacion, self.ahora().timestamp())
         cabecera: dict[str, object] = {
             "modo_agente": "mandar" if self.mandar else "mirar",
@@ -179,6 +179,7 @@ class Agente:
             "clase": s.clase,
             "contrato": s.contrato,
             "build": s.build,
+            "juego": s.juego,
             "sesion_mod": s.sesion,
             "hora_utc_mod": s.hora_utc,
             "generacion": self.generacion,

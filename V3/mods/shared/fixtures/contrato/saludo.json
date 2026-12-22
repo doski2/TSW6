@@ -1,8 +1,9 @@
 {
   "tipo": "saludo",
-  "contrato": "3.4",
+  "contrato": "3.5",
   "build": "20261205a",
   "ue4ss": "4.0.0",
+  "juego": "tsw6",
   "sesion": "20261205T091138Z",
   "clase": "RVM_NYH_MNR_M3a-A_C",
   "hora_utc": "2026-12-05T09:13:57Z",

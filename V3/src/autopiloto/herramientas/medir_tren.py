@@ -25,6 +25,7 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
+from autopiloto.adaptadores.ficheros.registro import carpeta_logs
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros, carpeta_por_defecto
 from autopiloto.agente.parar import FICHERO, TECLA, Parar
 from autopiloto.config.errores import ErrorDeConfig
@@ -45,8 +46,8 @@ from autopiloto.simulador.escenario import Escenario
 KM = 7.0
 
 
-def carpeta_de(tren: str) -> Path:
-    return RAIZ_V3 / "trenes" / tren / "logs" / "medir"
+def carpeta_de(tren: str, juego: str | None = None) -> Path:
+    return carpeta_logs(RAIZ_V3, tren, juego) / "medir"
 
 
 def previas(carpeta: Path) -> list[Viaje]:
@@ -177,7 +178,8 @@ def en_el_juego(a: argparse.Namespace, v_max_ms: float) -> None:
     tren = medidor.conectar()
     km = a.km or _kilometros()
     z = medidor.preparar()
-    carpeta = carpeta_de(tren.id)
+    assert medidor.saludo is not None
+    carpeta = carpeta_de(tren.id, medidor.saludo.juego)
     viajes = como_este(previas(carpeta), z)
     conductor = conductor_de(tren, viajes, v_max_ms, km * 1000, a.todo)
     print(f"\nTren: {tren.cfg.valor('tren.nombre')}. Por medir:\n{lista(conductor.pruebas)}")
@@ -199,6 +201,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--vmax", type=float, help="no pasar de estas mph")
     ap.add_argument("--todo", action="store_true", help="repetir también lo ya medido")
     ap.add_argument("--ver", metavar="TREN", help="qué le falta y lo medido, sin juego")
+    ap.add_argument("--juego", help="con --ver: el juego (tsw7); sin él, TSW 6")
     ap.add_argument("--simular", metavar="TREN", help="sin juego, con un tren simulado")
     ap.add_argument("--carpeta", type=Path, default=carpeta_por_defecto(), help="la del puente")
     ap.add_argument("--tecla", default=TECLA, help=f"para pararlo (F1–F12 o Pausa; {TECLA})")
@@ -207,7 +210,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if a.ver:
             tren = tren_de(a.ver)
-            viajes = previas(carpeta_de(tren.id))
+            viajes = previas(carpeta_de(tren.id, a.juego))
             viajes = [v for v in viajes if misma_formacion(v, viajes[-1])]
             c = conductor_de(tren, viajes, v_max, math.inf, a.todo)
             print(f"{tren.cfg.valor('tren.nombre')}. Por medir:\n{lista(c.pruebas)}\n")

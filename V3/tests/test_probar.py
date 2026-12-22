@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from autopiloto.adaptadores.ficheros.sesion import leer
+from autopiloto.agente.parar import Peticion
 from autopiloto.agente.replay import repetir
 from autopiloto.config.muescas import cargar_muescas
 from autopiloto.herramientas import probar_tren
@@ -106,6 +107,27 @@ def test_la_m7a_sale_porque_pasa_por_neutro(tmp_path: Path) -> None:
     antes = [p for _, _, p in juego.historia[:primera]]
     assert antes[-1] == c.palanca.neutro
     assert max(v for _, v, _ in juego.historia[:primera]) == 0.0  # no se mueve mientras
+
+
+def test_sin_saber_de_las_puertas_no_sale(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """TSW 7, 2026-12-22: el juego no daba ``puertas_lado`` y contaba como cerradas."""
+    monkeypatch.setattr("autopiloto.medir.probar.PUERTAS", "no_existe")
+    cfg = tren_de(TREN).cfg
+    clase = str(cfg.valor("tren.clase_ue"))
+    juego = JuegoSim(cfg, cargar_muescas(TREN), probar_tren.ruta_simulada(3.0), clase)
+    dicho: list[str] = []
+
+    def parar() -> Peticion | None:
+        return Peticion("basta", False) if juego.t > 60 else None
+
+    medidor = Medidor(
+        juego, decir=dicho.append, parar=parar, reloj=lambda: juego.t, dormir=lambda _: None
+    )
+    tren = medidor.conectar()
+    c = probar_tren.conductor_de(tren, medidor.preparar(), math.inf, 3000)
+    probar_tren.conducir(medidor, tren, c, tmp_path)
+    assert juego.tren.x_m == 0.0 and "salgo" not in dicho
+    assert any("no sé si las puertas" in x for x in dicho)
 
 
 def test_si_v3_no_frena_salta_la_red(tmp_path: Path) -> None:
