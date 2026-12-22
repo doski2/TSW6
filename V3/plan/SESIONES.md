@@ -7,17 +7,30 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 33, 2026-12-22)
+## Empezar por aquí (al cerrar la sesión 34, 2026-12-22)
 
 **Estado del juego:** puente `20261220m2h` instalado: vale para V3, `Medir_Tren.bat` y `Probar_Tren.bat`, con la M3A y la M7A. La lista
 de lo comprobado y lo pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr` (o `m7a_mnr`).
 
-1. **Con juego, M7A:** cargar el escenario, no tocar la palanca y abrir `Probar_Tren.bat`: ahora pasa él por neutro y tiene que arrancar.
-   Con 20 km o más, para ver un cartel que baja **mientras el tren aún acelera** ([0017](decisiones/0017-contar-el-corte-del-motor.md)): el 2026-12-22 los dos se
-   respetaron, pero el tren ya rodaba en neutro.
+1. **Con juego, M7A:** el corte del motor ([0017](decisiones/0017-contar-el-corte-del-motor.md)) sigue sin probar: en seco, mantener la
+   tracción a tope hasta que V3 frene ante un cartel que baje poco (de 65 a 60). Y `Probar_Tren.bat` recién cargado el escenario, sin
+   tocar la palanca: pasa él por neutro y tiene que arrancar.
 2. **Decide el usuario:** el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (sesión 27).
+
+---
+
+## 2026-12-22 (34) — El primer viaje de la M7A con `iniciar_v3.bat` (con los logs del usuario)
+
+**En el juego** (sesión `20261222T214909Z`, 8 coches, ~40 min, manda V3; nieve en la última parte): 3 andenes a 0,9, 1,1 y 1,2 m antes del
+punto, todos los carteles que bajan respetados y ningún límite de vía pasado por más de 0,5 mph. El ATC: de 35 a 30 mph, y con nieve
+de 45 a 30 y de 30 a 15 en ~6 s cada una (plazo, 8).
+
+- En las 39 frenadas la palanca ya estaba en neutro y el motor a cero: tampoco prueba el 0017.
+- **Falso «MAL» de la lista, arreglado** (`casos.py`, `AL_SOLTAR_S`): la de 30 a 15 salía «sin llegar» porque hay un estado por segundo
+  y la llegada solo se veía en el primero tras soltar V3. 3 tests.
+- El log técnico quedó sin comprimir (224 MB): pasa al cerrar la ventana en vez de acabar con Ctrl+C.
 
 ---
 

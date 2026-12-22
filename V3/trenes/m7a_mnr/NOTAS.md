@@ -1,14 +1,14 @@
 # M7A (Metro-North, `RVM_NYH_MNR_M7a-A_C` / `-B_C`)
 
-Fase T0 de [tren-nuevo.md](../../docs/tren-nuevo.md), sin juego (2026-12-08). Desde el 2026-12-21 está en `indice.txt` con ficha provisional; V3 aún no
-debe conducirla. Fuentes: cabeceras del SDK (`cxxheaders-20261113-m3a`) y el perfil `m7` de
-tsw-controller-app. **Nada medido en el juego.**
+Fase T0 de [tren-nuevo.md](../../docs/tren-nuevo.md), sin juego (2026-12-08). Desde el 2026-12-21 está en `indice.txt` con ficha provisional, y
+desde el 2026-12-22 V3 la conduce. Fuentes: cabeceras del SDK (`cxxheaders-20261113-m3a`) y el perfil `m7` de
+tsw-controller-app.
 
 **Ficha provisional (2026-12-21):** `tren.json`, `fisica.json`, `campos.json`, `formaciones.json` (10 coches) y la línea
 en `indice.txt`, para medir con `Medir_Tren.bat`. Solo la palanca está medida (catálogo); el resto es de la M3A o
 supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 pruebas. El freno, medido el
-2026-12-21 (`logs/medir/20261221T212914Z`) y pasado a `fisica.json` con techo 1,26 (usuario). Siguiente:
-`Probar_Tren.bat` en una ruta con andenes, antes que `iniciar_v3.bat`.
+2026-12-21 (`logs/medir/20261221T212914Z`) y pasado a `fisica.json` con techo 1,26 (usuario).
+Probada con `Probar_Tren.bat` y, el 2026-12-22, conducida con `iniciar_v3.bat` (`logs/20261222T214909Z`).
 
 ## Mando
 
@@ -44,13 +44,15 @@ supuesto y lleva «SIN MEDIR». `Medir_Tren.bat --simular m7a_mnr` hace las 12 p
 
 ## Paradas
 
-- UNKNOWN (T3). Los campos `HUD.Objetivo.*` son del juego, no del tren: deberían valer.
+- FACT (sesión 20261222T214909Z): los campos `HUD.Objetivo.*` valen; 3 andenes a 0,9, 1,1 y 1,2 m antes del punto.
 
 ## Seguridad
 
 - FACT (SDK): `BP_NYH_MNR_M7A_ACSES_ATC_V5` hereda de la misma clase que el de la M3A
   (`UACSES_ATC_Service_V5_C`): los mismos campos con otro nombre de componente.
 - FACT (SDK): tiene `Acknowledge`, `BP_NYH_MNR_M7a_Alerter` y fusibles de ATC, ACSES, hombre muerto y alerta.
+- FACT (misma sesión): el ATC baja de golpe y V3 cumple los 8 s: de 45 a 30 y de 30 a 15 mph en ~6 s, con nieve en el suelo. En las
+  dos, la fuerza en la rueda cayó casi a cero un momento con ~1,1 m/s² pedidos. INFERENCE: patinaje.
 
 ## Formaciones
 

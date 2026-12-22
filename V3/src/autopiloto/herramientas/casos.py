@@ -30,6 +30,8 @@ PRECISION_M = 2.0
 """A.5: parar a ±2 m."""
 EXCESO_MS = MPH_A_MS
 """El juego y el ATC dan exceso a partir de 1 mph."""
+AL_SOLTAR_S = 1.5
+"""Hay un estado por segundo: la llegada puede verse solo en el primero tras soltar V3."""
 SEGUIDOS_S = 90.0
 DEPRISA_MS = 50 * MPH_A_MS
 BAJADA_PCT = -1.0
@@ -222,7 +224,10 @@ class _Sesion:
         t0, v0, pide0, hora = tramo[0]
         if v0 > pide0 + 2 * EXCESO_MS:
             cabina = pide0 + self.bajar_ms
-            a_tiempo = [s for s, w, _, _ in tramo if w <= cabina + EXCESO_MS]
+            visto = [(s, w) for s, w, _, _ in tramo]
+            if t - visto[-1][0] <= AL_SOLTAR_S:
+                visto.append((t, v))
+            a_tiempo = [s for s, w in visto if w <= cabina + EXCESO_MS]
             bien = bool(a_tiempo) and a_tiempo[0] - t0 <= self.plazo_s
             cuanto = f"en {a_tiempo[0] - t0:.0f} s" if a_tiempo else "sin llegar"
             detalle = (

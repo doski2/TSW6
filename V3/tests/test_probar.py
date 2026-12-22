@@ -194,6 +194,25 @@ def test_atc_mantener_y_corregir(tmp_path: Path) -> None:
     assert corregir.estado == "BIEN" and "en 6 s" in corregir.bien[0]
 
 
+@pytest.mark.parametrize(
+    ("t", "v_mph", "estado"),
+    [(6.1, 14.6, "BIEN"), (6.1, 16.6, "MAL"), (9.0, 14.6, "MAL")],
+    ids=["llega al soltar", "suelta sin llegar", "se ve tarde"],
+)
+def test_atc_la_llegada_se_ve_al_soltar(
+    tmp_path: Path, t: float, v_mph: float, estado: str
+) -> None:
+    """M7A, 2026-12-22 23:22: de 30 a 15 mph en 6 s, y la lista decía «sin llegar»."""
+    atc = {"objetivo": "atc", "modo": "frenar", "v_obj_ms": 13 * MPH_A_MS}
+    lineas: list[Mapping[str, object]] = [{"tipo": "evento", "evento": "manda", "t_s": 0}]
+    bajando = (30.0, 28.5, 25.1, 21.0, 18.8, 16.6)
+    lineas += [_estado(i, w, 60, **atc) for i, w in enumerate(bajando)]
+    lineas += [_estado(t, v_mph, 60)]
+    _log(tmp_path, "s", "mandar", lineas)
+    lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
+    assert lista["ATC: la cabina baja de golpe (corregir)"].estado == estado
+
+
 def test_seguridad_sale_de_medir_y_probar(tmp_path: Path) -> None:
     def dicho(x: str) -> Mapping[str, object]:
         return {"tipo": "texto", "texto": x}
