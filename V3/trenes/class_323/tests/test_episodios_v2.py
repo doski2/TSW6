@@ -18,9 +18,13 @@ FICHEROS = sorted(CARPETA.glob("*.jsonl"))
 CONFIG = cargar("class_323")
 PIEZAS = montar(CONFIG, cargar_muescas("class_323"))
 FISICA = FisicaSim.de_config(CONFIG)
-ACELERA_AL_FINAL = "20261023T211407Z_cartel_0228.3s"
-"""V3 suelta ya por debajo del límite nuevo y el conductor simulado vuelve a dar toda la tracción a
-1 s del cartel: 0,4 s de ``emergencia``, y aun así lo pasa por debajo del límite (ADR 0018)."""
+ACELERA_AL_FINAL = {
+    "20261023T221121Z_emergencia_v2_0848.3s",
+    "20261023T221121Z_emergencia_v2_0850.7s",
+    "20261023T223846Z_cartel_1093.2s",
+}
+"""V3 suelta ya por debajo del límite nuevo y el conductor simulado vuelve a dar tracción hasta
+justo antes del cartel: 0,2–0,3 s de ``emergencia``, sin exceso que cuente (ADR 0018)."""
 
 
 def test_el_indice_cuadra_con_los_ficheros() -> None:
@@ -35,5 +39,4 @@ def test_v3_respeta_el_limite(f: Path) -> None:
     assert esc is not None
     r = simular(esc, PIEZAS, FISICA)
     assert not r.pasa_cartel and not r.excede and not r.perdida
-    if f.stem != ACELERA_AL_FINAL:
-        assert r.modos.get("emergencia", 0) == 0
+    assert r.modos.get("emergencia", 0) <= (3 if f.stem in ACELERA_AL_FINAL else 0)

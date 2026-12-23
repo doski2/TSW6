@@ -1,6 +1,6 @@
 """Qué muesca de freno, cuando la palanca no tiene zona continua (``curva_freno.continua: false``).
 
-La Class 323 solo frena a tres fuerzas (0,52, 0,82 y 1,07 m/s²). Pedir «la que frena al menos eso»,
+La Class 323 solo frena a tres fuerzas (0,36, 0,68 y 0,94 m/s²). Pedir «la que frena al menos eso»,
 como en una zona continua, empieza pronto y frena de más: V3 soltaba y volvía a frenar tres veces
 por llegada, y se quedaba corto en las lentas (simulador, 2026-12-23). Aquí:
 
@@ -20,7 +20,8 @@ por llegada, y se quedaba corto en las lentas (simulador, 2026-12-23). Aquí:
 from collections.abc import Sequence
 
 ESPERAR = 0.92
-"""Los cuatro umbrales, INFERENCE: los mejores de una rejilla en el simulador (ADR 0018)."""
+"""Los cuatro umbrales, INFERENCE: de una rejilla en el simulador con la ficha provisional. Con el
+freno medido, ninguna combinación arregla las llegadas cuesta abajo (ADR 0018)."""
 SUBIR = 1.08
 BAJAR = 0.97
 SOLTAR = 0.7

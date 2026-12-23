@@ -50,5 +50,15 @@
   "boton_reconocer": "AWS_Reset.Property.CurrentInputValue",
   "hombre_muerto": "VigilancePedal.Property.CurrentInputValue",
   "hombre_muerto_boton": "DSD_HoldOver.Property.CurrentInputValue",
-  "freno_regenerativo": "RegenBrakes.Property.CurrentInputValue"
+  "freno_regenerativo": "RegenBrakes.Property.CurrentInputValue",
+  "_seguridad_estado": "Solo para el log (cabeceras del SDK de TSW 7, 2026-12-23, por probar en el juego): si AWS/TPWS o el hombre muerto (DVD) avisan o frenan. Con una captura de cada frenada saldrá la regla de tren.json § seguridad",
+  "aws_tpws_frena": "BP_AWS_TPWS_Service.Property.bIsBrakeDemand",
+  "aws_frena": "BP_AWS_TPWS_Service.Property.bIsAWS_BrakeDemand",
+  "aws_bocina": "BP_AWS_TPWS_Service.Property.AWS_WarningHorn",
+  "aws_reconocido": "BP_AWS_TPWS_Service.Property.bIsAcknowledged",
+  "tpws_frena_velocidad": "BP_AWS_TPWS_Service.Property.bIsTPWS_DemandFromOSS",
+  "tpws_frena_rojo": "BP_AWS_TPWS_Service.Property.bIsTPWS_DemandFromTSS",
+  "dvd_activo": "BP_DVD_Service.Property.bActiveState",
+  "dvd_avisa": "BP_DVD_Service.Property.WarningState",
+  "dvd_frena": "BP_DVD_Service.Property.inPenaltyBrakeApplication"
 }

@@ -145,7 +145,7 @@ el juego entra en [tren-nuevo.md](../docs/tren-nuevo.md) antes de empezar la 323
 - **Salida:** episodios y línea base de la 323 con **cero cambios** en `nucleo/`. Si hay que cambiar el núcleo, se
   vuelve a la Fase 1 para corregir la abstracción.
 - **Estado (2026-12-23):** M7A conducida en el juego. **323 empezada sin juego** (usuario): ficha con los datos de V2, línea base, episodios y
-  simulador, sin cambios en `nucleo/` ([0018](decisiones/0018-muescas-sueltas-esperar-y-soltar.md)). Falta todo lo que necesita el juego.
+  simulador, sin cambios en `nucleo/` ([0018](decisiones/0018-muescas-sueltas-esperar-y-soltar.md)). Freno medido en TSW 7; faltan T3, T4 y T8, y las llegadas cuesta abajo.
 
 ## Fase 5 — Juego real
 

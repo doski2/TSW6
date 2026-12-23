@@ -35,3 +35,17 @@
 - **No cumple A.5 del todo:** queda una `emergencia` de 0,4 s en un episodio de V2. V3 suelta ya por debajo del límite nuevo y el conductor
   simulado vuelve a dar toda la tracción a 1 s del cartel. Lo pasa a 15,64 m/s con un límite de 15,65. No se ha tocado nada para taparlo.
 - Los umbrales salen de una rejilla en el simulador (INFERENCE), con la −0,6 medida una sola vez: repasarlos con `Medir_Tren.bat`.
+
+## Con el freno medido en TSW 7 (2026-12-23)
+
+Lo de arriba se calculó con la ficha provisional. `Medir_Tren.bat` da **0,36, 0,68 y 0,94 m/s²** (dos frenadas por muesca).
+
+- **FACT** (simulador): 164 de 198 a ±2 m; de 4,28 m antes a 0,58 m antes, mediana 1,45 m antes. Ninguna se pasa del punto, 0 carteles
+  pasados, ningún exceso y ningún frenazo. Las 34 que fallan son todas a −1,5 %, y todas se quedan cortas.
+- **FACT** (simulador): la `emergencia` corta (0,2–0,3 s) sale ahora en 3 episodios; es el mismo caso, el conductor simulado acelera
+  justo antes del cartel.
+- **INFERENCE:** la primera muesca (0,36) ya no llega a los 0,447 en que V3 empieza a frenar: «esperar» casi no actúa en llano. Y a −1,5 %
+  quedan 0,21 y 0,53: V3 pasa de una a otra y suelta varias veces (5 frenadas por llegada de media).
+- **FACT** (rejilla de 24 combinaciones de los cuatro umbrales): la mejor da 187 de 198, con más frenadas por llegada (6,7) y una
+  `emergencia` más. No se han cambiado.
+- **Pendiente, antes de quitar `solo_mirar`:** otra regla para llegar cuesta abajo. El caso está en `tests/test_escalones.py` como fallo conocido.

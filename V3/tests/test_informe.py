@@ -15,7 +15,7 @@ from autopiloto.agente.replay import ErrorDeReplay, repetir
 from autopiloto.agente.vivo import linea_ciclo, linea_config, respuesta_sombra
 from autopiloto.config.carga import cargar
 from autopiloto.config.muescas import cargar_muescas
-from autopiloto.herramientas.informe import informar, main, texto
+from autopiloto.herramientas.informe import carteles, informar, main, texto
 from autopiloto.montaje import montar
 from autopiloto.nucleo.paso import Lectura, MemoriaNucleo, paso
 
@@ -143,3 +143,11 @@ def test_tecnico_sin_comprimir_tambien_se_lee(tmp_path: Path) -> None:
         (tmp_path / f"{sesion.name}_tecnico.jsonl").write_text(f.read(), encoding="utf-8")
     gz.unlink()
     assert repetir(leer(sesion)).igual
+
+
+def test_informe_con_un_aviso_de_antes_del_primer_ciclo(tmp_path: Path) -> None:
+    """``solo_mirar`` sale sin ``seq`` ni ``t_s`` (323, sesión 20261223T223511Z)."""
+    f = tmp_path / "S_conduccion.jsonl"
+    aviso = '{"tipo":"evento","seq":null,"t_s":null,"hora":"23:35:11","evento":"solo_mirar"}'
+    f.write_text('{"tipo":"cabecera"}\n' + aviso + "\n", encoding="utf-8")
+    assert carteles(leer(f)) == []

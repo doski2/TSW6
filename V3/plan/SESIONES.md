@@ -7,7 +7,7 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 38, 2026-12-23)
+## Empezar por aquí (al cerrar la sesión 39, 2026-12-23)
 
 **Rama:** `v3/class-323` (sale de `v3/prueba-tsw7`, y esta de `v3/plan-mod-y-m3a`; se juntan cuando TSW 7 esté probado).
 
@@ -17,10 +17,11 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
 
 **Lo siguiente: la Class 323** (usuario, 2026-12-23). Lo de Harlem (0 a 3) queda pendiente y no la bloquea.
 
-- **Con juego, TSW 7, la 323 en Cross-City:** `Ctrl+H` en cabina (cabeceras del SDK, para los nombres de AWS, TPWS y hombre muerto) y
-  `iniciar_v3.bat mirar` conduciendo el usuario hasta el primer andén: distancias a la parada, carteles, semáforos y si la ruta puntúa el
-  confort. `solo_mirar` en su `tren.json` impide que V3 mande. Después, `herramientas.humo_puente` con el tren parado.
-- Con eso: `Medir_Tren.bat` (repetir la −0,6), T3 y T4 antes de dejar que V3 mande el freno en marcha.
+- **Con juego, TSW 7, la 323:** `iniciar_v3.bat mirar`, conduciendo el usuario, **hasta parar en un andén** (distancias a la parada y puertas)
+  y dejando **una vez sin reconocer** un aviso del AWS: el log dirá qué campo cambia cuando frena (T4). ¿Puntúa la ruta el confort?
+- **Sin juego, antes de quitar `solo_mirar`:** las llegadas cuesta abajo se quedan cortas hasta 4,3 m en el simulador ([0018](decisiones/0018-muescas-sueltas-esperar-y-soltar.md)).
+- Después: `herramientas.humo_puente`, y repetir en `Medir_Tren.bat` la −0,4 soltando y la −0,2 a más de 40 mph.
+- **Decide el usuario:** parado, el modo salta entre «vigila» y «libre» (la velocidad baila en ±10⁻⁷ m/s). Solo ensucia el log; el arreglo va en `nucleo/`.
 
 0. **Con juego, TSW 7, por este orden** (el usuario quiere saber si puede quedar como definitivo):
    - `Medir_Tren.bat`, M7A, 10 km (~12 min): el freno fuerte (0,1 y 0,2) no está comparado. Si cambia menos de un 10 %, vale la misma ficha.
@@ -35,6 +36,20 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
    punto 5 del [0017](decisiones/0017-contar-el-corte-del-motor.md)); el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (M7A: encendido, sesión 36).
+
+---
+
+## 2026-12-23 (39) — La 323, medida en TSW 7 (con los logs del usuario)
+
+**En el juego:** `Medir_Tren.bat` (`20261223T223939Z`, 7 pruebas buenas de 9) y un viaje de 4 min mirando (`20261223T223511Z`), sin llegar a un andén.
+
+- **La palanca obedece** en modo `entrada`. **El freno da menos que en los logs de V2:** 0,36, 0,68 y 0,94 (era 0,52, 0,82 y 1,07). Ya está en la ficha.
+- **Peor en el simulador con lo medido:** 164 paradas de 198 a ±2 m (antes 195). Las 34 malas, todas cuesta abajo y cortas; ninguna se pasa del punto
+  ni de un cartel. Ninguna combinación de umbrales lo arregla.
+- **Campos nuevos, solo para el log:** AWS/TPWS y hombre muerto, con los nombres de las cabeceras. Por probar.
+- **Arreglado:** `herramientas.informe` se caía con el aviso `solo_mirar`, que no lleva `seq`.
+
+Sesiones 26 y 27, archivadas.
 
 ---
 
@@ -259,39 +274,3 @@ perdidas. Replay igual en 875 ciclos. Acabó en pausa a 161 m del cartel de 45: 
 5. Si todo va, sin `--vmax`, hasta que acabe o se acaben los km.
 
 **Después:** el modo **probar** y la M7A (le falta la ficha: `tren.json`, `campos.json`, `muescas.json`).
-
----
-
-## 2026-12-20 (26) — El cartel falso de 45 y el panel 4 (con los logs del usuario)
-
-**En el juego** (sesión `20261220T165348Z`, 11 min, manda V3): tres paradas, a 0,4, 0,2 y 0,6 m antes del punto. El gancho de los
-carteles: 33 561 llamadas, 0 errores, 1,9 s en total (0,3 % del tiempo).
-
-- **Cartel falso, encontrado** (también el de la sesión 12): el DriverAid dio «45 mph a 203,36 m» durante 8 min con el tren en marcha, y
-  V3 frenó por él a las 18:01:30 (5 s). La lista del gancho decía la verdad (45 a 4,5 km).
-- **Arreglo** (`mundo.py`, `CARTEL_QUIETO_M`): si el tren avanza 10 m y la distancia no cambia nada, ese cartel no vale; se usa el
-  primero de la lista o, sin lista, ninguno. La sesión, vuelta a pasar: ya no frena ahí y el modo no cambia en ningún otro ciclo.
-- **Panel 4:** velocidad objetivo; solo los semáforos rojos en «Lo que viene» (lista del HUD, `GanchoSemaforos`); sin el cartel falso.
-- **Panel 5, a pantalla completa** (usuario): en una ventana ancha, la gráfica y la sesión van en una columna a la derecha y todo
-  crece; en una estrecha, como antes. `iniciar_v3.bat` abre el panel maximizado y minimiza la consola (vuelve a salir al acabar
-  el agente o si el panel no arranca). **El arranque, por probar.**
-- **Sin arreglar:** al cargar, el juego dio unos 5 s un límite vigente absurdo (2·10²⁵ mph), con el tren parado. No afecta al freno, pero
-  el informe saca un «cartel que baja» que no existe.
-
-Sesión 15, archivada.
-
----
-
-## 2026-12-20 (27) — Parar ante un semáforo en rojo, en el simulador
-
-**Hecho** (usuario: sí, como en TSC: 20 m, y 5 con un andén justo detrás; [0014](decisiones/0014-semaforo-en-rojo.md)): política `senal`, **apagada en el
-juego** (`frenado.para_en_rojo = false` en `config/usuario.toml`). Panel 6: la tarjeta del semáforo dice si V3 para o no.
-
-- Simulador (`python -m autopiloto.herramientas.semaforo_rojo`): 90 llegadas de 10 a 60 mph, ninguna pasa el rojo. Para a 20 m si el
-  juego mide desde la cabeza y a 7–8 m si mide desde el centro del coche. Un rojo cuenta tras 3 ciclos seguidos.
-- De golpe, a 45 mph: con 400 m o más para; con 300 m pasa 1 de 9; con 200 m, todas.
-
-**Con juego, en este orden:**
-1. Sin encenderlo: pararse a mano cerca de un rojo y apuntar a ojo los metros que quedan. Con el log (`dist_senal_m`) se sabe desde
-   dónde mide el juego y se corrige `senal.sin_medir_m` de `tren.json` (desde la cabeza: 0; desde el centro: restar los 12,75 m a la distancia).
-2. Encenderlo y llegar a un rojo despacio; después, a velocidad normal.

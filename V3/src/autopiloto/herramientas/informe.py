@@ -114,7 +114,8 @@ def _s(d: object, *ruta: str) -> str | None:
 
 
 def _seq(x: Linea) -> int:
-    return int(cast("int", x.get("seq", 0)))
+    """Un aviso de antes del primer ciclo (``solo_mirar``) lleva ``seq`` a null: cuenta como 0."""
+    return int(cast("int", x.get("seq") or 0))
 
 
 # ---------------------------------------------------------------- contrafactual
