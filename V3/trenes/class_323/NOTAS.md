@@ -38,7 +38,11 @@ y 5 logs de V2 (servicio 2O02, 1 h, del 20261023T211407Z al 20261024T064847Z).
 - FACT (cabeceras del SDK de TSW 7): `BP_AWS_TPWS_Service` (`bIsBrakeDemand`, `bIsAWS_BrakeDemand`, `bIsTPWS_DemandFromOSS`/`TSS`) y
   `BP_DVD_Service` (`WarningState`, `inPenaltyBrakeApplication`). Están en `campos.json`, solo para el log y sin probar en el juego.
 - FACT (20261223T223511Z y 223939Z): al reconocer, `AWS_Reset` sube a 1 y `VigilancePedal` baja a 0 a la vez, 0,2–0,3 s.
-- UNKNOWN: cuándo frenan AWS, TPWS y hombre muerto, y si esos campos responden. **Mientras no se sepa, V3 no distingue si frena uno de ellos.**
+- FACT (Probar, 20261223T231854Z, 57 mph): AWS sin reconocer. Bocina a t = 408,4; a los **2,9 s** `bIsBrakeDemand` y `bIsAWS_BrakeDemand` pasan a verdadero
+  y el freno entra 0,5 s después: 371 kPa y 1,26 m/s² (más que −0,6). Reconocer 9 s más tarde quita `bIsAWS_BrakeDemand`, pero
+  **no el freno ni `bIsBrakeDemand`**: siguió frenando hasta parar.
+- FACT (20261223T231427Z, parado): el hombre muerto avisa (`WarningState`) a los **60 s** sin tocar nada (62,8 → 122,8). Se quitó al reconocer 1,1 s después.
+- UNKNOWN: cuándo frena el hombre muerto (no se ha dejado), el TPWS, y cuándo suelta el AWS tras parar. 
 - FACT (catálogo): hay `AWS_Reset`, `VigilancePedal`, `DSD_HoldOver`, `TPWS_TrianStopOverride`, `DRA_Switch` y `HillStart`.
 - `solo_mirar` en `tren.json`: V3 no manda el freno hasta saberlo.
 - Parar ante un rojo, apagado en `tren.json`.

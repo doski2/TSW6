@@ -7,7 +7,7 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 40, 2026-12-24)
+## Empezar por aquí (al cerrar la sesión 41, 2026-12-24)
 
 **Rama:** `v3/class-323` (sale de `v3/prueba-tsw7`, y esta de `v3/plan-mod-y-m3a`; se juntan cuando TSW 7 esté probado).
 
@@ -17,8 +17,8 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
 
 **Lo siguiente: la Class 323** (usuario, 2026-12-23). Lo de Harlem (0 a 3) queda pendiente y no la bloquea.
 
-- **Con juego, TSW 7, la 323:** `iniciar_v3.bat mirar`, conduciendo el usuario, **hasta parar en un andén** (distancias a la parada y puertas)
-  y dejando **una vez sin reconocer** un aviso del AWS: el log dirá qué campo cambia cuando frena (T4). ¿Puntúa la ruta el confort?
+- **Con juego, TSW 7, la 323:** `iniciar_v3.bat mirar`, conduciendo el usuario, **hasta parar en un andén** (el de ahora queda a 24 km; mejor un
+  servicio con paradas cortas), y dejar **frenar al hombre muerto** una vez (no tocar nada: avisa a los 60 s). ¿Puntúa la ruta el confort?
 - Después: `herramientas.humo_puente`, y repetir en `Medir_Tren.bat` la −0,4 soltando y la −0,2 a más de 40 mph.
 - **Decide el usuario:** parado, el modo salta entre «vigila» y «libre» (la velocidad baila en ±10⁻⁷ m/s). Solo ensucia el log; el arreglo va en `nucleo/`.
 
@@ -35,6 +35,17 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
    punto 5 del [0017](decisiones/0017-contar-el-corte-del-motor.md)); el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (M7A: encendido, sesión 36).
+
+---
+
+## 2026-12-24 (41) — La 323: el AWS frena solo, y cómo se sabe (con los logs del usuario)
+
+**En el juego:** 4 min mirando (`20261223T231427Z`) y 2,5 min con `Probar_Tren.bat` (`20261223T231854Z`). Ningún andén.
+
+- **AWS:** sin reconocer, frena a los 2,9 s de la bocina, y reconocer después no quita el freno. Reglas nuevas en `tren.json` para AWS/TPWS y hombre
+  muerto (esta, solo por el nombre). Con el log vuelto a pasar, V3 cede en el mismo ciclo.
+- **Primera frenada de V3 en la 323** (Probar no mira `solo_mirar`): a 30,5 mph con límite 30, −0,4 durante 1,2 s. La palanca obedeció y frenó 0,63 m/s².
+  Bajó hasta 27,7 mph.
 
 ---
 

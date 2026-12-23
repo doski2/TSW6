@@ -5,14 +5,24 @@
   "_doc": "FICHA PROVISIONAL (2026-12-23, T0 de tren-nuevo.md): sin probar en el juego con V3. El freno sale de los logs de V2 (fisica.json).",
   "clase_ue": "RVM_BCC_WRM_Class323",
   "solo_mirar": true,
-  "_solo_mirar": "hasta saber cuándo frenan AWS, TPWS y el hombre muerto (T4): V3 no manda aunque se abra iniciar_v3.bat con doble clic",
+  "_solo_mirar": "hasta acabar T4 (falta ver frenar al hombre muerto) y T3 (un andén): V3 no manda aunque se abra iniciar_v3.bat con doble clic. Medir_Tren.bat y Probar_Tren.bat no lo miran: esos sí mandan",
   "familias": { "mando": "curva", "servicio": "cercanias" },
   "mandos": {
     "freno": { "control": "PowerBrakeHandle", "modo": "entrada", "neutro": 0.0, "fondo": -0.6 },
     "_freno": "−1 emergencia; −0,6, −0,4 y −0,2 freno; 0 neutro; 0,25 a 1 tracción. Modo entrada, como la M3A y la M7A (misma clase de palanca); V2 iba de muesca en muesca y eso ya lo hace mando/curva con el ritmo. SIN PROBAR: con herramientas.humo_puente"
   },
-  "seguridad": [],
-  "_seguridad": "SIN DATOS: AWS, TPWS y DSD (hombre muerto). V3 no sabe cuándo frena uno de ellos hasta T4",
+  "seguridad": [
+    {
+      "sistema": "AWS/TPWS",
+      "detectar": { "campo": "aws_tpws_frena", "igual": true },
+      "_doc": "Visto en el juego (Probar, 20261223T231854Z): verdadero 2,9 s después de la bocina sin reconocer, y sigue tras reconocer mientras el tren frena (aws_frena se quita al reconocer: no vale). El TPWS, por el nombre: sin ver"
+    },
+    {
+      "sistema": "hombre muerto",
+      "detectar": { "campo": "dvd_frena", "igual": true },
+      "_doc": "SIN VER: el campo responde (falso), pero no se ha dejado frenar. Por el nombre del SDK (inPenaltyBrakeApplication)"
+    }
+  ],
   "parada": {
     "centro_a_cabeza_m": 11.4,
     "_doc": "SIN MEDIR: la mitad del primer coche (22,8 m en el catálogo; la M3A da 12,75 con 25,5). Confirmar con dist_parada_m − dist_parada_cabeza_m cerca de una parada"
