@@ -11,6 +11,7 @@
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
     "nombre": { "type": "string", "minLength": 1 },
     "clase_ue": { "type": "string", "minLength": 1, "description": "prefijo de la clase UE (trenes/indice.txt)" },
+    "solo_mirar": { "type": "boolean", "description": "tren sin comprobar en el juego: el agente no manda el freno aunque se le pida" },
     "familias": {
       "type": "object",
       "required": ["mando", "servicio"],

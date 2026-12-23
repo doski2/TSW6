@@ -9,7 +9,10 @@ y 5 logs de V2 (servicio 2O02, 1 h, del 20261023T211407Z al 20261024T064847Z).
   −0,6, −0,4 y −0,2 freno, 0 neutro, 0,25 a 0,75 tracción. No hay zona continua.
 - INFERENCE: 1,0 es la cuarta de tracción. El lab no la vio, pero V2 la usaba y sale en los logs.
 - FACT (R-10): V2 movía un peldaño por orden. V3 va también de muesca en muesca, una por ciclo.
-- UNKNOWN: si obedece a `SetCurrentInputValue` como en los otros trenes (V2 usaba antes `SetCurrentOutputValue`), y qué muescas tienen bloqueo.
+- UNKNOWN: si obedece a `SetCurrentInputValue` como en los otros trenes (V2 usaba antes `SetCurrentOutputValue`), al escribirla.
+- FACT (TSW 7, catálogo del puente `20261223m2i`, 2026-12-23, `investigacion/20261223T222858Z_puente_tsw7/`): las 9 muescas, incluida la de 1,0, y
+  ninguna con bloqueo.
+- FACT (misma sesión): responden palanca, velocidad, límite, semáforo, masa, coches y `Simulation/` (cilindro, eje, zapata) desde Lua.
 
 ## Freno
 
@@ -22,13 +25,16 @@ y 5 logs de V2 (servicio 2O02, 1 h, del 20261023T211407Z al 20261024T064847Z).
 
 ## Paradas
 
-- UNKNOWN: distancia del centro del primer coche a la cabeza. En `tren.json`, 0 hasta medirla.
+- UNKNOWN: distancia del centro del primer coche a la cabeza. En `tren.json`, 11,4 m (la mitad del coche) hasta medirla.
 
 ## Seguridad
 
 - UNKNOWN: AWS, TPWS y hombre muerto: nombres, cuándo frenan y cómo se reconocen. **Mientras no se sepa, V3 no distingue si frena uno de ellos.**
+- FACT (catálogo): hay `AWS_Reset`, `VigilancePedal`, `DSD_HoldOver`, `TPWS_TrianStopOverride`, `DRA_Switch` y `HillStart`.
+- `solo_mirar` en `tren.json`: V3 no manda el freno hasta saberlo.
 - Parar ante un rojo, apagado en `tren.json`.
 
 ## Formaciones
 
-- UNKNOWN: coches y masa. Sin `formaciones.json`: vale la física general. Los 70 m de largo son supuestos.
+- FACT (TSW 7): 3 coches (DMS_A, PTS, DMS_B), 121,4 t en vacío, 70,17 m; el primer coche mide 22,8 m.
+- UNKNOWN: con 6 coches y con viajeros. Sin física propia en `formaciones.json`.

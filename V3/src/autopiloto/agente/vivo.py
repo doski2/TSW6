@@ -125,6 +125,8 @@ class Sesion:
     """Lo que se escribe en ``orden.json`` en cada vuelta."""
     seq: int | None = None
     t_s: float | None = None
+    bloqueada: bool = False
+    """``tren.solo_mirar``: el tren no está comprobado y no se le manda nada."""
 
 
 class Agente:
@@ -169,12 +171,13 @@ class Agente:
             self._error(f"la clase {s.clase} no está en trenes/indice.txt: no se conduce")
             return
         cfg = cargar(tren, raiz=self.raiz)
+        bloqueada = cfg.tiene("tren.solo_mirar") and cfg.valor("tren.solo_mirar") is True
         muescas = cargar_muescas(tren, self.raiz)
         piezas = montar(cfg, muescas)
         carpeta = self.logs or carpeta_logs(self.raiz, tren, s.juego)
         self.generacion = generacion_nueva(self.generacion, self.ahora().timestamp())
         cabecera: dict[str, object] = {
-            "modo_agente": "mandar" if self.mandar else "mirar",
+            "modo_agente": "mandar" if self.mandar and not bloqueada else "mirar",
             "tren": tren,
             "clase": s.clase,
             "contrato": s.contrato,
@@ -186,10 +189,12 @@ class Agente:
         }
         registro = Registro(carpeta, self.ahora(), cabecera)
         registro.tecnico(linea_config(cfg.valores, muescas))
-        self.sesion = Sesion(s, tren, piezas, registro, self.generacion)
+        self.sesion = Sesion(s, tren, piezas, registro, self.generacion, bloqueada=bloqueada)
         if suelto:
             self.sesion.soltada, self.sesion.con_vuelta = True, con_vuelta
-        manda = self.mandar and not suelto
+        manda = self.mandar and not suelto and not bloqueada
+        if self.mandar and bloqueada:
+            self._aviso("solo_mirar", "este tren aún no está comprobado (tren.json): V3 solo mira")
         modo = "manda en cuanto el mod lea la config" if manda else "solo mira"
         self._al_panel(lambda p: p.empezar(cabecera, cfg, piezas.campos, modo, carpeta))
         self.t.escribir_config(config_para(cfg, self.generacion, familias=s.familias))
@@ -264,7 +269,7 @@ class Agente:
     def _atender(self, p: Peticion) -> None:
         """Lo que pide el jugador con la tecla o el fichero."""
         s = self.sesion
-        if s is None or not self.mandar:
+        if s is None or not self.mandar or s.bloqueada:
             return
         if s.mandando:
             self._soltar(p.motivo, con_vuelta=p.alterna)
@@ -304,8 +309,12 @@ class Agente:
         muescas = cargar_muescas(s.tren, self.raiz)
         s.piezas = montar(cfg, muescas)
         s.registro.tecnico(linea_config(cfg.valores, muescas))
+        hay = cfg.tiene(
+            "sesion.formacion"
+        )  # un tren recién añadido puede no tener formaciones.json
+        ficha = f"ficha de {cfg.texto('sesion.formacion')}" if hay else "ficha general"
         self._al_panel(lambda p: p.ficha(cfg))
-        self._aviso("formacion", f"{int(coches)} coches: ficha de {cfg.texto('sesion.formacion')}")
+        self._aviso("formacion", f"{int(coches)} coches: {ficha}")
 
     def _ciclo(self, c: Ciclo) -> None:
         s = self.sesion
@@ -315,7 +324,7 @@ class Agente:
         if s.ciclos == 0:
             self._con_formacion(s, c)
         retoma: int | None = None
-        if self.mandar and not s.mandando and (s.retomar or not s.soltada):
+        if self.mandar and not s.bloqueada and not s.mandando and (s.retomar or not s.soltada):
             # El mod ya lee con nuestra config: es la generación de este arranque.
             if s.retomar:
                 retoma = s.orden_mod.id

@@ -4,6 +4,8 @@
   "nombre": "Class 323 (Birmingham Cross-City)",
   "_doc": "FICHA PROVISIONAL (2026-12-23, T0 de tren-nuevo.md): sin probar en el juego con V3. El freno sale de los logs de V2 (fisica.json).",
   "clase_ue": "RVM_BCC_WRM_Class323",
+  "solo_mirar": true,
+  "_solo_mirar": "hasta saber cuándo frenan AWS, TPWS y el hombre muerto (T4): V3 no manda aunque se abra iniciar_v3.bat con doble clic",
   "familias": { "mando": "curva", "servicio": "cercanias" },
   "mandos": {
     "freno": { "control": "PowerBrakeHandle", "modo": "entrada", "neutro": 0.0, "fondo": -0.6 },
@@ -12,8 +14,8 @@
   "seguridad": [],
   "_seguridad": "SIN DATOS: AWS, TPWS y DSD (hombre muerto). V3 no sabe cuándo frena uno de ellos hasta T4",
   "parada": {
-    "centro_a_cabeza_m": 0,
-    "_doc": "SIN MEDIR: dist_parada_m − dist_parada_cabeza_m cerca de una parada"
+    "centro_a_cabeza_m": 11.4,
+    "_doc": "SIN MEDIR: la mitad del primer coche (22,8 m en el catálogo; la M3A da 12,75 con 25,5). Confirmar con dist_parada_m − dist_parada_cabeza_m cerca de una parada"
   },
   "senal": {
     "para_en_rojo": false,

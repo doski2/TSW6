@@ -46,5 +46,9 @@
   "_arranque": "Solo para el log: lo que puede cortar la tracción sin que V3 lo vea",
   "inversor": "Reverser.Property.CurrentInputValue",
   "llave_mando": "MasterKey.Property.CurrentInputValue",
-  "_seguridad": "Faltan AWS, TPWS y hombre muerto: los nombres salen del catálogo del puente (T1)"
+  "_seguridad": "Solo para el log: los botones y el pedal de AWS y vigilancia (catálogo de TSW 7, 2026-12-23). Cuándo frenan esos sistemas lo dirán sus componentes, que no salen en el catálogo: hacen falta las cabeceras del SDK con la 323 cargada",
+  "boton_reconocer": "AWS_Reset.Property.CurrentInputValue",
+  "hombre_muerto": "VigilancePedal.Property.CurrentInputValue",
+  "hombre_muerto_boton": "DSD_HoldOver.Property.CurrentInputValue",
+  "freno_regenerativo": "RegenBrakes.Property.CurrentInputValue"
 }

@@ -1,8 +1,83 @@
 {
   "esquema": "tsw6-muescas/1",
-  "_doc": "PROVISIONAL, a mano: del lab de V2 (data/lab_exports/exports/20260830T213100Z/controls.json); la de 1,0 no salía allí, pero la usa V2 (PBH_INPUT_BY_NOTCH). El lab de V2 no leía bBlocker: false es supuesto. Se sustituye con autopiloto.herramientas.muescas en cuanto haya un catalogo.json del puente (T1).",
-  "fuente": "lab de V2, 20260830T213100Z",
+  "_doc": "Generado con autopiloto.herramientas.muescas: no se edita a mano (ADR 0009).",
+  "fuente": "investigacion/20261223T222858Z_puente_tsw7/catalogo.json",
   "mandos": {
+    "AWS_Isolation": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "CabAirConSwitch": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "CabFan": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "CabHeaterSwitch": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "DSD_Isolation": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "Emergency_Isolation": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "HeadlightsMarkerLights": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.25, "max": 0.25, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 0.75, "max": 0.75, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "Horn": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.5, "max": 0.5, "bloqueo": false }
+      ]
+    },
+    "ParkingBrake": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "PassComm_Isolation": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
     "PowerBrakeHandle": {
       "clase": "IrregularLeverComponent",
       "muescas": [
@@ -10,6 +85,59 @@
         { "min": -0.6, "max": -0.6, "bloqueo": false },
         { "min": -0.4, "max": -0.4, "bloqueo": false },
         { "min": -0.2, "max": -0.2, "bloqueo": false },
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.25, "max": 0.25, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 0.75, "max": 0.75, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "Reverser": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.333, "max": 0.333, "bloqueo": false },
+        { "min": 0.667, "max": 0.667, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "SecondManSeat": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "TPWS_TempIsolation": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.5, "max": 0.5, "bloqueo": false }
+      ]
+    },
+    "TractionMotor_CutOut": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "Traction_Isolation": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "Vigilance_Isolation": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    },
+    "WiperControl": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
         { "min": 0.0, "max": 0.0, "bloqueo": false },
         { "min": 0.25, "max": 0.25, "bloqueo": false },
         { "min": 0.5, "max": 0.5, "bloqueo": false },

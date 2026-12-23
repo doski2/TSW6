@@ -7,7 +7,7 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 37, 2026-12-23)
+## Empezar por aquí (al cerrar la sesión 38, 2026-12-23)
 
 **Rama:** `v3/class-323` (sale de `v3/prueba-tsw7`, y esta de `v3/plan-mod-y-m3a`; se juntan cuando TSW 7 esté probado).
 
@@ -17,8 +17,9 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
 
 **Lo siguiente: la Class 323** (usuario, 2026-12-23). Lo de Harlem (0 a 3) queda pendiente y no la bloquea.
 
-- **Con juego, TSW 7, la 323 parada en Cross-City:** cargar el puente (deja el catálogo) y `iniciar_v3.bat mirar`: qué campos responden, muescas,
-  coches, y los nombres de AWS, TPWS y hombre muerto. Después, `herramientas.humo_puente`, para ver si la palanca obedece de muesca en muesca.
+- **Con juego, TSW 7, la 323 en Cross-City:** `Ctrl+H` en cabina (cabeceras del SDK, para los nombres de AWS, TPWS y hombre muerto) y
+  `iniciar_v3.bat mirar` conduciendo el usuario hasta el primer andén: distancias a la parada, carteles, semáforos y si la ruta puntúa el
+  confort. `solo_mirar` en su `tren.json` impide que V3 mande. Después, `herramientas.humo_puente` con el tren parado.
 - Con eso: `Medir_Tren.bat` (repetir la −0,6), T3 y T4 antes de dejar que V3 mande el freno en marcha.
 
 0. **Con juego, TSW 7, por este orden** (el usuario quiere saber si puede quedar como definitivo):
@@ -34,6 +35,22 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
    punto 5 del [0017](decisiones/0017-contar-el-corte-del-motor.md)); el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (M7A: encendido, sesión 36).
+
+---
+
+## 2026-12-23 (38) — La 323 en TSW 7: el catálogo, y el agente se caía (con juego)
+
+**En el juego** (`20261223T223108Z`, parada en el andén, abierto mandando y no con `mirar`): el mod aplicó la config, pero el agente se cayó en el
+primer ciclo y no llegó a mandar el freno. `KeyError: sesion.formacion`: con el tren sin `formaciones.json`, el aviso pedía el nombre de la formación.
+
+**Hecho:**
+
+- **Arreglado:** sin `formaciones.json`, «ficha general». Y la 323 ya lo tiene: 3 coches, 121,4 t en vacío, 70,17 m.
+- **Seguro nuevo:** `solo_mirar` en `tren.json`. El agente no manda aunque se abra con doble clic ni con F8. La 323 lo lleva hasta T4.
+- **Leído del catálogo:** 9 muescas sin bloqueo (las supuestas eran buenas), confort 0,447 y `Simulation/` responde desde Lua (en V2, no).
+- 735 tests; repetido también con el ciclo real del juego.
+
+**Falta:** los objetivos del servicio y las listas de carteles y semáforos salían vacíos (el servicio estaba en «ESPERAR»): mirar en marcha.
 
 ---
 
