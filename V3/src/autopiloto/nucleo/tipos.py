@@ -26,6 +26,8 @@ class Objetivo:
     motivo: str = ""
     retener: bool = False
     """Parado aquí, no salir (andén hasta la regla de salida; señal en rojo)."""
+    reserva_m: float = 0.0
+    """Del margen, lo que no se cede aunque ya no quepa entero (el semáforo en rojo, 0014)."""
     holgura_ms: float = 0.0
     """Lo que se puede llegar por encima de ``v_obj_ms`` sin fallo (el cartel ya pide un margen bajo
     el límite). Con el margen, decide si hay ``emergencia`` (``arbitro.a_necesaria``)."""

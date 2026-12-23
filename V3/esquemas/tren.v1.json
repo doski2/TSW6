@@ -98,7 +98,9 @@
       "additionalProperties": false,
       "patternProperties": { "^_": {} },
       "properties": {
-        "sin_medir_m": { "type": "number", "minimum": 0, "maximum": 50, "description": "cuánto por detrás de la cabeza podría medir el juego la distancia al semáforo, si no se sabe; por defecto 0" }
+        "sin_medir_m": { "type": "number", "minimum": 0, "maximum": 50, "description": "cuánto por detrás de la cabeza podría medir el juego la distancia al semáforo, si no se sabe; por defecto 0" },
+        "margen_m": { "type": "number", "minimum": 5, "maximum": 100, "description": "a cuánto del rojo para este tren, también con un andén justo detrás; manda sobre frenado.margen_senal_m" },
+        "para_en_rojo": { "type": "boolean", "description": "enciende o apaga parar ante un rojo en este tren; manda sobre frenado.para_en_rojo" }
       }
     },
     "puertas": {

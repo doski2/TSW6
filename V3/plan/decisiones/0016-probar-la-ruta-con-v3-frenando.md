@@ -46,7 +46,7 @@ de V3 mandando y los de probar). Un caso está comprobado si ha pasado con V3 al
 | ATC: la cabina baja de golpe | en el plazo del tren (M3A: 8 s), a menos de 1 mph por encima |
 | Bajada de más del 1 % | frenando, sin pasar de 1 mph sobre el límite |
 | Lluvia o nieve | una parada en andén, bien |
-| V3 para ante un rojo | entre 0 y 30 m del semáforo |
+| V3 para ante un rojo | entre 0 y 40 m del semáforo (la M7A para a 35) |
 | Probar: el programa para ante un rojo y sigue | lo dice el registro de probar |
 | F8, palanca movida, vigilante | lo dice el registro de medir o probar |
 

@@ -35,8 +35,8 @@ AL_SOLTAR_S = 1.5
 SEGUIDOS_S = 90.0
 DEPRISA_MS = 50 * MPH_A_MS
 BAJADA_PCT = -1.0
-ROJO_BIEN_M = (0.0, 30.0)
-"""Parado ante un rojo, la cabeza a esta distancia (0014: 20 m, 5 m con un andén detrás)."""
+ROJO_BIEN_M = (0.0, 40.0)
+"""Parado ante un rojo, la cabeza a esta distancia (0014: 20 m, o 5; la M7A, 35)."""
 ANTES_S = 30.0
 """Para saber si un cartel obligó a frenar: lo que iba 30 s antes."""
 SIN_JUGADOR_S = 60.0

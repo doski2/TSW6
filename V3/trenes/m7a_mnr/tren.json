@@ -27,7 +27,9 @@
   },
   "senal": {
     "sin_medir_m": 13.0,
-    "_doc": "0014, como la M3A: no se sabe desde dónde mide el juego la distancia al semáforo"
+    "margen_m": 35.0,
+    "para_en_rojo": true,
+    "_doc": "0014. sin_medir_m como la M3A: no se sabe desde dónde mide el juego. margen_m y para_en_rojo: usuario, 2026-12-23; el ACSES exige estar parado a unos 30 m del rojo (sesión tsw7/20261223T191557Z). Por probar en el juego; se apaga aquí con false"
   },
   "puertas": { "lado": { "1": "izquierda", "2": "derecha" } },
   "_puertas": "SIN MEDIR: como la M3A"

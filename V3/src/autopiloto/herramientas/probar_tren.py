@@ -34,6 +34,7 @@ from autopiloto.config.carga import cargar
 from autopiloto.config.errores import ErrorDeConfig
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.config.muescas import cargar_muescas
+from autopiloto.config.senal import para_en_rojo
 from autopiloto.herramientas.casos import atc_de, casos, ficheros, texto
 from autopiloto.herramientas.consola import salida_utf8
 from autopiloto.medir.juego_sim import JuegoSim
@@ -72,7 +73,6 @@ def conductor_de(
 ) -> ConductorProbar:
     cfg = config_de(tren, z, raiz)
     muescas = cargar_muescas(tren.id, raiz)
-    rojo = cfg.tiene("frenado.para_en_rojo") and cfg.valor("frenado.para_en_rojo") is True
     return ConductorProbar(
         tren.palanca,
         montar(cfg, muescas),
@@ -80,7 +80,7 @@ def conductor_de(
         cfg.valores,
         a_confort_ms2=cfg.numero("fisica.decel_confort_juego_ms2"),
         a_max_ms2=cfg.numero("fisica.decel_max_servicio_ms2"),
-        para_en_rojo=rojo,
+        para_en_rojo=para_en_rojo(cfg),
         v_max_ms=v_max_ms,
         metros=metros,
     )

@@ -9,18 +9,40 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ## Empezar por aquí (al cerrar la sesión 35, 2026-12-23)
 
-**Estado del juego:** puente `20261220m2h` instalado: vale para V3, `Medir_Tren.bat` y `Probar_Tren.bat`, con la M3A y la M7A. La lista
-de lo comprobado y lo pendiente, sin juego: `Probar_Tren.bat --ver m3a_mnr` (o `m7a_mnr`).
+**Rama:** `v3/prueba-tsw7` (sale de `v3/plan-mod-y-m3a`; se junta con ella cuando TSW 7 esté probado).
 
-0. **TSW 7 (rama `v3/prueba-tsw7`):** puente `20261223m2i` instalado allí (TSW 6 sigue con el `20261220m2h`). Puertas,
-   logs aparte y primera parada, bien. Falta `Medir_Tren.bat` (el freno fuerte) y comparar con la ficha; después `Probar_Tren.bat` y
-   la M3A. Un juego cada vez.
+**Estado de los juegos:** TSW 6, puente `20261220m2h`; TSW 7, `20261223m2i`. Los dos valen para V3, `Medir_Tren.bat` y `Probar_Tren.bat`.
+**Un juego cada vez** (comparten carpeta de puente). Lo comprobado y lo pendiente, sin juego: `Probar_Tren.bat --ver m7a_mnr` (o `m3a_mnr`);
+lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno; para solo mirar, `iniciar_v3.bat mirar`.
+
+0. **Con juego, TSW 7, por este orden** (el usuario quiere saber si puede quedar como definitivo):
+   - `Medir_Tren.bat`, M7A, 10 km (~12 min): el freno fuerte (0,1 y 0,2) no está comparado. Si cambia menos de un 10 %, vale la misma ficha.
+   - Un viaje largo con `iniciar_v3.bat` (~40 min): carteles seguidos, ATC y varios andenes.
+   - Un viaje corto con la M3A: en TSW 7 solo se ha probado la M7A.
+   - Si salen bien: juntar las ramas y poner el puente `20261223m2i` en TSW 6 y probarlo allí. El mismo V3 para los dos juegos.
+   - Cuando apetezca: el revisor automático de TSW 7 (una opción del juego) con V3 parando en un andén.
 1. **Con juego, M7A:** el corte del motor ([0017](decisiones/0017-contar-el-corte-del-motor.md)) sigue sin probar: en seco, mantener la
    tracción a tope hasta que V3 frene ante un cartel que baje poco (de 65 a 60). Y `Probar_Tren.bat` recién cargado el escenario, sin
    tocar la palanca: pasa él por neutro y tiene que arrancar.
-2. **Decide el usuario:** el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
+2. **Decide el usuario:** si V3 corta antes de llegar al límite vigente yendo a tope (52,4 con un 50 en la sesión 35; Claude lo recomienda;
+   punto 5 del [0017](decisiones/0017-contar-el-corte-del-motor.md)); el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
-   (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (sesión 27).
+   (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (M7A: encendido, sesión 36).
+
+---
+
+## 2026-12-23 (36) — La M7A para ante un rojo, a 35 m (sin juego, con el log del usuario)
+
+**El log** (`logs/tsw7/20261223T191557Z`, ~21 min, manda V3): 7 andenes a 0,4–0,7 m. Ante un rojo frenó el jugador (V3 lo tenía apagado) y el
+ACSES saltó a 32 m y 7 mph: exige estar parado a ~30 m del rojo. Con los 20 m de V3 habría saltado siempre.
+
+**Hecho** (usuario: sí; [0014](decisiones/0014-semaforo-en-rojo.md) puntos 7 y 8):
+
+- `tren.senal.margen_m` (35, también con un andén justo detrás) y `tren.senal.para_en_rojo` (sí) en el `tren.json` de la M7A. La M3A, igual.
+- **Fallo encontrado al probarlo:** si el margen ya no cabía, V3 aflojaba y frenaba para parar en el semáforo mismo; con 35 m pasaba 4 rojos de 9
+  puestos de golpe a 200 m a 45 mph. Ahora guarda 5 m en el peor caso (`Objetivo.reserva_m`).
+
+**Con juego:** llegar despacio a un rojo (15 mph) y mirar que V3 para a ~35 m sin que salte el ACSES; después, a velocidad normal. Mano en el freno.
 
 ---
 

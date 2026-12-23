@@ -9,7 +9,9 @@
 
 No se sabe si el juego mide desde la cabeza o desde el centro del primer coche, ``sin_medir_m``
 detrás (``tren.senal.sin_medir_m``): ni en el peor caso se para a menos de ``MARGEN_MINIMO_M``.
-Solo se activa con ``frenado.para_en_rojo``.
+Un tren puede poner su propia distancia (``tren.senal.margen_m``): su sistema de seguridad exige
+estar parado antes (el ACSES de la M7A, a ~30 m). Esa vale también con el andén justo detrás.
+Solo se activa con ``frenado.para_en_rojo`` o, por tren, ``tren.senal.para_en_rojo``.
 """
 
 from dataclasses import dataclass
@@ -31,16 +33,20 @@ class Senal:
     retener_m: float
     """Parado a menos de esto de donde tocaba parar, se retiene."""
     sin_medir_m: float = 0.0
+    margen_anden_m: float = MARGEN_MINIMO_M
+    """Con el punto de parada justo detrás del semáforo."""
     nombre: str = "senal"
     necesita: frozenset[str] = frozenset({"senal_roja", "dist_senal_m", "velocidad_ms"})
 
     @staticmethod
     def de_config(config: ConfigResuelta) -> "Senal":
-        clave = "tren.senal.sin_medir_m"
+        clave, propio = "tren.senal.sin_medir_m", "tren.senal.margen_m"
+        del_tren = config.numero(propio) if config.tiene(propio) else None
         return Senal(
-            margen_m=config.numero("frenado.margen_senal_m"),
+            margen_m=config.numero("frenado.margen_senal_m") if del_tren is None else del_tren,
             retener_m=config.numero("frenado.retener_m"),
             sin_medir_m=config.numero(clave) if config.tiene(clave) else 0.0,
+            margen_anden_m=MARGEN_MINIMO_M if del_tren is None else del_tren,
         )
 
     def proponer(self, mundo: EstadoMundo) -> Propuesta:
@@ -52,12 +58,15 @@ class Senal:
         motivo = f"semáforo rojo a {dist:.0f} m"
         margen = self.margen_m
         if _anden_justo_detras(mundo.parada, dist):
-            margen = min(margen, MARGEN_MINIMO_M)
-        margen = max(margen, MARGEN_MINIMO_M + self.sin_medir_m)
+            margen = min(margen, self.margen_anden_m)
+        reserva = MARGEN_MINIMO_M + self.sin_medir_m
+        margen = max(margen, reserva)
         if abs(v) < V_PARADO_MS and dist <= margen + self.retener_m:
             objetivo = Objetivo(self.nombre, 0.0, dist, retener=True, motivo=motivo)
         else:
-            objetivo = Objetivo(self.nombre, 0.0, dist, margen_m=margen, motivo=motivo)
+            objetivo = Objetivo(
+                self.nombre, 0.0, dist, margen_m=margen, reserva_m=reserva, motivo=motivo
+            )
         return Propuesta(self.nombre, (objetivo,))
 
 

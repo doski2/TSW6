@@ -103,8 +103,9 @@ def a_necesaria(
 ) -> float:
     """Deceleración para ir de ``v_ms`` a ``o.v_obj_ms`` en lo que queda; ``inf`` si ya se llegó.
 
-    ``al_limite``: la del límite real (``v_obj + holgura`` en el punto, sin margen), que decide si
-    hay ``emergencia``; sin él, la del plan (``v_obj`` antes del margen), que decide cuánto frenar.
+    ``al_limite``: la del límite real (``v_obj + holgura`` en el punto, solo con ``reserva_m``), que
+    decide si hay ``emergencia``; sin él, la del plan (``v_obj`` antes del margen),
+    que decide cuánto frenar.
 
     Durante ``retardo_s`` el tren sigue con ``a_actual_ms2`` (lo que frena ahora): un cambio en el
     mando no se nota antes. Si con eso ya llega a ``v_obj``, se calcula sin el retardo. La distancia
@@ -113,7 +114,7 @@ def a_necesaria(
     ``empuje``: lo que el motor aún hace ganar y avanzar antes de que pueda entrar el freno.
     """
     v_obj = o.v_obj_ms + (o.holgura_ms if al_limite else 0.0)
-    margen = 0.0 if al_limite else o.margen_m
+    margen = o.reserva_m if al_limite else o.margen_m
     distancia = o.distancia_m
     if empuje is not None and o.a_ms2 is None:
         v_ms, distancia = max(0.0, v_ms + empuje.gana_ms), distancia - empuje.avanza_m

@@ -5,6 +5,7 @@ ya construidas (``construir``).
 """
 
 from autopiloto.config.capas import ConfigResuelta
+from autopiloto.config.senal import para_en_rojo
 from autopiloto.nucleo.politica import Politica
 from autopiloto.politicas.anden import Anden
 from autopiloto.politicas.atc import PoliticaAtc
@@ -15,7 +16,7 @@ from autopiloto.politicas.zona import Zona
 
 def construir(config: ConfigResuelta) -> list[Politica]:
     """Las políticas de la v1 con los parámetros de la configuración (ATC, si lo hay; el
-    semáforo en rojo, si el usuario lo ha activado)."""
+    semáforo en rojo, si está activado para ese tren)."""
     lista: list[Politica] = [
         Cartel.de_config(config),
         Zona.de_config(config),
@@ -23,7 +24,6 @@ def construir(config: ConfigResuelta) -> list[Politica]:
     ]
     if config.tiene("tren.atc"):
         lista.append(PoliticaAtc.de_config(config))
-    clave = "frenado.para_en_rojo"
-    if config.tiene(clave) and config.valor(clave) is True:
+    if para_en_rojo(config):
         lista.append(Senal.de_config(config))
     return lista

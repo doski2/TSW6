@@ -53,6 +53,8 @@ Probada con `Probar_Tren.bat` y, el 2026-12-22, conducida con `iniciar_v3.bat` (
 - FACT (SDK): tiene `Acknowledge`, `BP_NYH_MNR_M7a_Alerter` y fusibles de ATC, ACSES, hombre muerto y alerta.
 - FACT (misma sesión): el ATC baja de golpe y V3 cumple los 8 s: de 45 a 30 y de 30 a 15 mph en ~6 s, con nieve en el suelo. En las
   dos, la fuerza en la rueda cayó casi a cero un momento con ~1,1 m/s² pedidos. INFERENCE: patinaje.
+- FACT (TSW 7, `20261223T191557Z`): ante un rojo, el ACSES cuenta atrás y frena si se llega en marcha a unos 30 m (saltó a 32 m y 7 mph).
+  V3 para a 35 m (0014).
 
 ## Formaciones
 

@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import cast
 
 from autopiloto.config.capas import ConfigResuelta
+from autopiloto.config.senal import para_en_rojo
 from autopiloto.nucleo.medidas import ASPECTO_PARADA
 from autopiloto.nucleo.tipos import Evaluado, Modo
 from autopiloto.nucleo.traza import Traza, a_json
@@ -115,8 +116,7 @@ class PerfilPanel:
             retardo_s=retardo,
             margen_zona_ms=numero("frenado.margen_zona_ms", 0.0) or 0.0,
             atc=config.tiene("tren.atc"),
-            para_en_rojo=config.tiene("frenado.para_en_rojo")
-            and config.valor("frenado.para_en_rojo") is True,
+            para_en_rojo=para_en_rojo(config),
             sistemas=sistemas,
             neutro=numero("tren.mandos.freno.neutro", None),
             fondo=numero("tren.mandos.freno.fondo", None),

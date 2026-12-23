@@ -1,6 +1,6 @@
 # 0014 — V3 para ante un semáforo en rojo
 
-- **Estado:** Aceptada (usuario: sí, 2026-12-20). **Hecha en el simulador; apagada en el juego hasta probarla.**
+- **Estado:** Aceptada (usuario: sí, 2026-12-20). **Hecha en el simulador. Encendida en la M7A (2026-12-23), por probar en el juego; apagada en los demás.**
 - **Fecha:** 2026-12-20
 - **Pregunta de origen:** aplazada en [0012](0012-seguridades-atc.md)
 - **Investigaciones relacionadas:** [R-16](../investigaciones/R-16-segundo-cartel.md)
@@ -24,6 +24,14 @@
 5. Como con los carteles: una distancia que no cambia no vale, y un rojo que desaparece se recuerda 10 s, salvo que se vea en otro
    color. Uno nuevo cuenta al verlo 3 ciclos seguidos (como V5).
 6. Se enciende con `frenado.para_en_rojo`.
+7. **La M7A, a 35 m y encendida** (usuario: sí, 2026-12-23): `margen_m` y `para_en_rojo` en `tren.senal`, que mandan sobre lo del usuario.
+   Los 35 m valen también con un andén justo detrás.
+   - **FACT** (`tsw7/20261223T191557Z`): el ACSES cuenta atrás (`acses_tiempo_s`) hacia el rojo y frenó a 32 m y 7 mph.
+   - **INFERENCE** (97 puntos, de 8 a 15 mph, error < 0,4 m): esa curva acaba a ~29–31 m del rojo; frenando a 0,45 m/s² con 35 m quedan ~6 m de
+     holgura. A más de 15 mph es extrapolación.
+   - **UNKNOWN:** la M3A paró a 21,7 m de un rojo con el ACSES inactivo; con él activo no se sabe. Tampoco qué pasa si el punto de
+     parada de un andén está a menos de 30 m de un rojo: ahí manda el andén (punto 3).
+8. **Si el margen ya no cabe**, se frena para parar al menos a 5 m en el peor caso (`Objetivo.reserva_m`), no en el semáforo mismo.
 
 ## Consecuencias
 

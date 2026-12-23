@@ -19,6 +19,7 @@ from autopiloto.simulador.semaforo import Semaforo
 from autopiloto.simulador.tren import FisicaSim
 
 CONFIG = cargar("m3a_mnr")
+CONFIG_M7A = cargar("m7a_mnr")
 PIEZAS = con_senal(CONFIG, montar(CONFIG, cargar_muescas("m3a_mnr")))
 FISICA = FisicaSim.de_config(CONFIG)
 SENAL = Senal.de_config(CONFIG)
@@ -103,6 +104,15 @@ def test_para_a_20_m_y_a_5_con_el_anden_justo_detras() -> None:
     assert margen(3000.0, SENAL) == 20.0
 
 
+def test_la_m7a_para_a_35_m_aunque_el_usuario_lo_tenga_apagado() -> None:
+    assert CONFIG_M7A.valor("frenado.para_en_rojo") is False
+    (senal,) = [p for p in construir(CONFIG_M7A) if p.nombre == "senal"]
+    base: dict[str, object] = {"velocidad_ms": 20.0, "senal_roja": True, "dist_senal_m": 500.0}
+    for anden in ({}, {"parar_aqui": True, "dist_parada_m": 550.0}):
+        (o,) = senal.proponer(_mundo(**base, **anden)).objetivos
+        assert o.margen_m == 35.0
+
+
 def test_parado_retiene_cerca_y_lejos_no() -> None:
     def retiene(dist: float) -> bool:
         mundo = _mundo(velocidad_ms=0.0, senal_roja=True, dist_senal_m=dist)
@@ -142,6 +152,27 @@ def test_para_retiene_y_sigue_al_cambiar(origen: float, queda: float) -> None:
     assert len(parados) * 0.1 == pytest.approx(20.0, abs=4.0)  # la espera; no se mueve antes
     assert r.muestras[-1].x_m >= 1800.0  # y después sigue
     assert "emergencia" not in r.modos
+
+
+@pytest.mark.parametrize("mph", [10, 15, 30, 60])
+def test_la_m7a_no_entra_en_la_curva_del_acses(mph: float) -> None:
+    """La curva medida en ``tsw7/20261223T191557Z`` (de 8 a 15 mph; más allá, extrapolada)."""
+    piezas = montar(CONFIG_M7A, cargar_muescas("m7a_mnr"))
+    r = simular(escenario(mph, Semaforo(1500.0)), piezas, FisicaSim.de_config(CONFIG_M7A))
+    assert r.queda_rojo_m == pytest.approx(35.0, abs=1.5)
+    parado = next(i for i, m in enumerate(r.muestras) if m.v_ms == 0.0)
+    for m in r.muestras[: parado + 1]:
+        assert 1500.0 - m.x_m > 29.1 + 0.575 * m.v_ms + m.v_ms**2 / 2.16
+
+
+@pytest.mark.parametrize("factor", [0.85, 1.0, 1.15])
+def test_si_ya_no_caben_los_35_m_no_apura_hasta_el_semaforo(factor: float) -> None:
+    """De golpe, a 45 mph y midiendo desde el centro: frenaba para parar en el propio rojo."""
+    piezas = montar(CONFIG_M7A, cargar_muescas("m7a_mnr"))
+    sem = Semaforo(1500.0, rojo_a_m=200.0, origen_m=13.0)
+    r = simular(escenario(45, sem, factor=factor), piezas, FisicaSim.de_config(CONFIG_M7A))
+    assert not r.rojo_rebasado
+    assert r.queda_rojo_m is not None and r.queda_rojo_m > 3.0
 
 
 def test_si_cambia_a_tiempo_no_para() -> None:
