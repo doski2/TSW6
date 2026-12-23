@@ -1,7 +1,16 @@
 {
   "esquema": "tsw6-formaciones/1",
-  "_doc": "Se elige por Tren.Coches al empezar. Coches y masa en vacío del catálogo de TSW 7 (2026-12-23): 121,4 t. El máximo con viajeros es supuesto. Sin física propia: vale la de fisica.json.",
+  "_doc": "Se elige por Tren.Coches al empezar. Coches y masa en vacío del catálogo de TSW 7 (2026-12-23): 121,4 t con 3; dos unidades, 6 coches. El máximo con viajeros es supuesto.",
   "formaciones": {
-    "3_coches": { "coches": 3, "masa_t": [118, 145] }
+    "3_coches": { "coches": 3, "masa_t": [118, 145] },
+    "6_coches": {
+      "coches": 6,
+      "masa_t": [238, 290],
+      "fisica": {
+        "_doc": "Con el usuario frenando (20261223T232533Z, 258 t con viajeros, seco): −0,2 da 0,46 (3 frenadas) y −0,4, 0,80 (2): 1,28 y 1,18 veces lo de 3 coches. Se pone el menor. −0,6, SIN MEDIR: el máximo se deja en el de 3 coches. Repetir con Medir_Tren.bat",
+        "factor_freno": 1.18,
+        "decel_max_servicio_ms2": 0.94
+      }
+    }
   }
 }

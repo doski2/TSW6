@@ -209,3 +209,11 @@ def test_tren_de_clase() -> None:
     assert tren_de_clase("RVM_NYH_MNR_M3a-B_C") == "m3a_mnr"
     assert tren_de_clase("RVM_BCC_WRM_Class323_C") == "class_323"
     assert tren_de_clase("Otra") is None and tren_de_clase(None) is None
+
+
+def test_la_323_frena_mas_con_seis_coches() -> None:
+    tres = cargar("class_323", sesion={"coches": 3, "masa_t": 121.4})
+    seis = cargar("class_323", sesion={"coches": 6, "masa_t": 262.19})  # 20261223T232533Z
+    assert tres.texto("sesion.formacion") == "3_coches"
+    assert seis.texto("sesion.formacion") == "6_coches"
+    assert (tres.numero("fisica.factor_freno"), seis.numero("fisica.factor_freno")) == (1.0, 1.18)

@@ -7,7 +7,7 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 41, 2026-12-24)
+## Empezar por aquí (al cerrar la sesión 42, 2026-12-24)
 
 **Rama:** `v3/class-323` (sale de `v3/prueba-tsw7`, y esta de `v3/plan-mod-y-m3a`; se juntan cuando TSW 7 esté probado).
 
@@ -17,9 +17,10 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
 
 **Lo siguiente: la Class 323** (usuario, 2026-12-23). Lo de Harlem (0 a 3) queda pendiente y no la bloquea.
 
-- **Con juego, TSW 7, la 323:** `iniciar_v3.bat mirar`, conduciendo el usuario, **hasta parar en un andén** (el de ahora queda a 24 km; mejor un
-  servicio con paradas cortas), y dejar **frenar al hombre muerto** una vez (no tocar nada: avisa a los 60 s). ¿Puntúa la ruta el confort?
-- Después: `herramientas.humo_puente`, y repetir en `Medir_Tren.bat` la −0,4 soltando y la −0,2 a más de 40 mph.
+- **La 323 ya manda** (usuario, 2026-12-24: fuera `solo_mirar`), sin haber visto frenar al hombre muerto. En el juego, V3 aún no ha parado en un andén con ella.
+- **Con juego, TSW 7, la 323 (T8 y T9):** el servicio de los dos andenes cercanos (1,3 y 2,6 km) con `iniciar_v3.bat`, V3 frenando y el usuario
+  atento a F8. El AWS y el hombre muerto los reconoce el usuario. ¿Puntúa la ruta el confort?
+- Después: `Medir_Tren.bat` con 6 coches (falta la −0,6).
 - **Decide el usuario:** parado, el modo salta entre «vigila» y «libre» (la velocidad baila en ±10⁻⁷ m/s). Solo ensucia el log; el arreglo va en `nucleo/`.
 
 0. **Con juego, TSW 7, por este orden** (el usuario quiere saber si puede quedar como definitivo):
@@ -35,6 +36,19 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
    punto 5 del [0017](decisiones/0017-contar-el-corte-del-motor.md)); el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (M7A: encendido, sesión 36).
+
+---
+
+## 2026-12-24 (42) — La 323 en dos andenes, con 6 coches (con los logs del usuario)
+
+**En el juego** (`20261223T232533Z`, 10 min mirando): dos paradas, a 5,1 y 0,5 m antes del punto; el juego dio las dos por buenas.
+
+- **Distancia de parada:** los 11,40 m, confirmados. Puertas y embarque responden.
+- **Con 6 coches frena más:** −0,2 da 0,46 y −0,4, 0,80. Formación nueva en `formaciones.json` (factor 1,18). Simulador con ese freno: 195 de 198
+  a ±2 m; con la ficha de 3 coches, 186.
+- **Hombre muerto:** avisa a los 60 s, también en marcha; siempre reconocido a tiempo. Sigue sin verse frenar.
+
+Sesión 28, archivada.
 
 ---
 
@@ -253,44 +267,3 @@ carteles que bajan (de 60 a 10, dos seguidos de 40 a 35), una bajada del 1 % a 4
 - Simulador: 10 km con dos carteles seguidos, ATC, un rojo y un andén, sin pasarse nunca; con V3 sin frenar, salta la red. 9 tests.
 - **Editor:** los avisos rojos de `basedpyright` en `medir/` y `casos.py` son del editor (mira V3 con el Python 3.11 de la carpeta de arriba);
   la revisión de verdad (`pyright -p pyproject.toml`, la de GitHub) da 0.
-
-## 2026-12-20 (28) — Medir un tren conduciéndolo solo, en el simulador
-
-**Hecho** (usuario: sí, aceptando que este programa dé tracción; [0015](decisiones/0015-medir-un-tren-conduciendo-solo.md)):
-
-- **`Medir_Tren.bat`** (`herramientas.medir_tren`, paquete `medir/`): acelera, rueda y frena con cada posición, y propone los números.
-  `iniciar_v3.bat` sigue sin dar tracción. Desde ahora ninguno de los dos arranca si ya hay otro mandando.
-- **Vigilante en el mod** (contrato 3.4, build `20261220m2h`): 2 s sin noticias y pone el freno máximo. Instalado, sin probar.
-- Simulador (`--simular m3a_mnr`): 15 pruebas en ~20 min de juego, y saca la curva con menos de un 2 % de error. Nunca pasa del límite,
-  de un rojo ni de los km.
-
-**En el juego** (sesión `20261220T183606Z`, 8 coches, 470 t): 10 de 15 frenadas buenas, sin sustos. 0,27: 0,91 m/s²; 0,32: 0,87; 0,45: 0,63;
-0,59: 0,37; 0,64: 0,28 (la ficha dice 0,33). Faltan las 5 rápidas; la ficha no se toca hasta tenerlas. Corregido con esos datos: el
-cilindro da presión absoluta (no habría avisado sin aire), las sesiones cerradas de golpe cuentan, y las de 40 mph no valen por rápidas.
-**Segunda sesión** (`20261220T185350Z`, 8 coches, 473 t): 4 de las 5 rápidas (51–57 mph); la de 0,64 no cupo en los 7 km. Con las dos:
-0,27: 0,90; 0,32: 0,84; 0,45: 0,62; 0,59: 0,37; 0,64: 0,28 (1 sola). Apretar 0,45 s y tau 1,15 (15 veces); cuestas 9,8 (la ficha, 7,7).
-**Frena menos cuanto más rápido va**: 0,27 da 1,08 m/s² casi parado, 0,93 a 23 mph y 0,84 a 50 mph; en 0,59 y 0,64 casi no cambia.
-
-**Puesto en la ficha** (usuario: sí; todo medido con 8 coches, así que solo en `8_coches` de `formaciones.json`): `factor_freno` 0,94,
-`decel_max_servicio_ms2` 0,85, `tiempo_muerto_s` 0,45, `tau_s` 1,15; y `k_pendiente_ms2` 9,8 en `fisica.json` (solo lo usa el simulador).
-Simulador, 244 casos con un tren que frena como el medido: la ficha de antes, la nueva y la curva entera nueva cumplen A.5 (198 de 198
-paradas a ±2 m); frenazos al llegar, 11, 9 y 4. La curva entera pide ampliar el esquema de formaciones: no compensa por ahora.
-**Salió al ponerlo:** con la cuesta real (9,8), en el simulador V3 se pasa del límite 1,0–1,1 mph en bajadas del 2,7–3 %; hasta el 2,4 %,
-menos de 1. En los logs de la M3A no hay bajadas de más del 2 %. Sin tocar: si una ruta las tiene, la zona debe empezar antes.
-**El agente no usaba las formaciones** (cargaba siempre la ficha general): ahora lee los coches en el primer ciclo, lo dice en la consola
-(«8 coches: ficha de 8_coches») y, si no hay ficha para esos coches (p. ej. 12), sigue con la general.
-**En el juego con V3** (`20261220T193813Z`, 1,5 min, 8 coches, nevando, −7,5 °C): coge la ficha de 8 coches. **Primera vez que actúa el ATC:**
-con el cartel en 60 y la cabina en 45, frena a 45,5 mph, llega a 45,86 (el aviso suena a +1) y suelta a 45; dos veces, sin exceso ni órdenes
-perdidas. Replay igual en 875 ciclos. Acabó en pausa a 161 m del cartel de 45: ni cartel ni andén probados con la ficha nueva.
-**¿Es el peso?** Solo hay 8 coches medidos: para saberlo, `Medir_Tren.bat` con 6 (330 t).
-
-**Sin probar:** F8, mover la palanca y el vigilante.
-
-**Estreno con juego** (M3A, escenario sin paradas, 7–10 km de vía):
-1. Puente instalado (hecho el 2026-12-20).
-2. Tren parado, puertas cerradas, inversor adelante. `Medir_Tren.bat --vmax 30`, y dejarle hacer un par de pruebas.
-3. Con el tren en marcha, F8: tiene que parar. Otra vez, mover la palanca: tiene que soltarla.
-4. Parado y sin nada delante, cerrar su ventana mientras acelera: a los 2 s tiene que frenar el mod.
-5. Si todo va, sin `--vmax`, hasta que acabe o se acaben los km.
-
-**Después:** el modo **probar** y la M7A (le falta la ficha: `tren.json`, `campos.json`, `muescas.json`).

@@ -2,14 +2,12 @@
   "esquema": "tsw6-tren/1",
   "id": "class_323",
   "nombre": "Class 323 (Birmingham Cross-City)",
-  "_doc": "FICHA PROVISIONAL (2026-12-23, T0 de tren-nuevo.md): sin probar en el juego con V3. El freno sale de los logs de V2 (fisica.json).",
+  "_doc": "Freno y paradas medidos en TSW 7 (2026-12-23 y 24). V3 manda desde el 2026-12-24 (usuario); aún no ha parado en un andén con ella.",
   "clase_ue": "RVM_BCC_WRM_Class323",
-  "solo_mirar": true,
-  "_solo_mirar": "hasta acabar T4 (falta ver frenar al hombre muerto) y T3 (un andén): V3 no manda aunque se abra iniciar_v3.bat con doble clic. Medir_Tren.bat y Probar_Tren.bat no lo miran: esos sí mandan",
   "familias": { "mando": "curva", "servicio": "cercanias" },
   "mandos": {
     "freno": { "control": "PowerBrakeHandle", "modo": "entrada", "neutro": 0.0, "fondo": -0.6 },
-    "_freno": "−1 emergencia; −0,6, −0,4 y −0,2 freno; 0 neutro; 0,25 a 1 tracción. Modo entrada, como la M3A y la M7A (misma clase de palanca); V2 iba de muesca en muesca y eso ya lo hace mando/curva con el ritmo. SIN PROBAR: con herramientas.humo_puente"
+    "_freno": "−1 emergencia; −0,6, −0,4 y −0,2 freno; 0 neutro; 0,25 a 1 tracción. Modo entrada, como la M3A y la M7A (misma clase de palanca); V2 iba de muesca en muesca y eso ya lo hace mando/curva con el ritmo. Obedece (Medir y Probar, TSW 7)"
   },
   "seguridad": [
     {
@@ -25,7 +23,7 @@
   ],
   "parada": {
     "centro_a_cabeza_m": 11.4,
-    "_doc": "SIN MEDIR: la mitad del primer coche (22,8 m en el catálogo; la M3A da 12,75 con 25,5). Confirmar con dist_parada_m − dist_parada_cabeza_m cerca de una parada"
+    "_doc": "medido en dos andenes (20261223T232533Z, 6 coches): dist_parada_m − dist_parada_cabeza_m da 11,40 m a menos de 40 m"
   },
   "senal": {
     "para_en_rojo": false,

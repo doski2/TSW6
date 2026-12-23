@@ -31,7 +31,11 @@ y 5 logs de V2 (servicio 2O02, 1 h, del 20261023T211407Z al 20261024T064847Z).
 
 ## Paradas
 
-- UNKNOWN: distancia del centro del primer coche a la cabeza. En `tren.json`, 11,4 m (la mitad del coche) hasta medirla.
+- FACT (20261223T232533Z, dos andenes): del centro del primer coche a la cabeza hay **11,40 m**. La distancia desde la cabeza vale cerca; de lejos
+  salta (hasta 500 m de diferencia), como en la M3A.
+- FACT (misma sesión): el juego dio por buenas las dos paradas, a 5,1 m y a 0,5 m antes del punto (`HasReachedLocation`, y después «CARGAR VIAJEROS»).
+- FACT: por debajo de ~0,3 m/s el juego deja de dar la distancia. Puertas: `LadoDesbloqueado` 0 → 1 al abrir; al cerrarlas vuelve a 0 y
+  `Carga…bIsConditionMet` pasa a verdadero 1 s después.
 
 ## Seguridad
 
@@ -41,13 +45,16 @@ y 5 logs de V2 (servicio 2O02, 1 h, del 20261023T211407Z al 20261024T064847Z).
 - FACT (Probar, 20261223T231854Z, 57 mph): AWS sin reconocer. Bocina a t = 408,4; a los **2,9 s** `bIsBrakeDemand` y `bIsAWS_BrakeDemand` pasan a verdadero
   y el freno entra 0,5 s después: 371 kPa y 1,26 m/s² (más que −0,6). Reconocer 9 s más tarde quita `bIsAWS_BrakeDemand`, pero
   **no el freno ni `bIsBrakeDemand`**: siguió frenando hasta parar.
-- FACT (20261223T231427Z, parado): el hombre muerto avisa (`WarningState`) a los **60 s** sin tocar nada (62,8 → 122,8). Se quitó al reconocer 1,1 s después.
+- FACT (20261223T231427Z, parado): el hombre muerto avisa (`WarningState`) a los **60 s** sin tocar nada (62,8 → 122,8). Se quitó al reconocer 1,1 s después. También en marcha, a 45 mph (20261223T232533Z).
 - UNKNOWN: cuándo frena el hombre muerto (no se ha dejado), el TPWS, y cuándo suelta el AWS tras parar. 
 - FACT (catálogo): hay `AWS_Reset`, `VigilancePedal`, `DSD_HoldOver`, `TPWS_TrianStopOverride`, `DRA_Switch` y `HillStart`.
-- `solo_mirar` en `tren.json`: V3 no manda el freno hasta saberlo.
+- V3 manda el freno desde el 2026-12-24 (usuario), sin haber visto frenar al hombre muerto. Quien reconoce el AWS y el hombre muerto es el jugador.
 - Parar ante un rojo, apagado en `tren.json`.
 
 ## Formaciones
 
 - FACT (TSW 7): 3 coches (DMS_A, PTS, DMS_B), 121,4 t en vacío, 70,17 m; el primer coche mide 22,8 m.
-- UNKNOWN: con 6 coches y con viajeros. Sin física propia en `formaciones.json`.
+- FACT (20261223T232533Z, 6 coches, 256–262 t con viajeros, 140,34 m): −0,2 da **0,46** (3 frenadas) y −0,4 **0,80** (2), en llano y a +1,25 %.
+  Es 1,28 y 1,18 veces lo de 3 coches; se parece a lo de V2 (0,52 y 0,82).
+- INFERENCE: en `formaciones.json`, factor 1,18 para 6 coches (el menor de los dos).
+- UNKNOWN: por qué frena más; la −0,6 con 6 coches; 3 coches con viajeros; cuántos coches llevaban los logs de V2 (no lo guardaban).
