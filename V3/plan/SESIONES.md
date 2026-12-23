@@ -7,16 +7,18 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 42, 2026-12-24)
+## Empezar por aquí (al cerrar la sesión 43, 2026-12-24)
 
 **Rama:** `v3/class-323` (sale de `v3/prueba-tsw7`, y esta de `v3/plan-mod-y-m3a`; se juntan cuando TSW 7 esté probado).
 
 **Estado de los juegos:** TSW 6, puente `20261220m2h`; TSW 7, `20261223m2i`. Los dos valen para V3, `Medir_Tren.bat` y `Probar_Tren.bat`.
+UE4SS v4.0.0 (`30afe5ff`) en los dos: **no actualizar** a la rama principal (sesión 43).
 **Un juego cada vez** (comparten carpeta de puente). Lo comprobado y lo pendiente, sin juego: `Probar_Tren.bat --ver m7a_mnr` (o `m3a_mnr`);
 lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno; para solo mirar, `iniciar_v3.bat mirar`.
 
 **Lo siguiente: la Class 323** (usuario, 2026-12-23). Lo de Harlem (0 a 3) queda pendiente y no la bloquea.
 
+- **EMPEZAR AQUÍ (2026-12-24, próximo día):** la primera parada de V3 con la 323 en el juego. Puente y ficha, listos; no hay código a medias.
 - **La 323 ya manda** (usuario, 2026-12-24: fuera `solo_mirar`), sin haber visto frenar al hombre muerto. En el juego, V3 aún no ha parado en un andén con ella.
 - **Con juego, TSW 7, la 323 (T8 y T9):** el servicio de los dos andenes cercanos (1,3 y 2,6 km) con `iniciar_v3.bat`, V3 frenando y el usuario
   atento a F8. El AWS y el hombre muerto los reconoce el usuario. ¿Puntúa la ruta el confort?
@@ -36,6 +38,17 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
    punto 5 del [0017](decisiones/0017-contar-el-corte-del-motor.md)); el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (M7A: encendido, sesión 36).
+
+---
+
+## 2026-12-24 (43) — UE4SS: ¿nos afecta lo último? (sin juego)
+
+**Mirado** (usuario) hasta `2020b15c` (2026-12-23): 69 commits por delante de la v4.0.0 (`30afe5ff`) que llevan TSW 6 y TSW 7. **No hace falta cambiar nada.**
+
+- La mayoría es UE 5.x, Linux, compilación y configuraciones de otros juegos. TSW es UE 4.26.
+- Arreglos de Lua (tablas en structs, delegados, `LoadAsset` dentro de un gancho, comparar objetos): el puente no hace nada de eso.
+- **Vigilar en la v4.1.0** (sin publicar): [#1527](https://github.com/UE4SS-RE/RE-UE4SS/pull/1527), un texto que no se pueda convertir pasa a dar error de Lua.
+- **Cuando salga la v4.1.0:** mantenimiento.md § 4 antes de fiarse (saludo, catálogo, una frenada por muesca y un viaje vigilado).
 
 ---
 
