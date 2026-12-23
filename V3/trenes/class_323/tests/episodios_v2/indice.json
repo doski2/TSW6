@@ -1,0 +1,76 @@
+{
+ "tren": "class_323",
+ "fuente": "0008, R-02",
+ "episodios": [
+  {
+   "fichero": "20261023T211407Z_cartel_0172.8s.jsonl",
+   "clase": "cartel",
+   "ticks": 388
+  },
+  {
+   "fichero": "20261023T211407Z_cartel_0228.3s.jsonl",
+   "clase": "cartel",
+   "ticks": 383
+  },
+  {
+   "fichero": "20261023T214704Z_cartel_0183.0s.jsonl",
+   "clase": "cartel",
+   "ticks": 389
+  },
+  {
+   "fichero": "20261023T214704Z_cartel_0238.6s.jsonl",
+   "clase": "cartel",
+   "ticks": 387
+  },
+  {
+   "fichero": "20261023T221121Z_cartel_0126.6s.jsonl",
+   "clase": "cartel",
+   "ticks": 386
+  },
+  {
+   "fichero": "20261023T221121Z_cartel_0179.9s.jsonl",
+   "clase": "cartel",
+   "ticks": 386
+  },
+  {
+   "fichero": "20261023T221121Z_emergencia_v2_0848.3s.jsonl",
+   "clase": "emergencia_v2",
+   "ticks": 311
+  },
+  {
+   "fichero": "20261023T221121Z_emergencia_v2_0850.7s.jsonl",
+   "clase": "emergencia_v2",
+   "ticks": 399
+  },
+  {
+   "fichero": "20261023T223846Z_cartel_0180.5s.jsonl",
+   "clase": "cartel",
+   "ticks": 387
+  },
+  {
+   "fichero": "20261023T223846Z_cartel_0233.0s.jsonl",
+   "clase": "cartel",
+   "ticks": 383
+  },
+  {
+   "fichero": "20261023T223846Z_cartel_1024.6s.jsonl",
+   "clase": "cartel",
+   "ticks": 389
+  },
+  {
+   "fichero": "20261023T223846Z_cartel_1093.2s.jsonl",
+   "clase": "cartel",
+   "ticks": 383
+  },
+  {
+   "fichero": "20261024T064847Z_cartel_0075.3s.jsonl",
+   "clase": "cartel",
+   "ticks": 387
+  },
+  {
+   "fichero": "20261024T064847Z_cartel_0129.5s.jsonl",
+   "clase": "cartel",
+   "ticks": 383
+  }
+ ]
+}

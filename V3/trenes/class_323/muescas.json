@@ -1,0 +1,21 @@
+{
+  "esquema": "tsw6-muescas/1",
+  "_doc": "PROVISIONAL, a mano: del lab de V2 (data/lab_exports/exports/20260830T213100Z/controls.json); la de 1,0 no salía allí, pero la usa V2 (PBH_INPUT_BY_NOTCH). El lab de V2 no leía bBlocker: false es supuesto. Se sustituye con autopiloto.herramientas.muescas en cuanto haya un catalogo.json del puente (T1).",
+  "fuente": "lab de V2, 20260830T213100Z",
+  "mandos": {
+    "PowerBrakeHandle": {
+      "clase": "IrregularLeverComponent",
+      "muescas": [
+        { "min": -1.0, "max": -1.0, "bloqueo": false },
+        { "min": -0.6, "max": -0.6, "bloqueo": false },
+        { "min": -0.4, "max": -0.4, "bloqueo": false },
+        { "min": -0.2, "max": -0.2, "bloqueo": false },
+        { "min": 0.0, "max": 0.0, "bloqueo": false },
+        { "min": 0.25, "max": 0.25, "bloqueo": false },
+        { "min": 0.5, "max": 0.5, "bloqueo": false },
+        { "min": 0.75, "max": 0.75, "bloqueo": false },
+        { "min": 1.0, "max": 1.0, "bloqueo": false }
+      ]
+    }
+  }
+}

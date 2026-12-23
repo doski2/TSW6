@@ -7,13 +7,19 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 35, 2026-12-23)
+## Empezar por aquí (al cerrar la sesión 37, 2026-12-23)
 
-**Rama:** `v3/prueba-tsw7` (sale de `v3/plan-mod-y-m3a`; se junta con ella cuando TSW 7 esté probado).
+**Rama:** `v3/class-323` (sale de `v3/prueba-tsw7`, y esta de `v3/plan-mod-y-m3a`; se juntan cuando TSW 7 esté probado).
 
 **Estado de los juegos:** TSW 6, puente `20261220m2h`; TSW 7, `20261223m2i`. Los dos valen para V3, `Medir_Tren.bat` y `Probar_Tren.bat`.
 **Un juego cada vez** (comparten carpeta de puente). Lo comprobado y lo pendiente, sin juego: `Probar_Tren.bat --ver m7a_mnr` (o `m3a_mnr`);
 lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno; para solo mirar, `iniciar_v3.bat mirar`.
+
+**Lo siguiente: la Class 323** (usuario, 2026-12-23). Lo de Harlem (0 a 3) queda pendiente y no la bloquea.
+
+- **Con juego, TSW 7, la 323 parada en Cross-City:** cargar el puente (deja el catálogo) y `iniciar_v3.bat mirar`: qué campos responden, muescas,
+  coches, y los nombres de AWS, TPWS y hombre muerto. Después, `herramientas.humo_puente`, para ver si la palanca obedece de muesca en muesca.
+- Con eso: `Medir_Tren.bat` (repetir la −0,6), T3 y T4 antes de dejar que V3 mande el freno en marcha.
 
 0. **Con juego, TSW 7, por este orden** (el usuario quiere saber si puede quedar como definitivo):
    - `Medir_Tren.bat`, M7A, 10 km (~12 min): el freno fuerte (0,1 y 0,2) no está comparado. Si cambia menos de un 10 %, vale la misma ficha.
@@ -28,6 +34,23 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
    punto 5 del [0017](decisiones/0017-contar-el-corte-del-motor.md)); el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (M7A: encendido, sesión 36).
+
+---
+
+## 2026-12-23 (37) — La Class 323, preparada sin el juego (Fase 4)
+
+**Usuario:** pasar ya a Birmingham Cross-City; lo que falta de Harlem Line queda pendiente. En Harlem el juego no exige confort.
+
+**Hecho** (T0, T5, T6 y T7 de [tren-nuevo.md](../docs/tren-nuevo.md)):
+
+- **Ficha provisional** `trenes/class_323/`: palanca del lab de V2 y física de sus logs (5 sesiones, 1 h): −0,2 → 0,52, −0,4 → 0,82 y −0,6 →
+  1,07 m/s² (esta, con una sola frenada). El freno entra en 0,3 s más 0,48 y se va en ~1,3 s.
+- **Mando para muescas sueltas** ([0018](decisiones/0018-muescas-sueltas-esperar-y-soltar.md), propuesta): de 170 a 195 paradas de 198 en el
+  simulador. `nucleo/` no se ha tocado: es lo que pedía la Fase 4. Los esquemas admiten ya posiciones negativas.
+- **El puente no cambia:** la palanca es de la misma clase que la de la M3A. El modo `peldaño` solo si en el juego no obedece.
+- Línea base (0 excesos, 2 emergencias de V2) y 14 episodios. 732 tests. La M3A y la M7A, 198 de 198.
+
+**Sin datos:** AWS, TPWS y hombre muerto (V3 no sabe cuándo frenan ellos), coches y masa, distancia del centro a la cabeza, confort.
 
 ---
 
@@ -255,57 +278,3 @@ juego** (`frenado.para_en_rojo = false` en `config/usuario.toml`). Panel 6: la t
 1. Sin encenderlo: pararse a mano cerca de un rojo y apuntar a ojo los metros que quedan. Con el log (`dist_senal_m`) se sabe desde
    dónde mide el juego y se corrige `senal.sin_medir_m` de `tren.json` (desde la cabeza: 0; desde el centro: restar los 12,75 m a la distancia).
 2. Encenderlo y llegar a un rojo despacio; después, a velocidad normal.
-
----
-
-## 2026-12-20 (25) — V3 frena para el segundo cartel (sin juego)
-
-**Hecho** (usuario: sí; [0013](decisiones/0013-carteles-por-delante.md)):
-
-- **Puente `20261220m2g`, contrato 3.3:** el gancho de la lista de carteles, solo con los cambios de velocidad. Con un mod viejo o
-  sin gancho, V3 conduce como antes.
-- **V3:** un objetivo por cada cartel que baja más; recuerda 10 s uno que el juego pierda. El árbitro no cambia.
-- **Panel 3:** el segundo cartel en su hueco y en «Lo que viene».
-- **Simulador:** 60 → 45 → 20, de 12 casos que se pasan a 0 de 81; A.5 igual (198/198). La captura `20261220T163049Z`, pasada por el
-  código nuevo, da los carteles que se vieron.
-- Arreglado: el conductor del simulador dejaba de acelerar al soltar V3 por un cartel con un andén detrás.
-
-Sesiones 13 y 14, archivadas.
-
----
-
-## 2026-12-20 (24) — R-16: el segundo cartel se lee
-
-**En el juego (captura `20261220T163049Z`, 57 s):** los cuatro ganchos funcionan sin errores. La lista trae todos los
-carteles y semáforos por delante, cuadra con la foto del usuario y con el DriverAid (1,4 m de mediana). Repite los
-carteles de la misma velocidad (quedarse con los cambios) y puede perder uno unos segundos. Detalle en [R-16](investigaciones/R-16-segundo-cartel.md).
-
----
-
-## 2026-12-20 (23) — R-16: los ganchos, preparados (sin juego)
-
-**Hecho:** lab **`20261220a`**: además de lo de la `20261209c`, engancha (`RegisterHook`) las funciones con las que el HUD
-pinta la barra de ruta y copia lo que reciben. Cuatro ganchos: dos dan la lista entera y dos, una marca por llamada con
-valores sueltos, por si las listas vuelven a llegar vacías. Detalle en [R-16](investigaciones/R-16-segundo-cartel.md).
-
-- Solo lee y solo durante la captura; se apaga con `GANCHOS = false`. El puente no cambia.
-- `main.lua` del lab ya tiene test. busted 142, pytest 535.
-
-**Siguiente — con juego:** la 3.ª prueba; una sola sesión sirve para las dos vías.
-
----
-
-## 2026-12-20 (22) — El segundo cartel, en el simulador (sin juego)
-
-**Hecho** (usuario: sí): `python -m autopiloto.herramientas.segundo_cartel` compara el V3 de hoy con uno que ve también los
-carteles de detrás. Tabla en [R-16](investigaciones/R-16-segundo-cartel.md). **V3 no cambia.**
-
-- **60→45→20:** hoy se pasa el 20 si los carteles están a 250 m o menos (a 150 m, 8 de 9 casos, hasta +14 mph).
-  Con el segundo, ninguno. Desde 300 m, los dos llegan.
-- **90→75→25:** hoy falla hasta con 600 m entre carteles; con el segundo, ninguno.
-- Merece la pena y no toca el árbitro: falta que el juego dé el dato (3.ª prueba de R-16).
-
-**Apuntado:** [idea](ideas/README.md) de medir un tren solo, como `Medir_Tren.bat` de Nexus V5 (usuario: más adelante).
-Sesiones 11 y 12, archivadas.
-
-**Siguiente:** lo de «Empezar por aquí».

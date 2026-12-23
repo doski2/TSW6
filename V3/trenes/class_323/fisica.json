@@ -1,0 +1,20 @@
+{
+  "esquema": "tsw6-fisica/1",
+  "_doc": "Física PROVISIONAL de la Class 323, sacada el 2026-12-23 de 5 logs de V2 en TSW 6 (servicio 2O02, 1 h, 20261023T211407Z a 20261024T064847Z) con las cuentas de medir/numeros.py. Falta: repetirla con Medir_Tren.bat en TSW 7.",
+  "curva_freno": {
+    "continua": false,
+    "neutro": 0.0,
+    "puntos": [[-0.2, 0.52], [-0.4, 0.82], [-0.6, 1.07]],
+    "_puntos": "[posición de PowerBrakeHandle, deceleración en m/s²]; son muescas sueltas: no se queda en medio. −0,2: 28 frenadas a más de 8 m/s (0,47–0,59). −0,4: 4 a más de 8 m/s (0,79–0,88) y 11 entre 3,5 y 8 (0,82). −0,6: UNA sola frenada, repetirla. −1 es la emergencia y V3 no la usa",
+    "refuerzo_baja_v": { "v_ms": 3.5, "factor": 1.0, "_doc": "no hay: −0,2 da 0,525 por debajo de 3,5 m/s (18 frenadas) y 0,52 por encima. Las otras dos, sin medir casi parado" }
+  },
+  "deriva": { "c0_ms2": 0.0127, "c2_s2_m": 0.000052, "k_pendiente_ms2": 9.66, "largo_media_m": 70, "_doc": "ajuste con error de 0,011 m/s²; 70 m (3 coches) es supuesto" },
+  "tiempo_muerto_s": 0.3,
+  "tau_s": 0.48,
+  "_tiempos": "apretar, 17 veces (0,31 y 0,46 s) y 11 con más reposo (0,30 y 0,51 s)",
+  "soltar": { "tiempo_muerto_s": 0.26, "tau_s": 1.32, "_doc": "5 veces; con más reposo, 2 veces: 0,13 y 1,83 s. Confirmar" },
+  "decel_max_servicio_ms2": 1.07,
+  "_decel_max": "la de −0,6, con una sola frenada: confirmar",
+  "decel_confort_juego_ms2": 0.447,
+  "_confort": "SIN MEDIR: el de la M3A y la M7A. Leer Tren.DecelConfort en el juego"
+}

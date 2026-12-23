@@ -104,7 +104,8 @@ Para cada sistema (ACSES, AWS, TPWS, PZB, LZB, DSD, …), arquitectura.md § 6:
 - `tren.json`: identidad, `familias` (`mando`, `servicio`), `mandos` (control, modo `entrada` o
   `peldaño`, neutro, fondo, `ritmo_por_s`), `seguridad`, `atc`,
   `parada`.
-- **Familia de mando:** si el tren encaja en `curva`, nada que programar. Si no (escalones sin zona
+- **Familia de mando:** si el tren encaja en `curva`, nada que programar. Con muescas sueltas (la 323),
+  `continua: false` en `curva_freno` ([0018](../plan/decisiones/0018-muescas-sueltas-esperar-y-soltar.md)). Si no (escalones sin zona
   continua, freno de tren + independiente, dinámico separado), una familia nueva en
   `mando/<familia>/` con su `de_config`, su entrada en `montaje.FAMILIAS` y en el `enum` de
   `esquemas/tren.v1.json`; sus tests, sin tocar `nucleo/`.

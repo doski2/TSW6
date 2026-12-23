@@ -192,7 +192,7 @@ def test_saca_los_numeros_que_el_simulador_lleva_dentro(
     assert m.traccion[1.0][5] == pytest.approx(0.8, abs=0.05)
 
 
-@pytest.mark.parametrize("id_tren", ["m3a_mnr", "m7a_mnr"])
+@pytest.mark.parametrize("id_tren", ["m3a_mnr", "m7a_mnr", "class_323"])
 def test_pasa_una_vez_por_neutro_antes_de_dar_traccion(tmp_path: Path, id_tren: str) -> None:
     """M7A, 2026-12-22: sin eso, recién cargado el escenario, el motor se queda a cero."""
     cfg = tren_de(id_tren).cfg

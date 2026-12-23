@@ -15,6 +15,8 @@ Cuatro pasos, en este orden:
    ``MC_IPC_FRACTION_STEP`` 0,05 por ciclo a 20 Hz = 1,0/s). Si el paso cae entre muescas, salta a
    la siguiente válida camino del objetivo.
 
+Sin zona continua (la 323), los pasos 1–3 son otros: ``escalones``.
+
 **Patinaje** (``EstadoTren.patina``): las ruedas bloqueadas frenan menos, no más. Mientras patina,
 la palanca va al freno mínimo de la curva (M3A: 0,64), como el antipatinaje de un tren real; al
 agarrar otra vez vuelve lo pedido. La corrección no cambia patinando: lo medido no es la curva.
@@ -40,7 +42,8 @@ from dataclasses import dataclass
 
 from autopiloto.config.capas import ConfigResuelta
 from autopiloto.config.muescas import Muescas
-from autopiloto.nucleo.arbitro import V_PARADO_MS
+from autopiloto.mando.curva import escalones
+from autopiloto.nucleo.arbitro import G_MS2, V_PARADO_MS
 from autopiloto.nucleo.mundo import EstadoMundo
 from autopiloto.nucleo.tipos import Decision, Modo, Orden
 
@@ -59,6 +62,8 @@ CORRECCION_MIN, CORRECCION_MAX = 0.7, 1.5
 """INFERENCE: más allá, la curva está mal y no se arregla corrigiendo (V2 escalaba al 70 %)."""
 A_MIN_CORREGIR_MS2 = 0.15
 """Por debajo, la deceleración medida es casi todo ruido (V2: ``DECEL_MIN_PRED_MS2``)."""
+V_APRENDER_MS = 1.0
+"""INFERENCE: más despacio, parar del todo se confunde con frenar más."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +80,9 @@ class PerfilCurva:
     muescas: Muescas | None = None
     retardo_s: float = 0.0
     ritmo_por_s: float = RITMO_POR_DEFECTO_S
+    continua: bool = True
+    """``False``: solo valen los puntos de la curva (``escalones``)."""
+    k_pendiente_ms2: float = G_MS2
 
     @property
     def a_max_ms2(self) -> float:
@@ -88,6 +96,8 @@ class PerfilCurva:
         puntos = [(float(p[0]), float(p[1])) for p in crudos]  # type: ignore[index]
         refuerzo = "fisica.curva_freno.refuerzo_baja_v"
         ritmo = "tren.mandos.freno.ritmo_por_s"
+        continua = "fisica.curva_freno.continua"
+        k = "fisica.deriva.k_pendiente_ms2"
         return PerfilCurva(
             neutro=neutro,
             fondo=config.numero("tren.mandos.freno.fondo"),
@@ -98,6 +108,8 @@ class PerfilCurva:
             muescas=muescas.get(config.texto("tren.mandos.freno.control")),
             retardo_s=config.numero("fisica.tiempo_muerto_s") + config.numero("fisica.tau_s"),
             ritmo_por_s=config.numero(ritmo) if config.tiene(ritmo) else RITMO_POR_DEFECTO_S,
+            continua=not config.tiene(continua) or config.valor(continua) is not False,
+            k_pendiente_ms2=config.numero(k) if config.tiene(k) else G_MS2,
         )
 
 
@@ -112,6 +124,10 @@ class MemoriaCurva:
     """Desde cuándo se pide el neutro esperando a que la palanca llegue."""
     cedida: float | None = None
     """Dónde dejó V3 la palanca cuando empezó a frenar un sistema del tren."""
+    sesgo: float | None = None
+    """Lo aprendido con ``escalones``; se olvida al soltar, como la corrección."""
+    quieta_desde_s: float | None = None
+    """Desde cuándo se manda la misma posición."""
 
 
 def _hacia(desde: float, hasta: float, paso: float) -> float:
@@ -167,6 +183,40 @@ def _corregir(
     return min(max(c, CORRECCION_MIN), CORRECCION_MAX)
 
 
+def _en_escalones(
+    decision: Decision, mundo: EstadoMundo, perfil: PerfilCurva, memoria: MemoriaCurva, dt: float
+) -> tuple[float, float]:
+    """La muesca que toca y el sesgo (ver ``escalones``)."""
+    v, medida = mundo.tren.v_ms, mundo.tren.decel_ms2
+    refuerzo = perfil.refuerzo_factor if v is not None and v < perfil.refuerzo_v_ms else 1.0
+    fuerzas = [a * perfil.factor_freno * refuerzo for _, a in perfil.puntos[1:]]
+    actual = next((i for i, p in enumerate(perfil.puntos) if p[0] == memoria.posicion), 0)
+    sesgo = memoria.sesgo
+    if sesgo is None:
+        sesgo = escalones.acotar(perfil.k_pendiente_ms2 * (mundo.via.pendiente_pct or 0.0) / 100)
+    quieta = memoria.quieta_desde_s
+    asentado = quieta is not None and mundo.t_s - quieta >= 2 * perfil.retardo_s
+    if (
+        actual > 0
+        and asentado
+        and medida is not None
+        and v is not None
+        and v >= V_APRENDER_MS
+        and mundo.tren.motor_s <= 0
+        and not mundo.tren.patina
+    ):
+        sesgo = escalones.aprender(sesgo, medida, fuerzas[actual - 1], dt)
+    g = decision.ganador
+    espera, parar = False, False
+    if decision.modo is Modo.FRENAR and g is not None and g.objetivo.a_ms2 is None:
+        o, va = g.objetivo, v or 0.0
+        parar = o.v_obj_ms == 0
+        queda = o.distancia_m - o.margen_m
+        espera = va >= escalones.LLEGANDO_MS and (parar or queda > va * escalones.CERCA_S)
+    i = escalones.elegir(decision.a_pedida_ms2 or 0.0, fuerzas, sesgo, actual, espera, suelta=parar)
+    return perfil.puntos[i][0], sesgo
+
+
 def _sigue_donde(memoria: MemoriaCurva, mundo: EstadoMundo) -> bool:
     """¿Sigue la palanca donde la dejó V3? Parado, no: no se le quita el freno."""
     leida, v = mundo.tren.mando_freno, mundo.tren.v_ms
@@ -203,7 +253,8 @@ def mandar(
         return Orden(acciones=decision.acciones), MemoriaCurva(t)
     patina = mundo.tren.patina
     correccion = 1.0
-    if frenando:
+    sesgo = None
+    if frenando and perfil.continua:
         correccion = (
             memoria.correccion if patina else _corregir(decision, mundo, perfil, memoria, dt)
         )
@@ -212,6 +263,9 @@ def mandar(
         objetivo = perfil.fondo
     elif frenando and patina:
         objetivo = perfil.puntos[1][0]  # el freno mínimo: afloja sin soltar
+        sesgo = memoria.sesgo
+    elif frenando and not perfil.continua:
+        objetivo, sesgo = _en_escalones(decision, mundo, perfil, memoria, dt)
     else:
         objetivo = con_mas_freno(posicion_directa(a * correccion, mundo.tren.v_ms, perfil), perfil)
 
@@ -233,7 +287,16 @@ def mandar(
         or leida >= perfil.neutro - TOLERANCIA_LEIDA
         or t - neutro_desde >= SOLTAR_MAX_S
     )
-    nueva = MemoriaCurva(t, None if suelta else posicion, correccion, desde, neutro_desde)
+    quieta = memoria.quieta_desde_s if posicion == memoria.posicion else t
+    nueva = MemoriaCurva(
+        t,
+        None if suelta else posicion,
+        correccion,
+        desde,
+        neutro_desde,
+        sesgo=sesgo,
+        quieta_desde_s=quieta,
+    )
     return Orden(ejes={EJE: posicion}, acciones=decision.acciones), nueva
 
 

@@ -1,0 +1,22 @@
+{
+  "esquema": "tsw6-tren/1",
+  "id": "class_323",
+  "nombre": "Class 323 (Birmingham Cross-City)",
+  "_doc": "FICHA PROVISIONAL (2026-12-23, T0 de tren-nuevo.md): sin probar en el juego con V3. El freno sale de los logs de V2 (fisica.json).",
+  "clase_ue": "RVM_BCC_WRM_Class323",
+  "familias": { "mando": "curva", "servicio": "cercanias" },
+  "mandos": {
+    "freno": { "control": "PowerBrakeHandle", "modo": "entrada", "neutro": 0.0, "fondo": -0.6 },
+    "_freno": "−1 emergencia; −0,6, −0,4 y −0,2 freno; 0 neutro; 0,25 a 1 tracción. Modo entrada, como la M3A y la M7A (misma clase de palanca); V2 iba de muesca en muesca y eso ya lo hace mando/curva con el ritmo. SIN PROBAR: con herramientas.humo_puente"
+  },
+  "seguridad": [],
+  "_seguridad": "SIN DATOS: AWS, TPWS y DSD (hombre muerto). V3 no sabe cuándo frena uno de ellos hasta T4",
+  "parada": {
+    "centro_a_cabeza_m": 0,
+    "_doc": "SIN MEDIR: dist_parada_m − dist_parada_cabeza_m cerca de una parada"
+  },
+  "senal": {
+    "para_en_rojo": false,
+    "_doc": "0014: apagado hasta saber qué aspectos y qué distancia da el juego en el Reino Unido, y qué exige el TPWS"
+  }
+}

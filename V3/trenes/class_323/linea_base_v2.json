@@ -1,0 +1,296 @@
+{
+ "tren": "class_323",
+ "curva": {
+  "neutro": 0.0,
+  "puntos": [
+   [
+    -0.2,
+    0.52
+   ],
+   [
+    -0.4,
+    0.82
+   ],
+   [
+    -0.6,
+    1.07
+   ]
+  ]
+ },
+ "techo": {
+  "ms2": 1.07,
+  "v_refuerzo_ms": 3.5,
+  "factor_refuerzo": 1.0
+ },
+ "fuente": "0008, R-02",
+ "sesiones": [
+  {
+   "log": "20261023T211407Z_cross-city_station.jsonl",
+   "servicio": "2O02",
+   "commit": "7d0a732",
+   "duracion_s": 544.5,
+   "muestras": 10736,
+   "excesos": [],
+   "margen_max_ms": 0.11623039999999918,
+   "deceleracion": {
+    "max_ms2": 1.0018500000000001,
+    "p95_ms2": 0.5974500000000018,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 1.07,
+     "v_refuerzo_ms": 3.5,
+     "factor_refuerzo": 1.0
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 271.985,
+     "estacion": "Sutton Coldfield, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 45.4,
+     "dist_anden_bruta_m": 976.0
+    },
+    {
+     "t_s": 539.031,
+     "estacion": "Wylde Green, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 63.3,
+     "dist_anden_bruta_m": 144.2
+    }
+   ]
+  },
+  {
+   "log": "20261023T214704Z_cross-city_station.jsonl",
+   "servicio": "2O02",
+   "commit": "5683ef2",
+   "duracion_s": 273.7,
+   "muestras": 5395,
+   "excesos": [],
+   "margen_max_ms": 0.09834879999999657,
+   "deceleracion": {
+    "max_ms2": 0.5769000000000001,
+    "p95_ms2": 0.46265000000000034,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 1.07,
+     "v_refuerzo_ms": 3.5,
+     "factor_refuerzo": 1.0
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 262.187,
+     "estacion": "Sutton Coldfield, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 285.0,
+     "dist_anden_bruta_m": 813.3
+    }
+   ]
+  },
+  {
+   "log": "20261023T221121Z_cross-city_station.jsonl",
+   "servicio": "2O02",
+   "commit": "c4d3eb4",
+   "duracion_s": 872.4,
+   "muestras": 17285,
+   "excesos": [],
+   "margen_max_ms": 0.008940800000001303,
+   "deceleracion": {
+    "max_ms2": 1.3357500000000013,
+    "p95_ms2": 0.7528095238095249,
+    "s_sobre_techo": 10.655999999999949,
+    "techo": {
+     "ms2": 1.07,
+     "v_refuerzo_ms": 3.5,
+     "factor_refuerzo": 1.0
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [
+    {
+     "t_s": 848.328,
+     "duracion_s": 0.2820000000000391,
+     "v_max_ms": 26.1831328,
+     "decel_max_ms2": -0.0464736842105245,
+     "mando_min": null,
+     "mando_max": null
+    },
+    {
+     "t_s": 850.719,
+     "duracion_s": 12.327999999999975,
+     "v_max_ms": 24.8196608,
+     "decel_max_ms2": 1.31857142857143,
+     "mando_min": null,
+     "mando_max": null
+    }
+   ],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 217.344,
+     "estacion": "Sutton Coldfield, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 28.6,
+     "dist_anden_bruta_m": 1298.7
+    },
+    {
+     "t_s": 496.86,
+     "estacion": "Wylde Green, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 20.2,
+     "dist_anden_bruta_m": 170.0
+    },
+    {
+     "t_s": 622.125,
+     "estacion": "Chester Road, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 27.5,
+     "dist_anden_bruta_m": 108.1
+    },
+    {
+     "t_s": 737.969,
+     "estacion": "Erdington, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 16.1,
+     "dist_anden_bruta_m": 117.3
+    }
+   ]
+  },
+  {
+   "log": "20261023T223846Z_cross-city_station.jsonl",
+   "servicio": "2O02",
+   "commit": "c5cf5b6",
+   "duracion_s": 1135.8,
+   "muestras": 22487,
+   "excesos": [],
+   "margen_max_ms": 0.26375360000000114,
+   "deceleracion": {
+    "max_ms2": 1.0038999999999991,
+    "p95_ms2": 0.6314285714285702,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 1.07,
+     "v_refuerzo_ms": 3.5,
+     "factor_refuerzo": 1.0
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 274.234,
+     "estacion": "Sutton Coldfield, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 28.3,
+     "dist_anden_bruta_m": 113.3
+    },
+    {
+     "t_s": 550.859,
+     "estacion": "Wylde Green, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 19.0,
+     "dist_anden_bruta_m": 2008.7
+    },
+    {
+     "t_s": 679.109,
+     "estacion": "Chester Road, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 26.3,
+     "dist_anden_bruta_m": 101.9
+    },
+    {
+     "t_s": 786.781,
+     "estacion": "Erdington, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 29.8,
+     "dist_anden_bruta_m": 126.3
+    },
+    {
+     "t_s": 935.156,
+     "estacion": "Gravelly Hill, andén 1",
+     "en_anden": true,
+     "dist_anden_v2_m": 24.7,
+     "dist_anden_bruta_m": 116.0
+    },
+    {
+     "t_s": 1126.469,
+     "estacion": "Aston, andén 2",
+     "en_anden": false,
+     "dist_anden_v2_m": 364.2,
+     "dist_anden_bruta_m": 1169.8
+    }
+   ]
+  },
+  {
+   "log": "20261024T064847Z_cross-city_station.jsonl",
+   "servicio": null,
+   "commit": "426b1f5",
+   "duracion_s": 836.9,
+   "muestras": 16596,
+   "excesos": [],
+   "margen_max_ms": 0.04917440000000006,
+   "deceleracion": {
+    "max_ms2": 1.0112941176470587,
+    "p95_ms2": 0.6981904761904767,
+    "s_sobre_techo": 0.0,
+    "techo": {
+     "ms2": 1.07,
+     "v_refuerzo_ms": 3.5,
+     "factor_refuerzo": 1.0
+    },
+    "fuera_de_rango": 0
+   },
+   "frenadas_del_tren": [],
+   "emergencias_v2": [],
+   "huecos": [],
+   "paradas": [
+    {
+     "t_s": 168.406,
+     "estacion": "Sutton Coldfield, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 28.1,
+     "dist_anden_bruta_m": 1034.9
+    },
+    {
+     "t_s": 442.484,
+     "estacion": "Wylde Green, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 33.0,
+     "dist_anden_bruta_m": 145.3
+    },
+    {
+     "t_s": 566.609,
+     "estacion": "Chester Road, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 30.0,
+     "dist_anden_bruta_m": 119.8
+    },
+    {
+     "t_s": 678.484,
+     "estacion": "Erdington, andén 2",
+     "en_anden": true,
+     "dist_anden_v2_m": 25.1,
+     "dist_anden_bruta_m": 168.7
+    },
+    {
+     "t_s": 833.219,
+     "estacion": "Gravelly Hill, andén 1",
+     "en_anden": true,
+     "dist_anden_v2_m": 22.9,
+     "dist_anden_bruta_m": 109.6
+    }
+   ]
+  }
+ ]
+}
