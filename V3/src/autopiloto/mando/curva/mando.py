@@ -213,7 +213,10 @@ def _en_escalones(
         parar = o.v_obj_ms == 0
         queda = o.distancia_m - o.margen_m
         espera = va >= escalones.LLEGANDO_MS and (parar or queda > va * escalones.CERCA_S)
-    i = escalones.elegir(decision.a_pedida_ms2 or 0.0, fuerzas, sesgo, actual, espera, suelta=parar)
+    if parar and espera:
+        i = escalones.alternar(decision.a_pedida_ms2 or 0.0, fuerzas, sesgo, actual)
+        return perfil.puntos[i][0], sesgo
+    i = escalones.elegir(decision.a_pedida_ms2 or 0.0, fuerzas, sesgo, actual, espera)
     return perfil.puntos[i][0], sesgo
 
 

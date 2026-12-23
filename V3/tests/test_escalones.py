@@ -71,7 +71,7 @@ def test_las_continuas_no_cambian() -> None:
         (0.60, 1, 2),
         (0.52, 2, 2),  # la de debajo no sobra: no baja
         (0.49, 2, 1),
-        (0.30, 1, 0),  # sobra mucho freno: suelta con velocidad
+        (0.30, 1, 1),  # ante un cartel no suelta: lo dice el árbitro
         (2.00, 1, 3),
     ],
 )
@@ -79,11 +79,37 @@ def test_que_muesca_toca(a: float, actual: int, muesca: int) -> None:
     assert escalones.elegir(a, FUERZAS, 0.0, actual, espera=True) == muesca
 
 
+@pytest.mark.parametrize(
+    ("a", "actual", "muesca"),
+    [
+        (0.30, 0, 0),
+        (0.32, 0, 1),  # pasa de 0,6 · 0,52
+        (0.30, 1, 1),  # ya frenando, aguanta hasta 0,5 · 0,52
+        (0.25, 1, 0),
+        (0.69, 1, 1),
+        (0.71, 1, 2),  # 0,52 + 0,6 · 0,30
+        (0.68, 2, 2),
+        (0.66, 2, 1),
+        (2.00, 0, 3),
+        (0.10, 3, 0),
+    ],
+)
+def test_alternar_entre_dos_vecinas(a: float, actual: int, muesca: int) -> None:
+    assert escalones.alternar(a, FUERZAS, 0.0, actual) == muesca
+
+
+def test_alternar_cuenta_con_la_cuesta() -> None:
+    # −2 %: el neutro acelera 0,19, y las dos primeras muescas dan 0,33 y 0,63.
+    assert escalones.alternar(0.45, FUERZAS, -0.193, 0) == 1
+    assert escalones.alternar(0.52, FUERZAS, -0.193, 1) == 2
+    assert escalones.alternar(0.45, FUERZAS, -0.193, 2) == 1
+
+
 def test_sin_punto_donde_llegar_no_espera() -> None:
     # La zona pide siempre lo mismo (0,447): esperando, no frenaría nunca.
     assert escalones.elegir(0.447, FUERZAS, 0.0, 0, espera=False) == 1
     assert _seguido([_frenar(0.447, sin_punto=True)])[0] == -0.2
-    assert _seguido([_frenar(0.447)])[0] == 0.0
+    assert _seguido([_frenar(0.30)])[0] == 0.0  # para parar, sí
 
 
 def test_junto_a_un_cartel_no_espera() -> None:
@@ -95,13 +121,14 @@ def test_junto_a_un_cartel_no_espera() -> None:
     assert _seguido([cartel(30.0)])[0] == -0.2  # a 15 m/s quedan 2 s
 
 
-def test_a_paso_de_hombre_ni_espera_ni_suelta() -> None:
-    assert _seguido([_frenar(0.3)] * 3, v=0.8) == [-0.2] * 3
+def test_a_paso_de_hombre_no_alterna() -> None:
+    assert _seguido([_frenar(0.2)] * 3, v=0.8) == [-0.2] * 3
+    assert _seguido([_frenar(0.2)] * 3, v=1.2) == [0.0] * 3
 
 
 def test_cuesta_abajo_cuenta_con_menos_freno() -> None:
-    # −2 %: la primera muesca da 0,52 − 0,19 = 0,33.
-    orden, m = mandar(_frenar(0.45), _mundo(0.0, pendiente=-2.0), PERFIL, MemoriaCurva())
+    # −2 %: entre 0,33 y 0,63, a partir de 0,51 toca la segunda.
+    orden, m = mandar(_frenar(0.55), _mundo(0.0, pendiente=-2.0), PERFIL, MemoriaCurva())
     assert orden.ejes[EJE] == -0.4 and m.sesgo == pytest.approx(-0.193, abs=0.001)
 
 
@@ -120,7 +147,7 @@ def test_emergencia_va_a_fondo_y_nunca_a_la_emergencia_del_tren() -> None:
 
 def test_pasa_por_las_muescas_de_una_en_una() -> None:
     # V2 nunca saltaba peldaños en este tren (R-10).
-    ejes = [x for x in _seguido([_frenar(0.45), *[_frenar(1.07)] * 4]) if x is not None]
+    ejes = [x for x in _seguido([_frenar(0.30), *[_frenar(1.07)] * 4]) if x is not None]
     assert ejes[:4] == [0.0, -0.2, -0.4, -0.6]
 
 
@@ -140,23 +167,12 @@ def _llegar(v0: float, pendiente: float, factor: float) -> Resultado:
     return simular(esc, montar(CFG, MUESCAS), FisicaSim.de_config(CFG), 0.05, semilla=1)
 
 
-CORTA = pytest.mark.xfail(
-    strict=True, reason="cuesta abajo se queda corto con el freno medido (ADR 0018, pendiente)"
-)
-
-
-@pytest.mark.parametrize(
-    ("v0", "pendiente", "factor"),
-    [
-        pytest.param(v0, p, f, marks=CORTA if (v0, p, f) == (20.0, -1.5, 0.85) else ())
-        for v0 in (10.0, 20.0)
-        for p in (-1.5, 0.0, 1.5)
-        for f in (0.85, 1.15)
-    ],
-)
+@pytest.mark.parametrize("v0", [10.0, 20.0])
+@pytest.mark.parametrize("pendiente", [-1.5, 0.0, 1.5])
+@pytest.mark.parametrize("factor", [0.85, 1.0, 1.15])
 def test_para_en_el_anden_sin_frenazo(v0: float, pendiente: float, factor: float) -> None:
     r = _llegar(v0, pendiente, factor)
-    assert r.error_parada_m is not None and -2.2 <= r.error_parada_m <= 0.5
+    assert r.error_parada_m is not None and -2.0 <= r.error_parada_m <= 0.5
     assert not r.frenazo and r.modos.get("emergencia", 0) == 0
     validas = {-0.6, -0.4, -0.2, 0.0}
     assert {m.palanca for m in r.muestras if m.palanca <= 0} <= validas

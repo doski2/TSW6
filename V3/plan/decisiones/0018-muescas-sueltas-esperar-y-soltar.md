@@ -48,4 +48,18 @@ Lo de arriba se calculó con la ficha provisional. `Medir_Tren.bat` da **0,36, 0
   quedan 0,21 y 0,53: V3 pasa de una a otra y suelta varias veces (5 frenadas por llegada de media).
 - **FACT** (rejilla de 24 combinaciones de los cuatro umbrales): la mejor da 187 de 198, con más frenadas por llegada (6,7) y una
   `emergencia` más. No se han cambiado.
-- **Pendiente, antes de quitar `solo_mirar`:** otra regla para llegar cuesta abajo. El caso está en `tests/test_escalones.py` como fallo conocido.
+- **Resuelto** con la regla de abajo.
+
+## Cambio (2026-12-24): alternar entre dos muescas vecinas
+
+Sustituye a los puntos 2 (para las paradas) y 3 de la decisión. Los carteles siguen con «esperar»; la zona y el ATC, igual.
+
+- **Por qué se quedaba corto** (FACT, simulador): a −1,5 %, −0,4 frena 0,55 y −0,2 solo 0,21. V3 seguía en −0,4 hasta 0,6 m/s, soltaba con 4 m
+  por delante y el freno tardaba en irse.
+- **Regla** (`escalones.alternar`): entre dos muescas vecinas (el neutro es una más), sube cuando lo necesario pasa del 60 % del hueco y baja
+  cuando cae del 50 %. A menos de 1 m/s no alterna.
+- **FACT** (simulador, batería completa): **198 de 198 a ±2 m**, de 1,96 a 0,39 m antes; 0 carteles pasados, 0 excesos, 0 frenazos. Siguen las 3
+  `emergencia` cortas. En los últimos 250 m mueve la palanca 11,6 veces a −1,5 % (antes 13,0), 6,0 en llano (9,4) y 7,8 a +1,5 % (5,6).
+- **FACT** (288 llegadas más, con cuestas de −3 a +2,5 % y el freno más lento o más rápido que la ficha): 279 a ±2 m. La peor corta, 3,7 m antes. **Una se
+  pasa 5,2 m**: a −3 % y con el freno entrando más despacio que en la ficha.
+- **INFERENCE:** los umbrales; valores vecinos dan casi lo mismo. Sin probar en el juego.

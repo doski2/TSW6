@@ -7,7 +7,7 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 39, 2026-12-23)
+## Empezar por aquí (al cerrar la sesión 40, 2026-12-24)
 
 **Rama:** `v3/class-323` (sale de `v3/prueba-tsw7`, y esta de `v3/plan-mod-y-m3a`; se juntan cuando TSW 7 esté probado).
 
@@ -19,7 +19,6 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
 
 - **Con juego, TSW 7, la 323:** `iniciar_v3.bat mirar`, conduciendo el usuario, **hasta parar en un andén** (distancias a la parada y puertas)
   y dejando **una vez sin reconocer** un aviso del AWS: el log dirá qué campo cambia cuando frena (T4). ¿Puntúa la ruta el confort?
-- **Sin juego, antes de quitar `solo_mirar`:** las llegadas cuesta abajo se quedan cortas hasta 4,3 m en el simulador ([0018](decisiones/0018-muescas-sueltas-esperar-y-soltar.md)).
 - Después: `herramientas.humo_puente`, y repetir en `Medir_Tren.bat` la −0,4 soltando y la −0,2 a más de 40 mph.
 - **Decide el usuario:** parado, el modo salta entre «vigila» y «libre» (la velocidad baila en ±10⁻⁷ m/s). Solo ensucia el log; el arreglo va en `nucleo/`.
 
@@ -36,6 +35,16 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
    punto 5 del [0017](decisiones/0017-contar-el-corte-del-motor.md)); el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (M7A: encendido, sesión 36).
+
+---
+
+## 2026-12-24 (40) — La 323 cuesta abajo: alternar entre dos muescas (sin juego)
+
+- **Causa:** V3 seguía en la muesca fuerte casi hasta parar y soltaba con 4 m por delante. **Regla nueva** para parar en un punto
+  ([0018](decisiones/0018-muescas-sueltas-esperar-y-soltar.md)): sube y baja según dónde cae lo necesario entre dos muescas vecinas.
+- **Simulador:** 198 de 198 a ±2 m (antes 164), sin tocar `nucleo/` ni los otros trenes. Con cuestas y frenos distintos de la ficha, 279 de 288; una se pasa
+  5,2 m (−3 % y el freno más lento).
+- Sin probar en el juego: `solo_mirar` sigue puesto hasta T4.
 
 ---
 
