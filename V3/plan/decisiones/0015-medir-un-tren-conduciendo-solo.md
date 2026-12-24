@@ -1,6 +1,6 @@
 # 0015 — Un programa aparte acelera y frena solo para medir un tren
 
-- **Estado:** Aceptada (usuario: sí, 2026-12-20). **Hecha en el simulador; sin probar en el juego.**
+- **Estado:** Aceptada (usuario: sí, 2026-12-20). **Probada en el juego (2026-12-20 a 23); faltan F8 y el vigilante.**
 - **Fecha:** 2026-12-20
 - **Pregunta de origen:** idea del usuario: tener en TSW6 el `Medir_Tren.bat` de TSC (Nexus V5, su ADR 0011)
 - **Investigaciones relacionadas:** [R-14](../investigaciones/R-14-datos-para-frenar.md), [0006](0006-freno-m3a-tras-lab-20261120a.md)
@@ -44,4 +44,10 @@ los demás, lo dice y no empieza.
   menos, cuestas de −1,2 % a +1 %, límites que bajan y rojos, nunca pasa del límite, de un rojo ni de los km.
 - En 8 km caben unas 11; al abrirlo otra vez, sigue con las que faltan.
 - Si el juego tarda en ver que el jugador ha movido la palanca, el mod puede reescribirla una vez: si queda en tracción, el programa avisa.
-- Después (por decidir): un modo **probar**, que recorra la ruta frenando V3 y apunte qué está comprobado y qué no.
+- Después: el modo **probar**, que recorre la ruta frenando V3 y apunta qué está comprobado y qué no ([0016](0016-probar-la-ruta-con-v3-frenando.md)).
+
+**En el juego** (FACT, 12 sesiones de `logs/medir/` del 2026-12-20 al 23: 3 con la M3A, 8 con la M7A y 1 con la 323 en TSW 7):
+
+- De ahí salen las fichas de la M7A y de la 323. A la M3A no le quedan pruebas; a la 323 le falta la −0,6 con 6 coches.
+- **Palanca movida con tracción:** el tren pasa al jugador (M7A, dos veces).
+- **Sin ver:** F8 con tracción y el vigilante del mod.

@@ -23,6 +23,6 @@ Estados: `Propuesta` → `Aceptada` | `Rechazada` → (`Sustituida por NNNN`).
 | 0013 | [Carteles por delante: V3 frena también para los de detrás del siguiente](0013-carteles-por-delante.md) | Aceptada  |
 | 0014 | [V3 para ante un semáforo en rojo](0014-semaforo-en-rojo.md) | Aceptada  |
 | 0015 | [Un programa aparte acelera y frena solo para medir un tren](0015-medir-un-tren-conduciendo-solo.md) | Aceptada  |
-| 0016 | [Probar la ruta: el programa acelera y V3 frena](0016-probar-la-ruta-con-v3-frenando.md) | Propuesta |
+| 0016 | [Probar la ruta: el programa acelera y V3 frena](0016-probar-la-ruta-con-v3-frenando.md) | Aceptada  |
 | 0017 | [V3 cuenta lo que el motor sigue empujando al quitar la tracción](0017-contar-el-corte-del-motor.md) | Aceptada  |
 | 0018 | [Con muescas sueltas, V3 espera a la muesca y suelta antes](0018-muescas-sueltas-esperar-y-soltar.md) | Propuesta |

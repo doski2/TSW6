@@ -1,6 +1,6 @@
 # 0016 — Probar la ruta: el programa acelera y V3 frena
 
-- **Estado:** Propuesta (usuario: sí a que acelere el programa, 2026-12-20). **Probada en el juego (2026-12-20 a 23); falta el rojo y F8.**
+- **Estado:** Aceptada (usuario: sí, 2026-12-24). **Probada en el juego (2026-12-20 a 23); faltan el rojo, F8 y el vigilante.**
 - **Fecha:** 2026-12-20
 - **Pregunta de origen:** [0015](0015-medir-un-tren-conduciendo-solo.md), § Consecuencias: «un modo probar, que recorra la ruta frenando V3 y
   apunte qué está comprobado y qué no»
