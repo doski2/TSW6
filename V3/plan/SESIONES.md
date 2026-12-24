@@ -7,7 +7,7 @@ están en [sesiones/](sesiones/) (se archivan al pasar de 300 líneas, mantenimi
 
 ---
 
-## Empezar por aquí (al cerrar la sesión 43, 2026-12-24)
+## Empezar por aquí (al cerrar la sesión 44, 2026-12-24)
 
 **Rama:** `v3/class-323` (sale de `v3/prueba-tsw7`, y esta de `v3/plan-mod-y-m3a`; se juntan cuando TSW 7 esté probado).
 
@@ -38,6 +38,17 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
    punto 5 del [0017](decisiones/0017-contar-el-corte-del-motor.md)); el techo de la M7A (1,26; 0,1 repetida: 1,81 en marcha y 1,28 casi parado) y la suelta (desde 0,1 tarda ~2 s).
 3. Lo de la sesión 30 sigue: la regla del final de línea y los números de nieve (decide el usuario); la seguridad de la tracción
    (F8, mover la palanca, el vigilante); lo de la sesión 26 con `iniciar_v3.bat`; el semáforo en rojo (M7A: encendido, sesión 36).
+
+---
+
+## 2026-12-24 (44) — La lista con el ATC, y los logs al cerrar la ventana (sin juego)
+
+- **Falso «MAL» de la lista, arreglado:** en TSW 7 (`20261223T191557Z`, 20:30:09) la cabina pidió 45 mph y retiró la orden a los 3 s. Si la retira
+  antes del plazo, ya no cuenta ni bien ni mal. El log de conducción guarda `atc_limite_ms`; en los antiguos sale del técnico.
+- Los 2 «MAL» de la M3A son de verdad: la cabina seguía pidiendo y acabó frenando el ATC.
+- **Logs:** cerrar la ventana en vez de Ctrl+C deja el técnico sin comprimir. Lo comprime `iniciar_v3.bat` en el siguiente arranque, antes de
+  conducir (unos segundos). Los dos que había (407 MB), comprimidos.
+- 770 tests. V3 conduce igual. **Lo siguiente no cambia:** la primera parada con la 323.
 
 ---
 

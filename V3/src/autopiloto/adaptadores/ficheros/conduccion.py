@@ -137,6 +137,7 @@ def estado(t: Traza, hora: str) -> dict[str, object]:
         "estacion": m.parada.estacion,
         "parar_aqui": m.parada.parar_aqui,
         "embarque_ok": m.parada.embarque_ok,
+        "atc_limite_ms": None if m.atc is None else m.atc.limite_ms,
         "palanca": palanca,
         "palanca_pedida": pide,
         "modo": d.modo.value,

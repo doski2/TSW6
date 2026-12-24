@@ -1,6 +1,7 @@
 """ADR 0016: probar la ruta con V3 frenando, y la lista de lo comprobado y lo pendiente."""
 
 import dataclasses
+import gzip
 import json
 import math
 from collections.abc import Mapping, Sequence
@@ -231,6 +232,36 @@ def test_atc_la_llegada_se_ve_al_soltar(
     lineas += [_estado(i, w, 60, **atc) for i, w in enumerate(bajando)]
     lineas += [_estado(t, v_mph, 60)]
     _log(tmp_path, "s", "mandar", lineas)
+    lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
+    assert lista["ATC: la cabina baja de golpe (corregir)"].estado == estado
+
+
+@pytest.mark.parametrize("donde", ["conduccion", "tecnico", "tecnico.gz"])
+@pytest.mark.parametrize(
+    ("ahora_mph", "t", "estado"),
+    [(90, 3.0, "FALTA"), (45, 3.0, "MAL"), (90, 9.0, "MAL")],
+    ids=["retira la orden", "la sigue pidiendo", "la retira fuera de plazo"],
+)
+def test_atc_que_retira_la_orden_no_es_un_fallo(
+    tmp_path: Path, donde: str, ahora_mph: float, t: float, estado: str
+) -> None:
+    """M7A, 2026-12-23 20:30: de 66 a 45 mph, y a los 3 s la cabina vuelve a 90."""
+    atc = {"objetivo": "atc", "modo": "frenar", "v_obj_ms": 43 * MPH_A_MS}
+    pide = ahora_mph * MPH_A_MS
+    lineas: list[Mapping[str, object]] = [{"tipo": "evento", "evento": "manda", "t_s": 0}]
+    lineas += [_estado(i, w, 75, **atc) for i, w in enumerate((66.1, 64.2, 61.1))]
+    mas = {"atc_limite_ms": pide} if donde == "conduccion" else {}
+    lineas += [_estado(t, 57.7, 75, objetivo="anden", modo="frenar", seq=90, **mas)]
+    _log(tmp_path, "s", "mandar", lineas)
+    ciclos = [
+        {"tipo": "ciclo", "seq": n, "mundo": {"atc": {"limite_ms": x}}}
+        for n, x in ((9, 45 * MPH_A_MS), (90, pide))
+    ]
+    texto = "\n".join(json.dumps(c, separators=(",", ":")) for c in ciclos)
+    if donde == "tecnico":
+        (tmp_path / "s_tecnico.jsonl").write_text(texto, "utf-8")
+    elif donde == "tecnico.gz":
+        (tmp_path / "s_tecnico.jsonl.gz").write_bytes(gzip.compress(texto.encode()))
     lista = {x.nombre: x for x in casos(ficheros(tmp_path))}
     assert lista["ATC: la cabina baja de golpe (corregir)"].estado == estado
 

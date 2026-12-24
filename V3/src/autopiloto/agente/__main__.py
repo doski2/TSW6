@@ -20,12 +20,25 @@ http://localhost:8765/: ábrelo en la segunda pantalla. ``--panel-red`` para ver
 import argparse
 from pathlib import Path
 
+from autopiloto.adaptadores.ficheros.registro import comprimir_pendientes, pendientes
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros, carpeta_por_defecto
 from autopiloto.agente.parar import FICHERO, TECLA, Parar
 from autopiloto.agente.vivo import Agente
+from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.herramientas.consola import salida_utf8
 from autopiloto.panel.estado import EstadoPanel
 from autopiloto.panel.servidor import PUERTO, Servidor
+
+
+def recoger_logs(carpeta: Path) -> None:
+    """Comprime lo que quedó de cerrar la ventana de golpe. Tarda: antes de conducir."""
+    rutas = pendientes(carpeta)
+    if not rutas:
+        return
+    print(f"comprimiendo {len(rutas)} log(s) de otra vez, que no se cerraron con Ctrl+C…")
+    _, fallidos = comprimir_pendientes(rutas)
+    for f in fallidos:
+        print(f"AVISO: no se ha podido comprimir {f.name}; sigue como estaba")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,6 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     if transporte.otro_manda():
         print("Ya hay otro programa mandando (otro agente, o Medir_Tren): ciérralo antes.")
         return 1
+    recoger_logs(a.logs or RAIZ_V3 / "trenes")
     panel, servidor = None, None
     if not a.sin_panel:
         panel = EstadoPanel()

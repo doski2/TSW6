@@ -5,7 +5,8 @@ Uso, desde V3/::
     .venv/Scripts/python -m autopiloto.herramientas.casos              # la M3A
     .venv/Scripts/python -m autopiloto.herramientas.casos --tren m3a_mnr
 
-Lee solo los logs de conducción (uno por segundo, y los eventos): los de V3 mandando
+Lee los logs de conducción (uno por segundo, y los eventos; el técnico, solo si a uno antiguo le
+falta lo que pedía el ATC): los de V3 mandando
 (``logs/``), los de probar (``logs/probar/``) y los de medir (``logs/medir/``). Un caso cuenta si
 pasó con V3 al mando: desde «manda» hasta «suelta», y no mientras el jugador tenía la palanca.
 
@@ -20,7 +21,9 @@ import sys
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import cast
 
+from autopiloto.adaptadores.ficheros.sesion import ciclo
 from autopiloto.config.carga import cargar
 from autopiloto.config.esquemas import RAIZ_V3
 from autopiloto.herramientas.consola import salida_utf8
@@ -130,6 +133,7 @@ class _Sesion:
     carteles: list[_Cartel] = field(default_factory=list[_Cartel])
     plazo_s: float = PLAZO_S
     bajar_ms: float = BAJAR_MS
+    fichero: Path | None = None
     atc: list[tuple[float, float, float, str]] = field(
         default_factory=list[tuple[float, float, float, str]]
     )
@@ -227,6 +231,11 @@ class _Sesion:
             visto = [(s, w) for s, w, _, _ in tramo]
             if t - visto[-1][0] <= AL_SOLTAR_S:
                 visto.append((t, v))
+            sin_llegar = all(w > cabina + EXCESO_MS for _, w in visto)
+            if sin_llegar and t - t0 <= self.plazo_s:
+                ahora = self._pide_atc(x)
+                if ahora is not None and ahora > cabina + EXCESO_MS:
+                    return  # el ATC ha retirado la orden antes del plazo: ni bien ni mal
             a_tiempo = [s for s, w in visto if w <= cabina + EXCESO_MS]
             bien = bool(a_tiempo) and a_tiempo[0] - t0 <= self.plazo_s
             cuanto = f"en {a_tiempo[0] - t0:.0f} s" if a_tiempo else "sin llegar"
@@ -240,6 +249,17 @@ class _Sesion:
         bien = vmax <= pide0 + EXCESO_MS
         detalle = f"pide {pide0 / MPH_A_MS:.0f} mph, llega a {vmax / MPH_A_MS:.1f}"
         self.apuntar("ATC: mantener lo que pide la cabina", bien, {"hora": hora}, detalle)
+
+    def _pide_atc(self, x: Linea) -> float | None:
+        """Lo que permite la cabina en ese estado. Los logs de antes del 2026-12-24 no lo
+        llevan: sale del técnico, si sigue ahí."""
+        if "atc_limite_ms" in x:
+            return _f(x, "atc_limite_ms")
+        seq = x.get("seq")
+        c = ciclo(self.fichero, seq) if isinstance(seq, int) and self.fichero else None
+        mundo = None if c is None else c.get("mundo")
+        atc = cast("Linea", mundo).get("atc") if isinstance(mundo, dict) else None
+        return _f(cast("Linea", atc), "limite_ms") if isinstance(atc, dict) else None
 
     def _bajada(self, x: Linea, v: float) -> None:
         pend, lim = _f(x, "pendiente_pct"), _f(x, "limite_ms")
@@ -302,7 +322,12 @@ def casos(logs: Sequence[Path], plazo_s: float = PLAZO_S, bajar_ms: float = BAJA
         if modo not in ("mandar", "probar"):
             continue
         s = _Sesion(
-            f.name.split("_")[0], salida, modo == "probar", plazo_s=plazo_s, bajar_ms=bajar_ms
+            f.name.split("_")[0],
+            salida,
+            modo == "probar",
+            plazo_s=plazo_s,
+            bajar_ms=bajar_ms,
+            fichero=f,
         )
         for x in it:
             if x.get("tipo") == "evento":

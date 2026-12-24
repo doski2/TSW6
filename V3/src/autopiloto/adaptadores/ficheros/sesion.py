@@ -91,6 +91,23 @@ def leer_conduccion(ruta: Path) -> SesionLeida:
         return SesionLeida(nombre, list(_lineas(f)))
 
 
+def ciclo(ruta: Path, seq: int) -> Linea | None:
+    """Un solo ciclo del técnico, sin cargarlo entero (puede pasar de 200 MB)."""
+    carpeta, nombre = prefijo(ruta)
+    gz, plano = carpeta / f"{nombre}{SUFIJOS[1]}", carpeta / f"{nombre}{SUFIJOS[2]}"
+    if not gz.exists() and not plano.exists():
+        return None
+    marca = f'"seq":{seq},'
+    with (
+        gzip.open(gz, "rt", encoding="utf-8") if gz.exists() else plano.open(encoding="utf-8") as f
+    ):
+        candidatas = (x for x in f if marca in x)
+        for d in _lineas(candidatas):
+            if d.get("tipo") == "ciclo" and d.get("seq") == seq:
+                return d
+    return None
+
+
 def leer(ruta: Path) -> SesionLeida:
     carpeta, nombre = prefijo(ruta)
     s = SesionLeida(nombre)

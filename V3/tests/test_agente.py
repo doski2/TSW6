@@ -4,6 +4,7 @@ import gzip
 import json
 import shutil
 import subprocess
+import sys
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -11,7 +12,13 @@ from pathlib import Path
 import pytest
 
 from autopiloto.adaptadores.ficheros.conduccion import MemoriaConduccion, observar
-from autopiloto.adaptadores.ficheros.registro import Registro, nombre_sesion, podar
+from autopiloto.adaptadores.ficheros.registro import (
+    Registro,
+    comprimir_pendientes,
+    nombre_sesion,
+    pendientes,
+    podar,
+)
 from autopiloto.adaptadores.ficheros.sesion import leer
 from autopiloto.adaptadores.mod.ficheros import TransporteFicheros
 from autopiloto.agente.replay import repetir
@@ -150,6 +157,32 @@ def test_registro_escribe_los_dos_y_comprime_el_tecnico(tmp_path: Path) -> None:
         tecnico = [json.loads(x) for x in f]
     assert [x["tipo"] for x in tecnico] == ["cabecera", "ciclo"]
     assert r.cerrar() is None  # dos veces no rompe
+
+
+def test_lo_que_quedo_sin_comprimir_se_recoge(tmp_path: Path) -> None:
+    """Al cerrar la ventana de golpe el técnico queda en ``.jsonl``; quizá con un corte a medias."""
+    dentro = tmp_path / "tsw7" / "medir"
+    dentro.mkdir(parents=True)
+    texto = b'{"tipo":"ciclo"}\n{cortada'
+    (tmp_path / "a_tecnico.jsonl").write_bytes(texto)
+    (tmp_path / "a_tecnico.jsonl.gz.parte").write_bytes(b"a medias")
+    (dentro / "b_tecnico.jsonl").write_bytes(texto)
+    (tmp_path / "a_conduccion.jsonl").write_bytes(texto)  # este se queda como está
+    hechos, fallidos = comprimir_pendientes(pendientes(tmp_path))
+    assert [p.name for p in hechos] == ["a_tecnico.jsonl.gz", "b_tecnico.jsonl.gz"]
+    assert not fallidos and not pendientes(tmp_path)
+    assert all(gzip.decompress(p.read_bytes()) == texto for p in hechos)
+    assert not list(tmp_path.rglob("*.parte"))
+    assert (tmp_path / "a_conduccion.jsonl").exists()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="solo Windows bloquea un fichero abierto")
+def test_no_toca_el_log_de_otro_programa(tmp_path: Path) -> None:
+    ruta = tmp_path / "a_tecnico.jsonl"
+    with ruta.open("w", encoding="utf-8") as f:
+        f.write("{}")
+        assert comprimir_pendientes([ruta]) == ([], [ruta])
+    assert ruta.read_text("utf-8") == "{}" and not list(tmp_path.glob("*.gz*"))
 
 
 def test_podar_deja_los_ultimos(tmp_path: Path) -> None:

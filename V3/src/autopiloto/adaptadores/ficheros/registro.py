@@ -5,7 +5,8 @@ En ``trenes/<id>/logs/`` (fuera de git), con la hora UTC de inicio en el nombre:
 - ``<AAAAMMDDTHHMMSSZ>_conduccion.jsonl``: lo que ve el agente (``conduccion.observar``). Pequeño;
   se guarda siempre.
 - ``<AAAAMMDDTHHMMSSZ>_tecnico.jsonl``: la traza de cada ciclo y los mensajes del mod. Al cerrar se
-  comprime (``.jsonl.gz``) y solo se guardan los ``mantener`` últimos.
+  comprime (``.jsonl.gz``) y solo se guardan los ``mantener`` últimos. Si se cierra la ventana en
+  vez de acabar con Ctrl+C, no da tiempo: lo hace el siguiente arranque (``comprimir_pendientes``).
 
 Los dos empiezan por una línea ``cabecera`` y se escriben en vivo, línea a línea: si el programa se
 cae se pierde como mucho la última.
@@ -14,6 +15,7 @@ cae se pierde como mucho la última.
 import gzip
 import json
 import shutil
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TextIO
@@ -85,12 +87,38 @@ class Registro:
         self._conduccion.close()
         self._tecnico.close()
         self._conduccion = self._tecnico = None
-        gz = self.ruta_tecnico.with_name(self.ruta_tecnico.name + ".gz")
-        with self.ruta_tecnico.open("rb") as origen, gzip.open(gz, "wb") as destino:
-            shutil.copyfileobj(origen, destino)
-        self.ruta_tecnico.unlink()
+        gz = comprimir(self.ruta_tecnico)
         podar(self.carpeta, self.mantener)
         return gz
+
+
+def comprimir(ruta: Path) -> Path:
+    """Deja ``<ruta>.gz`` y borra el original. El ``.gz`` aparece entero o no aparece: si se corta a
+    medias, el original sigue ahí."""
+    gz, parte = ruta.with_name(ruta.name + ".gz"), ruta.with_name(ruta.name + ".gz.parte")
+    with ruta.open("rb") as origen, gzip.open(parte, "wb") as destino:
+        shutil.copyfileobj(origen, destino)
+    parte.replace(gz)
+    ruta.unlink()
+    return gz
+
+
+def pendientes(carpeta: Path) -> list[Path]:
+    """Los técnicos sin comprimir, también en ``tsw7``, ``medir`` y ``probar``."""
+    return sorted(carpeta.rglob("*_tecnico.jsonl"))
+
+
+def comprimir_pendientes(rutas: Iterable[Path]) -> tuple[list[Path], list[Path]]:
+    """Comprime los que quedaron de un cierre de golpe. Da (hechos, los que no se han podido)."""
+    hechos: list[Path] = []
+    fallidos: list[Path] = []
+    for ruta in rutas:
+        try:
+            ruta.rename(ruta)  # en Windows falla si otro programa lo tiene abierto: no se toca
+            hechos.append(comprimir(ruta))
+        except OSError:
+            fallidos.append(ruta)
+    return hechos, fallidos
 
 
 def podar(carpeta: Path, mantener: int) -> list[Path]:
