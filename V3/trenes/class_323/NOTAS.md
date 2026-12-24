@@ -1,6 +1,7 @@
 # Class 323 (Birmingham Cross-City): lo que se sabe
 
-**Freno medido en TSW 7 el 2026-12-23** (`logs/tsw7/medir/20261223T223939Z`); V3 aún no la ha conducido. Otras fuentes: el lab de V2 en TSW 6 (`data/lab_exports/exports/20260830T213100Z`)
+**Freno medido en TSW 7 el 2026-12-23** (`logs/tsw7/medir/20261223T223939Z`). V3 la ha frenado una vez, 1,2 s para
+no pasar de un límite (Probar, `20261223T231854Z`: −0,4, 0,63 m/s²); **aún no ha parado en un andén con ella**. Otras fuentes: el lab de V2 en TSW 6 (`data/lab_exports/exports/20260830T213100Z`)
 y 5 logs de V2 (servicio 2O02, 1 h, del 20261023T211407Z al 20261024T064847Z).
 
 ## Mando
@@ -40,7 +41,9 @@ y 5 logs de V2 (servicio 2O02, 1 h, del 20261023T211407Z al 20261024T064847Z).
 ## Seguridad
 
 - FACT (cabeceras del SDK de TSW 7): `BP_AWS_TPWS_Service` (`bIsBrakeDemand`, `bIsAWS_BrakeDemand`, `bIsTPWS_DemandFromOSS`/`TSS`) y
-  `BP_DVD_Service` (`WarningState`, `inPenaltyBrakeApplication`). Están en `campos.json`, solo para el log y sin probar en el juego.
+  `BP_DVD_Service` (`WarningState`, `inPenaltyBrakeApplication`). Están en `campos.json`. `bIsBrakeDemand` e
+  `inPenaltyBrakeApplication` son además las reglas de `tren.json § seguridad`: con ellas V3 cede. Vistos cambiar: los del AWS y `WarningState`;
+  los del TPWS e `inPenaltyBrakeApplication`, no.
 - FACT (20261223T223511Z y 223939Z): al reconocer, `AWS_Reset` sube a 1 y `VigilancePedal` baja a 0 a la vez, 0,2–0,3 s.
 - FACT (Probar, 20261223T231854Z, 57 mph): AWS sin reconocer. Bocina a t = 408,4; a los **2,9 s** `bIsBrakeDemand` y `bIsAWS_BrakeDemand` pasan a verdadero
   y el freno entra 0,5 s después: 371 kPa y 1,26 m/s² (más que −0,6). Reconocer 9 s más tarde quita `bIsAWS_BrakeDemand`, pero

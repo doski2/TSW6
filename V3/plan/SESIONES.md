@@ -48,6 +48,7 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
 - Los 2 «MAL» de la M3A son de verdad: la cabina seguía pidiendo y acabó frenando el ATC.
 - **Logs:** cerrar la ventana en vez de Ctrl+C deja el técnico sin comprimir. Lo comprime `iniciar_v3.bat` en el siguiente arranque, antes de
   conducir (unos segundos). Había 16 (unos 440 MB), comprimidos.
+- **Al día:** las notas de la 323 y el [0016](decisiones/0016-probar-la-ruta-con-v3-frenando.md) (probado en el juego; sigue «Propuesta»: la acepta el usuario).
 - 770 tests. V3 conduce igual. **Lo siguiente no cambia:** la primera parada con la 323.
 
 ---

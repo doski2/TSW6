@@ -1,6 +1,6 @@
 # 0016 — Probar la ruta: el programa acelera y V3 frena
 
-- **Estado:** Propuesta (usuario: sí a que acelere el programa, 2026-12-20). **Hecha en el simulador; sin probar en el juego.**
+- **Estado:** Propuesta (usuario: sí a que acelere el programa, 2026-12-20). **Probada en el juego (2026-12-20 a 23); falta el rojo y F8.**
 - **Fecha:** 2026-12-20
 - **Pregunta de origen:** [0015](0015-medir-un-tren-conduciendo-solo.md), § Consecuencias: «un modo probar, que recorra la ruta frenando V3 y
   apunte qué está comprobado y qué no»
@@ -65,6 +65,17 @@ Los logs de probar van a `trenes/<tren>/logs/probar/`, con el mismo formato que 
   de los km. Con V3 sin frenar, la red de seguridad para el tren y acaba. El replay de su log sale igual.
 - La lista con los logs de la M3A a 2026-12-20: 5 de 13 bien; el «corregir» del ATC sale mal dos veces el 2026-12-08 (la cabina bajó
   de 45 a 30 mph y ni con el máximo daba en 8 s).
+
+**En el juego** (FACT, 17 sesiones de `logs/probar/` del 2026-12-20 al 23: 6 con la M3A, 10 con la M7A y 1 con la 323 en TSW 7):
+
+- 14 paradas en andén, todas entre 0,2 y 0,7 m antes del punto. Espera a las puertas y sale solo. Cinco sesiones acabaron por llegar al
+  final de los km, como estaba previsto.
+- **La red saltó una vez** (M7A, `20261221T222729Z`): V3 frenó tarde ante un cartel de 60 porque el motor seguía empujando. De ahí salió el
+  [0017](0017-contar-el-corte-del-motor.md).
+- **Palanca movida con tracción:** el tren pasa al jugador (M3A y M7A).
+- **Con la 323**, paró al ver que el tren frenaba solo: era el AWS sin reconocer.
+- **La M7A no arrancaba** recién cargado el escenario: ahora pasa antes por neutro (por probar en el juego).
+- **Sin ver:** el programa parando ante un rojo, F8 con tracción y el vigilante del mod.
 
 - `iniciar_v3.bat` no cambia: sigue sin dar tracción. Un tercer programa con tracción, con los mismos cuidados que el segundo.
 - El conductor de medir y el de probar comparten el `Medidor`: lo que se arregle en uno vale para los dos.

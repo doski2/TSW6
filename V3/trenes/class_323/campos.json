@@ -1,6 +1,6 @@
 {
   "esquema": "tsw6-campos/1",
-  "_doc": "FICHA PROVISIONAL (2026-12-23): copia de la M7A sin el ATC ni el ACSES, con la palanca y el cilindro de la 323 (lab de V2, 20260830T213100Z). Sin comprobar en el juego con V3 qué campos responden (T1): V2 no leía Simulation/ desde Lua en este tren.",
+  "_doc": "Copia de la M7A sin el ATC ni el ACSES, con la palanca y el cilindro de la 323 (lab de V2, 20260830T213100Z). En TSW 7 responden (catálogo y sesiones del 2026-12-23), también Simulation/ desde Lua; detalle en NOTAS.md.",
   "velocidad_ms": "Function.HUD_GetSpeed.Speed (ms)",
   "aceleracion_ms2": "Function.HUD_GetAcceleration.Acceleration (ms2)",
   "mando_freno": "PowerBrakeHandle.Property.CurrentInputValue",
@@ -51,7 +51,7 @@
   "hombre_muerto": "VigilancePedal.Property.CurrentInputValue",
   "hombre_muerto_boton": "DSD_HoldOver.Property.CurrentInputValue",
   "freno_regenerativo": "RegenBrakes.Property.CurrentInputValue",
-  "_seguridad_estado": "Solo para el log (cabeceras del SDK de TSW 7, 2026-12-23, por probar en el juego): si AWS/TPWS o el hombre muerto (DVD) avisan o frenan. Con una captura de cada frenada saldrá la regla de tren.json § seguridad",
+  "_seguridad_estado": "Si AWS/TPWS o el hombre muerto (DVD) avisan o frenan. aws_tpws_frena y dvd_frena son las reglas de tren.json § seguridad; el resto, solo para el log. Vistos en el juego: el AWS y el aviso del hombre muerto. Sin ver: el TPWS y la frenada del hombre muerto",
   "aws_tpws_frena": "BP_AWS_TPWS_Service.Property.bIsBrakeDemand",
   "aws_frena": "BP_AWS_TPWS_Service.Property.bIsAWS_BrakeDemand",
   "aws_bocina": "BP_AWS_TPWS_Service.Property.AWS_WarningHorn",
