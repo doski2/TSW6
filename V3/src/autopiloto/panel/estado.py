@@ -70,8 +70,8 @@ AVISOS = (
     ("acses_exceso", "ACSES: exceso de velocidad"),
     ("hombre_muerto_aviso", "Hombre muerto: pulsa el pedal o el botón"),
 )
-"""Campo genérico verdadero → aviso que parpadea. Sale en los trenes que tienen el campo (la M3A,
-el hombre muerto todavía no: falta encontrar el campo que dice que suena)."""
+"""Campo genérico verdadero → aviso que parpadea. Sale en los trenes que tienen el campo: el
+hombre muerto, en la 323; en la M3A y la M7A falta encontrar el que dice que suena."""
 
 FRENANDO = (Modo.FRENAR, Modo.EMERGENCIA)
 """Una frenada empieza al entrar en uno de estos."""

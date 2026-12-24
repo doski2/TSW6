@@ -17,7 +17,7 @@
     },
     {
       "sistema": "hombre muerto",
-      "detectar": { "campo": "dvd_frena", "igual": true },
+      "detectar": { "campo": "hombre_muerto_frena", "igual": true },
       "_doc": "SIN VER: el campo responde (falso), pero no se ha dejado frenar. Por el nombre del SDK (inPenaltyBrakeApplication)"
     }
   ],

@@ -51,14 +51,14 @@
   "hombre_muerto": "VigilancePedal.Property.CurrentInputValue",
   "hombre_muerto_boton": "DSD_HoldOver.Property.CurrentInputValue",
   "freno_regenerativo": "RegenBrakes.Property.CurrentInputValue",
-  "_seguridad_estado": "Si AWS/TPWS o el hombre muerto (DVD) avisan o frenan. aws_tpws_frena y dvd_frena son las reglas de tren.json § seguridad; el resto, solo para el log. Vistos en el juego: el AWS y el aviso del hombre muerto. Sin ver: el TPWS y la frenada del hombre muerto",
+  "_seguridad_estado": "Si AWS/TPWS o el hombre muerto (DVD) avisan o frenan. aws_tpws_frena y hombre_muerto_frena son las reglas de tren.json § seguridad; el resto, solo para el log. Vistos en el juego: el AWS y el aviso del hombre muerto. Sin ver: el TPWS y la frenada del hombre muerto",
   "aws_tpws_frena": "BP_AWS_TPWS_Service.Property.bIsBrakeDemand",
   "aws_frena": "BP_AWS_TPWS_Service.Property.bIsAWS_BrakeDemand",
   "aws_bocina": "BP_AWS_TPWS_Service.Property.AWS_WarningHorn",
   "aws_reconocido": "BP_AWS_TPWS_Service.Property.bIsAcknowledged",
   "tpws_frena_velocidad": "BP_AWS_TPWS_Service.Property.bIsTPWS_DemandFromOSS",
   "tpws_frena_rojo": "BP_AWS_TPWS_Service.Property.bIsTPWS_DemandFromTSS",
-  "dvd_activo": "BP_DVD_Service.Property.bActiveState",
-  "dvd_avisa": "BP_DVD_Service.Property.WarningState",
-  "dvd_frena": "BP_DVD_Service.Property.inPenaltyBrakeApplication"
+  "hombre_muerto_activo": "BP_DVD_Service.Property.bActiveState",
+  "hombre_muerto_aviso": "BP_DVD_Service.Property.WarningState",
+  "hombre_muerto_frena": "BP_DVD_Service.Property.inPenaltyBrakeApplication"
 }

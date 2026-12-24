@@ -39,7 +39,8 @@ hecha. Las fases con 🎮 necesitan el juego; las demás, no.
     (como la M3A: entonces V3 no la toca en `libre`, 0010).
 - **Herramientas:** `herramientas.muescas <catalogo.json> --tren <id> --escribir`,
   `herramientas.lab_panel`.
-- **Guardar:** `muescas.json`, `campos.json` (borrador: nombre genérico → canónico),
+- **Guardar:** `muescas.json`, `campos.json` (borrador: nombre genérico → canónico; los genéricos salen de la
+  lista común, `esquemas/campos.v1.json`, y uno que no esté da error al cargar),
   `NOTAS.md § Mando`, capturas en `investigacion/<fecha>/` (fuera de git).
 - **Hecha cuando:** cada nombre genérico que usa el núcleo (`mundo.USA_EL_NUCLEO`: velocidad,
   aceleración, límite, mando del freno) y los de las políticas (`necesita`) tienen un canónico que

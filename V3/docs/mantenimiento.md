@@ -73,6 +73,7 @@ avisar. Lista, por este orden:
 Lista mínima para un tren nuevo:
 
 - [ ] Carpeta `trenes/<id>/` con `campos.json`, `fisica.json` y `NOTAS.md`.
+- [ ] Cada nombre genérico nuevo, en `esquemas/campos.v1.json` con su descripción; antes, mirar si ya hay otro que diga lo mismo.
 - [ ] Entrada en `trenes/indice.txt`.
 - [ ] Lab de freno (curva, techo y retardo) antes de que V3 lo conduzca.
 - [ ] Si hay logs de V2 con ese tren: línea base (`herramientas.linea_base`) y episodios

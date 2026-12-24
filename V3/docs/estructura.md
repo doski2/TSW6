@@ -105,7 +105,7 @@ UE con el id (ya existe y lo usa el lab).
 | --- | --- | --- | --- | --- |
 | `tren.json` | Identidad, familias, mandos, seguridad | A mano, desde el catálogo | sí | ✅ |
 | `fisica.json` | Curva de freno, tiempos, deriva, máximos | A mano, con las herramientas | sí | ✅ |
-| `campos.json` | Nombre genérico → nombre canónico | A mano, desde el catálogo | sí | ✅ |
+| `campos.json` | Nombre genérico (de la lista común, `esquemas/campos.v1.json`) → nombre canónico | A mano, desde el catálogo | sí | ✅ |
 | `muescas.json` | Muescas de cada palanca: zonas, puntos y bloqueos (0009). La carga comprueba con ellas la curva de `fisica.json` | `herramientas.muescas`, desde el catálogo | sí | ✅ |
 | `formaciones.json` | Lo que cambia por formación (6 u 8 coches…) | A mano, con lo medido | sí | ✅ |
 | `NOTAS.md` | Qué se sabe del tren y problemas conocidos | Claude y el usuario | sí | ✅ |

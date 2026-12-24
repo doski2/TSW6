@@ -16,8 +16,8 @@ PERFIL = PerfilMundo.de_config(cargar("class_323"))
         ({"aws_bocina": True, "aws_tpws_frena": False, "aws_frena": False}, set[str]()),
         ({"aws_bocina": True, "aws_tpws_frena": True, "aws_frena": True}, {"AWS/TPWS"}),
         ({"aws_bocina": False, "aws_tpws_frena": True, "aws_frena": False}, {"AWS/TPWS"}),
-        ({"dvd_avisa": True, "dvd_frena": False}, set[str]()),
-        ({"dvd_frena": True}, {"hombre muerto"}),
+        ({"hombre_muerto_aviso": True, "hombre_muerto_frena": False}, set[str]()),
+        ({"hombre_muerto_frena": True}, {"hombre muerto"}),
     ],
 )
 def test_quien_frena(otros: dict[str, bool], activos: set[str]) -> None:

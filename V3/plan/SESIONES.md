@@ -49,7 +49,10 @@ lo de TSW 7, con `--juego tsw7`. `iniciar_v3.bat` con doble clic manda el freno;
 - **Logs:** cerrar la ventana en vez de Ctrl+C deja el técnico sin comprimir. Lo comprime `iniciar_v3.bat` en el siguiente arranque, antes de
   conducir (unos segundos). Había 16 (unos 440 MB), comprimidos.
 - **Al día:** las notas de la 323 y el [0016](decisiones/0016-probar-la-ruta-con-v3-frenando.md) (**aceptada**, usuario: sí) y el 0015, los dos ya probados en el juego.
-- 770 tests. V3 conduce igual. **Lo siguiente no cambia:** la primera parada con la 323.
+- **Lista común de nombres de campo** (`esquemas/campos.v1.json`, 79 nombres con su descripción): uno que no está da error al cargar. Deuda pagada.
+- **Fallo que destapó:** con la 323 el panel no enseñaba el aviso del hombre muerto (la ficha lo llamaba `dvd_avisa`). Ahora, `hombre_muerto_aviso`,
+  `_frena` y `_activo`. Por ver en el juego.
+- 774 tests. V3 conduce igual. **Lo siguiente no cambia:** la primera parada con la 323.
 
 ---
 
